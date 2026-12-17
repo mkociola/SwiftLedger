@@ -39,7 +39,7 @@ extension LotEngine {
     /// that changes nothing. Its failures are added to `failures`.
     mutating func process(_ entry: Transaction) -> Transaction? {
         var postings = withElidedBases(entry)
-        let tracked = postings.indices.filter { isTracked(postings[$0]) }
+        let tracked = trackedPostings(postings)
         pricingBases(&postings, except: Set(tracked))
         guard !tracked.isEmpty else { return postings == entry.postings ? nil : derived(entry, postings) }
         let before = failures.count
@@ -118,6 +118,27 @@ extension LotEngine {
     /// (`LotContext.isLotPosting(_:)`) that moves some, to an account that
     /// is no expense, revenue or equity, which hledger 2.0 leaves
     /// unclassified.
+    /// The postings of an entry that move lots: its tracked lot postings,
+    /// and a bare asset posting receiving a commodity no line declares
+    /// lotful from an asset posting that names its lot, which hledger 2.0
+    /// reads as the transfer's destination rather than leave it out.
+    private mutating func trackedPostings(_ postings: [Posting]) -> [Int] {
+        let tracked = postings.indices.filter { isTracked(postings[$0]) }
+        let sent = Set(tracked.filter { index in
+            postings[index].costBasis != nil && postings[index].amount.quantity < 0
+                && !context.isLiability(postings[index].accountName)
+        }.map { postings[$0].amount.commodity })
+        guard !sent.isEmpty else { return tracked }
+        return postings.indices.filter { index in
+            let posting = postings[index]
+            return tracked.contains(index) || posting.kind == .real && posting.amount.quantity > 0
+                && posting.costBasis == nil && posting.price == nil && sent.contains(posting.amount.commodity)
+                && !context.lotCommodities.contains(posting.amount.commodity)
+                && !context.isLiability(posting.accountName)
+                && ![.expense, .revenue, .equity].contains(context.type(of: posting)?.base)
+        }
+    }
+
     mutating func isTracked(_ posting: Posting) -> Bool {
         guard posting.kind == .real, posting.amount.quantity != 0, context.isLotPosting(posting) else { return false }
         return ![.expense, .revenue, .equity].contains(context.type(of: posting)?.base)
