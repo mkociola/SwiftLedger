@@ -1,0 +1,22 @@
+[
+  {
+    "account": "Time:Budget",
+    "amounts": [
+      {
+        "commodity": "hrs",
+        "mantissa": -17,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Time:Project",
+    "amounts": [
+      {
+        "commodity": "hrs",
+        "mantissa": 1666666667,
+        "places": 10
+      }
+    ]
+  }
+]

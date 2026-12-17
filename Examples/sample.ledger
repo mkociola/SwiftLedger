@@ -528,6 +528,16 @@ commodity 1.00 CAD  ; alias: C$
     Assets:Jar             C$20.00
     Assets:Canada          -20.00 CAD
 
+; An alias with a quantity is a smaller unit: 60 min make one hour. Ten
+; minutes are 0.1666666667 hrs, divided to ten places as hledger 2.0 divides,
+; and balance against -0.17 hrs at the two places the commodity line shows.
+
+commodity 1.00 hrs  ; alias: 60 min
+
+2024-03-20 Tidied the shed
+    Time:Chores            10 min
+    Time:Budget            -0.17 hrs
+
 ; ── A default commodity ─────────────────────────────────────────────────────
 ; A D line names the commodity a bare number is in, from the line it stands
 ; on, with the side and the style its sample shows, as hledger reads it: the

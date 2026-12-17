@@ -1,0 +1,13 @@
+; A market price may name an alias on either side, and a cost may be written
+; in one: each converts to the commodity its commodity line declares.
+commodity 1.00 hrs  ; alias: 60 min
+commodity USD 1.00  ; alias: $
+
+P 2024-01-01 min $0.50
+P 2024-01-01 EUR 30 min
+
+2024-01-02 Consulting
+    Time:Project   10 min @ EUR 1
+    Assets:Cash    EUR -10
+    Assets:Bank    $5
+    Income:Fees

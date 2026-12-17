@@ -1,0 +1,7 @@
+; At the four places this commodity line shows, -0.17 hrs is three ten
+; thousandths short of ten minutes.
+commodity 1.0000 hrs  ; alias: 60 min
+
+2024-01-01 Work
+    Time:Project  10 min
+    Time:Budget   -0.17 hrs

@@ -33,23 +33,31 @@ extension JournalParser {
     /// Most journals need neither, and are read once. One that does is read
     /// again with them, since an entry may balance only once its amounts are
     /// converted or its gain is left out. One that is refused is first read
-    /// for the declarations alone, passing over every entry.
+    /// for the declarations alone, passing over every entry, and so is one
+    /// with commodity aliases, since that reading tells the places a
+    /// `commodity` or `D` line declares from the places the amounts show.
     func withCommodityAliases(_ context: ParseContext, _ read: (ParseContext) throws -> ParsedFile) throws -> Journal {
         let plain = Result { try finish(read(context)) }
         var full = context
-        let declarations: Journal
-        if case let .success(journal) = plain {
-            declarations = journal
+        var scan = context
+        scan.findingAliases = true
+        let declarations: Journal = if case let .success(journal) = plain {
+            journal
         } else {
-            var scan = context
-            scan.findingAliases = true
-            declarations = try finish(read(scan))
+            try finish(read(scan))
         }
         full.style.commodityAliases = try CommodityAliases(journal: declarations)
         full.style.lots = LotContext(journal: declarations)
         let lots = full.style.lots
         let needsLots = lots.declaresAnything && ((try? plain.get()).map(lots.mayHoldLots) ?? true)
         guard !full.style.commodityAliases.isEmpty || needsLots else { return try plain.get() }
+        if !full.style.commodityAliases.isEmpty {
+            let declared = (try? plain.get()) == nil ? declarations : try finish(read(scan))
+            full.style.commodityAliases.learnPlaces(
+                declared: declared.commodityFormats,
+                observed: (try? plain.get().commodityFormats) ?? declared.commodityFormats,
+            )
+        }
         return try finish(read(full))
     }
 
