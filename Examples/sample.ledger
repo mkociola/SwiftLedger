@@ -469,8 +469,8 @@ commodity 1.00 CAD  ; alias: C$
     Assets:Canada          -20.00 CAD
 
 ; An alias with a quantity is a smaller unit: 60 min make one hour. Ten
-; minutes are 0.1666666667 hrs, divided to ten places as hledger 2.0 divides,
-; and balance against -0.17 hrs at the two places the commodity line shows.
+; minutes are a sixth of an hour, divided as far as a number holds, and
+; balance against -0.17 hrs at the two places the commodity line shows.
 
 commodity 1.00 hrs  ; alias: 60 min
 

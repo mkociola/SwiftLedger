@@ -176,13 +176,12 @@ struct CommodityAliases {
     }
 
     /// `amount` in the commodity its symbol is an alias of, or as it is. A
-    /// smaller unit divides to ten decimal places, half to even, as hledger
-    /// 2.0 divides it: 10 min is 0.1666666667 hrs.
+    /// smaller unit divides to as many places as a `Decimal` holds, as
+    /// hledger 2.0 divides it to far more than it shows: 10 min is
+    /// 0.1666… hrs, and three times 20 min make 1 hrs, not 0.9999999999.
     func converted(_ amount: Amount) -> Amount {
         guard let alias = aliases[amount.commodity] else { return amount }
-        var quantity = amount.quantity / alias.quantity
-        var exact = quantity
-        NSDecimalRound(&quantity, &exact, 10, .bankers)
+        let quantity = amount.quantity / alias.quantity
         return Amount(
             quantity: quantity, commodity: alias.commodity,
             commodityIsPrefix: alias.isPrefix ?? amount.commodityIsPrefix,

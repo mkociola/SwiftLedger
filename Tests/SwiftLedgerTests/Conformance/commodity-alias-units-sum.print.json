@@ -1,0 +1,278 @@
+[
+  {
+    "date": "2026-01-01",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "first third",
+    "postings": [
+      {
+        "account": "time:billed",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "hrs",
+            "mantissa": 3333333333,
+            "places": 10,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "time:budget",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "hrs",
+            "mantissa": -3333333333,
+            "places": 10,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2026-01-02",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "second third",
+    "postings": [
+      {
+        "account": "time:billed",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "hrs",
+            "mantissa": 3333333333,
+            "places": 10,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "time:budget",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "hrs",
+            "mantissa": -3333333333,
+            "places": 10,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2026-01-03",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "last third",
+    "postings": [
+      {
+        "account": "time:billed",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "hrs",
+            "mantissa": 3333333333,
+            "places": 10,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "time:budget",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "hrs",
+            "mantissa": -3333333333,
+            "places": 10,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2026-01-04",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "the hour is whole",
+    "postings": [
+      {
+        "account": "time:billed",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "",
+            "mantissa": 0,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": {
+          "commodity": "hrs",
+          "mantissa": 100,
+          "places": 2,
+          "total": false,
+          "inclusive": false
+        }
+      },
+      {
+        "account": "time:budget",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "",
+            "mantissa": 0,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2026-01-05",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "three thirds in one entry",
+    "postings": [
+      {
+        "account": "time:spent",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "hrs",
+            "mantissa": 3333333333,
+            "places": 10,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "time:spent",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "hrs",
+            "mantissa": 3333333333,
+            "places": 10,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "time:spent",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "hrs",
+            "mantissa": 3333333333,
+            "places": 10,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "time:budget",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "hrs",
+            "mantissa": -10000000000,
+            "places": 10,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2026-01-06",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "the hour is whole",
+    "postings": [
+      {
+        "account": "time:spent",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "",
+            "mantissa": 0,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": {
+          "commodity": "hrs",
+          "mantissa": 1,
+          "places": 0,
+          "total": false,
+          "inclusive": false
+        }
+      },
+      {
+        "account": "time:budget",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "",
+            "mantissa": 0,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  }
+]
