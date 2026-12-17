@@ -543,6 +543,18 @@ commodity "BRK.B"
     Assets:Funds:{2024-03-22, $101.00}  1 VTI
     Assets:Checking
 
+; A sale takes units from a lot at its @ price, and what it makes over the
+; lot's cost is a gain, left out of the balance. With no account typed G
+; (gain), hledger 2.0 takes every posting to an account that is no asset,
+; liability or equity together as the gain, when the rest balances without
+; them, so the $10.00 split over two income accounts below is one gain.
+
+2024-03-23 Sold a share from the first lot
+    Assets:Funds           -1 VTI {2024-03-21, "first", $100.00} @ $110.00
+    Assets:Checking        $110.00
+    Income:Trading         -$8.00
+    Income:Bonus           -$2.00
+
 ; ── Another name for a commodity ────────────────────────────────────────────
 ; An alias: tag on a commodity line names another symbol for the commodity,
 ; and hledger 2.0 converts every amount written with it, in every file of the

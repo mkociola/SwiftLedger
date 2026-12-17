@@ -12,8 +12,9 @@ import Foundation
 /// accounts are left out of the balance, since the gain is what the
 /// disposal realises over the lot's cost. A Gain account is one typed `G`
 /// by a declaration or by its name (`AccountDeclarations`); failing any,
-/// hledger takes the one posting to an account that is no asset, liability
-/// or equity, if the entry balances without it and not with it.
+/// hledger takes every posting to an account that is no asset, liability
+/// or equity together, if the entry balances without them and not with
+/// them, so a gain split over two income accounts is read as one.
 ///
 /// Every one of these is declared anywhere in the file tree, below an entry
 /// as well as above it, so the parser reads them before the entries
@@ -112,9 +113,9 @@ struct LotContext {
             let base = type(of: posting)?.base
             return !isLotPosting(posting) && !posting.isElidedGain && ![.asset, .liability, .equity].contains(base)
         }
-        guard candidates.count == 1, let candidate = candidates.first else { return [] }
-        let without = group.indices.filter { $0 != candidate }.map { group[$0] }
-        return balances(without) ? [candidate] : []
+        guard !candidates.isEmpty else { return [] }
+        let without = group.indices.filter { !candidates.contains($0) }.map { group[$0] }
+        return balances(without) ? Set(candidates) : []
     }
 
     /// Whether a posting to `account`, in an entry where `written` are the
