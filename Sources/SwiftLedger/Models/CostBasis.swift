@@ -67,6 +67,33 @@ public struct CostBasis: Sendable, Codable, Hashable {
         isTotal && units == abs(quantity) ? total : nil
     }
 
+    /// This lot, written after an amount, with the parts `named`, the lot a
+    /// lot subaccount's name gives, writes and it does not: `10 ABC {"y"}`
+    /// posted to `a:{2024-01-10, $50}` is `{2024-01-10, "y", $50}`, as
+    /// hledger 2.0 reads it. When the two give one part differently, hledger
+    /// reads the amount's lot alone and reports the clash as a lot error
+    /// (`Ledger.checkLotNames()`), and so does this.
+    func filled(from named: CostBasis) -> CostBasis {
+        guard !conflicts(with: named) else { return self }
+        var filled = CostBasis(
+            date: date ?? named.date, label: label ?? named.label, cost: cost ?? named.cost,
+            isTotal: isTotal && cost != nil,
+        )
+        (filled.written, filled.total, filled.units) = (written, total, units)
+        return filled
+    }
+
+    /// Whether this lot and `named`, a lot subaccount's, give one part
+    /// differently.
+    func conflicts(with named: CostBasis) -> Bool {
+        func differ<T: Equatable>(_ lhs: T?, _ rhs: T?) -> Bool {
+            guard let lhs, let rhs else { return false }
+            return lhs != rhs
+        }
+        return differ(date, named.date) || differ(label, named.label)
+            || differ(cost?.quantity, named.cost?.quantity) || differ(cost?.commodity, named.cost?.commodity)
+    }
+
     /// Whether `other` names the same lot, whatever either's spelling: the
     /// same date, label and unit cost.
     func isSameLot(as other: CostBasis) -> Bool {

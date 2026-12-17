@@ -15,7 +15,15 @@ extension JournalSerializer {
     /// it was read. That holds when it is the only zero in no commodity in its
     /// group, since every other amount is written and the group balances; a
     /// parenthesised posting is a group of its own.
+    ///
+    /// A posting to a lot subaccount that holds no lot elided its amount too,
+    /// since the name gives a lot to any amount written beside it, and is
+    /// written with none again while it is the only one in its group.
     static func writesElided(_ posting: Posting, among postings: [Posting], declared: JournalStyleCollector) -> Bool {
+        if isUnlotted(posting) {
+            return posting.price == nil && posting.balanceAssertion == nil
+                && postings.count { $0.kind == posting.kind && isUnlotted($0) } == 1
+        }
         guard declared.defaultCommodity != nil, isBareZero(posting),
               posting.price == nil, posting.balanceAssertion == nil
         else { return false }
@@ -28,6 +36,10 @@ extension JournalSerializer {
         let status = posting.status.map { $0 == .unmarked ? "" : "\($0.rawValue) " } ?? ""
         let name = declared.accountNames.spelling(of: posting.accountName, written: posting.writtenAccountName)
         return indent + status + posting.kind.delimited(name) + (posting.comment.map { "  ; \($0)" } ?? "")
+    }
+
+    private static func isUnlotted(_ posting: Posting) -> Bool {
+        posting.costBasis == nil && posting.writtenAccountName.flatMap(Transaction.lotSubaccount(of:)) != nil
     }
 
     private static func isBareZero(_ posting: Posting) -> Bool {

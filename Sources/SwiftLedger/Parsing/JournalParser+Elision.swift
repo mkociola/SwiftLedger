@@ -78,7 +78,11 @@ extension JournalParser {
             guard let fill = fills[raw.kind], !fill.isEmpty else {
                 throw LedgerError.cannotResolveElision
             }
-            return try Self.postings(from: raw, amounts: fill, year: year).map { ($0, WrittenDigits()) }
+            // A lot subaccount's name gives no lot to an amount it did not
+            // write, as hledger 2.0 reads it: the remainder is a transfer.
+            var unlotted = raw
+            unlotted.costBasis = nil
+            return try Self.postings(from: unlotted, amounts: fill, year: year).map { ($0, WrittenDigits()) }
         }
         return (resolved.map(\.0), resolved.map(\.1))
     }
