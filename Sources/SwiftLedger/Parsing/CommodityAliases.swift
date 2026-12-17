@@ -26,6 +26,9 @@ struct CommodityAliases {
     }
 
     private var aliases: [String: Alias] = [:]
+    /// The decimal places each commodity's style shows, which an amount
+    /// converted into it from a smaller unit is balanced at (`learnPlaces`).
+    private var places: [String: Int] = [:]
 
     var isEmpty: Bool {
         aliases.isEmpty
@@ -103,11 +106,28 @@ struct CommodityAliases {
         return String(text.dropFirst().dropLast())
     }
 
-    /// `amount` in the commodity its symbol is an alias of, or as it is.
+    /// Learns the places each commodity's style shows, as hledger 2.0
+    /// settles a style: the places its `commodity` line's sample writes,
+    /// from `declared`, the formats of a reading that took in the directives
+    /// alone, or else the most places an amount written in it shows, from
+    /// `observed`, a reading that left every alias unconverted.
+    mutating func learnPlaces(declared: [String: CommodityFormat], observed: [String: CommodityFormat]) {
+        for alias in aliases.values {
+            places[alias.commodity] = declared[alias.commodity]?.fractionDigits
+                ?? observed[alias.commodity]?.maxFractionDigits ?? 0
+        }
+    }
+
+    /// `amount` in the commodity its symbol is an alias of, or as it is. A
+    /// smaller unit divides to ten decimal places, half to even, as hledger
+    /// 2.0 divides it: 10 min is 0.1666666667 hrs.
     func converted(_ amount: Amount) -> Amount {
         guard let alias = aliases[amount.commodity] else { return amount }
+        var quantity = amount.quantity / alias.quantity
+        var exact = quantity
+        NSDecimalRound(&quantity, &exact, 10, .bankers)
         return Amount(
-            quantity: amount.quantity / alias.quantity, commodity: alias.commodity,
+            quantity: quantity, commodity: alias.commodity,
             commodityIsPrefix: alias.isPrefix ?? amount.commodityIsPrefix,
         )
     }
@@ -116,8 +136,10 @@ struct CommodityAliases {
     /// amount in a smaller unit is multiplied by the unit's quantity, and
     /// becomes the total price when the amount does not divide exactly, as
     /// hledger 2.0 keeps the cost exact: `10 min @ $1` is `0.1666… hrs @@
-    /// $10`. An amount whose quantity changed balances at the digits it
-    /// needs, since the digits the line wrote were the alias's.
+    /// $10`. An amount whose quantity changed balances at the places its
+    /// commodity's style shows, as hledger 2.0 balances it, since the digits
+    /// the line wrote were the alias's: `10 min` pays for `-0.17 hrs` under
+    /// `commodity 1.00 hrs`.
     func converted(_ posting: JournalParser.RawPosting) -> JournalParser.RawPosting {
         guard !aliases.isEmpty else { return posting }
         var result = posting
@@ -129,7 +151,7 @@ struct CommodityAliases {
         result.amount = canonical
         let quantity = aliases[amount.commodity]?.quantity ?? 1
         guard quantity != 1 else { return result }
-        result.written.amount = nil
+        result.written.amount = places[canonical.commodity] ?? 0
         if case let .perUnit(price) = result.price {
             let exact = canonical.quantity * quantity == amount.quantity
             let factor = exact ? quantity : abs(amount.quantity)

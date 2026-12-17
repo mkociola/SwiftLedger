@@ -29,15 +29,22 @@ extension JournalParser {
     /// Most journals declare none, and are read once. One that does, or that
     /// is refused, is read again for the aliases alone, passing over every
     /// entry, since an entry may balance only once its amounts are
-    /// converted, and then a third time with them.
+    /// converted, and then a third time with them. That reading also tells
+    /// the places a `commodity` or `D` line declares from the places the
+    /// amounts show.
     func withCommodityAliases(_ context: ParseContext, _ read: (ParseContext) throws -> ParsedFile) throws -> Journal {
         let plain = Result { try finish(read(context)) }
         if case let .success(journal) = plain, try CommodityAliases(journal: journal).isEmpty { return journal }
         var scan = context
         scan.findingAliases = true
         var full = context
-        full.style.commodityAliases = try CommodityAliases(journal: finish(read(scan)))
+        let declared = try finish(read(scan))
+        full.style.commodityAliases = try CommodityAliases(journal: declared)
         guard !full.style.commodityAliases.isEmpty else { return try plain.get() }
+        full.style.commodityAliases.learnPlaces(
+            declared: declared.commodityFormats,
+            observed: (try? plain.get().commodityFormats) ?? declared.commodityFormats,
+        )
         return try finish(read(full))
     }
 

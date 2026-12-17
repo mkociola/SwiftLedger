@@ -23,4 +23,16 @@ extension ExampleJournalTests {
         #expect(text.contains("    Assets:Jar             20.00 CAD\n"))
         #expect(!text.contains("Jar             C$"))
     }
+
+    /// Ten minutes are booked in hours, to ten places, and balance at the
+    /// two places the commodity line shows.
+    @Test
+    func `the example converts a smaller unit and balances it at the commodity's places`() throws {
+        let journal = try JournalParser().parse(Self.exampleText)
+        let entry = try #require(journal.transactions.first { $0.description == "Tidied the shed" })
+        #expect(try entry.postings.map(\.amount) == [
+            Amount(quantity: #require(Decimal(string: "0.1666666667")), commodity: "hrs"),
+            Amount(quantity: #require(Decimal(string: "-0.17")), commodity: "hrs"),
+        ])
+    }
 }
