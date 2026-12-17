@@ -1,0 +1,8 @@
+hledger: Error: assert-rule-commodity-tag-fails.journal:5:
+5 | assert none  tag:abroad
+
+This assert directive failed (checked over the whole journal).
+These postings matched:
+  2026-03-20  Travel  expenses:misc   €40.00
+  2026-03-20  Travel  assets:cash    €-40.00
+To see the report: hledger reg -I tag:abroad

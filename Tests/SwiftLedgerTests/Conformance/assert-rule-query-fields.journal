@@ -1,0 +1,23 @@
+; What the text terms search, as hledger 2.0 reads them: payee: the part of
+; the description before |, note: the part after it, find: the account, the
+; amount with its cost as displayed, the comments, the description, the code
+; and every tag, the commodity's tags included, but not the status.
+commodity EUR 1,000.00  ; metal: no
+  ; desk: travel
+
+assert some  payee:^Employer$
+assert some  note:'^January salary$'
+assert none  payee:salary
+assert none  note:Employer
+assert none  ::\*
+assert some  '::@ \$1.20'
+assert some  ::travel
+assert some  tag:metal=no
+assert some  '::EUR -1,250.00'
+assert some  ::1001
+
+include _assert-rules-data.journal
+
+2026-03-21 Exchange
+    assets:cash            EUR -1250.00 @ $1.20
+    assets:checking

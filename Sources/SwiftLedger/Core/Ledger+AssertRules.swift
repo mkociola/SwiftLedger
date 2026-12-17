@@ -90,8 +90,10 @@ public extension Ledger {
                 return QueryPosting(
                     transaction: transaction,
                     posting: posting,
-                    tags: declarations.tags(of: posting.accountName) + entryTags + ownTags,
+                    tags: declarations.tags(of: posting.accountName)
+                        + declarations.tags(ofCommodity: posting.amount.commodity) + entryTags + ownTags,
                     type: declarations.type(of: posting.accountName),
+                    amountText: QueryPosting.displayed(posting, formats: journal.commodityFormats),
                 )
             }
         }

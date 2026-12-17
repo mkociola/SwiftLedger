@@ -4,13 +4,16 @@ import Foundation
 /// reported on, the tags it carries and its account's type.
 ///
 /// hledger gives a posting the tags of its own comment, of its entry's
-/// comment and of its account's declarations, parents included; it does not
-/// give it the tags of the other postings of its entry.
+/// comment, of its account's declarations, parents included, and of its
+/// commodity's; it does not give it the tags of the other postings of its
+/// entry.
 struct QueryPosting {
     let transaction: Transaction
     let posting: Posting
     let tags: [Tag]
     let type: DetailedAccountType?
+    /// The amount and its cost as hledger displays them (`displayed`).
+    let amountText: String
 
     var date: JournalDate {
         posting.date ?? transaction.date
@@ -32,13 +35,39 @@ struct QueryPosting {
             .map { $0.trimmingCharacters(in: .whitespaces) } ?? ""
     }
 
-    /// The text `find:` searches: the account name, the amount as written
-    /// out, the comments and the entry's description and code.
+    /// The text `find:` searches, as hledger 2.0 searches it: the account
+    /// name, the amount as displayed, the comments, the entry's description
+    /// and code, and every tag's name and value. The status is not text.
     var text: [String] {
-        [posting.accountName, posting.amount.description, transaction.description, transaction.code ?? ""]
+        [posting.accountName, amountText, transaction.description, transaction.code ?? ""]
             + [posting.comment, transaction.comment].compactMap(\.self)
             + posting.trailingComments + transaction.leadingComments
             + tags.flatMap { [$0.name, $0.value] }
+    }
+}
+
+extension QueryPosting {
+    /// The posting's amount, then its cost after `@` or `@@`, each in its
+    /// commodity's style, the sign after a symbol written in front, as
+    /// hledger displays an amount: `$-1,000.50 @ EUR 2.00`.
+    ///
+    /// hledger shows each amount at the decimal places it was written with;
+    /// SwiftLedger keeps no such count, so it shows the places of the
+    /// commodity's style, which a file writing its amounts alike agrees with.
+    static func displayed(_ posting: Posting, formats: [String: CommodityFormat]) -> String {
+        func display(_ amount: Amount) -> String {
+            let format = formats[amount.commodity] ?? .default(for: amount.commodity)
+            let number = (amount.quantity < 0 ? "-" : "") + format.render(abs(amount.quantity))
+            let symbol = JournalParser.written(symbol: amount.commodity)
+            if symbol.isEmpty { return number }
+            if !amount.commodityIsPrefix { return "\(number) \(symbol)" }
+            return symbol + (format.separatesPrefixCommodity ? " " : "") + number
+        }
+        return switch posting.price {
+        case nil: display(posting.amount)
+        case let .perUnit(cost): "\(display(posting.amount)) @ \(display(cost))"
+        case let .total(cost): "\(display(posting.amount)) @@ \(display(cost))"
+        }
     }
 }
 
