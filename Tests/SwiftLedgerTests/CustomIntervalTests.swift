@@ -99,7 +99,7 @@ import Testing
         "every weekdays", "every week day", "every tue, thu", "every 2 tue", "every sat,weekday", "every tue in",
     ])
     func `a custom interval hledger cannot read is refused`(text: String) {
-        #expect(PeriodExpression(text) == nil)
+        #expect(PeriodExpression(text)?.isEvaluable != true)
     }
 
     private static func date(_ text: some StringProtocol) throws -> JournalDate {

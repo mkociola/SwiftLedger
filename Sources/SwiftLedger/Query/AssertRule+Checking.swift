@@ -67,6 +67,8 @@ extension AssertRule {
     func failingCheckpoints(
         in entries: [[QueryPosting]], journalSpan: (start: JournalDate, end: JournalDate)?, today: JournalDate,
     ) -> [AssertRuleFailure.Checkpoint] {
+        // A period hledger cannot work out fails the rule whole.
+        guard period?.isEvaluable ?? true else { return [.init(start: nil, end: nil, rows: [])] }
         let report = ReportQuery(query)
         let selector = Query.and(report.postings)
         let selected = entries.flatMap { entry in
