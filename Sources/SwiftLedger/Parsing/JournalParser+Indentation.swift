@@ -50,6 +50,9 @@ extension JournalParser {
             )
         }
         if owner.keyword == "commodity" { try declareFormat(from: line, into: &style) }
+        if owner.keyword == "~" || owner.keyword == "=" {
+            try requireRulePosting(line, lineNumber: index + 1, isAutomated: owner.keyword == "=", style: style)
+        }
         if owner.keyword == "assert" {
             var rule = try AssertRule(line: owner.line)
             try rule.read(indented: line)
