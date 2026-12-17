@@ -1,0 +1,18 @@
+; An assert rule sees a lot posting under its lot subaccount: the lot's
+; name matches it, as an account and as text, and so does the account the
+; lot is in, while the balance it checks is each lot's, ten here, never the
+; account's twenty.
+commodity ABC  ; lots:
+
+assert some  acct:'^assets:a:\{2026-01-10, \$50\}$'
+assert some  acct:'^assets:a$'
+assert some  find:2026-01-10
+assert none  acct:assets:a balance:>15
+
+2026-01-10 buy
+    assets:a      10 ABC @ $50
+    assets:cash
+
+2026-01-11 buy
+    assets:a      10 ABC @ $60
+    assets:cash
