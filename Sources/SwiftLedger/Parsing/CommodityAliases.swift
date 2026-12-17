@@ -86,7 +86,8 @@ struct CommodityAliases {
                     try read(child, locate: { here(.inIncludedFile(path, underlying: $0)) }, lines: &lines)
                 }
             }
-            guard case let .directive(line) = item, line.hasPrefix("commodity ") else { continue }
+            guard case let .directive(written) = item, case let line = JournalParser.directive(written),
+                  line.hasPrefix("commodity ") else { continue }
             do {
                 try declare(from: line, tags: Self.tags(declaredAt: offset, in: journal), lines: &lines, locate: here)
             } catch let located as Located {
@@ -105,8 +106,8 @@ struct CommodityAliases {
             switch journal.items[offset] {
             case let .include(included):
                 included.journals.flatMap(commodityLines)
-            case let .directive(line) where line.hasPrefix("commodity "):
-                [(line, tags(declaredAt: offset, in: journal))]
+            case let .directive(line) where JournalParser.directive(line).hasPrefix("commodity "):
+                [(JournalParser.directive(line), tags(declaredAt: offset, in: journal))]
             default:
                 []
             }

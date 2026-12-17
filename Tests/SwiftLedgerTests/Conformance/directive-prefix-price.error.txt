@@ -1,0 +1,6 @@
+hledger: Error: directive-prefix-price.journal:2:2:
+  |
+2 | !P 2024-01-01 EUR $1.10
+  |  ^^^^^^^^^^^^^^^
+unexpected "P 2024-01-01 EU"
+expecting "--", "A ", "account", "alias", "apply fixed", "apply tag", "bucket ", "capture", "check", "commodity", or other valid values (23 more)

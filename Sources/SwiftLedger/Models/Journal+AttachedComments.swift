@@ -81,7 +81,8 @@ extension Journal {
         return false
     }
 
-    private static func opensBlock(_ line: String) -> Bool {
+    private static func opensBlock(_ written: String) -> Bool {
+        let line = JournalParser.directive(written)
         if line.hasPrefix("~") || line.hasPrefix("=") || AssertRule.isRule(line) { return true }
         let word = line.prefix { $0 != " " && $0 != "\t" }
         return ["account", "commodity", "payee", "tag"].contains(String(word))

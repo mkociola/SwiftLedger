@@ -1,0 +1,2 @@
+; A P line is the one directive hledger 2.0 refuses with a ! in front of it.
+!P 2024-01-01 EUR $1.10

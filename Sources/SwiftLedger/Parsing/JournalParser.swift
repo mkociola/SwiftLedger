@@ -227,12 +227,7 @@ public struct JournalParser {
             // model, and falls through to be kept verbatim, and so does an
             // indented one, which is a subdirective of the block above it or
             // belongs to nothing (issue #118); the last branch settles which.
-            let directive = try located(line: index + 1, entry: nil) { try parseAccountDirective(line, in: style) }
-            if let directive {
-                try located(line: index + 1, entry: nil) {
-                    try requireAccountType(at: index, in: lines)
-                    try declareAccountAliases(of: line, below: lines[(index + 1)...], into: &style.accountNames)
-                }
+            if let directive = try accountDirective(at: index, in: lines, style: &style) {
                 items.append(.item(.accountDirective(directive)))
                 index += 1
                 continue
@@ -270,6 +265,23 @@ public struct JournalParser {
         }
 
         return ParsedFile(items: items, style: style, lineEnding: lineEnding, file: context.file)
+    }
+
+    /// The `account` line at `index` as a directive, with the aliases it
+    /// declares read into `style`, or `nil` for a line that is none. The
+    /// directive keeps the line as written, a `!` or `@` in front of the
+    /// keyword included (`directive(_:)`).
+    private func accountDirective(
+        at index: Int, in lines: [String], style: inout JournalStyleCollector,
+    ) throws -> AccountDirective? {
+        let line = lines[index]
+        return try located(line: index + 1, entry: nil) {
+            guard var directive = try parseAccountDirective(Self.directive(line), in: style) else { return nil }
+            directive.sourceText = line
+            try requireAccountType(at: index, in: lines)
+            try declareAccountAliases(of: Self.directive(line), below: lines[(index + 1)...], into: &style.accountNames)
+            return directive
+        }
     }
 
     /// How many lines the entry whose header is at `index` spans: the header

@@ -1,0 +1,4 @@
+; Nor does it read a comment block opened with a ! in front of it.
+!comment
+not read
+end comment
