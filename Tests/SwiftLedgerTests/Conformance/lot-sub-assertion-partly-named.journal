@@ -1,0 +1,15 @@
+; An assertion on a lot subaccount counts only the postings that name it.
+
+2026-01-10 buy
+    assets:stocks      10 ABC {$50}
+    assets:cash
+
+2026-01-15 buy again, naming the lot subaccount
+    assets:stocks:{2026-01-15, $60}      10 ABC
+    assets:cash         $-600
+
+2026-02-01 sell from the named lot without naming it, assertion on the lot subaccount
+    assets:stocks      -5 ABC {2026-01-15} @ $70
+    assets:cash
+    revenues:gain
+    assets:stocks:{2026-01-15, $60}   0 ABC = 10 ABC

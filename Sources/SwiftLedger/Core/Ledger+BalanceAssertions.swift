@@ -35,6 +35,12 @@ public extension Ledger {
     /// either; this is how the app finds out, and it decides what to do with
     /// the answer.
     ///
+    /// hledger 2.0 checks assertions before it tracks lots, so they see
+    /// the entries as the journal holds them: a gain hledger generates, or
+    /// fills in for a gain posting written with no amount, is no part of
+    /// any balance an assertion sees, and a disposal counts toward the
+    /// account it is written to, its lots folded in.
+    ///
     /// A posting to a lot subaccount, `Assets:{2026-01-10, $50}`, is booked
     /// under its parent, but an assertion counts it to the lot subaccount
     /// as its name spells it, a subaccount of the parent, as hledger 2.0
@@ -44,7 +50,7 @@ public extension Ledger {
     func checkBalanceAssertions() -> [BalanceAssertionFailure] {
         var own: [String: CommoditySums] = [:]
         var failures: [BalanceAssertionFailure] = []
-        for (transaction, index) in postingsByDate() {
+        for (transaction, index) in postingsByDate(of: journal.transactions) {
             let posting = transaction.postings[index]
             let lot = posting.writtenAccountName.flatMap { Transaction.lotSubaccount(of: $0) == nil ? nil : $0 }
             let account = lot.map { "\(posting.accountName):\($0.split(separator: ":").last ?? "")" }

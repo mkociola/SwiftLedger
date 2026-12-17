@@ -1,0 +1,16 @@
+; A balance assertion sees the cash the parser fills in, but not the gain
+; lots fill into an elided gain posting.
+commodity ABC  ; lots:
+
+2026-01-10 buy
+    assets:a      10 ABC @ $50
+    assets:cash
+
+2026-02-01 sell, gain and cash both elided
+    assets:a      -5 ABC @ $70
+    assets:cash
+    revenues:gain
+
+2026-02-02 assert cash and gain
+    assets:cash       $0 = $-150
+    revenues:gain     $0 = $-100

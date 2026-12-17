@@ -315,11 +315,13 @@ public struct Ledger: Sendable {
     /// assertions and lists a register in, so a posting dated past its
     /// transaction moves past the entries in between. `sorted(by:)` is not
     /// guaranteed stable, so the file position is carried through the
-    /// comparison.
+    /// comparison. `transactions` are the entries to replay, the ones
+    /// `Ledger` derives with lots tracked unless others are given.
     func postingsByDate(
         from: JournalDate? = nil, to: JournalDate? = nil, // swiftlint:disable:this identifier_name
+        of transactions: [Transaction]? = nil,
     ) -> [(transaction: Transaction, index: Int)] {
-        let all = entries.flatMap { transaction in
+        let all = (transactions ?? entries).flatMap { transaction in
             transaction.postings.indices.map { (transaction: transaction, index: $0) }
         }
         let dates = all.map { $0.transaction.postings[$0.index].date ?? $0.transaction.date }
