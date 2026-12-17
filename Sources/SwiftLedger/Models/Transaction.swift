@@ -164,6 +164,8 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
     /// to the digits each number needs. An entry generated from CSV data is
     /// never written, so `checkingSyntax` false lets its fields hold what
     /// the CSV holds, `;` and line breaks included, as hledger keeps them.
+    /// Its account names are still held to `validateAccountNameParts`, since
+    /// hledger refuses a record that names an account with an empty part.
     init(
         id: UUID = UUID(),
         date: JournalDate,
