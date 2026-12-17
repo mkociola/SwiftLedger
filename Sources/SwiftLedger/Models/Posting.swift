@@ -291,13 +291,18 @@ public struct Posting: Sendable, Codable, Hashable {
     /// asserts a single commodity, which is how every assertion was read then.
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        accountName = try container.decode(String.self, forKey: .accountName)
+        let name = try container.decode(String.self, forKey: .accountName)
         writtenAccountName = try container.decodeIfPresent(String.self, forKey: .writtenAccountName)
+        // JSON written before lot subaccounts were booked under their parent
+        // holds the whole name, which is read as `init` reads it.
+        let lot = writtenAccountName == nil ? Transaction.lotSubaccount(of: name) : nil
+        accountName = lot?.parent ?? name
+        if lot != nil { writtenAccountName = name }
         kind = try container.decodeIfPresent(Kind.self, forKey: .kind) ?? .real
         amount = try container.decode(Amount.self, forKey: .amount)
         writtenAmount = try container.decodeIfPresent(Amount.self, forKey: .writtenAmount)
         price = try container.decodeIfPresent(PostingPrice.self, forKey: .price)
-        costBasis = try container.decodeIfPresent(CostBasis.self, forKey: .costBasis)
+        costBasis = try container.decodeIfPresent(CostBasis.self, forKey: .costBasis) ?? lot?.basis
         isElidedGain = try container.decodeIfPresent(Bool.self, forKey: .isElidedGain) ?? false
         balanceAssertion = try container.decodeIfPresent(Amount.self, forKey: .balanceAssertion)
         let written = try container.decodeIfPresent(BalanceAssertionOperator.self, forKey: .balanceAssertionOperator)
