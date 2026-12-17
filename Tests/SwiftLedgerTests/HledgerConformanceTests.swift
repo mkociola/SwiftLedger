@@ -29,7 +29,6 @@ import Testing
         // hledger 2.0 work land (issue #151).
         "account-directive-stray-cr",
         "account-name-lot-booked",
-        "amount-stray-cr",
         "directive-assert-ledger",
     ]
 

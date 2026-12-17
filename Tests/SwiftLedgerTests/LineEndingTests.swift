@@ -188,14 +188,16 @@ private func shape(of journal: Journal) -> [JournalItem] {
         #expect(JournalSerializer().serialize(journal) == text)
     }
 
-    /// A `\r` anywhere but the end of its line ends nothing, and the file
-    /// refuses to load wherever it lands, an amount included. hledger reads
-    /// past this one, which is a divergence kept by choice
-    /// (`amount-stray-cr` in `HledgerConformanceTests.knownDivergences`).
+    /// A `\r` anywhere but the end of its line ends nothing. In a posting's
+    /// line it is read past as hledger reads it (`amount-stray-cr`), and the
+    /// untouched entry goes back with it.
     @Test
-    func `a carriage return after an amount refuses to load`() throws {
+    func `a carriage return after an amount is read past`() throws {
         let text = "2026-03-01 Lunch\r\n    Expenses:Food  $5\r  ; note\r\n    Assets:Checking\r\n"
-        let error = try #require(throws: LedgerError.self) { try JournalParser().parse(text) }
-        #expect(error == .inJournal(line: 2, entry: "2026-03-01 Lunch", underlying: .invalidAmount("$5\r")))
+        let journal = try JournalParser().parse(text)
+        let amount = journal.transactions.first?.postings.first?.amount
+        #expect(amount == Amount(quantity: 5, commodity: "$", commodityIsPrefix: true))
+        #expect(journal.transactions.first?.postings.first?.comment == "note")
+        #expect(JournalSerializer().serialize(journal) == text)
     }
 }

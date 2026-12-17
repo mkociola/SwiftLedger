@@ -351,9 +351,15 @@ public struct JournalParser {
                     rawPostings[rawPostings.count - 1].trailingComments.append(currentLine)
                 }
             } else {
+                // hledger reads past a `\r` stranded in a posting's line,
+                // behind its amount, say, as it reads past a space. A field
+                // holds no `\r`, which would end its line when written, so the
+                // line is read with a space in its place and kept as it came in
+                // `sourceText`, which an untouched entry writes back.
+                let read = currentLine.replacingOccurrences(of: "\r", with: " ")
                 let posting = try located(line: index + 1, entry: entry) {
                     try style.commodityAliases.converted(
-                        parsePosting(currentLine, lineNumber: index + 1, into: &style).booked(by: style.accountNames),
+                        parsePosting(read, lineNumber: index + 1, into: &style).booked(by: style.accountNames),
                     )
                 }
                 rawPostings.append(posting)

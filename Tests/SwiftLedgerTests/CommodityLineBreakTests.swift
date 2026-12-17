@@ -71,15 +71,13 @@ import Testing
 
     /// A `\r` stranded behind a suffix commodity used to load as part of the
     /// symbol, so `USD\r` was a commodity of its own and the entry balanced in
-    /// two currencies nobody wrote. hledger reads past the `\r`; SwiftLedger
-    /// refuses the file instead, the choice it already makes for a `\r`
-    /// behind the number (`amount-stray-cr`), since only the `\r` that ends a
-    /// line is a line ending.
+    /// two currencies nobody wrote. It is read past like a space, as a `\r`
+    /// behind the number is (`amount-stray-cr`), so the posting is in `USD`.
     @Test
-    func `a parsed commodity holding a stray carriage return refuses to load`() throws {
+    func `a stray carriage return behind a commodity is no part of it`() throws {
         let text = "2026-07-01 Rent\n    Expenses:Rent  5 USD\r  ; note\n    Assets:Checking  -5 USD\n"
-        let error = try #require(throws: LedgerError.self) { try JournalParser().parse(text) }
-        #expect(error.withoutLocation == .lineBreakInField("postings[0].amount.commodity"))
+        let journal = try JournalParser().parse(text)
+        #expect(journal.transactions.first?.postings.map(\.amount.commodity) == ["USD", "USD"])
     }
 
     /// A transaction decoded from JSON goes through `init`, so a commodity

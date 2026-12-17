@@ -354,7 +354,8 @@ parser takes the line ending off every line before it reads anything out of
 it, so a file with Unix or with Windows endings never produces one of these.
 A `\r` stranded anywhere else on a line is not a line ending: the file refuses
 to load with the same error naming the field it landed in, rather than being
-mended into text nobody wrote.
+mended into text nobody wrote. On a posting's line hledger reads it as a
+space, and so does SwiftLedger, writing the line back as it came.
 
 **Read back as written:** each of those fields is also written bare into a
 position the parser reads by rule, so a value that looks like the syntax
