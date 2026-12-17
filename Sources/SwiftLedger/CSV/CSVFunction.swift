@@ -119,15 +119,26 @@ struct CSVSign {
     /// The text with every sign taken off, the symbol in front kept.
     var unsigned: String
     private let written: String
+    /// The signs in front of the amount and those after a symbol in front of
+    /// the number, apart, since an amount field reads them apart.
+    private var outer = Signs()
+    private var inner = Signs()
+
+    private struct Signs {
+        var minus = false
+        var parentheses = false
+        var any = false
+    }
 
     init(_ text: String) {
         written = text.trimmingCharacters(in: .whitespaces)
-        var value = Self.strip(Substring(written), negative: &isNegative)
+        var value = Self.strip(Substring(written), signs: &outer)
         let number = value.firstIndex { $0.isASCIIDigit || "-+(.,".contains($0) } ?? value.startIndex
         if number > value.startIndex {
             let symbol = value[..<number]
-            value = symbol + Self.strip(value[number...], negative: &isNegative)
+            value = symbol + Self.strip(value[number...], signs: &inner)
         }
+        isNegative = [outer.minus, outer.parentheses, inner.minus, inner.parentheses].count(where: { $0 }) % 2 == 1
         unsigned = String(value)
     }
 
@@ -139,25 +150,32 @@ struct CSVSign {
     /// The text written with one sign at most, as hledger simplifies an
     /// amount field: `+5` is `5`, `(5)` is `-5`, `--5` and `-(5)` are `5`.
     /// Signs with nothing after them are kept as written, for the amount
-    /// reader to refuse as hledger refuses them.
+    /// reader to refuse as hledger refuses them, and so are parentheses
+    /// after a symbol, `$(5)`, which hledger 2.0 refuses in an amount field.
+    /// Parentheses around an amount whose sign follows its symbol do not
+    /// negate it there: hledger 2.0 reads `($-5)` as `$-5` and `($+5)` as
+    /// `$5`, a `-` in front still counting.
     var simplified: String {
-        unsigned.isEmpty ? written : isNegative ? "-" + unsigned : unsigned
+        guard !unsigned.isEmpty, !inner.parentheses else { return written }
+        let negative = [outer.minus, outer.parentheses && !inner.any, inner.minus].count(where: { $0 }) % 2 == 1
+        return negative ? "-" + unsigned : unsigned
     }
 
-    private static func strip(_ text: Substring, negative: inout Bool) -> Substring {
+    private static func strip(_ text: Substring, signs: inout Signs) -> Substring {
         var value = text
         while true {
             if value.first == "+" {
                 value = value.dropFirst()
             } else if value.first == "-" {
-                negative.toggle()
+                signs.minus.toggle()
                 value = value.dropFirst()
             } else if value.first == "(", value.last == ")" {
-                negative.toggle()
+                signs.parentheses.toggle()
                 value = value.dropFirst().dropLast()
             } else {
                 return value
             }
+            signs.any = true
             value = value.drop { $0 == " " }
         }
     }

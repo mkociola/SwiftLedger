@@ -1,0 +1,22 @@
+hledger: Error: _csv-paren-after-symbol.csv:2:
+2 | 2024-01-01,$(5)
+
+While converting this record with rules file _csv-paren-after-symbol.csv.rules:
+could not parse "$(5)" as an amount
+record: 2024-01-01,$(5)
+  %1 date    2024-01-01
+  %2 amount  $(5)
+hledger field assignment rules:
+  account2:    expenses:misc                 (_csv-paren-after-symbol.csv.rules:4)
+  account1:    assets:bank                   (_csv-paren-after-symbol.csv.rules:3)
+  amount:      %2                            (_csv-paren-after-symbol.csv.rules:2)
+  date:        %1                            (_csv-paren-after-symbol.csv.rules:2)
+
+the parse error is:      1:4:
+  |
+1 | $(5)
+  |    ^
+unexpected ')'
+expecting digit or end of input
+
+you may need to change your amount*, balance*, or currency* rules, or add or change your skip rule
