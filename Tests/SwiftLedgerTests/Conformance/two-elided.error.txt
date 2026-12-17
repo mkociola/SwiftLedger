@@ -1,6 +1,6 @@
 hledger: Error: two-elided.journal:1-4:
 1 | 2024-01-01 Two missing amounts
-  |     Expenses:Rent           $100.00
+  |     Expenses:Rent                               $100.00
   |     Assets:Checking
   |     Assets:Savings
 

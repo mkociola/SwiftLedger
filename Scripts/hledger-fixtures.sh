@@ -8,8 +8,10 @@
 #   NAME.print.json    what hledger reads: every transaction, every posting,
 #                      every amount, with elided amounts filled in and costs
 #                      inferred, projected down to the fields the test compares;
-#                      a posting's secondary date only where it has one, so
-#                      the fixtures written before it was compared still hold
+#                      a posting's secondary date, an amount's cost basis and
+#                      the mark of a posting hledger generated only where there
+#                      is one, so the fixtures written before they were
+#                      compared still hold
 #   NAME.balance.json  hledger's flat balance report, one row per account
 #
 # or, when hledger refuses the file:
@@ -34,7 +36,7 @@ PRINT_FILTER='[ .[] | {
   description: .tdescription,
   postings: [ .tpostings[] | {
     account: .paccount,
-    kind: .ptype,
+    kind: .preal,
     status: .pstatus,
     date: .pdate,
     date2: .pdate2,
@@ -47,16 +49,25 @@ PRINT_FILTER='[ .[] | {
         commodity: .acost.contents.acommodity,
         mantissa: .acost.contents.aquantity.decimalMantissa,
         places: .acost.contents.aquantity.decimalPlaces
+      } end),
+      basis: (if .acostbasis == null then null else {
+        date: .acostbasis.cbDate,
+        label: .acostbasis.cbLabel,
+        commodity: .acostbasis.cbCost.acommodity,
+        mantissa: .acostbasis.cbCost.aquantity.decimalMantissa,
+        places: .acostbasis.cbCost.aquantity.decimalPlaces
       } end)
-    } ],
+    } | if .basis == null then del(.basis) else . end ],
     assertion: (if .pbalanceassertion == null then null else {
       commodity: .pbalanceassertion.baamount.acommodity,
       mantissa: .pbalanceassertion.baamount.aquantity.decimalMantissa,
       places: .pbalanceassertion.baamount.aquantity.decimalPlaces,
       total: .pbalanceassertion.batotal,
       inclusive: .pbalanceassertion.bainclusive
-    } end)
-  } | if .date2 == null then del(.date2) else . end ]
+    } end),
+    generated: any(.ptags[]; .[0] == "_generated-posting")
+  } | if .date2 == null then del(.date2) else . end
+    | if .generated then . else del(.generated) end ]
 } ]'
 
 BALANCE_FILTER='[ .[0][] | {

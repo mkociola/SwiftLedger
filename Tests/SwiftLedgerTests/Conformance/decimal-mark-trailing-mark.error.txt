@@ -1,0 +1,6 @@
+hledger: Error: decimal-mark-trailing-mark.journal:4:23:
+  |
+4 |     Expenses:Rent    €5.
+  |                       ^^
+
+invalid number: the decimal mark is declared to be ',', but this number's decimal mark is '.'

@@ -8,7 +8,7 @@
     "postings": [
       {
         "account": "Expenses:Travel",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -28,7 +28,7 @@
       },
       {
         "account": "Assets:Dollars",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -52,7 +52,7 @@
     "postings": [
       {
         "account": "Expenses:Travel",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -72,7 +72,7 @@
       },
       {
         "account": "Assets:Dollars",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -96,7 +96,7 @@
     "postings": [
       {
         "account": "Expenses:Travel",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -116,7 +116,7 @@
       },
       {
         "account": "Assets:Whole",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -140,7 +140,7 @@
     "postings": [
       {
         "account": "Expenses:Travel",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -160,7 +160,7 @@
       },
       {
         "account": "Assets:Pounds",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [

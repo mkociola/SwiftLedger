@@ -8,7 +8,7 @@
     "postings": [
       {
         "account": "Assets:Checking",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": "2024-01-05",
         "amounts": [
@@ -23,7 +23,7 @@
       },
       {
         "account": "Equity:Opening",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -47,7 +47,7 @@
     "postings": [
       {
         "account": "Assets:Checking",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -68,7 +68,7 @@
       },
       {
         "account": "Equity:Opening",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -92,7 +92,7 @@
     "postings": [
       {
         "account": "Assets:Savings",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": "2024-01-09",
         "amounts": [
@@ -107,7 +107,7 @@
       },
       {
         "account": "Assets:Savings",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -128,7 +128,7 @@
       },
       {
         "account": "Equity:Opening",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [

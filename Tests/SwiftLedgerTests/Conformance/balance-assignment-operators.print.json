@@ -8,7 +8,7 @@
     "postings": [
       {
         "account": "Assets:Checking",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -23,7 +23,7 @@
       },
       {
         "account": "Assets:Checking",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -38,7 +38,7 @@
       },
       {
         "account": "Assets:Checking:Sub",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -53,7 +53,7 @@
       },
       {
         "account": "Assets:Checking:Sub",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -68,7 +68,7 @@
       },
       {
         "account": "Equity:Opening",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -104,7 +104,7 @@
     "postings": [
       {
         "account": "Assets:Checking",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -131,7 +131,7 @@
       },
       {
         "account": "Income:Salary",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -161,19 +161,13 @@
     "postings": [
       {
         "account": "Assets:Checking",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
           {
             "commodity": "$",
             "mantissa": 3,
-            "places": 0,
-            "cost": null
-          },
-          {
-            "commodity": "GBP",
-            "mantissa": -3,
             "places": 0,
             "cost": null
           }
@@ -188,19 +182,13 @@
       },
       {
         "account": "Income:Salary",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
           {
             "commodity": "$",
             "mantissa": -3,
-            "places": 0,
-            "cost": null
-          },
-          {
-            "commodity": "GBP",
-            "mantissa": 3,
             "places": 0,
             "cost": null
           }
@@ -218,13 +206,19 @@
     "postings": [
       {
         "account": "Assets:Checking",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
           {
             "commodity": "$",
             "mantissa": 5,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "GBP",
+            "mantissa": -3,
             "places": 0,
             "cost": null
           }
@@ -239,13 +233,19 @@
       },
       {
         "account": "Income:Salary",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
           {
             "commodity": "$",
             "mantissa": -5,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "GBP",
+            "mantissa": 3,
             "places": 0,
             "cost": null
           }

@@ -8,7 +8,7 @@
     "postings": [
       {
         "account": "Assets:Checking",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -23,7 +23,7 @@
       },
       {
         "account": "Assets:Checking",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -38,7 +38,7 @@
       },
       {
         "account": "Assets:Savings",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -53,7 +53,7 @@
       },
       {
         "account": "Assets:Savings",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -68,7 +68,7 @@
       },
       {
         "account": "Equity:Opening",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -98,7 +98,7 @@
     "postings": [
       {
         "account": "Assets:Checking",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -113,7 +113,7 @@
       },
       {
         "account": "Assets:Checking",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -128,7 +128,7 @@
       },
       {
         "account": "Equity:Opening",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -152,7 +152,7 @@
     "postings": [
       {
         "account": "Assets:Checking",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -167,7 +167,7 @@
       },
       {
         "account": "Assets:Checking",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -182,7 +182,7 @@
       },
       {
         "account": "Assets:Savings",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -197,7 +197,7 @@
       },
       {
         "account": "Equity:Opening",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -227,7 +227,7 @@
     "postings": [
       {
         "account": "Assets:Brokerage",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -247,7 +247,7 @@
       },
       {
         "account": "Assets:Checking",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -262,7 +262,7 @@
       },
       {
         "account": "Equity:Opening",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
