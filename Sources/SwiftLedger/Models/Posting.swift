@@ -137,7 +137,7 @@ public struct Posting: Sendable, Codable, Hashable {
     public let kind: Kind
     /// The signed amount. Always present in the stored model; elision is
     /// resolved during parsing before `Posting` objects are created.
-    public let amount: Amount
+    public internal(set) var amount: Amount
     /// The amount as the journal wrote it when a unit alias converted it,
     /// `10 min` under `commodity 1.00 hrs  ; alias: 60 min`, where `amount`
     /// is the sixth of an hour it is booked as, or `nil` for an amount
@@ -162,17 +162,22 @@ public struct Posting: Sendable, Codable, Hashable {
     ///
     /// A posting that adds to a lot and writes no price balances at the cost
     /// the lot names (`balancingAmount`).
-    public let costBasis: CostBasis?
+    public internal(set) var costBasis: CostBasis?
     /// Whether this is a gain posting the file wrote with no amount, in an
     /// entry that disposes of a lot.
     ///
     /// hledger 2.0 gives such a posting the gain the disposal realises, which
     /// takes tracking every lot from the start of the journal to work out.
-    /// Until that is done its `amount` is zero in no commodity, the amount
-    /// `hledger -I` gives it, and an entry SwiftLedger rebuilds writes it
-    /// with no amount, as the file did: a written `0` would claim the gain is
-    /// nothing, which hledger checks and refuses.
+    /// The entries `Ledger` derives give it that gain; in the journal its
+    /// `amount` is zero in no commodity, the amount `hledger -I` gives it,
+    /// and an entry SwiftLedger rebuilds writes it with no amount, as the
+    /// file did: a written `0` would claim the gain is nothing, which hledger
+    /// checks and refuses.
     public internal(set) var isElidedGain = false
+    /// How hledger 2.0's lot tracking read the posting, in the entries
+    /// `Ledger` derives (`Ledger.transactions(from:to:)`), or `nil` for one a
+    /// journal holds, which keeps what its file writes (`lotType`).
+    var lotReading: LotReading?
     /// A balance assertion from a trailing `= <amount>`: what the journal
     /// claims the account's balance is *after* this posting.
     ///
@@ -182,7 +187,7 @@ public struct Posting: Sendable, Codable, Hashable {
     /// an editor that did the same would leave the user no way to open it and
     /// fix the line, so no initialiser throws because an assertion is wrong
     /// and the app decides what a failure means.
-    public let balanceAssertion: Amount?
+    public internal(set) var balanceAssertion: Amount?
     /// Which balance `balanceAssertion` speaks of, from the operator it was
     /// written with. `.single` when the posting asserts nothing.
     public let balanceAssertionOperator: BalanceAssertionOperator
@@ -284,7 +289,7 @@ public struct Posting: Sendable, Codable, Hashable {
     /// Decodes a posting, treating a missing `kind`, `trailingComments`,
     /// `price`, `balanceAssertion`, `balanceAssertionOperator`, `date`,
     /// `date2`, `writtenAccountName`, `writtenAmount`, `costBasis` or
-    /// `isElidedGain` key as
+    /// `isElidedGain` or `lotReading` key as
     /// absent so that JSON written before those keys existed still decodes. A
     /// posting with no `kind` is real, which is what every posting written
     /// before virtual ones were modelled was, and one with no operator
@@ -304,6 +309,7 @@ public struct Posting: Sendable, Codable, Hashable {
         price = try container.decodeIfPresent(PostingPrice.self, forKey: .price)
         costBasis = try container.decodeIfPresent(CostBasis.self, forKey: .costBasis) ?? lot?.basis
         isElidedGain = try container.decodeIfPresent(Bool.self, forKey: .isElidedGain) ?? false
+        lotReading = try container.decodeIfPresent(LotReading.self, forKey: .lotReading)
         balanceAssertion = try container.decodeIfPresent(Amount.self, forKey: .balanceAssertion)
         let written = try container.decodeIfPresent(BalanceAssertionOperator.self, forKey: .balanceAssertionOperator)
         balanceAssertionOperator = balanceAssertion == nil ? .single : written ?? .single

@@ -26,6 +26,7 @@ public final class LedgerManager {
     /// refuse where it lands is refused with the parser's own error (issue
     /// #130).
     public func add(_ item: JournalItem) throws {
+        let item = item.asWritten
         var updated = ledger
         updated.add(item)
         try requireReloadable(item, formats: ledger.journal.commodityFormats)
@@ -70,7 +71,9 @@ public final class LedgerManager {
     ///
     /// A replacement built in code is refused the way `add` refuses one, before
     /// anything is written. An original that is not in the journal is reported
-    /// first: `false`, whatever the replacement is.
+    /// first: `false`, whatever the replacement is. An entry `Ledger`
+    /// derived by tracking lots, as `transactions(from:to:)` lists them,
+    /// finds the entry it was derived from and is written as that one.
     ///
     /// - Returns: `true` if a matching item was found and replaced;
     ///   `false` if no match exists, in which case nothing was written.
@@ -80,6 +83,7 @@ public final class LedgerManager {
     ///   lot the original wrote (`Transaction.requireKeepsLots(of:)`).
     @discardableResult
     public func replace(_ item: JournalItem, with replacement: JournalItem) throws -> Bool {
+        let (item, replacement) = (item.asWritten, replacement.asWritten)
         try requireEditable(item)
         var updated = ledger
         guard updated.replace(item, with: replacement) else { return false }
