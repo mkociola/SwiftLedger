@@ -33,7 +33,7 @@ extension JournalParser {
         let line = lines[index]
         guard let first = line.unicodeScalars.first, first == " " || first == "\t" else {
             try declare(from: line, into: &style, year: &year)
-            try requirePriceDirective(line, year: year.current, lineNumber: index + 1)
+            try requirePriceDirective(line, year: year.current, lineNumber: index + 1, style: style)
             try requireKnownDirective(line, lineNumber: index + 1)
             return
         }
