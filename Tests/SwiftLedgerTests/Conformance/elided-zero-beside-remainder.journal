@@ -1,0 +1,9 @@
+; A commodity the written postings net to zero is dropped from the elided
+; line when another commodity leaves something over: hledger 2.0 holds only
+; -5 EUR on the equity posting.
+
+2024-01-05 Opening balances
+    Assets:Checking     $10
+    Assets:Checking     $-10
+    Assets:Savings      5 EUR
+    Equity:Opening

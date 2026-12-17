@@ -1,0 +1,15 @@
+; An elided cost remainder in the real group brings no digits of its own to
+; the other group's rounding, since an inferred amount sets no balancing
+; precision in hledger 2.0, so both entries load.
+
+2026-01-01 Rate with one digit
+    a      2 EUR @ 1.5 USD
+    b
+    [x]    1 GBP @ 1.4 USD
+    [y]   -1 USD
+
+2026-01-02 Rate with two digits
+    a      2 EUR @ 1.25 USD
+    b
+    [x]    1 GBP @ 1.04 USD
+    [y]   -1 USD
