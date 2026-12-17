@@ -147,6 +147,10 @@ account Expenses:Utilities
 ; it, with every day it fails on.
 assert none daily  Assets:Savings balance:<+$1000.00
 
+; A period can start on a day of its own choosing: from each 15th to the 14th
+; of the next month, a salary arrives in every one up to March 15th.
+assert some every 15th day to 2024-03-15  Income:Salary
+
 ; ── A balance assignment ────────────────────────────────────────────────────
 ; An assertion with no amount in front of it is a balance assignment, as in
 ; hledger: the posting takes whatever brings the account to the asserted

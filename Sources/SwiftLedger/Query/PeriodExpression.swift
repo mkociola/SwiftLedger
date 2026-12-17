@@ -5,13 +5,16 @@ import Foundation
 /// optional start and end, each a smart date (manual, "Period expressions").
 ///
 /// `daily`, `weekly`, `monthly`, `quarterly`, `yearly`, `biweekly`,
-/// `fortnightly`, `bimonthly` and `every [N] units` are read. The intervals
-/// on a custom day (`every 15th day`, `every tue`, `every 11/05` and the
-/// like) are not, and refuse the expression.
+/// `fortnightly`, `bimonthly`, `every [N] units` and the intervals on a
+/// custom day (`every 15th day`, `every tue`, `every 11/05`, `Anchor`) are
+/// read.
 struct PeriodExpression: Hashable {
     struct Interval: Hashable {
         var unit: CalendarUnit
         var count: Int
+        /// The custom day each period starts on, or `nil` for the unit's
+        /// own boundary.
+        var anchor: Anchor?
     }
 
     /// One end of the span: the first day of `date`, or the day after its
@@ -114,6 +117,7 @@ struct PeriodExpression: Hashable {
     static func periods(
         of interval: Interval, from start: JournalDate, to end: JournalDate, adjustingStart: Bool,
     ) -> [(start: JournalDate, end: JournalDate)] {
+        if let anchor = interval.anchor { return anchor.periods(from: start, to: end, written: !adjustingStart) }
         let first = adjustingStart ? start.start(of: interval.unit) : start
         var periods: [(start: JournalDate, end: JournalDate)] = []
         var periodStart = first
@@ -142,9 +146,13 @@ extension DateScanner {
         if let name = named.keys.first(where: { rest.hasPrefix($0) }), word(name) != nil { return named[name] }
         guard word("every") != nil else { return nil }
         skipSpaces()
+        if let anchored = anchoredInterval() { return anchored }
         let count = digits().flatMap { Int($0) }
         skipSpaces()
-        guard let unit = unit(), count ?? 1 > 0 else { return nil }
+        // hledger reads `every week` and `every 2 weeks`, never `every 2 week`
+        // or `every weeks`.
+        guard let unit = CalendarUnit.allCases.first(where: { word($0.rawValue + (count == nil ? "" : "s")) != nil }),
+              count ?? 1 > 0 else { return nil }
         return .init(unit: unit, count: count ?? 1)
     }
 

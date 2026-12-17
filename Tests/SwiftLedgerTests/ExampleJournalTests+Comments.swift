@@ -18,6 +18,7 @@ extension ExampleJournalTests {
             "    decimal-mark ,",
             "    format $1.000,00",
             "assert none daily  Assets:Savings balance:<+$1000.00",
+            "assert some every 15th day to 2024-03-15  Income:Salary",
             "apply year 2024",
             "end apply year",
             "commodity €1.000,00",
