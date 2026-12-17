@@ -222,6 +222,7 @@ public struct JournalParser {
             let directive = try located(line: index + 1, entry: nil) { try parseAccountDirective(line, in: style) }
             if let directive {
                 try located(line: index + 1, entry: nil) {
+                    try requireAccountType(at: index, in: lines)
                     try declareAccountAliases(of: line, below: lines[(index + 1)...], into: &style.accountNames)
                 }
                 items.append(.item(.accountDirective(directive)))

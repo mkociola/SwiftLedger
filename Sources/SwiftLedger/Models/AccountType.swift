@@ -2,6 +2,9 @@ import Foundation
 
 /// The five standard account types in double-entry bookkeeping, plus
 /// `.unclassified` for accounts whose name does not follow a recognised convention.
+///
+/// hledger 2.0 also separates five subtypes out of these, which
+/// `DetailedAccountType` holds, each reported under its `base` here.
 public enum AccountType: String, Sendable, Codable, Hashable, CaseIterable {
     /// Economic resources (e.g. Cash, Inventory). Normal balance: positive.
     case asset
@@ -18,28 +21,17 @@ public enum AccountType: String, Sendable, Codable, Hashable, CaseIterable {
 }
 
 public extension AccountType {
-    /// Infers the account type from the top-level segment of the account name.
+    /// Infers the account type from the account name, by the patterns
+    /// hledger 2.0 infers its types from, ignoring case: `assets` or `asset`,
+    /// `liabilities`, `liability`, `debts` or `debt`, `equity`, `income`,
+    /// `incomes`, `revenue` or `revenues`, `expenses` or `expense`, as the
+    /// whole first segment. Anything else is `.unclassified`.
     ///
-    /// Matching is case-insensitive and covers common English conventions:
-    ///
-    /// | Root                     | Type          |
-    /// |--------------------------|---------------|
-    /// | assets / asset           | `.asset`      |
-    /// | liabilities / liability  | `.liability`  |
-    /// | equity / equities        | `.equity`     |
-    /// | income / revenue         | `.revenue`    |
-    /// | expenses / expense       | `.expense`    |
-    /// | (anything else)          | `.unclassified` |
+    /// This reads the name alone. `Ledger.accounts` types an account by its
+    /// `account` declarations first, and by a parent's, as hledger does
+    /// (`Ledger.detailedType(of:)`).
     static func inferred(from accountName: String) -> AccountType {
-        let root = accountName.split(separator: ":").first.map { $0.lowercased() } ?? ""
-        switch root {
-        case "assets", "asset": return .asset
-        case "liabilities", "liability": return .liability
-        case "equity", "equities": return .equity
-        case "income", "revenue", "revenues": return .revenue
-        case "expenses", "expense": return .expense
-        default: return .unclassified
-        }
+        DetailedAccountType.inferred(from: accountName)?.base ?? .unclassified
     }
 
     /// The sign multiplier used when displaying this account type in reports.

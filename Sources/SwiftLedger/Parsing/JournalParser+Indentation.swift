@@ -130,4 +130,18 @@ extension JournalParser {
         let (sample, _) = splitPostingComment(String(line.dropFirst(keyword.count)))
         return (sample ?? "").firstIndex(outsideQuotes: { ("0" ... "9").contains($0) }) == nil ? keyword : nil
     }
+
+    /// Refuses the `account` line at `index` when the first `type:` tag of
+    /// its comment and of the comment lines straight under it names no
+    /// type, as hledger refuses it. hledger reads those lines alone, up to
+    /// the first other line, a subdirective or a line of nothing but spaces
+    /// included, and reads the type where it is needed
+    /// (`Ledger.detailedType(of:)`).
+    func requireAccountType(at index: Int, in lines: [String]) throws {
+        let comments = lines.dropFirst(index + 1).prefix { line in
+            (line.first == " " || line.first == "\t") && isFullLineComment(line.trimmingCharacters(in: .whitespaces))
+        }
+        let comment = splitInlineComment(lines[index]).1
+        _ = try DetailedAccountType.declared(in: [comment ?? ""] + comments, directive: lines[index])
+    }
 }
