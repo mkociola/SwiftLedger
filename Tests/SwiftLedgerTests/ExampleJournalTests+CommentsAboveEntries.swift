@@ -13,7 +13,7 @@ extension ExampleJournalTests {
     @Test
     func `the example's parking note belongs to its entry`() throws {
         let original = try JournalParser().parse(Self.exampleText)
-        let parking = try #require(original.transactions.first { $0.description == "Parking at the station" })
+        let parking = try #require(original.transactions.first { $0.description == "Parking at the airport" })
         #expect(parking.precedingComments == ["# Paid at the barrier, receipt in the glovebox."])
 
         var journal = original
