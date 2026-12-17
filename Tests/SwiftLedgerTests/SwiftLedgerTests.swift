@@ -2486,53 +2486,19 @@ private extension LedgerError {
         #expect(JournalSerializer().serialize(journal) == text)
     }
 
-    @Test
-    func `text after the keyword is ignored, as ledger ignores it`() throws {
-        // ledger matches the first word of the line, so `comment notes` opens
-        // a block. Reading it as a directive instead would book the entry
-        // below it, which is the bug this suite is about.
-        let text = """
-        comment notes
-        2024-01-02 parked
-            a  $1
-            b  $-1
-        """ + "\n"
-        let journal = try JournalParser().parse(text)
-        #expect(journal.transactions.isEmpty)
-        #expect(journal.directives == text.components(separatedBy: "\n").dropLast())
-        #expect(JournalSerializer().serialize(journal) == text)
+    /// hledger 2.0 takes the bare `comment` keyword alone and has no `test`
+    /// block, so ledger's spellings refuse the file rather than open a block.
+    /// Refused, the entry parked below them is not booked either.
+    @Test(arguments: [("comment notes", 1), ("comment ; note", 1), ("test", 1), ("end comment", 1)])
+    func `a block opener hledger does not read refuses the file`(opener: String, line: Int) {
+        let text = opener + "\n2024-01-02 parked\n    a  $1\n    b  $-1\nend test\n"
+        #expect { try JournalParser().parse(text) } throws: { ($0 as? LedgerError)?.line == line }
     }
 
     @Test
-    func `a test line opens a block the same way comment does`() throws {
-        let text = """
-        test
-        2024-01-01 not a transaction
-            a  $1
-            b  $-1
-        end test
-
-        2024-01-02 real
-            a  $1
-            b  $-1
-        """
-        let journal = try JournalParser().parse(text)
-        #expect(journal.transactions.map(\.description) == ["real"])
-        #expect(Ledger(journal: journal).balance(for: "a") == [Self.oneDollar])
-        #expect(journal.directives == [
-            "test",
-            "2024-01-01 not a transaction",
-            "    a  $1",
-            "    b  $-1",
-            "end test",
-        ])
-        #expect(JournalSerializer().serialize(journal) == text)
-    }
-
-    @Test
-    func `either end keyword closes either kind of block`() throws {
-        // ledger reads one list of closing keywords, whichever keyword opened
-        // the block, so a file that crosses them still parks its contents.
+    func `end test and test are text inside a comment block`() throws {
+        // hledger 2.0 closes a block with `end comment` alone, so ledger's
+        // `test` keywords inside one are part of its text.
         let crossed = """
         comment
         2024-01-01 not a transaction
@@ -2558,25 +2524,12 @@ private extension LedgerError {
         #expect(JournalSerializer().serialize(journal) == crossed)
     }
 
-    @Test
-    func `an end keyword closes the block whatever follows it`() throws {
-        let text = """
-        comment
-        2024-01-01 not a transaction
-        end comment  ; back to real entries
-
-        2024-01-02 real
-            a  $1
-            b  $-1
-        """
-        let journal = try JournalParser().parse(text)
-        #expect(journal.transactions.map(\.description) == ["real"])
-        #expect(journal.directives == [
-            "comment",
-            "2024-01-01 not a transaction",
-            "end comment  ; back to real entries",
-        ])
-        #expect(JournalSerializer().serialize(journal) == text)
+    /// hledger reads a line opening `end comment` as the block's end and
+    /// refuses it when anything but spaces follows, a comment included.
+    @Test(arguments: ["end comment  ; back to real entries", "end comments", "end commentx"])
+    func `text after the end keyword refuses the file`(closer: String) {
+        let text = "comment\n2024-01-01 not a transaction\n\(closer)\n\n2024-01-02 real\n    a  $1\n    b  $-1\n"
+        #expect { try JournalParser().parse(text) } throws: { ($0 as? LedgerError)?.line == 3 }
     }
 
     @Test
@@ -2691,8 +2644,9 @@ private extension LedgerError {
 @Suite("comment blocks with windows line endings") struct CommentBlockLineEndingTests {
     /// The entry after the block is there for the closing line: left
     /// unrecognised, it would let the block run on and swallow it.
-    @Test(arguments: ["comment", "test"])
-    func `a block in a journal with windows line endings is text, not data`(keyword: String) throws {
+    @Test
+    func `a block in a journal with windows line endings is text, not data`() throws {
+        let keyword = "comment"
         let text = """
         2026-01-01 Opening
             Assets:Checking    $100.00
@@ -5026,8 +4980,8 @@ private func decodeTransaction(editing edit: (inout [String: Any]) throws -> Voi
 
     /// A journal that ends inside the block `opener` opens, with the final
     /// newline hledger requires after a block's last line (issue #66).
-    private static func journalEndingInBlock(_ opener: String = "comment") -> String {
-        "\(opening)\n\(opener)\n\(parkedEntry)\n"
+    private static func journalEndingInBlock() -> String {
+        "\(opening)\ncomment\n\(parkedEntry)\n"
     }
 
     private static func meal(_ description: String, day: Int, costing quantity: Decimal) throws -> JournalItem {
@@ -5097,11 +5051,11 @@ private func decodeTransaction(editing edit: (inout [String: Any]) throws -> Voi
         #expect(fresh.transactions().map(\.description) == ["Opening"])
     }
 
-    /// Either closing keyword closes either kind of block, so neither journal
-    /// here ends inside one and the item goes where it always went.
-    @Test(arguments: ["end comment", "end test"])
-    func `an item appended after a closed block is the last item`(closer: String) throws {
-        var journal = try JournalParser().parse("\(Self.journalEndingInBlock())\(closer)\n")
+    /// The journal here does not end inside a block, so the item goes where
+    /// it always went.
+    @Test
+    func `an item appended after a closed block is the last item`() throws {
+        var journal = try JournalParser().parse("\(Self.journalEndingInBlock())end comment\n")
         let lunch = try Self.lunch()
         journal.append(lunch)
 
@@ -5126,14 +5080,6 @@ private func decodeTransaction(editing edit: (inout [String: Any]) throws -> Voi
 
         #expect(journal.items.prefix(2) == [lunch, .directive("comment")])
         #expect(try Self.reparsed(journal).transactions.map(\.description) == ["Lunch"])
-    }
-
-    @Test
-    func `a block opened by test is stepped over like one opened by comment`() throws {
-        var journal = try JournalParser().parse(Self.journalEndingInBlock("test"))
-        try journal.append(Self.lunch())
-
-        #expect(try Self.reparsed(journal).transactions.map(\.description) == ["Opening", "Lunch"])
     }
 
     @Test
