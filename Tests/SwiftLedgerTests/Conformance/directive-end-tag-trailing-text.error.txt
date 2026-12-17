@@ -1,0 +1,6 @@
+hledger: Error: directive-end-tag-trailing-text.journal:1:9:
+  |
+1 | end tag x
+  |         ^
+unexpected "x<newline>"
+expecting end of line

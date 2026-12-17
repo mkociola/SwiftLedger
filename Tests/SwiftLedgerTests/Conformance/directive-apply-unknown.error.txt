@@ -1,0 +1,6 @@
+hledger: Error: directive-apply-unknown.journal:1:1:
+  |
+1 | apply foo
+  | ^
+unexpected 'a'
+expecting end of input or transaction or directive

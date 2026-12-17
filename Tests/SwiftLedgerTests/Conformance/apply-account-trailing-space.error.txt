@@ -1,0 +1,6 @@
+hledger: Error: apply-account-trailing-space.journal:1:21:
+  |
+1 | apply account Assets 
+  |                     ^
+unexpected space
+expecting newline

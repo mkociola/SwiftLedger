@@ -1,0 +1,18 @@
+; The end lines hledger reads with no block of their kind open, or with a
+; word run on after the kind.
+end apply tag
+end apply fixed x
+end apply	tag
+end tag
+alias checking = Assets:Checking
+end aliasesx
+apply account Personal
+end apply accountx
+apply year 2010
+end apply year2010
+apply tag trip
+apply fixedx
+
+2024-01-31 Every block is closed
+    checking            $1.00
+    Assets:Cash

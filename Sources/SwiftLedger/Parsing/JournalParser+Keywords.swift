@@ -55,5 +55,37 @@ extension JournalParser {
                 message: "Expected a dated entry, a directive or a comment, got '\(Self.entryHeader(line))'",
             )
         }
+        try requireBlockKind(of: line, words: body.split(whereSeparator: \.isWhitespace), lineNumber: lineNumber)
+    }
+
+    /// Refuses an `apply` or `end` line that names no kind of block hledger
+    /// 2.0 reads, as it refuses one: a bare `end` or `end apply`, `end foo`,
+    /// `apply foo`, and a stray `end comment` outside a block.
+    ///
+    /// hledger 1 passed over a bare `end`, so nothing said which block it
+    /// meant to close. 2.0 reads `apply account`, `apply year`, `apply tag`
+    /// and `apply fixed`, closed by `end apply` and the kind, and `end
+    /// aliases` and `end tag`. It reads every keyword after `end` with any
+    /// word run on after it, so `end apply yearx` closes a year block, but
+    /// for `end tag`, which takes nothing after it, and after `apply` it
+    /// reads `account` alone. Whether a block of the kind is open, and what
+    /// an `apply account` or `apply year` line names, is for
+    /// `declare(from:into:year:)` to say.
+    private func requireBlockKind(of line: String, words: [Substring], lineNumber: Int) throws {
+        let kinds = ["year", "tag", "fixed"]
+        let isRead = switch words.first {
+        case "apply": words.count > 1 && (words[1] == "account" || kinds.contains(where: words[1].hasPrefix))
+        case "end" where words.dropFirst().first == "apply":
+            words.count > 2 && (["account"] + kinds).contains(where: words[2].hasPrefix)
+        case "end": words.count > 1 && (words[1].hasPrefix("aliases") || words[1...] == ["tag"])
+        default: true
+        }
+        guard isRead else {
+            throw LedgerError.parseError(
+                line: lineNumber,
+                message: "hledger needs the kind of block here, as in apply account, end apply year or end aliases, "
+                    + "got '\(Self.entryHeader(line))'",
+            )
+        }
     }
 }
