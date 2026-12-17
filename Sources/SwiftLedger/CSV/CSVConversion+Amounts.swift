@@ -49,6 +49,9 @@ extension CSVConversion {
     private func candidates(_ fields: [String], _ values: CSVFieldValues) throws -> [String] {
         try fields.enumerated().compactMap { index, field in
             guard let value = try values.value(field) else { return nil }
+            guard CSVSign.reads(value.trimmingCharacters(in: .whitespaces)) else {
+                throw LedgerError.invalidAmount(value)
+            }
             let simplified = CSVSign(value).simplified
             let text = index == 2 && !simplified.isEmpty ? CSVSign("-" + simplified).simplified : simplified
             return text.isEmpty ? nil : text
@@ -57,7 +60,14 @@ extension CSVConversion {
 
     private func pick(_ texts: [String], posting number: Int) throws -> String {
         guard texts.count > 1 else { return texts[0] }
-        let nonZero = try texts.filter { try !parsed($0, currency: nil).amount.isZero }
+        // An expression's result counts as zero when it rounds to zero at the
+        // places it was written with, as hledger 2.0 shows it: `1/3` is 0.
+        let nonZero = try texts.filter { text in
+            let posted = try parsed(text, currency: nil)
+            let places = posted.written.isCalculated ? posted.written.amount : nil
+            return places.map { JournalParser.rounded(posted.amount.quantity, scale: $0) != 0 }
+                ?? !posted.amount.isZero
+        }
         guard nonZero.count <= 1 else {
             throw LedgerError.parseError(
                 line: 0,
@@ -75,6 +85,9 @@ extension CSVConversion {
     /// (`JournalParser.calculatedAmount`), unless the text is a balance,
     /// which hledger 2.0 reads as an amount alone.
     func parsed(_ text: String, currency: String?, isBalance: Bool = false) throws -> CSVPostedAmount {
+        guard CSVSign.reads(text.trimmingCharacters(in: .whitespaces)) else {
+            throw LedgerError.invalidAmount(text)
+        }
         var lotStyle = style
         let (field, annotation) = try parser.readAnnotation(
             CSVSign(text).simplified, year: nil, lineNumber: 0, in: &lotStyle,

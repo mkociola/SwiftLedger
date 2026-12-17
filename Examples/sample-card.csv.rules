@@ -1,7 +1,9 @@
 # Read by the include line in sample.ledger. The export has a header row,
 # then one row per card payment. Parentheses around an amount make it
 # negative, but for one whose sign follows its symbol, which hledger 2.0
-# reads as it is: the tram fare's ($-2.50) is $-2.50.
+# reads as it is: the tram fare's ($-2.50) is $-2.50. hledger simplifies the
+# signs in front once, from the front: the parking refund's --4.00 is 4.00,
+# where --(4.00) would be refused.
 skip 1
 fields date, description, amount
 currency $

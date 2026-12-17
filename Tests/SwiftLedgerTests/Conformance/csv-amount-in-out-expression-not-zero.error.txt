@@ -1,0 +1,16 @@
+hledger: Error: _csv-amount-in-out-expression-not-zero.csv:1:
+1 | 2024-01-02,a,5,3/2
+
+While converting this record with rules file _csv-amount-in-out-expression-not-zero.csv.rules:
+Multiple non-zero amounts were assigned for an amount field, for posting 1.
+record: 2024-01-02,a,5,3/2
+  %1 date         2024-01-02
+  %2 description  a
+  %3 i            5
+  %4 o            3/2
+rule "amount-in %i" assigned value "5"       (_csv-amount-in-out-expression-not-zero.csv.rules:2)
+rule "amount-out %o" assigned value "2"      (_csv-amount-in-out-expression-not-zero.csv.rules:3)
+
+Please ensure just one non-zero amount is assigned, perhaps with an if rule.
+See also: https://hledger.org/hledger.html#setting-amounts
+(hledger manual -> CSV format -> Tips -> Setting amounts)
