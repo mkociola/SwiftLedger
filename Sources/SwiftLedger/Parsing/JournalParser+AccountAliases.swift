@@ -47,4 +47,21 @@ extension JournalParser {
         }
         names.aliases += (tagged + aliases).map { .name(old: $0, new: written) }
     }
+
+    /// The `account` line at `index` as a directive, with the aliases it
+    /// declares read into `style`, or `nil` for a line that is none. The
+    /// directive keeps the line as written, a `!` or `@` in front of the
+    /// keyword included (`directive(_:)`).
+    func accountDirective(
+        at index: Int, in lines: [String], style: inout JournalStyleCollector,
+    ) throws -> AccountDirective? {
+        let line = lines[index]
+        return try located(line: index + 1, entry: nil) {
+            guard var directive = try parseAccountDirective(Self.directive(line), in: style) else { return nil }
+            directive.sourceText = line
+            try requireAccountType(at: index, in: lines)
+            try declareAccountAliases(of: Self.directive(line), below: lines[(index + 1)...], into: &style.accountNames)
+            return directive
+        }
+    }
 }

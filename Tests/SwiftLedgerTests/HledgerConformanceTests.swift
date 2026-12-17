@@ -24,14 +24,7 @@ import Testing
 /// by the suite.
 @Suite("hledger conformance") struct HledgerConformanceTests {
     /// Journals SwiftLedger does not yet read the way hledger does.
-    ///
-    /// `amount-stray-cr` is there by choice rather than by delay: hledger
-    /// reads past a `\r` stranded behind a posting's amount, where SwiftLedger
-    /// takes only the `\r` that ends a line for a line ending and refuses the
-    /// file.
-    static let knownDivergences: Set<String> = [
-        "amount-stray-cr",
-    ]
+    static let knownDivergences: Set<String> = []
 
     /// The corpus, read from the repository rather than bundled, so that
     /// adding a journal and running the script is enough to test it. A file

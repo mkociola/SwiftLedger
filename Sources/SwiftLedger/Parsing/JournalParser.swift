@@ -267,23 +267,6 @@ public struct JournalParser {
         return ParsedFile(items: items, style: style, lineEnding: lineEnding, file: context.file)
     }
 
-    /// The `account` line at `index` as a directive, with the aliases it
-    /// declares read into `style`, or `nil` for a line that is none. The
-    /// directive keeps the line as written, a `!` or `@` in front of the
-    /// keyword included (`directive(_:)`).
-    private func accountDirective(
-        at index: Int, in lines: [String], style: inout JournalStyleCollector,
-    ) throws -> AccountDirective? {
-        let line = lines[index]
-        return try located(line: index + 1, entry: nil) {
-            guard var directive = try parseAccountDirective(Self.directive(line), in: style) else { return nil }
-            directive.sourceText = line
-            try requireAccountType(at: index, in: lines)
-            try declareAccountAliases(of: Self.directive(line), below: lines[(index + 1)...], into: &style.accountNames)
-            return directive
-        }
-    }
-
     /// How many lines the entry whose header is at `index` spans: the header
     /// and the indented lines under it, up to a blank line or one of nothing
     /// but spaces.
@@ -313,7 +296,7 @@ public struct JournalParser {
     /// The account is declared under the name the `alias` and `apply
     /// account` lines in force give it, as hledger declares it, and the name
     /// the line wrote is kept for the serializer (`AccountNameRewrites`).
-    private func parseAccountDirective(_ line: String, in style: JournalStyleCollector) throws -> AccountDirective? {
+    func parseAccountDirective(_ line: String, in style: JournalStyleCollector) throws -> AccountDirective? {
         guard line.lowercased().hasPrefix("account ") else { return nil }
         let (mainPart, comment) = splitInlineComment(line.replacingOccurrences(of: "\r", with: " "))
         let name = String(mainPart.dropFirst("account ".count)).trimmingCharacters(in: .whitespaces)
@@ -373,8 +356,14 @@ public struct JournalParser {
                     rawPostings[rawPostings.count - 1].trailingComments.append(currentLine)
                 }
             } else {
+                // hledger reads past a `\r` stranded in a posting's line,
+                // behind its amount, say, as it reads past a space. A field
+                // holds no `\r`, which would end its line when written, so the
+                // line is read with a space in its place and kept as it came in
+                // `sourceText`, which an untouched entry writes back.
+                let read = currentLine.replacingOccurrences(of: "\r", with: " ")
                 let posting = try located(line: index + 1, entry: entry) {
-                    try parsePosting(currentLine, lineNumber: index + 1, year: year, into: &style)
+                    try parsePosting(read, lineNumber: index + 1, year: year, into: &style)
                         .booked(by: style.accountNames)
                 }
                 rawPostings.append(posting)
