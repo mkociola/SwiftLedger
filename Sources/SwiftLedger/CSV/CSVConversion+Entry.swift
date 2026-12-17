@@ -19,7 +19,9 @@ extension CSVConversion {
             comment: values.nonEmpty("comment").map(Self.unescaped),
         )
         let numbers = Set(values.assignedFields.flatMap(Self.postingNumbers)).sorted()
-        let postings = try numbers.compactMap { try posting($0, values, line: record.rows[0].line) }
+        let postings = try JournalParser.roundingCalculated(
+            numbers.compactMap { try posting($0, values, line: record.rows[0].line) },
+        )
         let entry = JournalParser.RawEntry(
             header: header, rawPostings: postings, leadingComments: [], source: nil,
             lineNumber: record.rows[0].line, headerLine: record.wholeRecord,
@@ -101,7 +103,7 @@ extension CSVConversion {
             )
         }
         let (accountName, kind) = Posting.Kind.split(name)
-        let asserted = try balance.map { try parsed($0, currency: currency).amount }
+        let asserted = try balance.map { try parsed($0, currency: currency, isBalance: true).amount }
         return try JournalParser.RawPosting(
             accountName: accountName,
             kind: kind,

@@ -1,0 +1,184 @@
+[
+  {
+    "date": "2026-01-01",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "pounds",
+    "postings": [
+      {
+        "account": "assets:gbp",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "GBP",
+            "mantissa": 1,
+            "places": 0,
+            "cost": {
+              "total": false,
+              "commodity": "EUR",
+              "mantissa": 8771929825,
+              "places": 10
+            }
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:eur",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "EUR",
+            "mantissa": -8771929825,
+            "places": 10,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2026-01-02",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "shares",
+    "postings": [
+      {
+        "account": "assets:broker",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "AAPL",
+            "mantissa": 3,
+            "places": 0,
+            "cost": {
+              "total": true,
+              "commodity": "$",
+              "mantissa": 455,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -455,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2026-01-03",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "eighths",
+    "postings": [
+      {
+        "account": "assets:gbp",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "GBP",
+            "mantissa": 3,
+            "places": 0,
+            "cost": {
+              "total": false,
+              "commodity": "$",
+              "mantissa": 125,
+              "places": 3
+            }
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -375,
+            "places": 3,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2026-01-04",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "an assignment's cost",
+    "postings": [
+      {
+        "account": "assets:usd",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": 5000,
+            "places": 3,
+            "cost": {
+              "total": false,
+              "commodity": "EUR",
+              "mantissa": 5,
+              "places": 1
+            }
+          }
+        ],
+        "assertion": {
+          "commodity": "$",
+          "mantissa": 5000,
+          "places": 3,
+          "total": false,
+          "inclusive": false
+        }
+      },
+      {
+        "account": "assets:eur",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "EUR",
+            "mantissa": -25,
+            "places": 1,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  }
+]

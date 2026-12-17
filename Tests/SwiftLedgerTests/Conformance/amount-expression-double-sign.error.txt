@@ -1,0 +1,6 @@
+hledger: Error: amount-expression-double-sign.journal:3:12:
+  |
+3 |     a    - -5
+  |            ^
+unexpected '-'
+expecting amount

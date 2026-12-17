@@ -1,0 +1,8 @@
+hledger: Error: amount-expression-default-commodity-places.journal:5-7:
+5 | 2026-01-01 x
+  |     a                                             $5.00
+  |     b                                             -1 EUR @ $4.9
+
+This multi-commodity transaction is unbalanced.
+The real postings' sum should be 0 but is $0.10
+  $5.00  +  $-4.9  =  $0.10

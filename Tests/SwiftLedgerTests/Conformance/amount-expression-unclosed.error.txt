@@ -1,0 +1,6 @@
+hledger: Error: amount-expression-unclosed.journal:3:18:
+  |
+3 |     a    ($1 + $2
+  |                  ^
+unexpected newline
+expecting closing parenthesis or digit

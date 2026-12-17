@@ -30,6 +30,11 @@ import Foundation
 ///   in it is written with the quotes back on. Written bare, such a symbol
 ///   is no amount here either: `100 E R` and `E*R100` refuse the file, as
 ///   they do in hledger (`isBareSymbol`).
+/// - Amount expressions: a posting's amount or cost may be arithmetic, as
+///   hledger 2.0 reads it, `$50.20 + $16.54` or `($92.00 + $15.00) / 3`, and
+///   only the result is kept, a posting's rounded to its entry's places
+///   (`calculatedAmount`, `roundingCalculated`). An entry nobody edits writes
+///   its expressions back as they were written.
 /// - Decimal marks: both marks are written `.` or `,` depending on where the
 ///   file comes from, so which is which is read out of the number, as hledger
 ///   reads it. Two different marks make the last one the decimal mark, so
@@ -357,15 +362,14 @@ public struct JournalParser {
                 }
             } else {
                 let posting = try located(line: index + 1, entry: entry) {
-                    try style.commodityAliases.converted(
-                        parsePosting(currentLine, lineNumber: index + 1, year: year, into: &style)
-                            .booked(by: style.accountNames),
-                    )
+                    try parsePosting(currentLine, lineNumber: index + 1, year: year, into: &style)
+                        .booked(by: style.accountNames)
                 }
                 rawPostings.append(posting)
             }
             index += 1
         }
+        rawPostings = Self.roundingCalculated(rawPostings).map(style.commodityAliases.converted)
 
         for raw in rawPostings {
             try requireUndatedAssignment(raw, year: header.date.year, entry: entry)

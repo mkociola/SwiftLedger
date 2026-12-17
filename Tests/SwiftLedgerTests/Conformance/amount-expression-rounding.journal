@@ -1,0 +1,47 @@
+; A product or quotient is rounded, half to even, to the most decimal places
+; the entry writes that commodity's amounts with. Plain numbers used with *
+; or / do not count, costs do not count, a balance assignment does.
+2026-01-01 a third, beside cents
+    a    $100 / 3
+    b    $-33.33
+    c
+
+2026-01-02 a third, all whole
+    a    $100 / 3
+    b
+
+2026-01-03 a multiplier counts no places
+    a    $10 * 0.15
+    b    $10.00 * 0.15
+    c    $1.00 * 1.005
+    d    $1.00 * 1.015
+    e
+
+2026-01-04 rounded once, at the end
+    a    $10 / 4 * 2
+    b    $10/4 + $10/4 + $10/4
+    c    $1 / 3 * 3
+    d
+
+2026-01-05 the dividend counts, the divisor does not
+    a    10.00 / 3
+    b    10 / 3.00
+    c    (10.00 / 3) * $1
+    d    $1 + 10.00 / 3
+    e
+
+2026-01-06 a cost counts no places
+    a    $100 / 3
+    b    1 EUR @ $1.0000
+    c
+
+2026-01-07 a balance assignment counts
+    a    $100 / 3
+    b    = $5.000
+    c
+
+2026-01-08 dinner split three ways, the remainder left blank
+    liabilities:card         $-107.00
+    assets:receivable:ana    ($92.00 + $15.00) / 3
+    assets:receivable:raj    ($92.00 + $15.00) / 3
+    expenses:food

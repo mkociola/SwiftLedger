@@ -1,0 +1,112 @@
+[
+  {
+    "account": "a",
+    "amounts": [
+      {
+        "commodity": "",
+        "mantissa": 333,
+        "places": 2
+      },
+      {
+        "commodity": "$",
+        "mantissa": 139163,
+        "places": 3
+      }
+    ]
+  },
+  {
+    "account": "assets:receivable:ana",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 3567,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "assets:receivable:raj",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 3567,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "b",
+    "amounts": [
+      {
+        "commodity": "",
+        "mantissa": 333,
+        "places": 2
+      },
+      {
+        "commodity": "$",
+        "mantissa": 5000,
+        "places": 3
+      },
+      {
+        "commodity": "EUR",
+        "mantissa": 1,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "c",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -123833,
+        "places": 3
+      }
+    ]
+  },
+  {
+    "account": "d",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -865,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "e",
+    "amounts": [
+      {
+        "commodity": "",
+        "mantissa": -666,
+        "places": 2
+      },
+      {
+        "commodity": "$",
+        "mantissa": -1268,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "expenses:food",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 3566,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "liabilities:card",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -10700,
+        "places": 2
+      }
+    ]
+  }
+]
