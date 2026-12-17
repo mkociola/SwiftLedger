@@ -480,6 +480,22 @@ apply account Expenses
 
 end apply account
 
+; ── An alias inside an apply account block ──────────────────────────────────
+; hledger 2.0 applies the aliases to the name an entry writes, and only then
+; puts the block's parent in front, so an alias inside a block names the
+; account without the parent. One colon after the parent is dropped rather
+; than doubled. The cab ride moves from Expenses:Food:Restaurants to
+; Expenses:Transport, and an entry SwiftLedger rebuilds still writes cab.
+
+apply account Expenses:
+alias cab = Transport
+
+2024-03-23 A cab first booked as a meal
+    cab                    $12.00
+    Food:Restaurants
+
+end aliases
+end apply account
 
 ; ── The mark in force where an entry stands ─────────────────────────────────
 ; A decimal-mark line speaks from where it stands to the next one, so a file

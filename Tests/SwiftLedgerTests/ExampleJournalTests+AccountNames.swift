@@ -48,4 +48,24 @@ extension ExampleJournalTests {
 
         """))
     }
+
+    /// Inside the block the alias rewrites `cab` before the parent goes on,
+    /// as hledger 2.0 reads it, and the parent's colon is not doubled.
+    /// Rebuilt, the entry still writes `cab`.
+    @Test
+    func `the example's alias inside a block names the account without the parent`() throws {
+        var journal = try JournalParser().parse(Self.exampleText)
+        let cab = try #require(journal.transactions.first { $0.description == "A cab first booked as a meal" })
+        #expect(cab.postings.map(\.accountName) == ["Expenses:Transport", "Expenses:Food:Restaurants"])
+        #expect(cab.postings.map(\.writtenAccountName) == ["cab", "Food:Restaurants"])
+        let rebuilt = try Transaction(id: cab.id, date: cab.date, description: cab.description, postings: cab.postings)
+        let replaced = journal.replace(.transaction(cab), with: .transaction(rebuilt))
+        #expect(replaced)
+        #expect(JournalSerializer().serialize(journal).contains("""
+        2024-03-23 A cab first booked as a meal
+            cab                    $12.00
+            Food:Restaurants       -$12.00
+
+        """))
+    }
 }
