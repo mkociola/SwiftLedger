@@ -1,0 +1,6 @@
+# A symbol in double quotes names the symbol without them.
+skip 1
+fields date, amount
+currency "Mutual Fund"
+account1 assets:bank
+account2 income:misc

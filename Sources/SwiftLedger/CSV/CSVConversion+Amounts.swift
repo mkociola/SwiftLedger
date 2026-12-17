@@ -89,11 +89,11 @@ extension CSVConversion {
 
     /// `amount` in the `currency` rule's commodity when it names none. The
     /// rule gives a symbol, written in front of the number with no space, or
-    /// a sample amount showing where the symbol goes.
+    /// a sample amount showing where the symbol goes (`currencySymbol`).
     ///
     /// - Throws: `LedgerError.parseError` for a value that is neither, a
-    ///   number, a quoted symbol or one holding a space say, which hledger
-    ///   2.0 refuses as a currency.
+    ///   number or a bare symbol holding a space say, which hledger 2.0
+    ///   refuses as a currency.
     private func withCurrency(_ amount: Amount, _ currency: String?) throws -> Amount {
         guard amount.commodity.isEmpty, let currency else { return amount }
         if let sample = try? parser.parseShapedAmount(currency, lineNumber: 0).amount, !sample.commodity.isEmpty {
@@ -101,9 +101,23 @@ extension CSVConversion {
                 quantity: amount.quantity, commodity: sample.commodity, commodityIsPrefix: sample.commodityIsPrefix,
             )
         }
-        guard JournalParser.isBareSymbol(currency), !currency.contains(";") else {
+        guard let symbol = Self.currencySymbol(currency) else {
             throw LedgerError.parseError(line: 0, message: "could not parse \"\(currency)\" as a currency")
         }
-        return Amount(quantity: amount.quantity, commodity: currency, commodityIsPrefix: true)
+        return Amount(quantity: amount.quantity, commodity: symbol, commodityIsPrefix: true)
+    }
+
+    /// The symbol a `currency` value with no number in it names, as hledger
+    /// 2.0 reads one: a bare symbol, `kr`, one in double quotes, `"Mutual
+    /// Fund"`, whose quotes are no part of it, or a bare symbol followed by
+    /// a lone decimal point, which hledger reads as a number with no digits,
+    /// so `Rs.` names `Rs`.
+    private static func currencySymbol(_ currency: String) -> String? {
+        if let quoted = try? JournalParser.quotedSymbol(opening: currency[...], raw: currency) {
+            return quoted.rest.isEmpty && !quoted.symbol.isEmpty ? quoted.symbol : nil
+        }
+        let symbol = currency.hasSuffix(".") ? String(currency.dropLast()) : currency
+        guard !symbol.isEmpty, JournalParser.isBareSymbol(symbol), !symbol.contains(";") else { return nil }
+        return symbol
     }
 }
