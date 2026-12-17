@@ -479,6 +479,20 @@ D $1000.00
 
 include sample-include.ledger
 
+; ── Entries generated from CSV data ─────────────────────────────────────────
+; An include line naming a .csv file reads a bank's export as hledger reads
+; it: by the rules file named like it with .rules added, here
+; sample-card.csv.rules, which says which column is the date, the
+; description and the amount, which account each row moves, and how to
+; tell one kind of row from another. The two card payments read as entries
+; charged to Liabilities:CreditCard, the bakery's as a grocery. They are
+; read only: no line of this file or of the CSV holds them as text, so
+; LedgerManager refuses to edit or remove them, and a save writes this
+; include line and never the CSV or its rules. Nothing a rules file names is
+; ever run.
+
+include sample-card.csv
+
 ; ── Short names for accounts ────────────────────────────────────────────────
 ; An alias line lets the entries below it write a short name for an account,
 ; and an apply account line puts a parent in front of every name until its
