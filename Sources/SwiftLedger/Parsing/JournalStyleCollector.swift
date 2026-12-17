@@ -54,6 +54,10 @@ struct JournalStyleCollector {
     /// below one whose sample is itself bare, where a bare number is in no
     /// commodity at all.
     private(set) var defaultCommodity: Amount?
+    /// The decimal places the latest `D` line's sample writes, which a bare
+    /// number below it counts toward its entry's places as well as its own,
+    /// as hledger 2.0 styles it (`JournalParser.calculatedAmount`).
+    private(set) var defaultCommodityPlaces = 0
     /// The decimal mark each kind of directive has declared for reading, as of
     /// the line the parser is on. See `declaredDecimalMark(for:)` for how the
     /// three rank.
@@ -149,6 +153,7 @@ struct JournalStyleCollector {
         )
         if isDefault {
             defaultCommodity = commodity.isEmpty ? nil : amount
+            defaultCommodityPlaces = shape.fractionDigits
         }
         // A sample that names no mark leaves the reading marks as they were.
         // The parser refuses such a sample before it gets here, as hledger
@@ -183,6 +188,7 @@ struct JournalStyleCollector {
         copy.commodityAliases = commodityAliases
         copy.declared = declared
         copy.defaultCommodity = defaultCommodity
+        copy.defaultCommodityPlaces = defaultCommodityPlaces
         copy.decimalMarkDirective = decimalMarkDirective
         copy.commodityDirectiveMarks = commodityDirectiveMarks
         copy.defaultCommodityMark = defaultCommodityMark

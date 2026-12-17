@@ -1,0 +1,17 @@
+; A result with no commodity takes the D line's, and its decimal places then
+; count, as a bare number's do below a D line.
+D $1,000.00
+
+2026-01-01 halves
+    a    5 / 2
+    b
+
+2026-01-02 a bare number sets the places
+    a    5
+    b    $1 / 3
+    c
+
+2026-01-03 a plain multiplier stays plain
+    a    2 * $3
+    b    10 / 3 + 1
+    c

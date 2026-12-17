@@ -1,0 +1,11 @@
+hledger: Error: amount-expression-unbalanced-split.journal:2-6:
+2 | 2026-01-01 x
+  |     a                                          $-100
+  |     b                                            $33
+  |     c                                            $33
+  |     d                                            $33
+
+This transaction is unbalanced.
+The real postings' sum should be 0 but is $-1
+  $-100  +  $33  +  $33  +  $33  =  $-1
+Note, amounts calculated with * or / are rounded; to split unevenly, leave one amount blank.

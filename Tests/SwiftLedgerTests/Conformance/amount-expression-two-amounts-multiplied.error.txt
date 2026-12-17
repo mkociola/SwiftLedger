@@ -1,0 +1,6 @@
+hledger: Error: amount-expression-two-amounts-multiplied.journal:3:13:
+  |
+3 |     a    $5 * $2
+  |             ^^^^
+
+can't multiply two amounts with commodity symbols; one side of * should be a plain number

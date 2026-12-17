@@ -1,0 +1,6 @@
+hledger: Error: amount-expression-trailing-operator.journal:3:14:
+  |
+3 |     a    $1 +
+  |              ^
+unexpected newline
+expecting amount

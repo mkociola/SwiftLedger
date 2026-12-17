@@ -1,0 +1,4 @@
+; A balance assertion takes no expression.
+2026-01-01 x
+    a    $10 = $5 + $5
+    b

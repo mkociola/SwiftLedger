@@ -1,0 +1,6 @@
+; Rounded to whole dollars, the split leaves the entry a dollar out.
+2026-01-01 x
+    a    $-100
+    b    $100 / 3
+    c    $100 / 3
+    d    $100 / 3

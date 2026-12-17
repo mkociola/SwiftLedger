@@ -16,7 +16,8 @@ struct CSVPostedAmount {
         let negated = Amount(
             quantity: -cost.quantity, commodity: cost.commodity, commodityIsPrefix: cost.commodityIsPrefix,
         )
-        let digits = WrittenDigits(amount: price == nil ? written.amount : nil)
+        var digits = WrittenDigits(amount: price == nil ? written.amount : nil)
+        digits.isCalculated = price == nil && written.isCalculated
         return CSVPostedAmount(amount: negated, price: nil, written: digits)
     }
 }
@@ -64,17 +65,24 @@ extension CSVConversion {
 
     /// `text` read as a posting's amount, with a cost after `@` or `@@`,
     /// through the parser's own amount functions, and given `currency` when
-    /// it names no commodity of its own.
-    func parsed(_ text: String, currency: String?) throws -> CSVPostedAmount {
+    /// it names no commodity of its own. Either may be an amount expression,
+    /// as in a journal (`JournalParser.calculatedAmount`), unless the text is
+    /// a balance, which hledger 2.0 reads as an amount alone.
+    func parsed(_ text: String, currency: String?, isBalance: Bool = false) throws -> CSVPostedAmount {
         let field = parser.splitAmountField(CSVSign(text).simplified)
-        let shaped = try parser.parseShapedAmount(field.amount, lineNumber: 0, in: style)
+        let calculated = try isBalance
+            ? JournalParser.CalculatedAmount(
+                plain: parser.parseShapedAmount(field.amount, lineNumber: 0, in: style), raw: field.amount,
+            )
+            : parser.calculatedAmount(field.amount, in: style)
         var posted = try CSVPostedAmount(
-            amount: withCurrency(shaped.amount, currency), written: WrittenDigits(amount: shaped.shape.fractionDigits),
+            amount: withCurrency(calculated.amount, currency),
+            written: WrittenDigits(amount: calculated.places, isCalculated: calculated.isCalculated),
         )
         if let rawPrice = field.price, !rawPrice.isEmpty {
-            let price = try parser.parseShapedAmount(rawPrice, lineNumber: 0, in: style)
+            let price = try parser.calculatedAmount(rawPrice, in: style)
             posted.price = field.priceIsTotal ? .total(price.amount) : .perUnit(price.amount)
-            posted.written.price = price.shape.fractionDigits
+            posted.written.price = price.isCalculated ? nil : price.places
         }
         return posted
     }

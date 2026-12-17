@@ -1,0 +1,16 @@
+; A cost can be an expression, and is kept as it comes, never rounded.
+2026-01-01 pounds
+    assets:gbp    1 GBP @ (1 / 1.14 EUR)
+    assets:eur
+
+2026-01-02 shares
+    assets:broker    3 AAPL @@ $450 + $5
+    assets:cash
+
+2026-01-03 eighths
+    assets:gbp    3 GBP @ $1 / 8
+    assets:cash
+
+2026-01-04 an assignment's cost
+    assets:usd    = $5.000 @ 2 EUR / 4
+    assets:eur

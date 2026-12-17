@@ -1,0 +1,40 @@
+; Amount expressions, hledger 2.0's inline arithmetic, as its manual writes them.
+2026-03-02 groceries, two receipts
+    assets:checking
+    expenses:food            $50.20 + $16.54
+
+2026-03-05 laptop, plus 5% sales tax
+    liabilities:card
+    expenses:equipment       $800.00
+    expenses:tax             $800.00 * 0.05
+
+2026-03-07 hardware store, 3 boxes of screws less a $2 coupon
+    liabilities:card
+    expenses:supplies        3 * $4.99 - $2
+
+; Spacing is free, a plain number takes the other side's commodity, a sign
+; may negate a parenthesis, and a symbol holding a slash stays a symbol.
+2026-03-08 forms
+    a    $10+$5
+    b    $5 -3
+    c    2 * (3 + $1.00)
+    d    -($1 + $2)
+    e    - $5
+    f    ( $5 )
+    g    10 EUR / 4
+    h    10 EUR /4
+    i    10 "EUR"/4
+    j    10 / 4 EUR
+    k    1 / 1.25 EUR
+    l    1e3 * 2 EUR
+    m    1,5 EUR * 2
+    n    5 - - 3 EUR
+    o    10 kg/h + 1
+    p    1 000 + 1 kg/h
+    q
+
+; A cost or an assertion follows an expression and applies to its result.
+2026-03-09 cost after an expression
+    x    $10 + 5 @ 2 EUR
+    y    $1 + $2 = $3
+    z

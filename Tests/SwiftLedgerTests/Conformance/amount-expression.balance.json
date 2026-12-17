@@ -1,0 +1,277 @@
+[
+  {
+    "account": "a",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 15,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:checking",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -6674,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "b",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 2,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "c",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 8,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "d",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -3,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "e",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -5,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "expenses:equipment",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 80000,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "expenses:food",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 6674,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "expenses:supplies",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 1297,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "expenses:tax",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 40,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "f",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 5,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "g",
+    "amounts": [
+      {
+        "commodity": "EUR",
+        "mantissa": 250,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "h",
+    "amounts": [
+      {
+        "commodity": "EUR",
+        "mantissa": 250,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "i",
+    "amounts": [
+      {
+        "commodity": "EUR",
+        "mantissa": 250,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "j",
+    "amounts": [
+      {
+        "commodity": "EUR",
+        "mantissa": 250,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "k",
+    "amounts": [
+      {
+        "commodity": "EUR",
+        "mantissa": 8,
+        "places": 1
+      }
+    ]
+  },
+  {
+    "account": "l",
+    "amounts": [
+      {
+        "commodity": "EUR",
+        "mantissa": 2000,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "liabilities:card",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -85297,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "m",
+    "amounts": [
+      {
+        "commodity": "EUR",
+        "mantissa": 3,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "n",
+    "amounts": [
+      {
+        "commodity": "EUR",
+        "mantissa": 8,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "o",
+    "amounts": [
+      {
+        "commodity": "kg/h",
+        "mantissa": 11,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "p",
+    "amounts": [
+      {
+        "commodity": "kg/h",
+        "mantissa": 1001,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "q",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -22,
+        "places": 0
+      },
+      {
+        "commodity": "EUR",
+        "mantissa": -202180,
+        "places": 2
+      },
+      {
+        "commodity": "kg/h",
+        "mantissa": -1012,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "x",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 15,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "y",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 3,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "z",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -3,
+        "places": 0
+      },
+      {
+        "commodity": "EUR",
+        "mantissa": -30,
+        "places": 0
+      }
+    ]
+  }
+]
