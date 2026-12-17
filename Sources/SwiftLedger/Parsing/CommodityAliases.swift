@@ -75,9 +75,9 @@ struct CommodityAliases {
         _ journal: Journal, locate: @escaping (LedgerError) -> LedgerError, lines: inout [String: Declaration],
     ) throws {
         for (offset, item) in journal.items.enumerated() {
-            // The line of an item is counted only for an error, as the
-            // serializer writes the file, which an unedited file it replays.
-            let here = { (error: LedgerError) in
+            /// The line of an item is counted only for an error, as the
+            /// serializer writes the file, which an unedited file it replays.
+            func here(_ error: LedgerError) -> LedgerError {
                 let line = JournalSerializer().serializedFiles(journal)[0].itemLines[offset]
                 return locate(.inJournal(line: line, entry: nil, underlying: error))
             }
