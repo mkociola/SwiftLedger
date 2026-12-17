@@ -270,7 +270,7 @@ public struct Posting: Sendable, Codable, Hashable {
         let lot = Transaction.lotSubaccount(of: accountName)
         self.accountName = lot?.parent ?? accountName
         if lot != nil { writtenAccountName = accountName }
-        self.costBasis = costBasis ?? lot?.basis
+        self.costBasis = lot.map { costBasis?.filled(from: $0.basis) ?? $0.basis } ?? costBasis
         self.kind = kind
         self.amount = amount
         self.price = price

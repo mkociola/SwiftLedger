@@ -10,7 +10,8 @@ import Testing
     /// account, a commodity tagged `lots:`, a liability holding a short lot,
     /// or a Gain account beside a fee; or minutes under a unit alias, which
     /// balance against hours at the places the hour shows and are written
-    /// back in minutes, with the cost the file wrote per minute.
+    /// back in minutes, with the cost the file wrote per minute; or a lot
+    /// subaccount, beside an amount it gives no lot or a lot it completes.
     static let journals = [
         "account equity:realized  ; type:G\n\n2024-01-01 buy\n    assets:stocks  10 ABC {$50}\n"
             + "    assets:cash  -$500\n\n2024-02-01 sell\n    assets:stocks  -10 ABC {$50} @ $60\n"
@@ -28,6 +29,8 @@ import Testing
         "commodity 1.00 hrs  ; alias: 60 min\n\n2026-01-13 x\n    time:billed  10 min {{$10}}\n"
             + "    assets:cash  -$10\n",
         "commodity 1.00 hrs  ; alias: 60 min\n\n2026-01-13 x\n    time:billed  60 min @ $1\n    assets:cash\n",
+        "2024-01-10 t\n    a:{2024-01-10, $50}\n    b  -$500\n",
+        "2024-01-10 t\n    a:{2024-01-10, $50}  10 ABC {\"y\"}\n    b\n",
     ]
 
     @Test(arguments: journals)

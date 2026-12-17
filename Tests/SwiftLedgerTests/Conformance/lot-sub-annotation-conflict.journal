@@ -1,0 +1,3 @@
+2026-01-10 the name and the amount give the lot two costs
+    assets:stocks:{2026-01-10, "x", $50}  10 ABC {$60}
+    assets:cash

@@ -276,7 +276,9 @@ public struct JournalSerializer {
 
         // Posting lines, each followed by the comment lines written below it
         for posting in transaction.postings {
-            var line = walk.lots.writesElided(posting, among: transaction.postings)
+            let elided = Self.writesElided(posting, among: transaction.postings, declared: declared)
+                || walk.lots.writesElided(posting, among: transaction.postings)
+            var line = elided
                 ? Self.elidedLine(posting, declared: declared, indent: indent)
                 : serializePosting(posting, formats: formats, declared: declared, alignment: alignment, indent: indent)
             // A leg of a split elided line may hold a date its own comments

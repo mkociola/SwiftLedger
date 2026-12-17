@@ -51,7 +51,7 @@ extension JournalParser {
             posting.accountName = names.booked(accountName)
             if let lot = Transaction.lotSubaccount(of: posting.accountName) {
                 posting.accountName = lot.parent
-                posting.costBasis = costBasis ?? lot.basis
+                posting.costBasis = costBasis?.filled(from: lot.basis) ?? lot.basis
             }
             if posting.accountName != accountName { posting.writtenAccountName = accountName }
             return posting
