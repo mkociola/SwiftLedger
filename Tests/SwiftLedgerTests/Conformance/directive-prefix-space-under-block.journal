@@ -1,0 +1,6 @@
+account assets:cash
+! Y 2021
+
+2024-01-01 x
+    assets:cash  1
+    equity:other
