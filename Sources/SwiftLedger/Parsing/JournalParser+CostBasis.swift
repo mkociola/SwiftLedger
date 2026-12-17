@@ -66,7 +66,8 @@ extension JournalParser {
     /// `@`. What hledger refuses is refused here with its reason
     /// (`LedgerError.unreadableAmount`): two pieces of one kind, hledger's
     /// braces with a date or a label beside Ledger's `[DATE]` or `(LABEL)`,
-    /// parts out of order, and a lot with no amount.
+    /// parts out of order, a lot with no amount, and a cost or an assertion
+    /// with none, `10 ABC {$5} (@)` or `10 ABC =`.
     ///
     /// `year` is the one a short `[DATE]` is read in, as a header's date is.
     func readAnnotation(
@@ -75,6 +76,9 @@ extension JournalParser {
         let refuse = { (reason: String) in LedgerError.unreadableAmount(field, reason: reason) }
         let (rest, found) = try Self.unannotated(field)
         let split = splitAmountField(rest)
+        guard split.price?.isEmpty != true, split.assertion?.isEmpty != true else {
+            throw refuse("a cost or a balance assertion is written with no amount")
+        }
         guard !found.isEmpty else { return (split, nil) }
         guard !split.amount.isEmpty else { throw refuse("a lot is written after an amount") }
 
@@ -208,6 +212,9 @@ extension JournalParser {
         var index = field.startIndex
         var segment = field.startIndex
         var asserting = false
+        // Where the last piece passed over whole ends, for a `(` straight
+        // after it to be told from one inside a symbol.
+        var passed = field.startIndex
         while index < field.endIndex {
             var piece: (kind: AnnotationPiece?, end: String.Index?) = (nil, nil)
             switch field[index] {
@@ -221,7 +228,10 @@ extension JournalParser {
             case "@":
                 segment = field.index(after: index)
             default:
-                piece = Self.piece(at: index, in: field, after: field[segment ..< index])
+                piece = Self.piece(
+                    at: index, in: field, after: field[segment ..< index],
+                    afterCost: segment > field.startIndex, passed: passed,
+                )
             }
             if let kind = piece.kind, let end = piece.end {
                 scan.pieces.append((kind, index ..< end))
@@ -230,6 +240,7 @@ extension JournalParser {
                     scan.problem = "a label holds no '('"
                 }
             }
+            if let end = piece.end { passed = end }
             index = piece.end ?? field.index(after: index)
         }
         return scan
@@ -244,9 +255,16 @@ extension JournalParser {
     /// after a whole amount, `10 AAPL (first)` or `$10 ((5))`: straight after
     /// a bare number it opens the commodity, `10 (A)`, after an operator or
     /// at the start of the field it groups an amount expression, `(($1))`,
-    /// and straight after a symbol it is the symbol's.
+    /// and straight after a symbol it is the symbol's. A `[` after a bare
+    /// number opens the commodity too, `1 [q]`, so `10 [2024-01-10]` is
+    /// refused as hledger refuses it. Ledger's virtual cost `(@)` stands
+    /// where a cost may: after a whole amount that has none yet. After a
+    /// cost it is a label, `10 ABC @ 5 EUR (@)`, as hledger reads it.
+    ///
+    /// `afterCost` says whether a cost was written before `index`, and
+    /// `passed` is where the last piece passed over whole ends.
     private static func piece(
-        at index: String.Index, in field: String, after before: Substring,
+        at index: String.Index, in field: String, after before: Substring, afterCost: Bool, passed: String.Index,
     ) -> (kind: AnnotationPiece?, end: String.Index?) {
         let rest = field[index...]
         let close = { (end: String) in rest.range(of: end)?.upperBound }
@@ -257,11 +275,13 @@ extension JournalParser {
             // `firstIndex(outsideQuotes:)`, which reads the quote itself.
             let end = rest.dropFirst().firstIndex(where: { $0 == "\"" || $0 == ";" })
             return (nil, end.flatMap { field[$0] == "\"" ? field.index(after: $0) : nil })
-        case "(" where followsSymbol(index, in: field), "[" where followsSymbol(index, in: field):
+        case "(" where followsSymbol(index, in: field, passed: passed),
+             "[" where followsSymbol(index, in: field, passed: passed) || !isLabelOpening(after: before):
             return (nil, nil)
         case "{": return (.basis, closingBrace(in: rest))
         case "[": return (.date, close("]"))
-        case "(" where rest.hasPrefix("(@)") || rest.hasPrefix("(@@)"): return (.virtualCost, close(")"))
+        case "(" where (rest.hasPrefix("(@)") || rest.hasPrefix("(@@)")) && !afterCost && isLabelOpening(after: before):
+            return (.virtualCost, close(")"))
         case "(" where rest.hasPrefix("((") && isLabelOpening(after: before): return (.valuation, close("))"))
         case "(" where isLabelOpening(after: before): return (.note, close(")"))
         case "(":
@@ -297,11 +317,13 @@ extension JournalParser {
 
     /// Whether the character at `index` stands straight after a bare
     /// symbol's character, with no space between: `E(R)` is a symbol, as
-    /// hledger reads it, and `ABC[2026-01-15]` is none.
-    private static func followsSymbol(_ index: String.Index, in field: String) -> Bool {
+    /// hledger reads it, and so is `)(]E(R)`, and `ABC[2026-01-15]` is
+    /// none. A closing delimiter is the symbol's unless it closes the piece
+    /// that ends at `passed`, `{$50}(first)`.
+    private static func followsSymbol(_ index: String.Index, in field: String, passed: String.Index) -> Bool {
         guard index > field.startIndex else { return false }
         let previous = field[field.index(before: index)]
-        return !previous.isWhitespace && !previous.isNumber && !")]}\"".contains(previous)
+        return !previous.isWhitespace && !previous.isNumber && !(index == passed && ")]}\"".contains(previous))
     }
 
     /// Whether a `(` after `before`, what its segment of the field holds in

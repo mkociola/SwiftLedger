@@ -1,0 +1,6 @@
+hledger: Error: amount-cost-no-amount.journal:2:32:
+  |
+2 |     assets:jar         10 ABC @
+  |                                ^
+unexpected newline
+expecting amount
