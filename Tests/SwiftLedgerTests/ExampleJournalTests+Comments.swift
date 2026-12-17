@@ -49,7 +49,7 @@ extension ExampleJournalTests {
         let journal = try JournalParser().parse(Self.exampleText)
         let markers = Set(journal.items.compactMap { item -> Character? in
             guard case let .comment(text) = item else { return nil }
-            return text.first
+            return text.first { $0 != " " && $0 != "\t" }
         })
         #expect(markers == [";", "#", "*"])
     }
