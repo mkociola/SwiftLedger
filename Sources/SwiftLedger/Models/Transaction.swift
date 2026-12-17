@@ -113,6 +113,14 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
     /// within half of the last decimal place the entry writes it in; see
     /// `BalanceVerdict`.
     ///
+    /// An entry that holds a lot balances by what its journal declares, a
+    /// Gain or liability account type or a commodity tagged `lots:`, and a
+    /// commodity alias's amounts by the digits the journal writes it with,
+    /// so an entry rebuilt for `LedgerManager.replace(_:with:)` passes the
+    /// journal it goes into as `journal`. Without one, accounts are typed by
+    /// their names alone, no commodity is tracked, and each number is held to
+    /// the digits it needs.
+    ///
     /// - Throws: `LedgerError.lineBreakInField` if a field a journal writes
     ///   on one line contains a line break: the description, the code, an
     ///   inline comment, an account name, the commodity of a posting's
@@ -143,6 +151,7 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
         postings: [Posting],
         comment: String? = nil,
         leadingComments: [String] = [],
+        balancedIn journal: Journal? = nil,
     ) throws {
         try self.init(
             id: id,
@@ -155,6 +164,8 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
             comment: comment,
             leadingComments: leadingComments,
             written: nil,
+            formats: journal?.commodityFormats,
+            lots: journal.map(LotContext.init(journal:)) ?? LotContext(),
         )
     }
 
@@ -178,6 +189,7 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
         leadingComments: [String] = [],
         written: [WrittenDigits]?,
         checkingSyntax: Bool = true,
+        formats: [String: CommodityFormat]? = nil,
         lots: LotContext = LotContext(),
     ) throws {
         self.id = id
@@ -191,7 +203,7 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
         self.leadingComments = leadingComments
         if checkingSyntax { try requireWritable() }
         try Self.validateAccountNameParts(postings)
-        try Self.requireBalanced(postings, written: written, lots: lots)
+        try Self.requireBalanced(postings, written: written, formats: formats, lots: lots)
     }
 
     // MARK: - Equality

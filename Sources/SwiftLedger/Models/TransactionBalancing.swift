@@ -263,11 +263,17 @@ public extension Transaction {
     ///   - formats: The styles the journal writes numbers with. Pass the
     ///     journal's `commodityFormats` to get the answer a save gives. `nil`
     ///     measures each number at the digits it needs.
+    ///   - journal: The journal the entry goes into, whose declarations
+    ///     decide what an entry holding a lot balances at, as
+    ///     `init(date:description:postings:balancedIn:)` says.
     static func balance(
         of postings: [Posting],
         formats: [String: CommodityFormat]? = nil,
+        in journal: Journal? = nil,
     ) -> (real: BalanceVerdict, bracketed: BalanceVerdict) {
-        TransactionBalancing.verdicts(of: postings, formats: formats)
+        TransactionBalancing.verdicts(
+            of: postings, formats: formats, lots: journal.map(LotContext.init(journal:)) ?? LotContext(),
+        )
     }
 }
 
