@@ -1,0 +1,5 @@
+hledger: Error: price-directive-no-price.journal:1:15:
+  |
+1 | P 2024-01-01 X
+  |               ^
+unexpected newline
