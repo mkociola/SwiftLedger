@@ -336,6 +336,18 @@ end apply year
     Equity:Conversion      -€100,00
     Assets:EuroAccount     €100,00 @ $1.35
 
+; ── An entry balanced at the digits it writes ───────────────────────────────
+; hledger 2.0 balances an entry at the digits it writes, so the dollar paid
+; below covers a euro priced at $1.4: forty cents is within half a dollar,
+; and the entry writes dollars in whole units. An entry SwiftLedger rebuilds
+; there is written at the digits its numbers need, as hledger's print writes
+; it, since padded to the cents this file writes dollars in it would be forty
+; cents off and would not load.
+
+2024-03-02 Euro coin from a market stall
+    Assets:EuroAccount     €1 @ $1.4
+    Assets:Checking        -$1
+
 ; ── Amounts written as sums ─────────────────────────────────────────────────
 ; An amount can be written as arithmetic, as hledger 2.0 reads it, and only
 ; the result is kept: + and - are exact, and a product or quotient is rounded,
