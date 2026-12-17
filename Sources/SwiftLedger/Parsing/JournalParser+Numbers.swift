@@ -155,16 +155,31 @@ extension JournalParser {
     /// as hledger 2.0 reads it: the part before the `E` is a number with no
     /// group marks, and the result keeps as many decimal places as that part
     /// wrote less the exponent, so `1.23E1` is 12.3 and `1E-6` is 0.000001.
+    ///
+    /// hledger holds any such number exactly, `1E400` included, and spends
+    /// as long as it takes on `1E999999999`. A `Decimal` holds one whose
+    /// exponent, once the digits before the `E` are counted, lies from -128
+    /// to 127, and one past that is refused with
+    /// `LedgerError.unreadableAmount`, the exponent read no further than an
+    /// `Int16` holds, rather than read as a rounded or empty number.
     private static func scanScientific(
         _ text: String, exponentStart: String.Index, declared: DeclaredMark?, raw: String,
     ) throws -> ScannedNumber {
         var number = try scanNumber(String(text[..<exponentStart]), declared: declared, raw: raw)
         let exponentText = text[text.index(after: exponentStart)...]
         guard !number.shape.usesSeparator,
-              let exponent = Int(exponentText.hasPrefix("+") ? exponentText.dropFirst() : exponentText),
-              abs(exponent) <= 100
+              let exponent = Int(exponentText.hasPrefix("+") ? exponentText.dropFirst() : exponentText)
         else { throw LedgerError.invalidAmount(raw) }
-        number.magnitude = Decimal(sign: .plus, exponent: exponent, significand: number.magnitude)
+        var scaled = Decimal()
+        var significand = number.magnitude
+        guard let power = Int16(exactly: exponent),
+              NSDecimalMultiplyByPowerOf10(&scaled, &significand, power, .plain) == .noError
+        else {
+            throw LedgerError.unreadableAmount(
+                raw, reason: "SwiftLedger holds a number from 1E-128 to 1E127, and this one's exponent is past them",
+            )
+        }
+        number.magnitude = scaled
         number.shape.fractionDigits = max(number.shape.fractionDigits - exponent, 0)
         number.shape.canShowGrouping = false
         return number
