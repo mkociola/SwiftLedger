@@ -247,7 +247,12 @@ public struct Journal: Sendable, Codable, Hashable {
     /// built one item at a time keeps its blocks where they were. The price is
     /// that such a line appended to a journal ending inside a block is part of
     /// the block from then on: a `D` or `P` line added there states nothing.
+    ///
+    /// An entry `Ledger` derived by tracking lots goes in as the entry it was
+    /// derived from (`JournalItem.asWritten`), so that nothing the lot engine
+    /// inferred is ever written.
     public mutating func append(_ item: JournalItem) {
+        let item = item.asWritten
         switch item {
         case .transaction, .accountDirective, .comment, .include:
             let index = openBlockCommentIndex ?? items.endIndex
@@ -317,6 +322,8 @@ public struct Journal: Sendable, Codable, Hashable {
     /// changed hunks for a one-field edit, neither of them where the reader is
     /// looking. Equality is value-based, and the search order is the one
     /// `remove(_:)` uses, so an entry of an included file is replaced there.
+    /// An entry `Ledger` derived by tracking lots finds the one it was derived
+    /// from and replaces it as that one, as `append(_:)` adds it.
     ///
     /// - Returns: `true` if a matching item was found and replaced;
     ///   `false` if no match exists, in which case nothing changed.
@@ -325,7 +332,7 @@ public struct Journal: Sendable, Codable, Hashable {
         guard let idx = items.firstIndex(of: item) else {
             return editIncluded { $0.replace(item, with: replacement) ? true : nil } ?? false
         }
-        items[idx] = replacement
+        items[idx] = replacement.asWritten
         attachComments(from: idx)
         edited.isSet = true
         return true

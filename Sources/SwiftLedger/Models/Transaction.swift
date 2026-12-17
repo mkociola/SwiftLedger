@@ -100,6 +100,18 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
     /// part of the value, and not encoded.
     public internal(set) var precedingComments: [String] = []
 
+    /// The postings as the file writes them, in an entry `Ledger` derived
+    /// from this one by tracking its lots, whose `postings` then hold what
+    /// hledger 2.0 reads (`Ledger+Lots.swift`), or `nil` in an entry as the
+    /// journal holds it. Equality, hashing and encoding go by these, so the
+    /// derived entry is the one it was derived from, and handed back to
+    /// `LedgerManager.remove(_:)` or `replace(_:with:)` it finds it.
+    var writtenPostings: [Posting]?
+    /// The digits the file wrote each of `postings` with, which the parser
+    /// alone knows: the lot engine checks a written gain at the places its
+    /// entry writes the gain's commodity with. Not part of the value.
+    var writtenDigits: [WrittenDigits]?
+
     /// Creates a validated transaction.
     ///
     /// Any number of postings is allowed, none included, as long as every
@@ -206,6 +218,7 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
         }
         self.comment = comment
         self.leadingComments = leadingComments
+        writtenDigits = written
         if checkingSyntax { try requireWritable() }
         try Self.validateAccountNameParts(postings)
         try Self.requireBalanced(postings, written: written, formats: formats, lots: lots)
@@ -220,7 +233,9 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
     /// Comparing either would make a parsed transaction unequal to the
     /// identical one a caller reconstructs, and `Journal.remove(_:)` finds
     /// items by value: removing a transaction would start depending on
-    /// whether the caller happened to hold the parsed copy.
+    /// whether the caller happened to hold the parsed copy. An entry `Ledger`
+    /// derived by tracking lots compares by the postings its file writes, so
+    /// it equals the entry it was derived from.
     public static func == (lhs: Transaction, rhs: Transaction) -> Bool {
         lhs.id == rhs.id
             && lhs.date == rhs.date
@@ -228,7 +243,7 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
             && lhs.status == rhs.status
             && lhs.code == rhs.code
             && lhs.description == rhs.description
-            && lhs.postings == rhs.postings
+            && lhs.asWritten.postings == rhs.asWritten.postings
             && lhs.comment == rhs.comment
             && lhs.leadingComments == rhs.leadingComments
     }
@@ -237,7 +252,7 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
         hasher.combine(id)
         hasher.combine(date)
         hasher.combine(description)
-        hasher.combine(postings)
+        hasher.combine(asWritten.postings)
     }
 
     // MARK: - Internal
@@ -376,26 +391,5 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
         try Self.validatePostingSyntax(postings)
         try Self.validateCommoditySyntax(postings)
         try Self.validateAccountNames(postings)
-    }
-
-    /// Throws for the first group that does not balance, real postings first,
-    /// so that the message an ordinary mistake produces is the ordinary one.
-    /// The commodity named is the first one the group is off in, in the order
-    /// the entry writes them. An exchange is not an error.
-    static func requireBalanced(
-        _ postings: [Posting],
-        written: [WrittenDigits]? = nil,
-        formats: [String: CommodityFormat]? = nil,
-        lots: LotContext = LotContext(),
-    ) throws {
-        let verdicts = TransactionBalancing.verdicts(of: postings, written: written, formats: formats, lots: lots)
-        if case let .unbalanced(residuals) = verdicts.real, let first = residuals.first {
-            throw LedgerError.unbalancedTransaction(commodity: first.commodity, imbalance: first.quantity)
-        }
-        if case let .unbalanced(residuals) = verdicts.bracketed, let first = residuals.first {
-            throw LedgerError.unbalancedBracketedPostings(
-                commodity: first.commodity, imbalance: first.quantity,
-            )
-        }
     }
 }

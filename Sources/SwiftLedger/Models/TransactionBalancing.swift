@@ -80,6 +80,19 @@ enum TransactionBalancing {
         )
     }
 
+    /// The indices of the postings of `postings`, one entry's, that its
+    /// balance leaves out as gains (`LotContext.gains(in:balances:)`), at the
+    /// places `written` gives, as the parser balanced the entry.
+    static func gains(in postings: [Posting], written: [WrittenDigits]?, lots: inout LotContext) -> [Int] {
+        let priced = lots.balancing(postings)
+        let places = places(of: priced, written: written, formats: nil)
+        let real = priced.indices.filter { priced[$0].kind == .real }
+        let gains = lots.gains(in: real.map { priced[$0] }) { group in
+            if case .unbalanced = verdict(of: group, places: places) { false } else { true }
+        }
+        return gains.sorted().map { real[$0] }
+    }
+
     /// The last decimal place each commodity is written in: the most digits
     /// among the posting amounts in it, or, for a commodity no posting amount
     /// is in, among the prices in it.
@@ -242,5 +255,28 @@ extension Transaction {
         of postings: [Posting], formats: [String: CommodityFormat]?, lots: LotContext,
     ) -> (real: BalanceVerdict, bracketed: BalanceVerdict) {
         TransactionBalancing.verdicts(of: postings, formats: formats, lots: lots)
+    }
+}
+
+extension Transaction {
+    /// Throws for the first group that does not balance, real postings first,
+    /// so that the message an ordinary mistake produces is the ordinary one.
+    /// The commodity named is the first one the group is off in, in the order
+    /// the entry writes them. An exchange is not an error.
+    static func requireBalanced(
+        _ postings: [Posting],
+        written: [WrittenDigits]? = nil,
+        formats: [String: CommodityFormat]? = nil,
+        lots: LotContext = LotContext(),
+    ) throws {
+        let verdicts = TransactionBalancing.verdicts(of: postings, written: written, formats: formats, lots: lots)
+        if case let .unbalanced(residuals) = verdicts.real, let first = residuals.first {
+            throw LedgerError.unbalancedTransaction(commodity: first.commodity, imbalance: first.quantity)
+        }
+        if case let .unbalanced(residuals) = verdicts.bracketed, let first = residuals.first {
+            throw LedgerError.unbalancedBracketedPostings(
+                commodity: first.commodity, imbalance: first.quantity,
+            )
+        }
     }
 }

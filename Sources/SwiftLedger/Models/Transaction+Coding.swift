@@ -48,7 +48,7 @@ public extension Transaction {
         try container.encode(status, forKey: .status)
         try container.encodeIfPresent(code, forKey: .code)
         try container.encode(description, forKey: .description)
-        try container.encode(postings, forKey: .postings)
+        try container.encode(asWritten.postings, forKey: .postings)
         try container.encodeIfPresent(comment, forKey: .comment)
         try container.encode(leadingComments, forKey: .leadingComments)
         if (try? requireWritable()) == nil { try container.encode(true, forKey: .unwritable) }

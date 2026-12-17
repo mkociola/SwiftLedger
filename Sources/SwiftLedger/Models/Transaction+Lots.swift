@@ -1,6 +1,16 @@
 import Foundation
 
 extension Transaction {
+    /// This entry as its file writes it: itself, or the entry an entry
+    /// `Ledger` derived came from.
+    var asWritten: Transaction {
+        guard let writtenPostings else { return self }
+        var copy = self
+        copy.postings = writtenPostings
+        copy.writtenPostings = nil
+        return copy
+    }
+
     /// Refuses this entry as the replacement for `original` when it leaves
     /// out a lot `original` writes (`LedgerError.droppedCostBasis`): one
     /// written after an amount and not on any posting here, compared as the
@@ -43,5 +53,16 @@ private extension Posting {
     /// The lot subaccount name the posting was written to, if it was.
     var lotName: String? {
         writtenAccountName.flatMap { Transaction.lotSubaccount(of: $0) == nil ? nil : $0 }
+    }
+}
+
+extension JournalItem {
+    /// This item as a file writes it: an entry `Ledger` derived by tracking
+    /// lots goes into a journal as the entry it was derived from
+    /// (`Transaction.asWritten`), so nothing the lot engine inferred is ever
+    /// written to a file.
+    var asWritten: JournalItem {
+        guard case let .transaction(transaction) = self, transaction.writtenPostings != nil else { return self }
+        return .transaction(transaction.asWritten)
     }
 }
