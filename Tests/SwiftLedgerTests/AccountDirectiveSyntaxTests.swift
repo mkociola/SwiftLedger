@@ -22,7 +22,8 @@ import Testing
 
     /// One case per rule: the parser trims either end of the name and of the
     /// comment, two spaces or tabs and `;` open the comment, two spaces or
-    /// tabs in a row end the name, and an empty name leaves no directive.
+    /// tabs in a row end the name, a tab reads as a space, and an empty name
+    /// leaves no directive.
     static let refused = [
         Fields(name: " Assets:Checking", field: "name"),
         Fields(name: "Assets:Checking\t", field: "name"),
@@ -30,6 +31,7 @@ import Testing
         Fields(name: "Assets:Checking\t\t; fake", field: "name"),
         Fields(name: "Assets  Checking", field: "name"),
         Fields(name: "Assets\t Checking", field: "name"),
+        Fields(name: "Assets\tChecking", field: "name"),
         Fields(name: "", field: "name"),
         Fields(name: "Assets:Checking", comment: " note", field: "comment"),
         Fields(name: "Assets:Checking", comment: "note\t", field: "comment"),
@@ -50,7 +52,6 @@ import Testing
     /// whatever it holds, so each of these builds and comes back from a
     /// reload as the directive that was built.
     static let kept = [
-        Fields(name: "Assets\tChecking\tSavings", comment: "note"),
         Fields(name: "Assets:Checking ;x"),
         Fields(name: "Assets:Checking", comment: "a ; inside  ; the comment"),
     ]

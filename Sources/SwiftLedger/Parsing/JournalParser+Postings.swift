@@ -56,7 +56,8 @@ extension JournalParser {
         // against is the one with the comment already gone.
         let (accountToken, field) = splitAccountAndAmount(rest)
         let (amountStr, comment) = splitPostingComment(field)
-        let (accountName, kind) = Posting.Kind.split(accountToken)
+        // A tab inside the name is read as a space, as hledger 2.0 reads it.
+        let (accountName, kind) = Posting.Kind.split(accountToken.replacingOccurrences(of: "\t", with: " "))
         style.observeIndent(String(line.prefix { $0 == " " || $0 == "\t" }))
         if let amountStr, let start = Self.amountColumn(in: line, after: accountToken) {
             style.observeAmountField(start: start, end: start + amountStr.count)

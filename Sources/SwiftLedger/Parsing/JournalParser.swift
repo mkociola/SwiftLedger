@@ -274,7 +274,7 @@ public struct JournalParser {
     /// there is one, and `Ledger.accounts` would list the declared account
     /// twice, the second time with nothing posted to it. A `\r` anywhere else
     /// on the line is not a line ending, and hledger reads it as a space, so
-    /// the parser does too. The line itself is kept as it came
+    /// the parser does too, and the same for a tab inside the name. The line itself is kept as it came
     /// (`AccountDirective.sourceText`), so the `\r` goes back into the file.
     ///
     /// The account is declared under the name the `alias` and `apply
@@ -284,6 +284,7 @@ public struct JournalParser {
         guard line.lowercased().hasPrefix("account ") else { return nil }
         let (mainPart, comment) = splitInlineComment(line.replacingOccurrences(of: "\r", with: " "))
         let name = String(mainPart.dropFirst("account ".count)).trimmingCharacters(in: .whitespaces)
+            .replacingOccurrences(of: "\t", with: " ")
         guard !name.isEmpty else { return nil }
         let booked = style.accountNames.booked(name)
         var directive = try AccountDirective(
