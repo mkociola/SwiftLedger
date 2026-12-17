@@ -99,7 +99,19 @@ public extension Ledger {
     /// they are written. `Account.type` in `accounts`, and every report
     /// grouping accounts by type, is this type's `base`.
     func detailedType(of accountName: String) -> DetailedAccountType? {
+        detailedTypes(of: [accountName])[accountName]
+    }
+
+    /// `detailedType(of:)` for many accounts at once, keyed by name, an
+    /// account with no type left out. The declarations are read once for
+    /// all of them, where asking account by account reads the whole file
+    /// tree each time.
+    func detailedTypes(of accountNames: some Sequence<String>) -> [String: DetailedAccountType] {
         var declarations = AccountDeclarations(journal: journal)
-        return declarations.type(of: accountName)
+        var types: [String: DetailedAccountType] = [:]
+        for name in accountNames {
+            types[name] = declarations.type(of: name)
+        }
+        return types
     }
 }
