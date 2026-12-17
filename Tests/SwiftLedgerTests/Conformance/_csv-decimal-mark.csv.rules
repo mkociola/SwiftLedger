@@ -1,0 +1,5 @@
+separator ;
+decimal-mark ,
+fields date, description, amount
+account1 assets:bank
+currency EUR

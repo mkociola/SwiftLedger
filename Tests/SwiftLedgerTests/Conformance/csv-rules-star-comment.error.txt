@@ -1,0 +1,7 @@
+hledger: Error: in file included from csv-rules-star-comment.journal,
+_csv-rules-star-comment.csv.rules:1:1:
+  |
+1 | * not a comment
+  | ^
+unexpected '*'
+expecting blank or comment line, directive, end of input, field assignment, field name list, if rule, or ifs table

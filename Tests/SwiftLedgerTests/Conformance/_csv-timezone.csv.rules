@@ -1,0 +1,4 @@
+timezone -1200
+date-format %Y-%m-%d %H:%M
+fields date, description, amount
+account1 assets:bank

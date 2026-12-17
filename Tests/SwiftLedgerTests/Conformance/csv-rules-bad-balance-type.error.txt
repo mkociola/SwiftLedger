@@ -1,0 +1,6 @@
+hledger: Error: in file included from csv-rules-bad-balance-type.journal,
+_csv-rules-bad-balance-type.csv.rules:1:14:
+  |
+1 | balance-type =x
+  |              ^
+balance-type "=x" is invalid. Use =, ==, =* or ==*.

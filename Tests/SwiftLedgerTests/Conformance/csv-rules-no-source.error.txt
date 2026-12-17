@@ -1,0 +1,2 @@
+hledger: Error: to make _csv-rules-no-source.rules readable,
+ please add a 'source' rule with a non-empty file pattern or command

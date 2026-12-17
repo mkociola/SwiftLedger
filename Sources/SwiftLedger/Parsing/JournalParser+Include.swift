@@ -11,7 +11,9 @@ extension JournalParser {
     /// keeps an `include` line as a directive.
     struct ParseContext {
         var file: URL?
-        var read: ((URL) throws -> String)?
+        /// Reads a file's bytes: a journal is decoded as UTF-8, and CSV data
+        /// in the encoding its rules name.
+        var read: ((URL) throws -> Data)?
         /// The file being read and every file whose `include` line led to it,
         /// to refuse a file that includes one of its own includers.
         var chain: [URL] = []
@@ -19,10 +21,9 @@ extension JournalParser {
         var year = YearScope()
     }
 
-    /// The reader formats hledger reads through `include` besides the
-    /// journal format, by extension or by a `FORMAT:` prefix. hledger 1.52.4
-    /// reads no other prefix: `rules:x.csv` and `ledger:x` are file names.
-    private static let otherFormats: Set<String> = ["timeclock", "timedot", "csv", "ssv", "tsv"]
+    /// The reader formats hledger reads through `include` that SwiftLedger
+    /// does not, by extension or by a `FORMAT:` prefix.
+    private static let unreadFormats: Set<String> = ["timeclock", "timedot"]
 
     /// Parses the file at `url`, following its `include` lines as hledger
     /// does, and returns its `Journal`.
@@ -38,24 +39,42 @@ extension JournalParser {
     /// stays in it, but for its `commodity` lines, which hledger keeps in
     /// force below the line.
     ///
+    /// A `.csv`, `.ssv` or `.tsv` file, or one a `csv:`, `ssv:` or `tsv:`
+    /// prefix names, is CSV data read by the rules file beside it, and a
+    /// `.rules` file is read for the data its `source` rule names, as hledger
+    /// reads them (`csvFile(_:format:argument:style:context:)`). The entries
+    /// they generate sit in a journal of their own whose `csvRules` is set:
+    /// they stand at the `include` line like any included file's, and no file
+    /// holds them as text, so nothing can edit or write them.
+    ///
     /// - Throws: `LedgerError.unreadableInclude` for a line matching no file
     ///   or a file that cannot be read, since loading without it would show
     ///   balances missing every entry in it; `LedgerError.parseError` for an
     ///   `include` with no path, one that forms a cycle, or one hledger would
-    ///   read as CSV, timeclock or timedot, which SwiftLedger does not read;
+    ///   read as timeclock or timedot, which SwiftLedger does not read;
     ///   `LedgerError.inIncludedFile`, located at the `include` line, for an
     ///   error inside an included file. The top file's own read error is
     ///   thrown as it came.
     public func parse(fileAt url: URL) throws -> Journal {
-        try parse(fileAt: url) { try String(contentsOf: $0, encoding: .utf8) }
+        try parse(fileAt: url) { try Data(contentsOf: $0) }
     }
 
     /// `parse(fileAt:)` with every file, the top one included, read by
     /// `read`, so the store can record what it read and the manager can
     /// serve the text it is about to save.
-    func parse(fileAt url: URL, reading read: @escaping (URL) throws -> String) throws -> Journal {
+    func parse(fileAt url: URL, reading read: @escaping (URL) throws -> Data) throws -> Journal {
         let file = url.standardizedFileURL
-        return try finish(parse(read(file), in: ParseContext(file: file, read: read, chain: [file])))
+        let text = try Self.utf8Text(read(file), of: file)
+        return try finish(parse(text, in: ParseContext(file: file, read: read, chain: [file])))
+    }
+
+    /// `data` as UTF-8 text, or the error `String(contentsOf:encoding:)`
+    /// throws for a file in another encoding.
+    static func utf8Text(_ data: Data, of file: URL) throws -> String {
+        guard let text = String(data: data, encoding: .utf8) else {
+            throw CocoaError(.fileReadInapplicableStringEncoding, userInfo: [NSFilePathErrorKey: file.path])
+        }
+        return text
     }
 
     /// The item for a line the earlier branches of `parse` left alone: the
@@ -73,7 +92,7 @@ extension JournalParser {
         guard let file = context.file, let read = context.read,
               let argument = try Self.includeArgument(line, lineNumber: index + 1)
         else { return .item(.directive(line)) }
-        let path = try Self.journalPath(argument, lineNumber: index + 1)
+        let (path, prefix) = Self.includePath(argument)
         let matches = Self.includeMatches(path, from: file.deletingLastPathComponent())
         guard !matches.isEmpty else { throw LedgerError.unreadableInclude(argument, reason: "No files were matched") }
         // A glob matching the file it is written in, `*.journal` in a
@@ -82,8 +101,12 @@ extension JournalParser {
             guard !context.chain.contains(where: { $0.path == url.path }) else {
                 throw LedgerError.parseError(line: index + 1, message: "This included file forms a cycle: \(url.path)")
             }
+            let format = try Self.includeFormat(of: url, prefix: prefix, lineNumber: index + 1)
+            guard format == .journal else {
+                return try csvFile(url, format: format, argument: argument, style: style, context: context)
+            }
             let text: String
-            do { text = try read(url) } catch {
+            do { text = try Self.utf8Text(read(url), of: url) } catch {
                 throw LedgerError.unreadableInclude(argument, reason: error.localizedDescription)
             }
             let child = ParseContext(
@@ -119,25 +142,39 @@ extension JournalParser {
         return argument
     }
 
-    /// The path to look for, `journal:` taken off and `~` expanded. A path
-    /// hledger reads in another format is refused: reading it as a journal
-    /// would misread it, and leaving it out would drop its entries unseen.
-    private static func journalPath(_ argument: String, lineNumber: Int) throws -> String {
+    /// The path to look for, with its `FORMAT:` prefix taken off and `~`
+    /// expanded, and the prefix, which outranks the extension of each file
+    /// the path matches. A prefix hledger does not know is part of the name,
+    /// as `rules:x.csv` and `ledger:x` are to hledger 2.0.
+    private static func includePath(_ argument: String) -> (String, String?) {
         var path = argument
-        if path.hasPrefix("journal:") {
-            path.removeFirst("journal:".count)
-        } else {
-            let prefix = path.prefix { $0 != ":" }
-            let isPrefixed = prefix.count < path.count && otherFormats.contains(String(prefix))
-            guard !isPrefixed, !otherFormats.contains((path as NSString).pathExtension.lowercased()) else {
-                throw LedgerError.parseError(
-                    line: lineNumber,
-                    message: "SwiftLedger reads only journal files, and hledger reads \(argument) in another format",
-                )
-            }
-        }
+        let prefix = String(path.prefix { $0 != ":" })
+        let formats = unreadFormats.union(["journal", "csv", "ssv", "tsv"])
+        let isPrefixed = prefix.count < path.count && formats.contains(prefix)
+        if isPrefixed { path.removeFirst(prefix.count + 1) }
         if path == "~" || path.hasPrefix("~/") { path = NSHomeDirectory() + path.dropFirst() }
-        return path
+        return (path, isPrefixed ? prefix : nil)
+    }
+
+    /// How a file an `include` line matched is read: by the line's prefix
+    /// when it wrote one, and by the file's extension otherwise, as hledger
+    /// picks its reader. Anything that is not CSV data or a rules file is a
+    /// journal.
+    private static func includeFormat(of url: URL, prefix: String?, lineNumber: Int) throws -> IncludeFormat {
+        let format = prefix ?? url.pathExtension.lowercased()
+        if unreadFormats.contains(format) {
+            throw LedgerError.parseError(
+                line: lineNumber,
+                message: "SwiftLedger does not read timeclock or timedot files, and hledger reads \(url.path) as one",
+            )
+        }
+        return switch format {
+        case "csv": .csv(",")
+        case "ssv": .csv(";")
+        case "tsv": .csv("\t")
+        case "rules": .rules
+        default: .journal
+        }
     }
 
     /// The regular files `path` names, read from `directory` when it is

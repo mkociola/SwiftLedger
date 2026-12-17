@@ -1,0 +1,32 @@
+[
+  {
+    "account": "assets:checking",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 98750,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "expenses:unknown",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 1250,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "income:unknown",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -1000,
+        "places": 0
+      }
+    ]
+  }
+]

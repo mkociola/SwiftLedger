@@ -1,0 +1,7 @@
+hledger: Error: _csv-unbalanced.csv:1:
+1 | 2024-01-02 Lopsided
+  |     assets:bank                                    5
+  |     expenses:misc                                  3
+
+This transaction is unbalanced.
+The real postings all have the same sign.

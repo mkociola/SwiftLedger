@@ -1,0 +1,4 @@
+fields date, description, amount
+account1 assets:bank
+comment1 date:2024-01-09
+comment2 [2024-01-07=2024-01-08]

@@ -1,0 +1,8 @@
+fields date, description, amount
+account1 assets:bank
+
+ifs | account2 | comment
+coffee | expenses:coffee | drinks
+%description rent | expenses:rent |
+
+account2 expenses:misc

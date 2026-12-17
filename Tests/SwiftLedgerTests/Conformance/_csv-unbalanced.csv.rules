@@ -1,0 +1,4 @@
+fields date, description, amount1
+account1 assets:bank
+account2 expenses:misc
+amount2 3

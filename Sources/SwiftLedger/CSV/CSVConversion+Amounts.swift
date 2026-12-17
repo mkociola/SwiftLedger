@@ -1,0 +1,98 @@
+// MARK: - Amounts in CSV data
+
+import Foundation
+
+/// An amount a CSV rule gives a posting, with its cost and the digits it was
+/// written with, for balancing as a journal balances.
+struct CSVPostedAmount {
+    var amount: Amount
+    var price: PostingPrice?
+    var written: WrittenDigits
+
+    /// What the unnumbered `amount` fields give the second posting: the
+    /// first's amount negated, and converted to its cost when it has one.
+    var negatedAtCost: CSVPostedAmount {
+        let cost = price?.cost(of: amount.quantity) ?? amount
+        let negated = Amount(
+            quantity: -cost.quantity, commodity: cost.commodity, commodityIsPrefix: cost.commodityIsPrefix,
+        )
+        let digits = WrittenDigits(amount: price == nil ? written.amount : nil)
+        return CSVPostedAmount(amount: negated, price: nil, written: digits)
+    }
+}
+
+extension CSVConversion {
+    /// The amount text posting `number` takes, and whether it came from the
+    /// unnumbered fields, which set the first two postings.
+    ///
+    /// The numbered fields, `amountN`, `amountN-in` and `amountN-out`, come
+    /// first; the unnumbered ones count only when none of those is set. An
+    /// `-out` value is negated. When more than one value is set, the one that
+    /// is not zero is taken, or the first when all are zero, and two that are
+    /// not zero refuse the record, as hledger refuses it.
+    func amount(of number: Int, _ values: CSVFieldValues) throws -> (text: String, unnumbered: Bool)? {
+        let numbered = try candidates(["amount\(number)", "amount\(number)-in", "amount\(number)-out"], values)
+        if !numbered.isEmpty { return try (pick(numbered, posting: number), false) }
+        guard number <= 2 else { return nil }
+        let unnumbered = try candidates(["amount", "amount-in", "amount-out"], values)
+        return try unnumbered.isEmpty ? nil : (pick(unnumbered, posting: number), true)
+    }
+
+    /// The values of `fields` that are not empty once their signs are
+    /// simplified (`CSVSign`), the last of them negated.
+    private func candidates(_ fields: [String], _ values: CSVFieldValues) throws -> [String] {
+        try fields.enumerated().compactMap { index, field in
+            guard let value = try values.value(field) else { return nil }
+            let simplified = CSVSign(value).simplified
+            let text = index == 2 && !simplified.isEmpty ? CSVSign("-" + simplified).simplified : simplified
+            return text.isEmpty ? nil : text
+        }
+    }
+
+    private func pick(_ texts: [String], posting number: Int) throws -> String {
+        guard texts.count > 1 else { return texts[0] }
+        let nonZero = try texts.filter { try !parsed($0, currency: nil).amount.isZero }
+        guard nonZero.count <= 1 else {
+            throw LedgerError.parseError(
+                line: 0,
+                message: "Multiple non-zero amounts were assigned for an amount field, for posting \(number). "
+                    + "Please ensure just one non-zero amount is assigned, perhaps with an if rule.",
+            )
+        }
+        return nonZero.first ?? texts[0]
+    }
+
+    /// `text` read as a posting's amount, with a cost after `@` or `@@`,
+    /// through the parser's own amount functions, and given `currency` when
+    /// it names no commodity of its own.
+    func parsed(_ text: String, currency: String?) throws -> CSVPostedAmount {
+        let field = parser.splitAmountField(CSVSign(text).simplified)
+        let shaped = try parser.parseShapedAmount(field.amount, lineNumber: 0, in: style)
+        var posted = CSVPostedAmount(
+            amount: withCurrency(shaped.amount, currency), written: WrittenDigits(amount: shaped.shape.fractionDigits),
+        )
+        if let rawPrice = field.price, !rawPrice.isEmpty {
+            let price = try parser.parseShapedAmount(rawPrice, lineNumber: 0, in: style)
+            posted.price = field.priceIsTotal ? .total(price.amount) : .perUnit(price.amount)
+            posted.written.price = price.shape.fractionDigits
+        }
+        return posted
+    }
+
+    /// `amount` in the `currency` rule's commodity when it names none. The
+    /// rule gives a symbol, written in front of the number with no space, or
+    /// a sample amount showing where the symbol goes.
+    private func withCurrency(_ amount: Amount, _ currency: String?) -> Amount {
+        guard amount.commodity.isEmpty, let currency else { return amount }
+        if let sample = try? parser.parseShapedAmount(currency, lineNumber: 0).amount, !sample.commodity.isEmpty {
+            return Amount(
+                quantity: amount.quantity, commodity: sample.commodity, commodityIsPrefix: sample.commodityIsPrefix,
+            )
+        }
+        let quoted = currency.count >= 2 && currency.hasPrefix("\"") && currency.hasSuffix("\"")
+        return Amount(
+            quantity: amount.quantity, commodity: quoted ? String(currency.dropFirst().dropLast()) : currency,
+            commodityIsPrefix: true,
+        )
+    }
+}

@@ -1,0 +1,5 @@
+fields date, description, amount1, amount2
+account1 assets:bank
+account2 assets:cash
+currency $
+currency2 1 EUR

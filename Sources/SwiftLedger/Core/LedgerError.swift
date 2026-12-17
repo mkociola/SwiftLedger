@@ -61,6 +61,14 @@ public enum LedgerError: Error, Sendable, Equatable {
     /// that file, its line counted in that file. The whole is itself located
     /// at the `include` line of the file that read it.
     indirect case inIncludedFile(String, underlying: LedgerError)
+    /// An edit or a removal reached an entry generated from CSV data that an
+    /// `include` line reads (`Journal.isGenerated(_:)`). The associated value
+    /// is the full path of the CSV file, or of the rules file when no data
+    /// file was found. The entry is no text in any journal file: the CSV and
+    /// its rules make it afresh on every load, so a change to it has nowhere
+    /// to be written, and `LedgerManager` refuses one rather than drop it on
+    /// the next load.
+    case generatedEntry(String)
 
     // MARK: - Transaction
 
@@ -159,6 +167,8 @@ extension LedgerError: LocalizedError {
             "Could not follow include \(path): \(reason)"
         case let .inIncludedFile(path, underlying):
             "In \(path): \(underlying.localizedDescription)"
+        case let .generatedEntry(path):
+            "This entry is generated from the CSV data in \(path) and has no lines of its own to change"
         case let .unbalancedTransaction(commodity, imbalance):
             "Transaction is unbalanced in \(commodity.isEmpty ? "its bare numbers" : commodity): off by \(imbalance)"
         case let .unbalancedBracketedPostings(commodity, imbalance):
