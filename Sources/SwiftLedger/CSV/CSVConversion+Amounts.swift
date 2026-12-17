@@ -68,7 +68,7 @@ extension CSVConversion {
     func parsed(_ text: String, currency: String?) throws -> CSVPostedAmount {
         let field = parser.splitAmountField(CSVSign(text).simplified)
         let shaped = try parser.parseShapedAmount(field.amount, lineNumber: 0, in: style)
-        var posted = CSVPostedAmount(
+        var posted = try CSVPostedAmount(
             amount: withCurrency(shaped.amount, currency), written: WrittenDigits(amount: shaped.shape.fractionDigits),
         )
         if let rawPrice = field.price, !rawPrice.isEmpty {
@@ -82,17 +82,20 @@ extension CSVConversion {
     /// `amount` in the `currency` rule's commodity when it names none. The
     /// rule gives a symbol, written in front of the number with no space, or
     /// a sample amount showing where the symbol goes.
-    private func withCurrency(_ amount: Amount, _ currency: String?) -> Amount {
+    ///
+    /// - Throws: `LedgerError.parseError` for a value that is neither, a
+    ///   number, a quoted symbol or one holding a space say, which hledger
+    ///   2.0 refuses as a currency.
+    private func withCurrency(_ amount: Amount, _ currency: String?) throws -> Amount {
         guard amount.commodity.isEmpty, let currency else { return amount }
         if let sample = try? parser.parseShapedAmount(currency, lineNumber: 0).amount, !sample.commodity.isEmpty {
             return Amount(
                 quantity: amount.quantity, commodity: sample.commodity, commodityIsPrefix: sample.commodityIsPrefix,
             )
         }
-        let quoted = currency.count >= 2 && currency.hasPrefix("\"") && currency.hasSuffix("\"")
-        return Amount(
-            quantity: amount.quantity, commodity: quoted ? String(currency.dropFirst().dropLast()) : currency,
-            commodityIsPrefix: true,
-        )
+        guard JournalParser.isBareSymbol(currency), !currency.contains(";") else {
+            throw LedgerError.parseError(line: 0, message: "could not parse \"\(currency)\" as a currency")
+        }
+        return Amount(quantity: amount.quantity, commodity: currency, commodityIsPrefix: true)
     }
 }

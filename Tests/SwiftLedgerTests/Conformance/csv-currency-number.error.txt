@@ -1,0 +1,19 @@
+hledger: Error: _csv-currency-number.csv:1:
+1 | 2024-01-01,a,5,7
+
+While converting this record with rules file _csv-currency-number.csv.rules:
+could not parse "7" as a currency
+record: 2024-01-01,a,5,7
+  %1 date         2024-01-01
+  %2 description  a
+  %3 amount       5
+  %4 currency     7
+hledger field assignment rules:
+  account1:    assets:bank                   (_csv-currency-number.csv.rules:2)
+  amount:      %3                            (_csv-currency-number.csv.rules:1)
+  currency:    %4                            (_csv-currency-number.csv.rules:1)
+  date:        %1                            (_csv-currency-number.csv.rules:1)
+  description: %2                            (_csv-currency-number.csv.rules:1)
+
+a currency rule's value should be a commodity symbol, like USD or "Some Fund",
+or an amount showing the symbol's position, like 1 USD
