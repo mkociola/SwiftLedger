@@ -69,6 +69,14 @@ public enum LedgerError: Error, Sendable, Equatable {
     /// to be written, and `LedgerManager` refuses one rather than drop it on
     /// the next load.
     case generatedEntry(String)
+    /// A replacement leaves out a lot the entry it replaces wrote, after an
+    /// amount, `10 AAPL {$50}`, or in a lot subaccount's name, which the
+    /// associated value quotes. The lot decides what the units cost and
+    /// which disposal they answer, and nothing else in the entry records
+    /// it, so `LedgerManager.replace(_:with:)` refuses the edit rather than
+    /// write the entry without it. A replacement that carries the lot over,
+    /// as `Posting.costBasis` or under the same account name, is written.
+    case droppedCostBasis(String)
 
     // MARK: - Transaction
 
@@ -169,6 +177,8 @@ extension LedgerError: LocalizedError {
             "In \(path): \(underlying.localizedDescription)"
         case let .generatedEntry(path):
             "This entry is generated from the CSV data in \(path) and has no lines of its own to change"
+        case let .droppedCostBasis(lot):
+            "The replacement leaves out the lot \(lot) the entry writes"
         case let .unbalancedTransaction(commodity, imbalance):
             "Transaction is unbalanced in \(commodity.isEmpty ? "its bare numbers" : commodity): off by \(imbalance)"
         case let .unbalancedBracketedPostings(commodity, imbalance):
