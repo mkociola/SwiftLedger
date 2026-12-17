@@ -41,23 +41,59 @@ struct CommodityAliases {
     /// - Throws: `LedgerError.unreadableDirective`, as hledger 2.0 refuses
     ///   them, for an alias with no symbol or a quantity of zero, one
     ///   declared on two commodities, and a commodity that has aliases and
-    ///   is an alias itself.
+    ///   is an alias itself, located at the line as the parser locates an
+    ///   error (`LedgerError.inJournal`, and `LedgerError.inIncludedFile` in
+    ///   an included file). hledger names the first line declaring an alias
+    ///   two commodities share, and the line declaring an alias for a
+    ///   commodity that is an alias itself.
     init(journal: Journal) throws {
-        var lines: [String: String] = [:]
-        try read(journal, lines: &lines)
-        for (alias, line) in lines {
+        var lines: [String: Declaration] = [:]
+        try read(journal, locate: { $0 }, lines: &lines)
+        for (alias, declaration) in lines {
             let name = aliases[alias]?.commodity ?? alias
             if let other = aliases[name], other.commodity != name {
-                throw LedgerError.unreadableDirective(
-                    line, reason: "commodity '\(name)' has aliases, but is also an alias of another commodity",
-                )
+                let reason = "commodity '\(name)' has aliases, but is also an alias of another commodity"
+                throw declaration.locate(.unreadableDirective(declaration.line, reason: reason))
             }
         }
     }
 
-    private mutating func read(_ journal: Journal, lines: inout [String: String]) throws {
-        for (line, tags) in Self.commodityLines(of: journal) {
-            try declare(from: line, tags: tags, lines: &lines)
+    /// An error already located at a line other than the one being read.
+    private struct Located: Error {
+        var error: LedgerError
+    }
+
+    /// The line an alias was first declared on, and how to locate an error
+    /// at it.
+    private struct Declaration {
+        var line: String
+        var locate: (LedgerError) -> LedgerError
+    }
+
+    private mutating func read(
+        _ journal: Journal, locate: @escaping (LedgerError) -> LedgerError, lines: inout [String: Declaration],
+    ) throws {
+        for (offset, item) in journal.items.enumerated() {
+            // The line of an item is counted only for an error, as the
+            // serializer writes the file, which an unedited file it replays.
+            let here = { (error: LedgerError) in
+                let line = JournalSerializer().serializedFiles(journal)[0].itemLines[offset]
+                return locate(.inJournal(line: line, entry: nil, underlying: error))
+            }
+            if case let .include(included) = item {
+                for child in included.journals {
+                    let path = child.file?.path ?? ""
+                    try read(child, locate: { here(.inIncludedFile(path, underlying: $0)) }, lines: &lines)
+                }
+            }
+            guard case let .directive(line) = item, line.hasPrefix("commodity ") else { continue }
+            do {
+                try declare(from: line, tags: Self.tags(declaredAt: offset, in: journal), lines: &lines, locate: here)
+            } catch let located as Located {
+                throw located.error
+            } catch let error as LedgerError {
+                throw here(error)
+            }
         }
     }
 
@@ -68,18 +104,25 @@ struct CommodityAliases {
         journal.items.indices.flatMap { offset -> [(line: String, tags: [Tag])] in
             switch journal.items[offset] {
             case let .include(included):
-                return included.journals.flatMap(commodityLines)
+                included.journals.flatMap(commodityLines)
             case let .directive(line) where line.hasPrefix("commodity "):
-                let below = journal.items[(offset + 1)...].prefix {
-                    if case let .comment(text) = $0 { text.isIndentedLine } else { false }
-                }
-                let comment = JournalParser().splitInlineComment(line).1 ?? ""
-                let tagLines = [comment] + below.compactMap { if case let .comment(text) = $0 { text } else { nil } }
-                return [(line, tagLines.flatMap(Tag.all(in:)))]
+                [(line, tags(declaredAt: offset, in: journal))]
             default:
-                return []
+                []
             }
         }
+    }
+
+    /// The tags the `commodity` line at `offset` in `journal` writes in its
+    /// comment and the indented comment lines straight under it.
+    private static func tags(declaredAt offset: Int, in journal: Journal) -> [Tag] {
+        guard case let .directive(line) = journal.items[offset] else { return [] }
+        let below = journal.items[(offset + 1)...].prefix {
+            if case let .comment(text) = $0 { text.isIndentedLine } else { false }
+        }
+        let comment = JournalParser().splitInlineComment(line).1 ?? ""
+        let tagLines = [comment] + below.compactMap { if case let .comment(text) = $0 { text } else { nil } }
+        return tagLines.flatMap(Tag.all(in:))
     }
 
     /// The commodity a `commodity` line declares, and its sample amount
@@ -91,7 +134,10 @@ struct CommodityAliases {
         return (declared?.commodity ?? unquoted(sample), declared)
     }
 
-    private mutating func declare(from line: String, tags: [Tag], lines: inout [String: String]) throws {
+    private mutating func declare(
+        from line: String, tags: [Tag], lines: inout [String: Declaration],
+        locate: @escaping (LedgerError) -> LedgerError,
+    ) throws {
         let parser = JournalParser()
         let values = tags.filter { $0.name == "alias" }.map(\.value)
         guard !values.isEmpty else { return }
@@ -105,15 +151,15 @@ struct CommodityAliases {
             guard !symbol.isEmpty, quantity != 0 else {
                 throw LedgerError.unreadableDirective(line, reason: "an alias: tag names another symbol for it")
             }
-            if let known = aliases[symbol], known.commodity != commodity {
-                throw LedgerError.unreadableDirective(
-                    line, reason: "alias '\(symbol)' is declared on more than one commodity",
-                )
+            if let known = aliases[symbol], known.commodity != commodity, let first = lines[symbol] {
+                throw Located(error: first.locate(.unreadableDirective(
+                    first.line, reason: "alias '\(symbol)' is declared on more than one commodity",
+                )))
             }
             aliases[symbol] = Alias(
                 commodity: commodity, isPrefix: declared.map(\.commodityIsPrefix), quantity: quantity,
             )
-            lines[symbol] = line
+            lines[symbol] = lines[symbol] ?? Declaration(line: line, locate: locate)
         }
     }
 
