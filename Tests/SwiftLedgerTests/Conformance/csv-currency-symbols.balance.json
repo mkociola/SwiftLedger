@@ -1,0 +1,62 @@
+[
+  {
+    "account": "assets:bank",
+    "amounts": [
+      {
+        "commodity": "$$",
+        "mantissa": 5,
+        "places": 0
+      },
+      {
+        "commodity": "(x)",
+        "mantissa": 5,
+        "places": 0
+      },
+      {
+        "commodity": "/kg",
+        "mantissa": 5,
+        "places": 0
+      },
+      {
+        "commodity": "EUR",
+        "mantissa": 5,
+        "places": 0
+      },
+      {
+        "commodity": "a",
+        "mantissa": 5,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "income:unknown",
+    "amounts": [
+      {
+        "commodity": "$$",
+        "mantissa": -5,
+        "places": 0
+      },
+      {
+        "commodity": "(x)",
+        "mantissa": -5,
+        "places": 0
+      },
+      {
+        "commodity": "/kg",
+        "mantissa": -5,
+        "places": 0
+      },
+      {
+        "commodity": "EUR",
+        "mantissa": -5,
+        "places": 0
+      },
+      {
+        "commodity": "a",
+        "mantissa": -5,
+        "places": 0
+      }
+    ]
+  }
+]
