@@ -111,15 +111,32 @@ extension JournalParser {
     /// `@` it stands for and a valuation expression `((…))` dropped, as
     /// hledger drops it, and each lot annotation it writes, by kind, refused
     /// when it writes two of one kind.
+    ///
+    /// An annotation ends the amount or cost it follows: only another
+    /// annotation, a cost or a balance assertion may come after it. Taking
+    /// it out must not join what stood on either side of it into one amount
+    /// expression, `10 ABC {$50} * 2`, which hledger refuses.
     private static func unannotated(_ field: String) throws -> (rest: String, found: [AnnotationPiece: Substring]) {
         let scan = scanAmountField(field)
         if let problem = scan.problem { throw LedgerError.unreadableAmount(field, reason: problem) }
         var rest = ""
         var cursor = field.startIndex
         var found: [AnnotationPiece: Substring] = [:]
+        var annotated = false
+        let append = { (gap: Substring) throws in
+            let ended = gap.prefix { $0 != "@" && $0 != "=" }
+            guard !annotated || ended.allSatisfy({ $0 == " " || $0 == "\t" }) else {
+                throw LedgerError.unreadableAmount(
+                    field, reason: "only a cost or a balance assertion can follow a lot annotation",
+                )
+            }
+            if ended.count < gap.count { annotated = false }
+            rest += gap
+        }
         for (kind, range) in scan.pieces {
-            rest += field[cursor ..< range.lowerBound]
+            try append(field[cursor ..< range.lowerBound])
             cursor = range.upperBound
+            annotated = kind != .virtualCost
             if kind == .virtualCost { rest += field[range].dropFirst().dropLast(); continue }
             rest += " "
             guard kind != .valuation else { continue }
@@ -128,7 +145,7 @@ extension JournalParser {
             }
             found[kind] = field[range]
         }
-        rest += field[cursor...]
+        try append(field[cursor...])
         return (rest, found)
     }
 
@@ -223,10 +240,11 @@ extension JournalParser {
     /// whole, with no kind. `before` is what the amount or cost the character
     /// stands in writes in front of it.
     ///
-    /// A `(` is a Ledger label only after a whole amount, `10 AAPL (first)`
-    /// or `$10 (first)`: straight after a bare number it opens the commodity,
-    /// `10 (A)`, after an operator or at the start of the field it groups an
-    /// amount expression, and straight after a symbol it is the symbol's.
+    /// A `(` is a Ledger label, and a `((` a valuation expression, only
+    /// after a whole amount, `10 AAPL (first)` or `$10 ((5))`: straight after
+    /// a bare number it opens the commodity, `10 (A)`, after an operator or
+    /// at the start of the field it groups an amount expression, `(($1))`,
+    /// and straight after a symbol it is the symbol's.
     private static func piece(
         at index: String.Index, in field: String, after before: Substring,
     ) -> (kind: AnnotationPiece?, end: String.Index?) {
@@ -244,7 +262,7 @@ extension JournalParser {
         case "{": return (.basis, closingBrace(in: rest))
         case "[": return (.date, close("]"))
         case "(" where rest.hasPrefix("(@)") || rest.hasPrefix("(@@)"): return (.virtualCost, close(")"))
-        case "(" where rest.hasPrefix("(("): return (.valuation, close("))"))
+        case "(" where rest.hasPrefix("((") && isLabelOpening(after: before): return (.valuation, close("))"))
         case "(" where isLabelOpening(after: before): return (.note, close(")"))
         case "(":
             var depth = 0
