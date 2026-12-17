@@ -32,7 +32,7 @@ import Testing
     @Test(arguments: [
         "include foo.journal", "!include foo.journal", "alias a = b", "end aliases", "apply account Foo",
         "payee Foo", "tag foo", "end tag", "P 2024-01-01 $ 1", "P2024-01-01 $ 1",
-        "N $", "C 1 $ = 1 USD", "A assets", "define x=1", "bucket assets", "assert true", "check true",
+        "N $", "C 1 $ = 1 USD", "A assets", "define x=1", "bucket assets", "assert none", "check true",
         "eval 1", "expr 1", "python", "value x", "capture x y", "apply fixed $ 1", "end apply fixed",
         "apply tag foo", "end apply tag", "--foo", "include\tfoo.journal", "~ monthly", "= expenses",
         "!D $1.00",

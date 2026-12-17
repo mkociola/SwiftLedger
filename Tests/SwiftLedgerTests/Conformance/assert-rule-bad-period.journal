@@ -1,0 +1,5 @@
+; One space after none or some begins a period expression, and hledger 2.0
+; refuses one it cannot read.
+assert none foo bar
+
+include _assert-rules-data.journal

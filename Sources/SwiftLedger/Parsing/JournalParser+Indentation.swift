@@ -26,13 +26,16 @@ extension JournalParser {
     /// or with text after it (issue #106). Under every other block hledger
     /// skips what it does not know, `format` included, and so does the
     /// parser; read there, a `format` line under an `account` block declared
-    /// that account's commodity style (issue #111).
+    /// that account's commodity style (issue #111). An `assert` rule, and
+    /// the `skip` line under one, is read to refuse what hledger 2.0 refuses
+    /// (`AssertRule`), and kept as written.
     func declare(
         at index: Int, in lines: [String], into style: inout JournalStyleCollector, year: inout YearScope,
     ) throws {
         let line = lines[index]
         guard let first = line.unicodeScalars.first, first == " " || first == "\t" else {
             try declare(from: line, into: &style, year: &year)
+            if AssertRule.isRule(line) { _ = try AssertRule(line: line) }
             try requireKnownDirective(line, lineNumber: index + 1)
             return
         }
@@ -42,7 +45,11 @@ extension JournalParser {
                 message: "This indented line belongs to no entry or directive above it",
             )
         }
-        if owner == "commodity" { try declareFormat(from: line, into: &style) }
+        if owner.keyword == "commodity" { try declareFormat(from: line, into: &style) }
+        if owner.keyword == "assert" {
+            var rule = try AssertRule(line: owner.line)
+            try rule.read(indented: line)
+        }
     }
 
     /// The keyword of the block that owns the indented line at `index`, read
@@ -55,12 +62,12 @@ extension JournalParser {
     /// first of which is the line that opened the block. A line of nothing
     /// but spaces ends an entry, as it ends a dated one, but not a directive's
     /// block, which hledger reads straight past it.
-    private func indentedLineOwner(at index: Int, in lines: [String]) -> String? {
+    private func indentedLineOwner(at index: Int, in lines: [String]) -> (keyword: String, line: String)? {
         var crossedWhitespaceLine = false
         for line in lines[..<index].reversed() {
             if line.isEmpty { return nil }
             guard let first = line.unicodeScalars.first, first == " " || first == "\t" else {
-                return blockKeyword(of: line, acrossWhitespaceLine: crossedWhitespaceLine)
+                return blockKeyword(of: line, acrossWhitespaceLine: crossedWhitespaceLine).map { ($0, line) }
             }
             if line.trimmingCharacters(in: .whitespaces).isEmpty { crossedWhitespaceLine = true }
         }
@@ -73,7 +80,8 @@ extension JournalParser {
     /// The `account`, `commodity`, `payee` and `tag` directives take
     /// subdirectives on the lines below them. A periodic (`~`) or automated
     /// (`=`) entry takes postings, and ends at a whitespace-only line as a
-    /// dated entry does. A `commodity` line that states a sample amount is the
+    /// dated entry does, and so does an `assert` rule, which takes `skip`
+    /// lines (`AssertRule.read(indented:)`). A `commodity` line that states a sample amount is the
     /// one-line form, complete on its line, and hledger refuses an indented
     /// line under it; a digit inside a quoted symbol, `commodity "AAPL 2"`,
     /// names the commodity and states nothing, and so does a digit outside
@@ -83,6 +91,7 @@ extension JournalParser {
     /// ended it.
     private func blockKeyword(of line: String, acrossWhitespaceLine: Bool) -> String? {
         if line.hasPrefix("~") || line.hasPrefix("=") { return acrossWhitespaceLine ? nil : String(line.prefix(1)) }
+        if AssertRule.isRule(line) { return acrossWhitespaceLine ? nil : "assert" }
         guard let keyword = ["account", "commodity", "payee", "tag"].first(where: {
             line.hasPrefix($0) && [" ", "\t"].contains(line.dropFirst($0.count).first)
         }) else { return nil }

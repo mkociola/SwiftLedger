@@ -1,0 +1,6 @@
+hledger: Error: assert-rule-skip-interval.journal:3:8:
+  |
+3 |   skip monthly in 2026
+  |        ^^^^^^^^^^^^^^^
+
+a skip period can't have a report interval

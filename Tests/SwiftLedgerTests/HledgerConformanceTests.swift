@@ -28,11 +28,8 @@ import Testing
     /// reads past a `\r` stranded behind a posting's amount, where SwiftLedger
     /// takes only the `\r` that ends a line for a line ending and refuses the
     /// file.
-    /// The `directive-assert-` journals are what hledger 2.0 changed and
-    /// SwiftLedger still reads as hledger 1 did (issue #151).
     static let knownDivergences: Set<String> = [
         "amount-stray-cr",
-        "directive-assert-ledger",
     ]
 
     /// The corpus, read from the repository rather than bundled, so that
