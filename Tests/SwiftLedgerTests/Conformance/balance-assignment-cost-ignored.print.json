@@ -8,7 +8,7 @@
     "postings": [
       {
         "account": "Assets:Broker",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -28,7 +28,7 @@
       },
       {
         "account": "Assets:Checking",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -52,7 +52,7 @@
     "postings": [
       {
         "account": "Assets:Checking",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -73,7 +73,7 @@
       },
       {
         "account": "Equity:Adjust",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [

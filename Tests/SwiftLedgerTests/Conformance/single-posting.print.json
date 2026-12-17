@@ -16,7 +16,7 @@
     "postings": [
       {
         "account": "Assets:PettyCash",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [

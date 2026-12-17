@@ -8,7 +8,7 @@
     "postings": [
       {
         "account": "Expenses:Travel",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -28,7 +28,7 @@
       },
       {
         "account": "Liabilities:Card",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [

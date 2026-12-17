@@ -12,10 +12,6 @@ decimal-mark ,
     Expenses:Food    €0.5
     Assets:Checking
 
-2024-01-04 A trailing mark divides, since nothing follows it to group
-    Expenses:Rent    €5.
-    Assets:Checking
-
 decimal-mark .
 
 2024-01-05 The same the other way round

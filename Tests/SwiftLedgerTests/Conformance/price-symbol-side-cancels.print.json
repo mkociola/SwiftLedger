@@ -8,7 +8,7 @@
     "postings": [
       {
         "account": "Assets:Brokerage",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -28,7 +28,7 @@
       },
       {
         "account": "Assets:Custody",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -48,7 +48,7 @@
       },
       {
         "account": "Assets:Euros",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -68,7 +68,7 @@
       },
       {
         "account": "Assets:Dollars",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -92,7 +92,7 @@
     "postings": [
       {
         "account": "Assets:Brokerage",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -112,7 +112,7 @@
       },
       {
         "account": "Assets:Custody",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -132,7 +132,7 @@
       },
       {
         "account": "Assets:Euros",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -152,7 +152,7 @@
       },
       {
         "account": "Assets:Dollars",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
