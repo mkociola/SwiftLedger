@@ -1,0 +1,19 @@
+; A group in which nobody wrote an amount leaves its elided posting a zero in
+; no commodity, whatever the rest of the entry is written in, and so does an
+; elided parenthesised posting, under a D line as well.
+
+D $1,000.00
+
+2024-01-01 A real group with no amounts
+    Assets:Petty
+    (Reserve:Capital)    $5.00
+
+2024-01-02 A bracketed group with no amounts
+    Assets:Checking    $10
+    Equity:Opening
+    [Envelope:Food]
+
+2024-01-03 A parenthesised posting under a D line
+    Assets:Checking    $10
+    Equity:Opening
+    (Budget:Food)

@@ -31,7 +31,6 @@ import Testing
         "account-name-lot-booked",
         "amount-stray-cr",
         "directive-assert-ledger",
-        "elided-virtual-commodity",
     ]
 
     /// The corpus, read from the repository rather than bundled, so that
