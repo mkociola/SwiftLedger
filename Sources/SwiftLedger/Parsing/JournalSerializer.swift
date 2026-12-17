@@ -7,7 +7,7 @@ import Foundation
 ///   written back from its own source lines, byte for byte. A journal file the
 ///   caller only read therefore survives a save untouched — no re-alignment, no
 ///   re-formatted amounts, and a diff that shows only what the user did.
-/// - Preserves blank lines, comments, and account directives.
+/// - Preserves blank lines, comments, and account directives' own lines.
 /// - Full-line comments inside a transaction are written back verbatim, in
 ///   place, from `Transaction.leadingComments` and `Posting.trailingComments`.
 /// - Lines the parser does not model (`include`, `P`, `commodity`, `alias`,
@@ -179,9 +179,10 @@ public struct JournalSerializer {
         }
     }
 
-    /// An `account` line, its name spelled the way the `alias` and `apply
-    /// account` lines in force where it stands book it as the account.
+    /// An `account` line as the file wrote it, or else its name spelled the
+    /// way the `alias` and `apply account` lines in force book the account.
     private func accountLine(_ directive: AccountDirective, declared: JournalStyleCollector) -> String {
+        if let source = directive.sourceText { return source }
         let name = declared.accountNames.spelling(of: directive.name, written: directive.writtenName)
         guard let comment = directive.comment else { return "account \(name)" }
         return "account \(name)  ; \(comment)"

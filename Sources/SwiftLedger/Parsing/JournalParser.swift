@@ -319,11 +319,13 @@ public struct JournalParser {
         }
         let booked = style.accountNames.booked(name)
         guard !booked.isEmpty else { return nil }
-        return try AccountDirective(
+        var directive = try AccountDirective(
             name: booked,
             comment: comment?.trimmingCharacters(in: .whitespaces),
             writtenName: booked == name ? nil : name,
         )
+        directive.sourceText = line
+        return directive
     }
 
     // MARK: - Transaction parsing
