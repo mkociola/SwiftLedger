@@ -140,6 +140,13 @@ account Expenses:Utilities
 2024-03-01 Statement check, dollars only
     Assets:Savings         $0 == $5000.00
 
+; ── An assert rule ──────────────────────────────────────────────────────────
+; An assert rule, hledger 2.0's, checks a whole journal at once: here that the
+; savings never end a day below $1000. The rule is kept as written. A broken
+; one does not stop the file loading: Ledger.checkAssertRules(today:) reports
+; it, with every day it fails on.
+assert none daily  Assets:Savings balance:<+$1000.00
+
 ; ── A balance assignment ────────────────────────────────────────────────────
 ; An assertion with no amount in front of it is a balance assignment, as in
 ; hledger: the posting takes whatever brings the account to the asserted

@@ -37,6 +37,13 @@ public enum DetailedAccountType: String, Sendable, Codable, Hashable, CaseIterab
         }
     }
 
+    /// The base type this one is a subtype of, as a detailed type, or the
+    /// type itself when it is one of the five base types: `.asset` for
+    /// `.cash` and for `.asset`.
+    var parent: DetailedAccountType {
+        DetailedAccountType(rawValue: base.rawValue.capitalized) ?? self
+    }
+
     /// The one letter hledger writes the type as, in a `type:` tag and in a
     /// `type:` query.
     public var code: Character {

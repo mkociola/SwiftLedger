@@ -1,0 +1,2 @@
+; The rule assert-rule-include-scope-fails includes.
+assert none  expenses:taxi

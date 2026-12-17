@@ -1,0 +1,4 @@
+; A some rule has to match in every period: no salary was paid in March.
+assert some monthly to 2026-04  income:salary
+
+include _assert-rules-data.journal

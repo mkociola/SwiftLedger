@@ -1,0 +1,6 @@
+; A skip line skips the checks whose days it covers, the end of its range
+; excluded: the cash account is below zero from March 20th on.
+assert none daily  type:A balance:<0
+  skip 2026-03-20..  ; the cash was spent abroad
+
+include _assert-rules-data.journal

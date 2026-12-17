@@ -19,7 +19,7 @@ struct AccountDeclarations {
 
     init(journal: Journal) {
         read(journal)
-        declaredSubtypes = Set(types.values.filter { $0.rawValue != $0.base.rawValue.capitalized })
+        declaredSubtypes = Set(types.values.filter { $0.parent != $0 })
     }
 
     private mutating func read(_ journal: Journal) {

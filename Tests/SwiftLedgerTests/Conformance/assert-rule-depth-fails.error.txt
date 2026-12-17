@@ -1,0 +1,7 @@
+hledger: Error: assert-rule-depth-fails.journal:3:
+3 | assert none monthly  expenses:dining depth:2 change:>+$300
+
+This assert directive failed in 1 of 4 periods: 2026-02.
+These changes matched:
+  2026-02  expenses:dining  $350.00
+To see the report: hledger bal -I -E -b 2026-02-01 -e 2026-03-01 expenses:dining depth:2 'change:>+$300'

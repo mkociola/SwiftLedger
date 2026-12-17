@@ -17,6 +17,7 @@ extension ExampleJournalTests {
         #expect(journal.directives == [
             "    decimal-mark ,",
             "    format $1.000,00",
+            "assert none daily  Assets:Savings balance:<+$1000.00",
             "apply year 2024",
             "end apply year",
             "commodity €1.000,00",

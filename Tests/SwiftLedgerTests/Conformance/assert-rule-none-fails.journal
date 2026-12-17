@@ -1,0 +1,5 @@
+; A none rule fails when a posting matches: the office supplies cost more
+; than ten dollars.
+assert none  expenses:misc amt:>+10
+
+include _assert-rules-data.journal

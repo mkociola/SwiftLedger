@@ -1,0 +1,4 @@
+; cur: matches the whole commodity symbol.
+assert none  cur:€ expenses
+
+include _assert-rules-data.journal
