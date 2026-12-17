@@ -1,0 +1,5 @@
+merge
+fields date, description, amount
+account1 assets:bank
+account2 expenses:%amount_2
+description %description - %description_2

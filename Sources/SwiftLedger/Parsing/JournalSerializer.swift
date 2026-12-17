@@ -148,7 +148,9 @@ public struct JournalSerializer {
             walk.lines.append(included.line)
             // An included file's `commodity` lines stay in force after the
             // line, as the parser reads them (`adoptCommodityDeclarations`).
-            for child in included.journals {
+            // Entries generated from CSV data are no file's text, and the
+            // CSV and its rules are never written.
+            for child in included.journals where child.csvRules == nil {
                 walk.declared.adoptCommodityDeclarations(of: write(child, from: walk, into: &files))
             }
         case let .accountDirective(directive):

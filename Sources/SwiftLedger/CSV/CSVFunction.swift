@@ -1,0 +1,162 @@
+// MARK: - Functions in `%{...}` expressions
+
+import Foundation
+
+/// The functions hledger 2.0 offers in a CSV rule's `%{...}` expression.
+///
+/// Each takes text and gives text, which is stripped of outer whitespace
+/// like any interpolated value. The arguments are checked when the rules are
+/// read, so a call hledger refuses refuses the rules file at its line.
+enum CSVFunction: String, CaseIterable {
+    case upper, lower, capitalize, capitalise, trim, negate, abs, concat, join, replace, substr
+    case `default`
+
+    init?(name: String) {
+        self.init(rawValue: name)
+    }
+
+    /// How many arguments the function takes.
+    private var arity: ClosedRange<Int> {
+        switch self {
+        case .upper, .lower, .capitalize, .capitalise, .trim, .negate, .abs: 1 ... 1
+        case .concat, .default: 1 ... Int.max
+        case .join: 2 ... Int.max
+        case .replace: 3 ... 3
+        case .substr: 2 ... 3
+        }
+    }
+
+    /// Refuses a call hledger refuses: the wrong number of arguments, a
+    /// `replace` pattern that is not quoted text or not a regular
+    /// expression, a `substr` position that is not a number.
+    func check(_ arguments: [CSVExpression], failure: (String) -> LedgerError) throws {
+        guard arity.contains(arguments.count) else {
+            let wanted = arity.upperBound == Int.max ? "at least \(arity.lowerBound)" : "\(arity.upperBound)"
+            let noun = arity.upperBound == 1 ? "argument" : "arguments"
+            throw failure("\(rawValue) takes \(wanted) \(noun), but was given \(arguments.count)")
+        }
+        if self == .replace {
+            guard case let .literal(pattern) = arguments[1], (try? Self.regex(pattern)) != nil else {
+                throw failure("replace's second argument has to be a regular expression in double quotes")
+            }
+        }
+        if self == .substr {
+            for case let argument in arguments.dropFirst() {
+                guard case let .literal(number) = argument, Int(number) != nil else {
+                    throw failure("substr's start and length have to be whole numbers")
+                }
+            }
+        }
+    }
+
+    /// The result for arguments already evaluated, in order.
+    func apply(_ values: [String]) -> String {
+        switch self {
+        case .concat: values.joined()
+        case .join: values.dropFirst().filter { !$0.isEmpty }.joined(separator: values[0])
+        case .default: values.first { !$0.isEmpty } ?? ""
+        case .replace: Self.replaced(values[0], pattern: values[1], template: values[2])
+        case .substr:
+            Self.substring(values[0], start: Int(values[1]) ?? 1, length: values.count > 2 ? Int(values[2]) : nil)
+        default: applied(to: values[0])
+        }
+    }
+
+    /// The result of a function of one argument.
+    private func applied(to value: String) -> String {
+        switch self {
+        case .upper: value.uppercased()
+        case .lower: value.lowercased()
+        case .capitalize, .capitalise: Self.capitalized(value)
+        case .negate: CSVSign(value).negated
+        case .abs: CSVSign(value).unsigned
+        default: value.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+    }
+
+    /// Each word's first letter in upper case and the rest in lower case,
+    /// words being what runs of whitespace separate.
+    private static func capitalized(_ text: String) -> String {
+        var result = ""
+        var startsWord = true
+        for character in text {
+            result += startsWord ? character.uppercased() : character.lowercased()
+            startsWord = character.isWhitespace
+        }
+        return result
+    }
+
+    private static func replaced(_ text: String, pattern: String, template: String) -> String {
+        guard let regex = try? regex(pattern) else { return text }
+        return regex.stringByReplacingMatches(
+            in: text, range: NSRange(text.startIndex..., in: text), withTemplate: CSVMatcher.template(template),
+        )
+    }
+
+    /// `length` characters from `start`, 1 being the first and -1 the last,
+    /// positions outside the text taken as its start or its end.
+    private static func substring(_ text: String, start: Int, length: Int?) -> String {
+        let characters = Array(text)
+        let first = start < 0 ? max(characters.count + start, 0) : max(start - 1, 0)
+        let end = length.map { first + max($0, 0) } ?? characters.count
+        guard first < characters.count else { return "" }
+        return String(characters[first ..< min(end, characters.count)])
+    }
+
+    static func regex(_ pattern: String) throws -> NSRegularExpression {
+        try NSRegularExpression(pattern: CSVMatcher.posixPattern(pattern), options: .caseInsensitive)
+    }
+}
+
+/// An amount's text read for its sign alone, as `negate`, `abs` and the
+/// amount fields read it: a `-` or `+` in front, parentheses around it, or
+/// either after a commodity symbol written in front of the number. The
+/// number itself is not read, so its marks do not matter.
+struct CSVSign {
+    var isNegative = false
+    /// The text with every sign taken off, the symbol in front kept.
+    var unsigned: String
+    private let written: String
+
+    init(_ text: String) {
+        written = text.trimmingCharacters(in: .whitespaces)
+        var value = Self.strip(Substring(written), negative: &isNegative)
+        let number = value.firstIndex { $0.isASCIIDigit || "-+(.,".contains($0) } ?? value.startIndex
+        if number > value.startIndex {
+            let symbol = value[..<number]
+            value = symbol + Self.strip(value[number...], negative: &isNegative)
+        }
+        unsigned = String(value)
+    }
+
+    /// The text with its sign flipped, or nothing when there is no number.
+    var negated: String {
+        unsigned.isEmpty ? "" : isNegative ? unsigned : "-" + unsigned
+    }
+
+    /// The text written with one sign at most, as hledger simplifies an
+    /// amount field: `+5` is `5`, `(5)` is `-5`, `--5` and `-(5)` are `5`.
+    /// Signs with nothing after them are kept as written, for the amount
+    /// reader to refuse as hledger refuses them.
+    var simplified: String {
+        unsigned.isEmpty ? written : isNegative ? "-" + unsigned : unsigned
+    }
+
+    private static func strip(_ text: Substring, negative: inout Bool) -> Substring {
+        var value = text
+        while true {
+            if value.first == "+" {
+                value = value.dropFirst()
+            } else if value.first == "-" {
+                negative.toggle()
+                value = value.dropFirst()
+            } else if value.first == "(", value.last == ")" {
+                negative.toggle()
+                value = value.dropFirst().dropLast()
+            } else {
+                return value
+            }
+            value = value.drop { $0 == " " }
+        }
+    }
+}

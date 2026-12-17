@@ -36,10 +36,13 @@ public final class PlainTextJournalStore: LedgerStore {
     public func load() throws -> Ledger {
         do {
             var read: [String: String] = [:]
+            // Every file the journal reads is recorded, CSV data and rules
+            // included. Only a journal file is ever written, and CSV data in
+            // another encoding has no text to compare it with.
             let journal = try parser.parse(fileAt: url) { file in
-                let text = try String(contentsOf: file, encoding: .utf8)
-                read[file.standardizedFileURL.path] = text
-                return text
+                let data = try Data(contentsOf: file)
+                read[file.standardizedFileURL.path] = String(data: data, encoding: .utf8)
+                return data
             }
             snapshots = read
             return Ledger(journal: journal)

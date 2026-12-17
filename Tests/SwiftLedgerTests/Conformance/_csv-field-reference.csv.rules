@@ -1,0 +1,5 @@
+fields date, payee, amount
+description %payee
+if Shop
+  description %{description} two
+account1 assets:%{description}

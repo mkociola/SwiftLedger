@@ -1,0 +1,5 @@
+fields date, description, amount
+account1 assets:bank
+if split
+  merge
+  account2 expenses:%amount_2

@@ -1,0 +1,13 @@
+hledger: Error: _csv-date-not-a-date.csv:1:
+1 | 20240105,Packed,1
+
+While converting this record with rules file _csv-date-not-a-date.csv.rules:
+could not parse "20240105" as a date using date format "YYYY/M/D", "YYYY-M-D" or "YYYY.M.D"
+record: 20240105,Packed,1
+  %1 date         20240105
+  %2 description  Packed
+  %3 amount       1
+the date rule is:   %1                       (_csv-date-not-a-date.csv.rules:1)
+the date-format is: unspecified
+you may need to change your date rule, add a date-format rule, or add a skip rule
+for m/d/y or d/m/y dates, use date-format %-m/%-d/%Y or date-format %-d/%-m/%Y

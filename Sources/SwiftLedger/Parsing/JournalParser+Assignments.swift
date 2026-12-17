@@ -10,8 +10,10 @@ extension JournalParser {
         var header: ParsedHeader
         var rawPostings: [RawPosting]
         var leadingComments: [String]
-        /// The lines the entry was read from, for `Transaction.sourceText`.
-        var source: String
+        /// The lines the entry was read from, for `Transaction.sourceText`,
+        /// or `nil` for an entry generated from CSV data, which no file holds
+        /// as text and which is held to no syntax a file reads back.
+        var source: String?
         /// The header's 1-based line and its text, for locating an error
         /// found while finishing the entry the way `located(line:entry:)`
         /// locates one found while reading it.
@@ -34,6 +36,9 @@ extension JournalParser {
         var style: JournalStyleCollector
         var lineEnding: LineEnding
         var file: URL?
+        /// The rules file that generated the file's entries from CSV data,
+        /// for `Journal.csvRules`.
+        var rulesFile: URL?
     }
 
     /// A posting that writes a balance assertion and no amount: a balance
@@ -56,10 +61,11 @@ extension JournalParser {
             comment: entry.header.comment,
             leadingComments: entry.leadingComments,
             written: resolved.written,
+            checkingSyntax: entry.source != nil,
         )
         // Keep the lines this came from, so that a transaction nobody edits is
         // written back exactly as the user wrote it.
-        return transaction.taggedWithSource(entry.source)
+        return entry.source.map(transaction.taggedWithSource) ?? transaction.datedAsCSVData
     }
 
     /// hledger refuses a balance assignment on a posting its comments date,
@@ -339,6 +345,8 @@ extension JournalParser {
                 items.append(.include(IncludedFiles(line: line, journals: journals)))
             }
         }
-        return Journal(items: items, style: file.style, lineEnding: file.lineEnding, file: file.file)
+        var journal = Journal(items: items, style: file.style, lineEnding: file.lineEnding, file: file.file)
+        journal.csvRules = file.rulesFile
+        return journal
     }
 }

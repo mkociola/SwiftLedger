@@ -1,0 +1,7 @@
+fields date, description, total, food, fuel
+account1 assets:bank
+amount1 -%total
+account2 expenses:food
+amount2 %food
+account3 expenses:fuel
+amount3 %fuel

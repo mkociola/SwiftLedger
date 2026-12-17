@@ -1,0 +1,5 @@
+2024-01-01 Opening
+    assets:bank  $100
+    equity
+
+include _csv-balance-assertion.csv

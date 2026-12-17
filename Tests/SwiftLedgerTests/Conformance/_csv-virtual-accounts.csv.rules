@@ -1,0 +1,9 @@
+fields date, description, amount
+account1 assets:bank
+account2 income:misc
+account3 (budget:food)
+amount3 -5
+account4 [savings]
+account5 [assets:reserve]
+amount4 2
+amount5 -2

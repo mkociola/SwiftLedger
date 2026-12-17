@@ -106,7 +106,7 @@ import Testing
         let error = try #require(throws: LedgerError.self) {
             try JournalParser().parse(fileAt: files.url("top.journal")) { url in
                 guard url.lastPathComponent == "top.journal" else { throw CocoaError(.fileReadNoPermission) }
-                return try String(contentsOf: url, encoding: .utf8)
+                return try Data(contentsOf: url)
             }
         }
         guard case .unreadableInclude("part.journal", _) = error.withoutLocation else {
@@ -154,13 +154,11 @@ import Testing
         }
     }
 
-    @Test(arguments: ["include x.csv", "include x.CSV", "include x.timedot", "include x.timeclock",
-                      "include x.tsv", "include x.ssv", "include timedot:x.journal", "include csv:x.journal"])
-    func `a non-journal format is refused`(line: String) throws {
+    @Test(arguments: ["include x.timedot", "include x.timeclock", "include timedot:x.journal",
+                      "include timeclock:x.journal"])
+    func `a timeclock or timedot file is refused`(line: String) throws {
         let files = try JournalFiles([
-            "top.journal": line + "\n",
-            "x.journal": Self.part, "x.csv": Self.part, "x.CSV": Self.part, "x.timedot": Self.part,
-            "x.timeclock": Self.part, "x.tsv": Self.part, "x.ssv": Self.part,
+            "top.journal": line + "\n", "x.journal": Self.part, "x.timedot": Self.part, "x.timeclock": Self.part,
         ])
         defer { files.remove() }
         let error = try #require(throws: LedgerError.self) { try files.parse("top.journal") }

@@ -1,0 +1,4 @@
+fields date, payee, Category, amount
+description %(payee) for %CATEGORY (%2, %nosuch)
+account1 assets:bank
+account2 expenses:%category

@@ -59,7 +59,7 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
     /// Human-readable description / payee.
     public let description: String
     /// The postings (must balance to zero per commodity).
-    public let postings: [Posting]
+    public internal(set) var postings: [Posting]
     /// Inline comment on the transaction header line.
     public let comment: String?
     /// Full-line comments written between the header line and the first
@@ -161,7 +161,9 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
     /// The parser's way in: the same checks, with the balance measured at the
     /// digits the file wrote, which only the parser knows. `written` is index
     /// for index with `postings`. `nil` is a transaction built in code, held
-    /// to the digits each number needs.
+    /// to the digits each number needs. An entry generated from CSV data is
+    /// never written, so `checkingSyntax` false lets its fields hold what
+    /// the CSV holds, `;` and line breaks included, as hledger keeps them.
     init(
         id: UUID = UUID(),
         date: JournalDate,
@@ -173,21 +175,19 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
         comment: String? = nil,
         leadingComments: [String] = [],
         written: [WrittenDigits]?,
+        checkingSyntax: Bool = true,
     ) throws {
-        try Self.validateLineBreaks(
-            description: description,
-            code: code,
-            comment: comment,
-            leadingComments: leadingComments,
-            postings: postings,
-        )
-        try Self.validateHeaderSyntax(
-            status: status, code: code, description: description, comment: comment,
-        )
-        try Self.validatePostingSyntax(postings)
+        if checkingSyntax {
+            try Self.validateLineBreaks(
+                description: description, code: code, comment: comment,
+                leadingComments: leadingComments, postings: postings,
+            )
+            try Self.validateHeaderSyntax(status: status, code: code, description: description, comment: comment)
+            try Self.validatePostingSyntax(postings)
+            try Self.validateCommoditySyntax(postings)
+            try Self.validateAccountNames(postings)
+        }
         try Self.validateAccountNameParts(postings)
-        try Self.validateCommoditySyntax(postings)
-        try Self.validateAccountNames(postings)
         try Self.requireBalanced(postings, written: written)
         self.id = id
         self.date = date

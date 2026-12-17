@@ -70,6 +70,19 @@ public extension Journal {
         }
     }
 
+    /// Whether `item` is an entry generated from CSV data an `include` line
+    /// reads, rather than lines of a journal file: the first file holding it,
+    /// in the order `remove(_:)` searches, has `csvRules` set.
+    ///
+    /// Such an entry is read only. No journal file holds it as text, so
+    /// `remove(_:)` and `replace(_:with:)` pass it by, the serializer never
+    /// writes the CSV or its rules, and `LedgerManager` refuses to edit or
+    /// remove it with `LedgerError.generatedEntry`. `file(holding:)`'s
+    /// `file` names the CSV it came from.
+    func isGenerated(_ item: JournalItem) -> Bool {
+        file(holding: item)?.csvRules != nil
+    }
+
     /// The `account` directive declaring `name`, in this file or in one it
     /// includes, or `nil` when no line declares it: an account inferred from
     /// postings alone has none.
@@ -112,11 +125,12 @@ extension Journal {
     /// file's own items before calling this, and `edit` is one of them, so
     /// each included file is searched the same way in turn. The top file
     /// first means that undoing an `add` removes the line just added, even
-    /// when an included file holds an equal one.
+    /// when an included file holds an equal one. A journal generated from
+    /// CSV data is passed over: no file would keep the edit.
     mutating func editIncluded<Answer>(_ edit: (inout Journal) -> Answer?) -> Answer? {
         for index in items.indices {
             guard case var .include(included) = items[index] else { continue }
-            for child in included.journals.indices {
+            for child in included.journals.indices where included.journals[child].csvRules == nil {
                 guard let answer = edit(&included.journals[child]) else { continue }
                 items[index] = .include(included)
                 return answer
@@ -126,13 +140,17 @@ extension Journal {
     }
 }
 
-extension Journal {
+public extension Journal {
     /// The journal of the file holding `item`, searched in the order
-    /// `replace(_:with:)` searches, or `nil` when no file holds it.
+    /// `replace(_:with:)` searches, or `nil` when no file holds it. For an
+    /// entry generated from CSV data, the journal of that data
+    /// (`isGenerated(_:)`).
     func file(holding item: JournalItem) -> Journal? {
         files.first { $0.items.contains(item) }
     }
+}
 
+extension Journal {
     /// This journal, re-read, with each file's entries under the ids `old`
     /// gave the same file's entries, in order.
     ///
