@@ -1,0 +1,12 @@
+2026-01-15 annotation: an amount expression before a lot and a cost expression after it
+    assets:stocks      5 ABC * 2 {$50}
+    assets:stocks      (5 ABC + 5 ABC) {2026-01-10, $51} @ $102 / 2
+    assets:stocks      10 ABC {$52} @@ $260 * 2
+    assets:stocks      10 ABC @ $106 / 2 {$53}
+    assets:stocks      10 ABC / 4 {$54}
+    assets:stocks      10 ABC ((5 * 2)) {$55}
+    assets:cash
+
+2026-01-16 a group of two parentheses at the start of an amount is an expression, not a valuation
+    expenses:food      (($4.00)) + $1.00
+    assets:cash
