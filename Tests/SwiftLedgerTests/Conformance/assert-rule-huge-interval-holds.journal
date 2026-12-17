@@ -1,0 +1,11 @@
+2024-01-01 x
+    expenses:a  1
+    assets:b
+
+2024-03-01 y
+    expenses:a  1
+    assets:b
+
+assert some every 2000000000000000000 quarters  expenses
+assert some every 1000000000000000000 weeks  expenses
+assert some every 9000000000000000000 days  expenses

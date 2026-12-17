@@ -118,7 +118,11 @@ struct PeriodExpression: Hashable {
         var periods: [(start: JournalDate, end: JournalDate)] = []
         var periodStart = first
         while periodStart < end {
-            let next = first.adding(interval.unit, interval.count * (periods.count + 1))
+            let (steps, overflow) = interval.count.multipliedReportingOverflow(by: periods.count + 1)
+            let next = first.adding(interval.unit, overflow ? .max : steps)
+            // Past the last date the calendar holds, a period stays where it
+            // is, so it ends the loop rather than repeat forever.
+            guard next > periodStart else { break }
             periods.append((periodStart, next))
             periodStart = next
         }

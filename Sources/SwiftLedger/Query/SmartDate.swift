@@ -75,7 +75,14 @@ extension JournalDate {
 
     /// The date `count` units away, a month added to the 31st landing on the
     /// month's last day.
+    ///
+    /// Foundation's calendar stops at the year 506713 whatever it is asked
+    /// to add, but returns the date unchanged for a count near `Int.max`, so
+    /// a count an `assert` rule writes is capped well inside that range
+    /// first, where a week's or a quarter's multiple cannot overflow either.
     func adding(_ unit: CalendarUnit, _ count: Int) -> JournalDate {
+        let limit = 1_000_000_000
+        let count = min(max(count, -limit), limit)
         let components = switch unit {
         case .day: DateComponents(day: count)
         case .week: DateComponents(day: 7 * count)
