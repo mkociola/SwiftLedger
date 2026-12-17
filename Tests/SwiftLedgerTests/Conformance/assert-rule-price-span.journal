@@ -1,0 +1,8 @@
+; A rule's open start is the first posting's date: market prices dated
+; months before it add no period without postings for a some rule to fail.
+P 2025-10-15 EUR $1.10
+P 2026-09-15 EUR $1.12
+
+assert some monthly  assets:checking
+
+include _assert-rules-data.journal

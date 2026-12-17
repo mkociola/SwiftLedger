@@ -1,0 +1,5 @@
+; A period on a weekday starts on that weekday on or before the start the
+; rule writes, so the dinner on Tuesday February 10th is in the first one.
+assert none every tue from 2026-02-11  expenses:dining
+
+include _assert-rules-data.journal

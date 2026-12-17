@@ -45,11 +45,11 @@ struct DateScanner {
         return digits
     }
 
-    private static let months = [
+    static let months = [
         "january", "february", "march", "april", "may", "june",
         "july", "august", "september", "october", "november", "december",
     ]
-    private static let weekdays = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+    static let weekdays = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
 
     /// Consumes a name from `names`, whole or by its first three letters,
     /// and returns its number counting from 1.

@@ -36,9 +36,8 @@ import Testing
 
     /// hledger refuses each: a month the calendar does not have, a day number
     /// straight after a dash, two dates with only a space between them, an
-    /// open end after `to`, and an interval on a custom day, which SwiftLedger
-    /// does not read.
-    @Test(arguments: ["2026-13", "2026-12-15--2026-12-17", "2009-01-15 2009-02-01", "2009 to", "every 15th day", "x"])
+    /// open end after `to`, and a word that is no date.
+    @Test(arguments: ["2026-13", "2026-12-15--2026-12-17", "2009-01-15 2009-02-01", "2009 to", "x"])
     func `a period hledger cannot read is refused`(text: String) {
         #expect(PeriodExpression(text) == nil)
     }

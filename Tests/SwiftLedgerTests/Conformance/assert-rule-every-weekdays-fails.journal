@@ -1,0 +1,5 @@
+; Several weekdays cut each week at every one of them: the rent paid on
+; Thursday March 5th falls in the period from Wednesday to Thursday.
+assert none every mon,wed,fri from 2026-03-04 to 2026-03-06  expenses:rent
+
+include _assert-rules-data.journal
