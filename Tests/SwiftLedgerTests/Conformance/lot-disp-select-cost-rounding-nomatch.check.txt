@@ -1,0 +1,11 @@
+hledger: Error: lot-disp-select-cost-rounding-nomatch.journal:6:
+  | 2026-02-01 dispose: a cost selector $50.00 does not match $50.006
+6 |     assets:stocks                                 -1 ABC {$50.00} @ $60
+  |     assets:cash
+
+no lots matching {$50.00} for commodity ABC in account assets:stocks on 2026-02-01
+Available lots in this account:
+  {2026-01-10, $50.006}  10
+  Total: 10 ABC
+
+Postings were read as: dispose, unclassified.

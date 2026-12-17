@@ -7,7 +7,7 @@
     "description": "buy",
     "postings": [
       {
-        "account": "assets:stocks",
+        "account": "assets:stocks:{2026-01-10, $50}",
         "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
@@ -31,7 +31,8 @@
             }
           }
         ],
-        "assertion": null
+        "assertion": null,
+        "ptype": "acquire"
       },
       {
         "account": "assets:cash",
@@ -58,7 +59,7 @@
     "description": "dispose: an undeclared gain split over two income accounts is left out together",
     "postings": [
       {
-        "account": "assets:stocks",
+        "account": "assets:stocks:{2026-01-10, $50}",
         "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
@@ -82,7 +83,8 @@
             }
           }
         ],
-        "assertion": null
+        "assertion": null,
+        "ptype": "dispose"
       },
       {
         "account": "assets:cash",
@@ -112,7 +114,8 @@
             "cost": null
           }
         ],
-        "assertion": null
+        "assertion": null,
+        "ptype": "gain"
       },
       {
         "account": "income:other",
@@ -127,7 +130,8 @@
             "cost": null
           }
         ],
-        "assertion": null
+        "assertion": null,
+        "ptype": "gain"
       }
     ]
   }

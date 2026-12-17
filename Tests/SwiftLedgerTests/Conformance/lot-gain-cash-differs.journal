@@ -1,0 +1,7 @@
+2026-01-10 buy
+    assets:stocks      10 ABC {$50}
+    assets:cash
+
+2026-02-01 dispose: proceeds $300 differ from 5 at $70
+    assets:stocks      -5 ABC {} @ $70
+    assets:cash       $300

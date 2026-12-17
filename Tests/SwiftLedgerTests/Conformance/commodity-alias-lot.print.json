@@ -7,7 +7,7 @@
     "description": "a lot whose cost is written with an alias, bought in an amount expression",
     "postings": [
       {
-        "account": "assets:stocks",
+        "account": "assets:stocks:{2026-01-10, USD 50}",
         "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
@@ -31,7 +31,8 @@
             }
           }
         ],
-        "assertion": null
+        "assertion": null,
+        "ptype": "acquire"
       },
       {
         "account": "assets:cash",
@@ -58,7 +59,7 @@
     "description": "a lot of a commodity written with an alias, in an amount expression",
     "postings": [
       {
-        "account": "assets:stocks",
+        "account": "assets:stocks:{2026-01-11, USD 50}",
         "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
@@ -82,7 +83,8 @@
             }
           }
         ],
-        "assertion": null
+        "assertion": null,
+        "ptype": "acquire"
       },
       {
         "account": "assets:cash",
@@ -109,7 +111,7 @@
     "description": "a lot subaccount's cost is per hour, the smaller unit converted first",
     "postings": [
       {
-        "account": "time:billed",
+        "account": "time:billed:{2026-01-10, $ 60}",
         "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
@@ -133,7 +135,8 @@
             }
           }
         ],
-        "assertion": null
+        "assertion": null,
+        "ptype": "acquire"
       },
       {
         "account": "assets:cash",
@@ -160,7 +163,7 @@
     "description": "a cost written after an amount in a smaller unit is per minute",
     "postings": [
       {
-        "account": "time:billed",
+        "account": "time:billed:{2026-01-13, USD 60}",
         "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
@@ -184,7 +187,8 @@
             }
           }
         ],
-        "assertion": null
+        "assertion": null,
+        "ptype": "acquire"
       },
       {
         "account": "assets:cash",

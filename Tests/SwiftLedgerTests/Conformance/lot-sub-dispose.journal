@@ -1,0 +1,11 @@
+2026-01-10 buy low
+    assets:stocks:{2026-01-10, $50}      10 ABC
+    assets:cash                       -$500
+
+2026-01-20 buy high
+    assets:stocks:{2026-01-20, $60}      10 ABC
+    assets:cash                       -$600
+
+2026-03-01 dispose: lot subaccount selects the lot
+    assets:stocks:{2026-01-20, $60}      -5 ABC @ $70
+    assets:cash                        $350

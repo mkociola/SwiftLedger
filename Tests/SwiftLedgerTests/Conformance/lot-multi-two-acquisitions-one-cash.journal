@@ -1,0 +1,7 @@
+commodity ABC  ; lots:
+commodity DEF  ; lots:
+
+2026-01-10 buy two bare lotful commodities from one cash posting
+    assets:stocks      10 ABC
+    assets:stocks      10 DEF
+    assets:cash     -$1000

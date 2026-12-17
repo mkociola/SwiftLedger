@@ -1,0 +1,7 @@
+2026-01-10 buy
+    assets:stocks      3 ABC {{$100}}
+    assets:cash
+
+2026-02-01 dispose: entry precision 0, the gain shows two decimals
+    assets:stocks      -1 ABC {} @ $40
+    assets:cash       $40

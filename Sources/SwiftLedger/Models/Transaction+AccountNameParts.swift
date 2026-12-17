@@ -32,17 +32,25 @@ extension Transaction {
         guard !hasEmptyPart(name) else { throw LedgerError.invalidAccountName(name, reason: emptyPartRule) }
     }
 
-    /// Whether a posting's account has a final part in braces that is not
-    /// a lot name, `Assets:{foo}`, which hledger 2.0 refuses as a lot error
-    /// (`Ledger.checkLotNames()`).
+    /// What hledger 2.0 says of a posting's account when its final part is
+    /// in braces and is no lot name, `Assets:{foo}`, which it refuses as a
+    /// lot error (`Ledger.checkLots()`), or `nil`. A part that reads as a lot
+    /// but lacks a date or a cost is told apart from one that does not read
+    /// as a lot at all.
     ///
     /// hledger reserves that part for lot subaccounts and checks the name a
     /// posting is booked under, after its `alias` and `apply account` lines.
     /// Braces anywhere else are a plain name: `Assets:{foo}:Bar`, a name of
     /// one part such as `{foo}`, and an `account` line, which hledger does
     /// not check.
-    static func hasInvalidLotPart(_ name: String) -> Bool {
-        lotPart(of: name) != nil && lotSubaccount(of: name) == nil
+    static func lotNameProblem(_ name: String) -> String? {
+        guard let part = lotPart(of: name), lotSubaccount(of: name) == nil else { return nil }
+        let parts = try? JournalParser.basisParts(part, in: name, isLotName: true)
+        let cost = parts?.cost.flatMap { try? JournalParser().parseAmount(String($0), lineNumber: 0) }
+        guard let parts, parts.date != nil || parts.label != nil || cost != nil else {
+            return "invalid lot name: \(part)"
+        }
+        return "lot subaccount name must contain a date and cost: {\(part)}"
     }
 
     /// The account a lot subaccount belongs to and the lot it names, for
@@ -61,10 +69,12 @@ extension Transaction {
               let parts = try? JournalParser.basisParts(part, in: name, isLotName: true),
               let date = parts.date, parts.dateText?.count == 10,
               let costText = parts.cost,
-              let cost = try? JournalParser().parseAmount(String(costText), lineNumber: 0)
+              let cost = try? JournalParser().parseShapedAmount(String(costText), lineNumber: 0)
         else { return nil }
         let parent = String(name[..<name.index(part.startIndex, offsetBy: -2)])
-        return (parent, CostBasis(date: date, label: parts.label, cost: cost))
+        var basis = CostBasis(date: date, label: parts.label, cost: cost.amount)
+        basis.places = cost.shape.fractionDigits
+        return (parent, basis)
     }
 
     /// What the account's final part holds inside its braces, when it is in

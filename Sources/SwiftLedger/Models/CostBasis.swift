@@ -44,6 +44,10 @@ public struct CostBasis: Sendable, Codable, Hashable {
     /// written against, for `total(of:)`.
     var total: Amount?
     var units: Decimal?
+    /// The decimal places the file wrote the cost with, which `Decimal`
+    /// normalises away: hledger 2.0 matches a lot's cost against a written
+    /// cost at these places (`places(of:)`).
+    var places: Int?
 
     public init(date: JournalDate? = nil, label: String? = nil, cost: Amount? = nil, isTotal: Bool = false) {
         self.date = date
@@ -72,7 +76,7 @@ public struct CostBasis: Sendable, Codable, Hashable {
     /// posted to `a:{2024-01-10, $50}` is `{2024-01-10, "y", $50}`, as
     /// hledger 2.0 reads it. When the two give one part differently, hledger
     /// reads the amount's lot alone and reports the clash as a lot error
-    /// (`Ledger.checkLotNames()`), and so does this.
+    /// (`Ledger.checkLots()`), and so does this.
     func filled(from named: CostBasis) -> CostBasis {
         guard !conflicts(with: named) else { return self }
         var filled = CostBasis(
@@ -80,7 +84,22 @@ public struct CostBasis: Sendable, Codable, Hashable {
             isTotal: isTotal && cost != nil,
         )
         (filled.written, filled.total, filled.units) = (written, total, units)
+        filled.places = cost == nil ? named.places : places
         return filled
+    }
+
+    /// The places the cost was written with take no part: `$50` and
+    /// `$50.00` cost the same, as two amounts written so are the same.
+    public static func == (lhs: CostBasis, rhs: CostBasis) -> Bool {
+        lhs.date == rhs.date && lhs.label == rhs.label && lhs.cost == rhs.cost && lhs.isTotal == rhs.isTotal
+            && lhs.written == rhs.written && lhs.total == rhs.total && lhs.units == rhs.units
+    }
+
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(date)
+        hasher.combine(label)
+        hasher.combine(cost)
+        hasher.combine(written)
     }
 
     /// Whether this lot and `named`, a lot subaccount's, give one part

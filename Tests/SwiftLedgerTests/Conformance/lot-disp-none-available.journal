@@ -1,0 +1,5 @@
+commodity ABC  ; lots:
+
+2026-02-01 dispose: from an account that never held the commodity
+    assets:stocks      -5 ABC @ $70
+    assets:cash      $350

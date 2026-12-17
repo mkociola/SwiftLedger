@@ -7,7 +7,7 @@
     "description": "Ledger's (@) after a cost is a label, not a second cost",
     "postings": [
       {
-        "account": "assets:stocks",
+        "account": "assets:stocks:{2026-01-10, \"@\", 5 EUR}",
         "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
@@ -31,10 +31,11 @@
             }
           }
         ],
-        "assertion": null
+        "assertion": null,
+        "ptype": "acquire"
       },
       {
-        "account": "assets:stocks",
+        "account": "assets:stocks:{2026-01-10, \"@\", $5}",
         "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
@@ -58,7 +59,8 @@
             }
           }
         ],
-        "assertion": null
+        "assertion": null,
+        "ptype": "acquire"
       },
       {
         "account": "assets:cash",

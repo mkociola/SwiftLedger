@@ -1,0 +1,11 @@
+2026-01-20 buy with a posting date earlier than an existing lot
+    assets:stocks      10 ABC {$60}  ; date: 2026-01-05
+    assets:cash
+
+2026-01-10 buy
+    assets:stocks      10 ABC {$50}
+    assets:cash
+
+2026-02-01 dispose 5 by FIFO: oldest by lot date or by entry date
+    assets:stocks      -5 ABC {} @ $70
+    assets:cash

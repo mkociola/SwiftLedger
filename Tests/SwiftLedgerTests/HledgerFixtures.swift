@@ -20,6 +20,18 @@ struct HledgerPosting: Decodable {
     var date2: String?
     var amounts: [HledgerAmount]
     var assertion: HledgerAssertion?
+    /// How hledger's lot engine read the posting, `acquire`, `dispose`,
+    /// `transfer-from`, `transfer-to` or `gain`, where it read it as one.
+    var ptype: String?
+    /// Whether hledger generated the posting: a gain it worked out, or the
+    /// zero posting `print --lots` moves a lot posting's assertion to.
+    var generated: Bool?
+    /// Whether the posting is one part of a posting that took from several
+    /// lots, split per lot.
+    var split: Bool?
+    /// Whether the posting only carries the assertion `print --lots` moved
+    /// off the lot posting before it, to the parent account.
+    var parentAssertion: Bool?
 
     var delimitedAccount: String {
         switch kind {

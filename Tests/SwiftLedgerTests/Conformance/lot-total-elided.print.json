@@ -7,7 +7,7 @@
     "description": "a total divided among three units pays an elided cash leg in full",
     "postings": [
       {
-        "account": "assets:stocks",
+        "account": "assets:stocks:{2026-01-10, $33.33333333}",
         "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
@@ -31,7 +31,8 @@
             }
           }
         ],
-        "assertion": null
+        "assertion": null,
+        "ptype": "acquire"
       },
       {
         "account": "assets:cash",

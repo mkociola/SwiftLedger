@@ -1,0 +1,3 @@
+2026-01-15 lot subaccount on an acquisition gives the basis
+    assets:stocks:{2026-01-15, $50}    10 ABC
+    assets:cash

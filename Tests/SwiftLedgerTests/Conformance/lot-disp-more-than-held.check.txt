@@ -1,0 +1,8 @@
+hledger: Error: lot-disp-more-than-held.journal:7:
+7 | 2026-02-01 dispose: more units than the account holds
+  |     assets:stocks                                -12 ABC @ $70
+  |     assets:cash                                 $840
+
+Insufficient lots for commodity ABC in account assets:stocks: need 12 but only 10 available
+
+Postings were read as: dispose, unclassified.

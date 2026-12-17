@@ -99,7 +99,7 @@ public enum LedgerError: Error, Sendable, Equatable {
     /// `a::b`, `:a` or `a:`. The first associated value is the name;
     /// `reason` says which rule it broke. A posting's account whose final
     /// part is in braces and is not a lot name is a lot error hledger skips
-    /// under `-I`, reported by `Ledger.checkLotNames()` instead.
+    /// under `-I`, reported by `Ledger.checkLots()` instead.
     ///
     /// hledger 1 read it as a plain name. hledger 2.0 is the reference, so
     /// a file holding one is refused at the line, and a name built in code

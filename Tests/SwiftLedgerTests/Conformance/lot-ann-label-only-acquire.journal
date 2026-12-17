@@ -1,0 +1,3 @@
+2026-01-15 annotation: a label only basis on an acquisition, cost comes from the other posting
+    assets:stocks      10 ABC {"x"}
+    assets:cash     -$500

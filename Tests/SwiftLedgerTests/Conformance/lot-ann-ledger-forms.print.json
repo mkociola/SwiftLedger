@@ -7,7 +7,7 @@
     "description": "annotation: every Ledger style form is accepted, one lot per posting",
     "postings": [
       {
-        "account": "assets:stocks",
+        "account": "assets:stocks:{2026-01-10, \"first lot\", $50}",
         "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
@@ -31,10 +31,11 @@
             }
           }
         ],
-        "assertion": null
+        "assertion": null,
+        "ptype": "acquire"
       },
       {
-        "account": "assets:stocks",
+        "account": "assets:stocks:{2026-01-11, \"second lot\", $51}",
         "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
@@ -58,10 +59,11 @@
             }
           }
         ],
-        "assertion": null
+        "assertion": null,
+        "ptype": "acquire"
       },
       {
-        "account": "assets:stocks",
+        "account": "assets:stocks:{2026-01-15, \"0001\", $52}",
         "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
@@ -85,10 +87,11 @@
             }
           }
         ],
-        "assertion": null
+        "assertion": null,
+        "ptype": "acquire"
       },
       {
-        "account": "assets:stocks",
+        "account": "assets:stocks:{2026-01-15, \"0002\", $53}",
         "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
@@ -112,10 +115,11 @@
             }
           }
         ],
-        "assertion": null
+        "assertion": null,
+        "ptype": "acquire"
       },
       {
-        "account": "assets:stocks",
+        "account": "assets:stocks:{2026-01-15, \"quoted\", $54}",
         "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
@@ -139,10 +143,11 @@
             }
           }
         ],
-        "assertion": null
+        "assertion": null,
+        "ptype": "acquire"
       },
       {
-        "account": "assets:stocks",
+        "account": "assets:stocks:{2026-01-15, \"note\", $55}",
         "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
@@ -166,10 +171,11 @@
             }
           }
         ],
-        "assertion": null
+        "assertion": null,
+        "ptype": "acquire"
       },
       {
-        "account": "assets:stocks",
+        "account": "assets:stocks:{2026-01-12, $56}",
         "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
@@ -193,10 +199,11 @@
             }
           }
         ],
-        "assertion": null
+        "assertion": null,
+        "ptype": "acquire"
       },
       {
-        "account": "assets:stocks",
+        "account": "assets:stocks:{2026-01-15, \"0003\", $57}",
         "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
@@ -220,10 +227,11 @@
             }
           }
         ],
-        "assertion": null
+        "assertion": null,
+        "ptype": "acquire"
       },
       {
-        "account": "assets:stocks",
+        "account": "assets:stocks:{2026-01-15, \"0004\", $58}",
         "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
@@ -247,10 +255,11 @@
             }
           }
         ],
-        "assertion": null
+        "assertion": null,
+        "ptype": "acquire"
       },
       {
-        "account": "assets:stocks",
+        "account": "assets:stocks:{2026-01-13, $59}",
         "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
@@ -274,7 +283,8 @@
             }
           }
         ],
-        "assertion": null
+        "assertion": null,
+        "ptype": "acquire"
       },
       {
         "account": "assets:cash",

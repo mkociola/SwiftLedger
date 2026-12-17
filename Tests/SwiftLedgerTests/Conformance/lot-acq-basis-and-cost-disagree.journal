@@ -1,0 +1,3 @@
+2026-01-15 acquire: basis $50 and transacted cost $55 disagree
+    assets:stocks      10 ABC {$50} @ $55
+    assets:cash     -$550

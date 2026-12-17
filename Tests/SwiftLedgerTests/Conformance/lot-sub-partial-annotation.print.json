@@ -7,7 +7,7 @@
     "description": "the label after the amount",
     "postings": [
       {
-        "account": "assets:stocks",
+        "account": "assets:stocks:{2026-01-10, \"y\", $50}",
         "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
@@ -31,7 +31,8 @@
             }
           }
         ],
-        "assertion": null
+        "assertion": null,
+        "ptype": "acquire"
       },
       {
         "account": "assets:cash",
@@ -58,7 +59,7 @@
     "description": "nothing in the braces after the amount",
     "postings": [
       {
-        "account": "assets:stocks",
+        "account": "assets:stocks:{2026-01-11, $50}",
         "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
@@ -82,7 +83,8 @@
             }
           }
         ],
-        "assertion": null
+        "assertion": null,
+        "ptype": "acquire"
       },
       {
         "account": "assets:cash",
@@ -109,7 +111,7 @@
     "description": "a Ledger date and label after the amount",
     "postings": [
       {
-        "account": "assets:stocks",
+        "account": "assets:stocks:{2026-01-12, \"z\", $50}",
         "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
@@ -133,7 +135,8 @@
             }
           }
         ],
-        "assertion": null
+        "assertion": null,
+        "ptype": "acquire"
       },
       {
         "account": "assets:cash",
@@ -160,7 +163,7 @@
     "description": "the name's label kept beside a cost that agrees",
     "postings": [
       {
-        "account": "assets:stocks",
+        "account": "assets:stocks:{2026-01-13, \"x\", $50}",
         "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
@@ -184,7 +187,8 @@
             }
           }
         ],
-        "assertion": null
+        "assertion": null,
+        "ptype": "acquire"
       },
       {
         "account": "assets:cash",

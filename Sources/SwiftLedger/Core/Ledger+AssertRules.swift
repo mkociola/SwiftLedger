@@ -81,7 +81,7 @@ public extension Ledger {
     /// writes, are what a rule sees.
     internal func queryPostings() -> [[QueryPosting]] {
         var declarations = AccountDeclarations(journal: journal)
-        return journal.transactions.map { transaction in
+        return entries.map { transaction in
             let entryTags = Tag.all(
                 in: ([transaction.comment ?? ""] + transaction.leadingComments).joined(separator: "\n"),
             )

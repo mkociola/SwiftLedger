@@ -1,0 +1,10 @@
+hledger: Error: lot-sub-conflicts-annotation.journal:2:
+  | 2026-01-15 a lot subaccount and an annotation that disagree
+2 |     assets:stocks:{2026-01-15, $50}               10 ABC {$60}
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |     assets:cash
+
+conflicting cost basis cost: account name has $50 but amount has $60
+
+The lot subaccount name and the amount's lot annotation must agree.
+Please make them match, or remove one of them.

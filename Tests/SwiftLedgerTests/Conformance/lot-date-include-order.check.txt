@@ -1,0 +1,13 @@
+hledger: Error: _lot-date-include-order-sells.journal:2:
+  | 2026-01-10 dispose in an included file read before the parent's buy on the same date
+2 |     assets:stocks                                 -5 ABC {} @ $70
+  |     assets:cash
+
+no ABC lots available for disposal from account assets:stocks on 2026-01-10
+(To record a short position, use a liability account.)
+
+A later entry on the same date adds ABC to assets:stocks:
+  lot-date-include-order.journal:3 2026-01-10 buy in the parent file, after the include on the same date
+Same-date entries are processed in the order they are read; perhaps that entry should come first.
+
+Postings were read as: dispose, unclassified.

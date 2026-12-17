@@ -1,0 +1,13 @@
+hledger: Error: lot-gain-conversion-postings.journal:5:
+5 | 2026-02-01 dispose written with equity conversion postings at the basis and a gain posting
+  |     assets:stocks                                 -5 ABC {}
+  |     equity:conversion                              5 ABC
+  |     equity:conversion                          $-250
+  |     assets:cash                                 $350
+  |     revenues:gain                              $-100
+
+This disposal's realised gain amount is wrong.
+  written:    $-100
+  calculated: 0
+
+Postings were read as: transfer-from, unclassified, unclassified, unclassified, gain.

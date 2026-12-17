@@ -1,0 +1,7 @@
+2026-01-20 buy with a posting date of 2026-01-05
+    assets:stocks      10 ABC {$50}  ; date: 2026-01-05
+    assets:cash
+
+2026-01-10 dispose dated between the posting date and the entry date
+    assets:stocks      -5 ABC {} @ $70
+    assets:cash

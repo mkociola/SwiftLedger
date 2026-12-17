@@ -1,0 +1,3 @@
+2026-01-15 acquire: empty braces take the basis from the cash posting
+    assets:stocks      10 ABC {}
+    assets:cash     -$500

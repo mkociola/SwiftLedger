@@ -1,0 +1,3 @@
+2026-01-15 acquire: empty braces with the funding posting elided
+    assets:stocks      10 ABC {}
+    assets:cash

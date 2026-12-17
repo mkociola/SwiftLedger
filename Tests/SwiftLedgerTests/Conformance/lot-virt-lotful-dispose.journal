@@ -1,0 +1,8 @@
+commodity ABC  ; lots:
+
+2026-01-10 buy
+    assets:stocks      10 ABC @ $50
+    assets:cash
+
+2026-02-01 dispose in an unbalanced virtual posting
+    (assets:stocks)      -5 ABC @ $70

@@ -1,0 +1,9 @@
+2026-01-10 buy, the commodity is declared lotful in a file included at the end
+    assets:stocks      10 ABC @ $50
+    assets:cash
+
+2026-02-01 dispose
+    assets:stocks      -5 ABC @ $70
+    assets:cash
+
+include _lot-decl-lots-in-include-commodities.journal

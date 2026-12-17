@@ -1,0 +1,10 @@
+commodity ABC  ; lots:
+
+2026-01-10 buy
+    assets:stocks      10 ABC @ $50
+    assets:cash
+
+2026-02-01 dispose: the hledger 1 habit of writing the basis after @ and the gain explicitly
+    assets:stocks      -5 ABC @ $50
+    assets:cash       $350
+    revenues:gain    $-100

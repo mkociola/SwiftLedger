@@ -1,0 +1,8 @@
+2026-01-10 buy
+    assets:stocks      10 ABC {$50}
+    assets:cash
+
+2026-02-01 dispose: a gain on an undeclared non G account is detected heuristically
+    assets:stocks      -5 ABC {} @ $70
+    assets:cash       $350
+    income:trading   $-100

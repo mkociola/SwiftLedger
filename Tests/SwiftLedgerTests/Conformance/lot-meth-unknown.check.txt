@@ -1,0 +1,5 @@
+hledger: Error: lot-meth-unknown.journal:1:
+1 | commodity ABC  ; lots: FOO
+
+unrecognised lots: tag value "FOO".
+Use FIFO, LIFO, HIFO, AVERAGE, SPECID, FIFOALL, LIFOALL, HIFOALL, AVERAGEALL, or nothing (meaning FIFO)

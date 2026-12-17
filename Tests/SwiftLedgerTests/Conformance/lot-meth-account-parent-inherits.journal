@@ -1,0 +1,14 @@
+commodity ABC  ; lots:
+account assets:stocks  ; lots: LIFO
+
+2026-01-10 buy in a subaccount of an account declared LIFO
+    assets:stocks:sub      10 ABC @ $50
+    assets:cash
+
+2026-01-20 buy
+    assets:stocks:sub      10 ABC @ $60
+    assets:cash
+
+2026-02-01 dispose from the subaccount: does LIFO apply
+    assets:stocks:sub      -5 ABC @ $70
+    assets:cash

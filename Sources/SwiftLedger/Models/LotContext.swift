@@ -22,8 +22,8 @@ import Foundation
 /// transaction built in code, accounts are typed by their names alone and
 /// no commodity is tracked.
 struct LotContext {
-    private var lotCommodities: Set<String> = []
-    private var accounts = AccountDeclarations()
+    private(set) var lotCommodities: Set<String> = []
+    var accounts = AccountDeclarations()
     /// Whether the file tree declares anything beyond what names say, so
     /// that a journal declaring nothing is read once.
     private(set) var declaresAnything = false
@@ -174,11 +174,11 @@ struct LotContext {
         isLiability(posting.accountName) ? posting.amount.quantity > 0 : posting.amount.quantity < 0
     }
 
-    private mutating func isLiability(_ account: String) -> Bool {
+    mutating func isLiability(_ account: String) -> Bool {
         accounts.type(of: account)?.base == .liability
     }
 
-    private mutating func type(of posting: Posting) -> DetailedAccountType? {
+    mutating func type(of posting: Posting) -> DetailedAccountType? {
         accounts.type(of: posting.accountName)
     }
 }

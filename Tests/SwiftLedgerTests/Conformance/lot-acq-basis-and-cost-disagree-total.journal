@@ -1,0 +1,3 @@
+2026-01-15 acquire: total basis $500 against total cost $510
+    assets:stocks      10 ABC {{$500}} @@ $510
+    assets:cash     -$510
