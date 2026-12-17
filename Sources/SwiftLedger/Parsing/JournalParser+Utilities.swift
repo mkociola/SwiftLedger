@@ -3,13 +3,17 @@
 import Foundation
 
 extension JournalParser {
-    /// The markers that make a line outside a transaction a full-line comment.
+    /// The markers that make a line outside a transaction a full-line comment,
+    /// at the margin or indented.
     ///
-    /// ledger and hledger read all five this way. `JournalSerializer` writes a
-    /// comment back untouched when it starts with one of them, so the two
-    /// lists have to say the same thing: widening one without the other would
-    /// turn a parsed `% note` into `; % note` on the way out.
-    static let fullLineCommentMarkers: Set<Character> = [";", "#", "*", "%", "|"]
+    /// These three are the ones hledger 2.0 reads. ledger also takes `%` and
+    /// `|`, and hledger refuses a file holding either, so the parser refuses
+    /// it too (`requireKnownDirective`) rather than load a file hledger will
+    /// not open. `JournalSerializer` writes a comment back untouched when it
+    /// starts with one of these, so the two lists have to say the same thing:
+    /// widening one without the other would turn a parsed `# note` into
+    /// `; # note` on the way out, or write a `% note` the next parse refuses.
+    static let fullLineCommentMarkers: Set<Character> = [";", "#", "*"]
 
     /// Whether a line outside a transaction is a full-line comment.
     ///
@@ -95,12 +99,12 @@ extension JournalParser {
     /// Whether an indented line inside a transaction is a full-line comment
     /// rather than a posting.
     ///
-    /// Only `;` and `#` mark a comment here: a leading `*` or `!` inside a
-    /// transaction is a posting status marker, unlike at the top level where
-    /// `*` starts a comment too (see `fullLineCommentMarkers`).
+    /// Only `;` marks a comment here, as hledger reads it: a leading `*` or
+    /// `!` is a posting's status, and a line opening with `#`, `%` or `|` is
+    /// a posting on an account of that name, where at the top level `#` and
+    /// `*` start a comment too (see `fullLineCommentMarkers`).
     func isTransactionComment(_ line: String) -> Bool {
-        let trimmed = line.trimmingCharacters(in: .whitespaces)
-        return trimmed.hasPrefix(";") || trimmed.hasPrefix("#")
+        line.trimmingCharacters(in: .whitespaces).hasPrefix(";")
     }
 
     /// Splits the inline comment off an `account` directive: two or more

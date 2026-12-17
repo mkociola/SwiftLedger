@@ -46,15 +46,16 @@ extension ExampleJournalTests {
         #expect(rent.map(\.quantity) == [2400])
     }
 
+    /// The example writes comment lines with every marker hledger 2.0 reads,
+    /// and with none it refuses, so `hledger check` passes on it too.
     @Test
-    func `the example's % and | lines are comments`() throws {
+    func `the example's comment lines use the markers hledger 2.0 reads`() throws {
         let journal = try JournalParser().parse(Self.exampleText)
-        let markers = journal.items.compactMap { item -> Character? in
+        let markers = Set(journal.items.compactMap { item -> Character? in
             guard case let .comment(text) = item else { return nil }
             return text.first
-        }
-        #expect(markers.contains("%"))
-        #expect(markers.contains("|"))
+        })
+        #expect(markers == [";", "#", "*"])
     }
 
     /// The parking entry writes its comment after one space, and a `;` in its

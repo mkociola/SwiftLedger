@@ -42,7 +42,6 @@ import Testing
         "decimal-mark-trailing-mark",
         "directive-assert-ledger",
         "elided-virtual-commodity",
-        "posting-status-tabs",
     ]
 
     /// The corpus, read from the repository rather than bundled, so that

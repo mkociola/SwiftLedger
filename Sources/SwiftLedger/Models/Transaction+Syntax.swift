@@ -66,27 +66,22 @@ extension Transaction {
     /// other than the field, by the same reasoning as `validateHeaderSyntax`.
     ///
     /// A posting is written `[*|! ]NAME  AMOUNT[  ; COMMENT]`, with a virtual
-    /// name inside its delimiters, and read back by position: `* ` or `! ` at
-    /// the front is the status, the name runs to the first run of two spaces
-    /// or tabs and is trimmed, the rest is the amount and, from the first
-    /// `;`, the comment. A real posting with no status of its own is written
-    /// bare and two spaces follow its name, so a name of `*` alone reads as
-    /// a status too; and a line inside an entry that opens with `;` or `#`
-    /// is a comment line before it is anything else, so a bare name opening
-    /// with either is not a posting at all and the amount on it stops
-    /// counting. A virtual posting's delimiters go in front of its name, so
-    /// there each marker is content. An empty name leaves the amount to be
-    /// read as the name. A run of two spaces or tabs ends a name of any kind,
-    /// and a single tab is content, as it is to the parser.
+    /// name inside its delimiters, and read back by position: a `*` or `!` at
+    /// the front is the status, whatever follows it, the name runs to the
+    /// first run of two spaces or tabs and is trimmed, the rest is the amount
+    /// and, from the first `;`, the comment. A real posting with no status of
+    /// its own is written bare, so a name opening with `*` or `!` reads as a
+    /// status and the rest of the name; and a line inside an entry that opens
+    /// with `;` is a comment line before it is anything else, so a bare name
+    /// opening with one is not a posting at all and the amount on it stops
+    /// counting. Behind a status, and inside a virtual posting's delimiters,
+    /// each marker is content, and so is a `#`, `%` or `|` anywhere, as
+    /// hledger 2.0 reads them. An empty name leaves the amount to be read as
+    /// the name. A run of two spaces or tabs ends a name of any kind, and a
+    /// single tab is content, as it is to the parser.
     ///
-    /// A file hands the parser none of these, with one corner. The parser
-    /// takes `*` or `!` for a status only when a space follows it, so a
-    /// posting line that is the marker alone, or the marker with a tab
-    /// straight after it and a second space or tab after that, names the
-    /// account `*` or `!`. That name cannot be written back, so such a file
-    /// refuses to load with the name reported. hledger reads the marker as a
-    /// status on both lines and never as a name, so refusing them is the
-    /// lesser divergence.
+    /// A file hands the parser none of these: a marker it read went into the
+    /// status, and a `;` line into the comments.
     static func validatePostingSyntax(_ postings: [Posting]) throws {
         for (index, posting) in postings.enumerated() {
             try validatePostingName(posting.accountName, of: posting, at: "postings[\(index)].accountName")
@@ -104,14 +99,14 @@ extension Transaction {
         try validateAccountName(name, at: field)
         if posting.kind == .real, (posting.status ?? .unmarked) == .unmarked {
             try require(
-                name != "*" && name != "!" && !name.hasPrefix("* ") && !name.hasPrefix("! "), at: field,
-                rule: "with no status of its own, a real posting's name may not be '*' or '!' "
-                    + "or open with '* ' or '! ', which mark a status",
+                !name.hasPrefix("*") && !name.hasPrefix("!"), at: field,
+                rule: "with no status of its own, a real posting's name may not open with '*' or '!', "
+                    + "which mark a status",
             )
             try require(
-                !name.hasPrefix(";") && !name.hasPrefix("#"), at: field,
-                rule: "with no status of its own, a real posting's name may not open with ';' or '#', "
-                    + "which mark a comment line",
+                !name.hasPrefix(";"), at: field,
+                rule: "with no status of its own, a real posting's name may not open with ';', "
+                    + "which marks a comment line",
             )
         }
     }

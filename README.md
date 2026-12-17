@@ -109,7 +109,7 @@ See [`Examples/sample.ledger`](Examples/sample.ledger) for a complete journal fi
 ## Plain-text format
 
 ```ledger
-; Full-line comments start with ; # * % or |
+; Full-line comments start with ; # or *, and with ; alone inside an entry
 
 ; Optional account declarations
 account Assets:Checking
@@ -169,7 +169,7 @@ Supported:
   so a real posting never compares equal to a virtual one of the same account,
   and a real posting may not itself be named `(…)` or `[…]`
 - `account NAME` directives (with optional type), optionally followed by `  ; comment`
-- Full-line comments marked `;`, `#`, `*`, `%` or `|`
+- Full-line comments marked `;`, `#` or `*`, and `;` alone inside an entry, as hledger 2.0 reads them
 - Inline comments after two or more spaces + `;`
 - Indented full-line comments inside a transaction, kept verbatim on the
   posting above them (`Posting.trailingComments`) or on the transaction when
@@ -362,9 +362,9 @@ position the parser reads by rule, so a value that looks like the syntax
 around it would come back as that syntax: a code holding `)` ends early, a
 description opening `*` with no status in front of it is read as the status,
 two spaces and a `;` inside a description open a comment, an account name
-holding two spaces ends there, a real posting named `* …` or `! …` with no
-status of its own is read as the status, and one named `;…` or `#…` is a
-comment line. `Transaction.init` throws
+holding two spaces ends there, a real posting named `*…` or `!…` with no
+status of its own is read as the status, and one named `;…` is a comment
+line. `Transaction.init` throws
 `LedgerError.syntaxInField` naming the field and the rule it broke. The rules
 are positional, so the same text is fine with something written in front of
 it: a cleared entry described `* Lunch` is written `* * Lunch` and reads back
@@ -376,8 +376,8 @@ a reload returns.
 
 **Comments:** `Posting.comment` and `Transaction.comment` hold the *inline*
 comment text of their own line. Full-line comments written inside a transaction
-are separate: they are stored verbatim — indentation and `;`/`#` marker
-included — on `Posting.trailingComments` (comments below that posting) or
+are separate: they are stored verbatim, indentation and `;` marker
+included, on `Posting.trailingComments` (comments below that posting) or
 `Transaction.leadingComments` (comments above the first posting), and are
 written back in place.
 

@@ -650,8 +650,8 @@ private func reread(_ transaction: Transaction) throws -> Transaction {
 
     /// Every posting value whose line would read back as another posting, and
     /// the field named. A real posting with no status of its own is written
-    /// bare, so a name that is `*` or `!` or opens `* ` or `! ` is read as the
-    /// status, and one opening `;` or `#` makes the whole line a comment;
+    /// bare, so a name opening `*` or `!` is read as the status, and one
+    /// opening `;` makes the whole line a comment;
     /// a run of two spaces or tabs ends the name whatever the kind;
     /// a name the parser would trim, or an empty one, is not what a reload
     /// returns; and a comment is trimmed on the way back in.
@@ -661,7 +661,8 @@ private func reread(_ transaction: Transaction) throws -> Transaction {
         (Posting(accountName: "*", amount: usd(5)), "postings[0].accountName"),
         (Posting(accountName: "* Expenses:Food", amount: usd(5), status: .unmarked), "postings[0].accountName"),
         (Posting(accountName: ";Expenses:Food", amount: usd(5)), "postings[0].accountName"),
-        (Posting(accountName: "#Expenses:Food", amount: usd(5)), "postings[0].accountName"),
+        (Posting(accountName: "*Expenses:Food", amount: usd(5)), "postings[0].accountName"),
+        (Posting(accountName: "*\tExpenses", amount: usd(5)), "postings[0].accountName"),
         (Posting(accountName: ";Expenses:Food", amount: usd(5), status: .unmarked), "postings[0].accountName"),
         (Posting(accountName: "Expenses:Food  Drinks", amount: usd(5)), "postings[0].accountName"),
         (Posting(accountName: "Expenses:Food\t\tDrinks", amount: usd(5)), "postings[0].accountName"),
@@ -713,7 +714,8 @@ private func reread(_ transaction: Transaction) throws -> Transaction {
     /// A posting's status is written before its name, and a virtual name goes
     /// inside its delimiters, so each of these reads back as the posting that
     /// was built. A single tab inside a name is content: only a run of two
-    /// ends the name.
+    /// ends the name. A `#`, `%` or `|` is content anywhere, as hledger 2.0
+    /// reads it inside an entry.
     @Test(arguments: [
         Posting(accountName: "* Expenses:Food", amount: usd(5), status: .cleared),
         Posting(accountName: "! Expenses:Food", amount: usd(5), status: .pending),
@@ -723,7 +725,10 @@ private func reread(_ transaction: Transaction) throws -> Transaction {
         Posting(accountName: "#Expenses:Food", amount: usd(5), status: .pending),
         Posting(accountName: ";Reserve", kind: .virtual, amount: usd(5)),
         Posting(accountName: "Expenses:Food\tDrinks", amount: usd(5)),
-        Posting(accountName: "*\tExpenses", amount: usd(5)),
+        Posting(accountName: "#Expenses:Food", amount: usd(5)),
+        Posting(accountName: "% Expenses", amount: usd(5)),
+        Posting(accountName: "| Expenses", amount: usd(5)),
+        Posting(accountName: "*Expenses", amount: usd(5), status: .cleared),
         Posting(accountName: "Exp;enses ; Food", amount: usd(5)),
         Posting(accountName: "Expenses:Food", amount: usd(5), comment: "a ; inside  ; the comment"),
     ])
@@ -760,16 +765,29 @@ private func reread(_ transaction: Transaction) throws -> Transaction {
         #expect(error.errorDescription == "Field 'code' would not read back as written: a code may not contain ')'")
     }
 
-    /// The lines a file can hand `init` that it refuses. The parser takes a
-    /// marker for a status only when a space follows it, so the marker alone,
-    /// or with a tab straight after it and a second space or tab after that,
-    /// names the account `*` or `!`, which would be written back as a status.
-    /// The file refuses to load naming the field, rather than reading an
-    /// entry that cannot be written as itself. hledger reads the marker as a
-    /// status every time; `posting-status-tabs` and `posting-status-alone` in
-    /// the conformance suite record what it makes of each.
-    @Test(arguments: ["*\t\t$5", "!\t $5", "*", "!"])
-    func `a posting whose marker no space follows refuses to load by name`(line: String) throws {
+    /// A marker at the front of a posting line is its status whatever
+    /// follows it, as hledger reads it (issue #67): a tab, two, or the name
+    /// itself. What is left after it is the name, and the marker alone
+    /// leaves none, which refuses the file naming the field, as
+    /// `posting-status-tabs` and `posting-status-alone` in the conformance
+    /// suite record.
+    @Test(arguments: [
+        ("*\t\t$5", ClearingStatus.cleared, "$5"),
+        ("!\t Expenses:Food  $5", .pending, "Expenses:Food"),
+        ("*Expenses:Food  $5", .cleared, "Expenses:Food"),
+        ("!Expenses:Food  $5", .pending, "Expenses:Food"),
+    ])
+    func `a posting's marker is its status whatever follows it`(
+        line: String, status: ClearingStatus, account: String,
+    ) throws {
+        let text = "2024-01-01 Lunch\n    \(line)\n    Assets:Cash  $-5"
+        let posting = try #require(JournalParser().parse(text).transactions.first?.postings.first)
+        #expect(posting.status == status)
+        #expect(posting.accountName == account)
+    }
+
+    @Test(arguments: ["*", "!"])
+    func `a posting line holding its marker alone refuses to load by name`(line: String) throws {
         let text = "2024-01-01 Lunch\n    \(line)\n    Assets:Cash  $-5"
         let error = try #require(throws: LedgerError.self) { try JournalParser().parse(text) }
         #expect(syntaxField(of: error.withoutLocation) == "postings[0].accountName")
@@ -2060,15 +2078,15 @@ private extension LedgerError {
     }
 
     @Test
-    func `tab indentation and the hash marker are preserved verbatim`() throws {
+    func `tab and deep indentation are preserved verbatim`() throws {
         let text = "2026-03-01 Rent\n"
             + "\t; tab-indented note\n"
             + "    Assets:Checking  -1200.00 EUR\n"
-            + "        # deeply indented, hash-marked\n"
+            + "        ; deeply indented\n"
             + "    Expenses:Rent  1200.00 EUR"
         let transaction = try #require(try JournalParser().parse(text).transactions.first)
         #expect(transaction.leadingComments == ["\t; tab-indented note"])
-        #expect(transaction.postings[0].trailingComments == ["        # deeply indented, hash-marked"])
+        #expect(transaction.postings[0].trailingComments == ["        ; deeply indented"])
     }
 
     @Test
@@ -2662,25 +2680,6 @@ private extension LedgerError {
         ])
         #expect(JournalSerializer().serialize(journal) == text)
     }
-
-    @Test
-    func `percent and pipe lines are comments, not directives`() throws {
-        let text = """
-        % a note in the hledger style
-        | another one
-        2024-01-02 real
-            a  $1
-            b  $-1
-        """
-        let journal = try JournalParser().parse(text)
-        #expect(Array(journal.items.prefix(2)) == [
-            .comment("% a note in the hledger style"),
-            .comment("| another one"),
-        ])
-        #expect(journal.directives.isEmpty)
-        #expect(journal.transactions.map(\.description) == ["real"])
-        #expect(JournalSerializer().serialize(journal) == text)
-    }
 }
 
 /// The same blocks in a journal saved on Windows. Split on `\n` alone, the
@@ -3061,7 +3060,7 @@ private extension LedgerError {
             ; paid in cash
             Expenses:Transport                              18.75 EUR
             ; TODO: split into Expenses:Misc:Fees later?
-            # hash-marked comments survive too
+            ;no space after the marker survives too
             Assets:Checking                                 -18.75 EUR
 
         2026-08-15 ! (REF-1) Groceries
@@ -3082,7 +3081,7 @@ private extension LedgerError {
             + "2026-08-14 * Day trip — outbound\n"
             + "\t; tab-indented, before the first posting\n"
             + "  Expenses:Transport  18.75 EUR\n"
-            + "      # oddly indented, hash-marked\n"
+            + "      ; oddly indented\n"
             + "  Assets:Checking\n"
         let serializer = JournalSerializer()
         let parser = JournalParser()
@@ -3091,7 +3090,7 @@ private extension LedgerError {
         #expect(once == twice)
         // The comment lines keep their own indentation and marker.
         #expect(once.contains("\t; tab-indented, before the first posting"))
-        #expect(once.contains("      # oddly indented, hash-marked"))
+        #expect(once.contains("      ; oddly indented"))
     }
 
     @Test
