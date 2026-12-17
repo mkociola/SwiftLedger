@@ -236,7 +236,11 @@ public struct Journal: Sendable, Codable, Hashable {
     /// belong to it (`Transaction.precedingComments`). Removing it again
     /// therefore gives the file back byte for byte, and appending an entry
     /// `remove(_:)` took out puts its comments back, which an undo step
-    /// depends on.
+    /// depends on. So an entry does not take the comment lines the journal
+    /// already ended with, though hledger, and the next load, give them to
+    /// it: undoing the append would delete them. An indented comment line of
+    /// the entry is written flush left when the line above would take it,
+    /// a posting of the entry above or a declaration's block.
     ///
     /// A `.directive` or a `.blank` goes at the end whatever the journal ends
     /// in. Those are the items a block is made of, so a journal copied or
@@ -247,8 +251,7 @@ public struct Journal: Sendable, Codable, Hashable {
         switch item {
         case .transaction, .accountDirective, .comment, .include:
             let index = openBlockCommentIndex ?? items.endIndex
-            items.insert(contentsOf: Self.withAttachedComments(item), at: index)
-            attachComments(from: index)
+            items.insert(contentsOf: withAttachedComments(item, at: index), at: index)
         case .directive, .blank:
             items.append(item)
         }
@@ -291,7 +294,11 @@ public struct Journal: Sendable, Codable, Hashable {
     private mutating func removeItem(at index: Int) {
         edited.isSet = true
         let removed = items[index]
-        let start = if case .transaction = removed { attachedCommentRange(above: index).lowerBound } else { index }
+        let start = if case let .transaction(transaction) = removed {
+            index - min(transaction.precedingComments.count, attachedCommentRange(above: index).count)
+        } else {
+            index
+        }
         items.removeSubrange(start ... index)
         if case .accountDirective = removed {
             while start < items.count, let text = items[start].verbatimLine, text.isIndentedLine {

@@ -40,9 +40,10 @@ extension Journal {
 
     /// Sets `Transaction.precedingComments` on the entry that the comment
     /// lines from `index` down lead to, if one does, from the items as they
-    /// stand. `append`, `remove` and `replace` call this where they changed
-    /// something, so the copy each entry carries is always the one a removal
-    /// takes away with it.
+    /// stand. `remove` and `replace` call this where they changed something,
+    /// so the copy each entry carries is the one a removal takes away with
+    /// it. `append` does not, and an entry it puts under comment lines the
+    /// journal held carries only its own.
     mutating func attachComments(from index: Int) {
         var entry = index
         while entry < items.endIndex, case .comment = items[entry] {
@@ -86,11 +87,21 @@ extension Journal {
         return ["account", "commodity", "payee", "tag"].contains(String(word))
     }
 
-    /// The items `append(_:)` inserts for `item`: an entry's comment lines
-    /// in front of it, then the item.
-    static func withAttachedComments(_ item: JournalItem) -> [JournalItem] {
-        guard case let .transaction(transaction) = item else { return [item] }
-        return transaction.precedingComments.map(JournalItem.comment) + [item]
+    /// The items `append(_:)` inserts at `index` for `item`: an entry's
+    /// comment lines in front of it, then the entry carrying them. The
+    /// indented lines a posting or a block above `index` would take are
+    /// written flush left, so they stay the entry's.
+    func withAttachedComments(_ item: JournalItem, at index: Int) -> [JournalItem] {
+        guard case var .transaction(transaction) = item else { return [item] }
+        let entryAbove = if index > items.startIndex, case .transaction = items[index - 1] { true } else { false }
+        if entryAbove || blockAbove(index) {
+            var leading = true
+            transaction.precedingComments = transaction.precedingComments.map { text in
+                leading = leading && text.isIndentedLine
+                return leading ? String(text.drop { $0 == " " || $0 == "\t" }) : text
+            }
+        }
+        return transaction.precedingComments.map(JournalItem.comment) + [.transaction(transaction)]
     }
 }
 
