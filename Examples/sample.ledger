@@ -136,6 +136,7 @@ account Expenses:Utilities
     Assets:PettyCash       = $50.00
     Assets:Checking
 
+
 ; ── Dates written other ways ────────────────────────────────────────────────
 ; hledger writes a date with '-', '/' or '.' between its parts, the month and
 ; the day with one digit or two, and a secondary date may leave out its year,
@@ -156,6 +157,20 @@ account Expenses:Utilities
 2024-03-07=03-08 Train ticket, charged the next day
     Expenses:Transport         $24.00
     Assets:Checking
+
+; ── A year for a stretch of entries ─────────────────────────────────────────
+; An apply year line gives every date below it that leaves out its year the
+; year it names, up to its end apply year line, which brings back the year in
+; force before it, as hledger 2.0 reads them, and blocks nest. The parking
+; below is dated 2024-03-08, and an edited entry is written back with it.
+
+apply year 2024
+
+3/8 Parking at the station
+    Expenses:Transport         $4.00
+    Assets:Checking
+
+end apply year
 
 ; ── A posting with a date of its own ────────────────────────────────────────
 ; A date: tag in a posting's comment dates that posting on its own, as hledger
@@ -417,6 +432,7 @@ apply account Expenses
     Food:Restaurants
 
 end apply account
+
 
 ; ── The mark in force where an entry stands ─────────────────────────────────
 ; A decimal-mark line speaks from where it stands to the next one, so a file

@@ -1,0 +1,15 @@
+1/31 In the included file, under the includer's block
+    Expenses:Rent       $1.00
+    Assets:Checking
+
+end apply year
+
+2/28 The included file closed the block for itself only
+    Expenses:Rent       $1.00
+    Assets:Checking
+
+apply year 2030
+
+3/31 A block left open in the included file
+    Expenses:Rent       $1.00
+    Assets:Checking

@@ -20,7 +20,8 @@ extension JournalParser {
 
     /// The directives hledger reads from their first character alone, the
     /// rest of the line following with or without a gap: `Y2024` sets the
-    /// year as `Y 2024` does, and `P2024-01-01 $ 1` is a price. What follows
+    /// year as `Y 2024` does, and `P2024-01-01 $ 1` is a price. `year` is
+    /// read the same way, so `year2024` sets the year too. What follows
     /// is read elsewhere: a `D` or `Y` line that cannot be read is refused by
     /// `declare`, and a `P`, `N` or `C` line is kept as it came.
     private static let letterDirectives: Set<Character> = ["D", "Y", "P", "N", "C"]
@@ -46,7 +47,7 @@ extension JournalParser {
         guard let first = line.first else { return }
         if first == "~" || first == "=" || line.hasPrefix("--") { return }
         let body = first == "!" ? line.dropFirst() : line[...]
-        if let opener = body.first, Self.letterDirectives.contains(opener) { return }
+        if let opener = body.first, Self.letterDirectives.contains(opener) || body.hasPrefix("year") { return }
         let word = body.prefix { $0 != " " && $0 != "\t" }
         guard Self.keywords.contains(String(word)) else {
             throw LedgerError.parseError(

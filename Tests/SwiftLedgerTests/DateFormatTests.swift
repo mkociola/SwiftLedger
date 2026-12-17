@@ -96,14 +96,25 @@ import Testing
         expectRefused("Y 2023\n02/29 x" + Self.postings, atLine: 2)
     }
 
-    /// A `Y` or `year` line hledger cannot read a year of four digits or more
-    /// from refuses the file at its line, as it does in hledger.
-    @Test(arguments: ["Y 24", "Y", "Y abc", "Y 2024x", "Y 2024 extra", "year 24", "Year 2024", "yearly 2024"])
+    /// A `Y`, `year` or `apply year` line hledger cannot read a year of four
+    /// digits or more from refuses the file at its line, as it does in
+    /// hledger.
+    @Test(arguments: [
+        "Y 24", "Y", "Y abc", "year 24", "Year 2024", "yearly 2024", "apply year 24", "apply year", "apply yearx 2024",
+    ])
     func `a year directive hledger cannot read is refused`(directive: String) {
         expectRefused("; header\n" + directive + "\n2024-01-05 x" + Self.postings, atLine: 2) { error in
             if case .unreadableDirective = error { return true }
             return false
         }
+    }
+
+    /// hledger 2.0 passes over whatever follows the year, where hledger 1
+    /// refused it.
+    @Test(arguments: ["Y 2024x", "Y 2024 extra", "year2024 ; the year"])
+    func `a year directive reads the year and passes over what follows it`(directive: String) throws {
+        let journal = try JournalParser().parse(directive + "\n01/15 x" + Self.postings)
+        #expect(try journal.transactions.first?.date == JournalDate(year: 2024, month: 1, day: 15))
     }
 
     /// The directive is kept verbatim, as every directive is, and the year

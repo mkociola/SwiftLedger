@@ -109,7 +109,7 @@ public struct JournalSerializer {
     private struct FileWalk {
         var lines: [String] = []
         var declared = JournalStyleCollector()
-        var year: Int?
+        var year = JournalParser.YearScope()
         var inBlockComment = false
     }
 

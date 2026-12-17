@@ -81,39 +81,8 @@ extension JournalParser {
         return try JournalDate(year: full[0], month: full[1], day: full[2])
     }
 
-    /// Reads what a directive line declares for the lines below it: the
-    /// display style and decimal mark a `D`, `commodity` or `decimal-mark`
-    /// line states, and the year a `Y` or `year` line sets.
-    func declare(from line: String, into style: inout JournalStyleCollector, year: inout Int?) throws {
-        try declareFormat(from: line, into: &style)
-        try declareAccountNames(from: line, into: &style.accountNames)
-        year = try yearDirective(line) ?? year
-    }
-
-    /// Reads the year a `Y` or `year` line sets for the short dates below
-    /// it, or returns `nil` when the line is neither.
-    ///
-    /// hledger takes every line at the margin that opens with `Y`, and every
-    /// one opening with `year`, for this directive, the space before the year
-    /// optional, and refuses one it cannot read four digits or more of a year
-    /// from, or that carries anything past the year but a comment. So does
-    /// this, at the line, with `LedgerError.unreadableDirective`: kept as a
-    /// directive nobody reads, `Y 24` would leave every short date below it
-    /// in the wrong year. The line itself is kept verbatim like any other.
-    private func yearDirective(_ line: String) throws -> Int? {
-        guard let keyword = ["year", "Y"].first(where: line.hasPrefix) else { return nil }
-        var rest = line.dropFirst(keyword.count).drop { $0 == " " || $0 == "\t" }
-        let digits = rest.prefix(while: Self.isDigit)
-        rest = rest.dropFirst(digits.count).drop { $0 == " " || $0 == "\t" }
-        guard digits.count >= 4, let year = Int(digits), rest.isEmpty || rest.first == ";" || rest.first == "#"
-        else {
-            throw LedgerError.unreadableDirective(line, reason: "it takes a year of four digits or more")
-        }
-        return year
-    }
-
     /// ASCII digits only: hledger reads no other digit in a date.
-    private static func isDigit(_ char: Character) -> Bool {
+    static func isDigit(_ char: Character) -> Bool {
         char.isASCII && char.isNumber
     }
 }

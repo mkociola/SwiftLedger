@@ -27,7 +27,9 @@ extension JournalParser {
     /// skips what it does not know, `format` included, and so does the
     /// parser; read there, a `format` line under an `account` block declared
     /// that account's commodity style (issue #111).
-    func declare(at index: Int, in lines: [String], into style: inout JournalStyleCollector, year: inout Int?) throws {
+    func declare(
+        at index: Int, in lines: [String], into style: inout JournalStyleCollector, year: inout YearScope,
+    ) throws {
         let line = lines[index]
         guard let first = line.unicodeScalars.first, first == " " || first == "\t" else {
             try declare(from: line, into: &style, year: &year)
