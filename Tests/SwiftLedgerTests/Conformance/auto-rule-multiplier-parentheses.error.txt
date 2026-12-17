@@ -1,0 +1,6 @@
+hledger: Error: auto-rule-multiplier-parentheses.journal:2:13:
+  |
+2 |     (c)  *(2)
+  |             ^
+unexpected ')'
+expecting digit, end of input, or newline

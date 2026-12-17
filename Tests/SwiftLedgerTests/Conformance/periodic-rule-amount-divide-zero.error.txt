@@ -1,0 +1,6 @@
+hledger: Error: periodic-rule-amount-divide-zero.journal:2:12:
+  |
+2 |     a  5 X / 0
+  |            ^^^
+
+can't divide by zero
