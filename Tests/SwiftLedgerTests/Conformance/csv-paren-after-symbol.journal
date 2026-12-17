@@ -1,0 +1,2 @@
+; An amount field refuses parentheses after a symbol, $(5).
+include _csv-paren-after-symbol.csv
