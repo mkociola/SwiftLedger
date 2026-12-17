@@ -64,13 +64,14 @@ extension CSVRules {
         if !path.isEmpty { source = (path, line) }
     }
 
-    /// A single character, or `tab` or `space` in any case. Anything else
-    /// leaves the separator the data's extension implies.
+    /// `tab` or `space` in any case, or else the first character of the
+    /// value, as hledger 2.0 reads a longer one: `separator ;;` splits on
+    /// `;`. No value leaves the separator the data's extension implies.
     private static func separator(_ argument: String) -> Character? {
         switch argument.lowercased() {
         case "tab": "\t"
         case "space": " "
-        default: argument.count == 1 ? argument.first : nil
+        default: argument.first
         }
     }
 
