@@ -106,7 +106,10 @@ public final class LedgerManager {
     /// replayed verbatim and was checked when it was read, so it passes: that
     /// is what lets a removed entry be put back exactly as it was. One built
     /// in code is held to the digits that file writes it in, with the
-    /// balance error `Transaction.init` throws.
+    /// balance error `Transaction.init` throws. One generated from CSV data
+    /// carries no lines either, and is held to the syntax checks `init`
+    /// spared it (`Transaction.requireWritable()`): a line break or a `*` it
+    /// kept from the CSV would be written as other lines, or as a status.
     ///
     /// A `.directive` holding `\n` is refused for the reason
     /// `JournalItem.directive` gives (issue #72), and so is an `.include`
@@ -128,6 +131,7 @@ public final class LedgerManager {
         case let .include(included):
             if included.line.unicodeScalars.contains("\n") { throw LedgerError.lineBreakInField("directive") }
         case let .transaction(transaction) where transaction.sourceText == nil:
+            try transaction.requireWritable()
             try Transaction.requireBalanced(transaction.postings, formats: formats)
         default:
             break
