@@ -34,9 +34,23 @@ extension JournalParser {
     /// fraction: an underscore, an apostrophe or a space, as hledger 2.0
     /// reads `1_000_000.00`, `CHF 1'000'000.00` and `1 000 000.00`. Each is a
     /// mark only between two digits, so `E'10` is ten of `E'` and `10 E_R`
-    /// ten of `E_R`, as there.
+    /// ten of `E_R`, as there. The space may be any of the Unicode spaces
+    /// hledger 2.0 takes for one, the no-break space among them; it refuses
+    /// the others, the figure space and the ideographic space included.
     static func onlyGroups(_ character: Character) -> Bool {
-        character == "_" || character == "'" || character == " "
+        "_' \u{A0}\u{2002}\u{2003}\u{2008}\u{2009}\u{202F}\u{205F}".contains(character)
+    }
+
+    /// The length of the exponent opening `characters`, as hledger 2.0 reads
+    /// scientific E notation after a number: an `E` or `e`, an optional sign
+    /// and at least one digit. Zero when there is none, so `1E` is one of
+    /// `E`, as there.
+    private static func exponentLength(_ characters: ArraySlice<Character>) -> Int {
+        guard let first = characters.first, first == "E" || first == "e" else { return 0 }
+        var rest = characters.dropFirst()
+        if rest.first == "+" || rest.first == "-" { rest = rest.dropFirst() }
+        let digits = rest.prefix { $0.isASCIIDigit }.count
+        return digits == 0 ? 0 : characters.count - rest.count + digits
     }
 
     /// Where the number `text` opens with stops: past every digit and both
@@ -51,14 +65,18 @@ extension JournalParser {
             let continues = character.isASCIIDigit || character == "." || character == ","
                 || onlyGroups(character) && offset > 0 && characters[offset - 1].isASCIIDigit
                 && offset + 1 < characters.count && characters[offset + 1].isASCIIDigit
-            guard continues else { break }
+            guard continues else {
+                if offset > 0 { offset += exponentLength(characters[offset...]) }
+                break
+            }
             offset += 1
         }
         return text.index(text.startIndex, offsetBy: offset)
     }
 
     /// Reads a written number: ASCII digits, at most one decimal mark, and
-    /// group marks sitting between digits. Both dividing marks are written
+    /// group marks sitting between digits, or such a number with no group
+    /// marks followed by an exponent (`scanScientific`). Both dividing marks are written
     /// `.` or `,` depending on where the file comes from, so which is which
     /// is read out of the number rather than assumed. `_`, `'` and a space
     /// group and never divide (`onlyGroups`).
@@ -103,6 +121,9 @@ extension JournalParser {
     /// `raw` is the amount as the file wrote it, which is what a refusal
     /// names.
     static func scanNumber(_ text: String, declared: DeclaredMark?, raw: String) throws -> ScannedNumber {
+        if let exponentStart = exponentStart(in: text) {
+            return try scanScientific(text, exponentStart: exponentStart, declared: declared, raw: raw)
+        }
         let characters = Array(text)
         guard !characters.isEmpty,
               characters.allSatisfy({ $0.isASCIIDigit || $0 == "." || $0 == "," || onlyGroups($0) }),
@@ -118,6 +139,34 @@ extension JournalParser {
         guard groupsAreWellPlaced(groups, in: characters),
               let number = number(from: characters, decimal: decimal, groups: groups)
         else { throw LedgerError.invalidAmount(raw) }
+        return number
+    }
+
+    /// Where the exponent `text` ends with starts, `nil` when it ends with
+    /// none or has nothing in front of it.
+    private static func exponentStart(in text: String) -> String.Index? {
+        guard let start = text.lastIndex(where: { $0 == "E" || $0 == "e" }), start > text.startIndex,
+              exponentLength(Array(text[start...])[...]) == text.distance(from: start, to: text.endIndex)
+        else { return nil }
+        return start
+    }
+
+    /// Reads a number in scientific E notation, `1E3`, `1.5e-2` or `1,5E2`,
+    /// as hledger 2.0 reads it: the part before the `E` is a number with no
+    /// group marks, and the result keeps as many decimal places as that part
+    /// wrote less the exponent, so `1.23E1` is 12.3 and `1E-6` is 0.000001.
+    private static func scanScientific(
+        _ text: String, exponentStart: String.Index, declared: DeclaredMark?, raw: String,
+    ) throws -> ScannedNumber {
+        var number = try scanNumber(String(text[..<exponentStart]), declared: declared, raw: raw)
+        let exponentText = text[text.index(after: exponentStart)...]
+        guard !number.shape.usesSeparator,
+              let exponent = Int(exponentText.hasPrefix("+") ? exponentText.dropFirst() : exponentText),
+              abs(exponent) <= 100
+        else { throw LedgerError.invalidAmount(raw) }
+        number.magnitude = Decimal(sign: .plus, exponent: exponent, significand: number.magnitude)
+        number.shape.fractionDigits = max(number.shape.fractionDigits - exponent, 0)
+        number.shape.canShowGrouping = false
         return number
     }
 

@@ -1,0 +1,62 @@
+[
+  {
+    "account": "a",
+    "amounts": [
+      {
+        "commodity": "EUR",
+        "mantissa": 100050,
+        "places": 2
+      },
+      {
+        "commodity": "X",
+        "mantissa": 1000,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "b",
+    "amounts": [
+      {
+        "commodity": "EUR",
+        "mantissa": 100050,
+        "places": 2
+      },
+      {
+        "commodity": "X",
+        "mantissa": 1000,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "c",
+    "amounts": [
+      {
+        "commodity": "EUR",
+        "mantissa": 100050,
+        "places": 2
+      },
+      {
+        "commodity": "X",
+        "mantissa": -1000,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "d",
+    "amounts": [
+      {
+        "commodity": "EUR",
+        "mantissa": -300150,
+        "places": 2
+      },
+      {
+        "commodity": "X",
+        "mantissa": -1000,
+        "places": 0
+      }
+    ]
+  }
+]

@@ -28,4 +28,15 @@ extension ExampleJournalTests {
             "    Assets:SwissAccount    -CHF 1'250.00",
         ])
     }
+
+    /// E notation and a no-break space between digits are both a number to
+    /// hledger 2.0, so the points balance.
+    @Test
+    func `the example writes points in E notation and with a no-break space`() throws {
+        let journal = try JournalParser().parse(Self.exampleText)
+        let points = try #require(journal.transactions.first {
+            $0.description == "Loyalty points from the bicycle shop"
+        })
+        #expect(points.postings.map(\.amount.quantity) == [1500, -1500])
+    }
 }

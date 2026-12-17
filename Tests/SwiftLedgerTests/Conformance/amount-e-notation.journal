@@ -1,0 +1,13 @@
+2024-01-01 Scientific
+    a  1E3 EUR
+    b  EUR -1e3
+
+2024-01-02 Fractions
+    c  1.23E1 X
+    d  -12.3 X
+
+2024-01-03 Small
+    e  $1E-6
+    f  1,5E2 Y
+    g  -.5E1 Z
+    h

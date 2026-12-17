@@ -1271,7 +1271,7 @@ private func oneLineTexts(of transaction: Transaction) -> [String] {
 
 /// `parseAmount` used to strip every `,` and hand the rest to
 /// `Decimal(string:)`, which keeps the longest prefix that parses and drops
-/// the rest without a word. A journal of `$1e5` and `€12,50` therefore loaded,
+/// the rest without a word. A journal of `$1x2y` and `€12,50` therefore loaded,
 /// balanced, and reported figures nobody had written (issue #18). The number
 /// is validated here instead, and which of its marks divides the fraction is
 /// read out of the number itself.
@@ -1282,7 +1282,7 @@ private func oneLineTexts(of transaction: Transaction) -> [String] {
 
     /// The rows of the issue's table that were read as a number they are not.
     @Test(arguments: [
-        "$1x2y", "$-1x2y", "$1e5", "$-1e5", "$1__000", "$-1__000", "$0x10", "$-0x10", "$.",
+        "$1x2y", "$-1x2y", "$1E2.5", "$-1e5x", "$1__000", "$-1__000", "$0x10", "$-0x10", "$.",
     ])
     func `an amount that is not a number is refused`(raw: String) throws {
         #expect(throws: LedgerError.invalidAmount(raw)) {
@@ -1359,7 +1359,7 @@ private func oneLineTexts(of transaction: Transaction) -> [String] {
     /// Nothing that is not a digit or a mark belongs in a number. With the
     /// commodity in front, the whole of the rest of the text is the number, so
     /// there is nowhere for the stray characters to hide.
-    @Test(arguments: ["$1e5", "$0x10", "$1__000", "$1x2y", "$1  000", "$1-2", "$100 USD"])
+    @Test(arguments: ["$1E2.5", "$0x10", "$1__000", "$1x2y", "$1  000", "$1-2", "$100 USD"])
     func `a number carrying anything else is refused`(raw: String) throws {
         #expect(throws: LedgerError.invalidAmount(raw)) {
             try JournalParser().parseAmount(raw, lineNumber: 1)
@@ -1401,7 +1401,7 @@ private func oneLineTexts(of transaction: Transaction) -> [String] {
     /// `e5` or of `x2y`. The number also has to stop of its own accord: text
     /// beginning where the digits could have carried on means it was cut
     /// short, not that the commodity began.
-    @Test(arguments: ["1e5", "0x10", "1__000", "1x2y", "1  000 EUR", "1-2"])
+    @Test(arguments: ["1E2.5", "0x10", "1__000", "1x2y", "1  000 EUR", "1-2"])
     func `a bare number that runs into its commodity is refused`(raw: String) throws {
         #expect(throws: LedgerError.invalidAmount(raw)) {
             try JournalParser().parseAmount(raw, lineNumber: 1)
@@ -1677,12 +1677,12 @@ private let badEntries: [BadEntry] = [
     ),
     BadEntry(
         text: """
-        2026-02-01 An exponent in the number
-            Expenses:Food         $1e5
+        2026-02-01 A fraction in the exponent
+            Expenses:Food       $1E2.5
             Assets:Checking   $-100000
         """,
         line: 38,
-        cause: .invalidAmount("$1e5"),
+        cause: .invalidAmount("$1E2.5"),
     ),
     BadEntry(
         text: """
