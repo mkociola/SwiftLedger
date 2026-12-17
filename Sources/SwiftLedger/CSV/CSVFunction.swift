@@ -98,8 +98,10 @@ enum CSVFunction: String, CaseIterable {
     private static func substring(_ text: String, start: Int, length: Int?) -> String {
         let characters = Array(text)
         let first = start < 0 ? max(characters.count + start, 0) : max(start - 1, 0)
-        let end = length.map { first + max($0, 0) } ?? characters.count
         guard first < characters.count else { return "" }
+        // Capped at the text's length, so a length near `Int.max` cannot
+        // overflow the sum.
+        let end = length.map { first + min(max($0, 0), characters.count) } ?? characters.count
         return String(characters[first ..< min(end, characters.count)])
     }
 

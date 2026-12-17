@@ -49,7 +49,7 @@ struct CSVConversion {
         var index = 0
         while index < records.count {
             if let count = skipped(records[index]) {
-                index = count == .max ? records.count : index + count
+                index += min(count, records.count - index)
                 continue
             }
             var rows = [records[index]]
@@ -57,7 +57,7 @@ struct CSVConversion {
             let joining = merge(for: group(rows))
             while rows.count <= joining, index < records.count {
                 if let count = skipped(records[index]) {
-                    index = count == .max ? records.count : index + count
+                    index += min(count, records.count - index)
                 } else {
                     rows.append(records[index])
                     index += 1
