@@ -32,4 +32,14 @@ extension ExampleJournalTests {
         #expect(ledger.balance(for: "Assets:Wallet:Coins").map(\.quantity) == [1])
         #expect(ledger.checkBalanceAssertions().isEmpty)
     }
+
+    @Test
+    func `the example's assignment with a cost pays at the rate written`() throws {
+        let journal = try JournalParser().parse(Self.exampleText)
+        let pounds = try #require(journal.transactions.first { $0.description == "Pounds for the trip" })
+        #expect(pounds.postings.map(\.amount.quantity) == [20, -25])
+        let rate = Amount(quantity: 1.25, commodity: "$", commodityIsPrefix: true)
+        #expect(pounds.postings.first?.price == .perUnit(rate))
+        #expect(pounds.postings.first?.balanceAssertion?.quantity == 20)
+    }
 }
