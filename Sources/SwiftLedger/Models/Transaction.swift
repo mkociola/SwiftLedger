@@ -93,6 +93,13 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
     /// transaction built in code.
     public private(set) var sourceText: String?
 
+    /// The comment lines written directly above this entry, verbatim, which
+    /// hledger 2.0 counts as part of it. `Journal` keeps them as `.comment`
+    /// items and keeps this copy in step; it is how `Journal.append(_:)` puts
+    /// them back after `Journal.remove(_:)` took them with the entry. Not
+    /// part of the value, and not encoded.
+    public internal(set) var precedingComments: [String] = []
+
     /// Creates a validated transaction.
     ///
     /// Any number of postings is allowed, none included, as long as every
@@ -225,10 +232,11 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
     /// Two transactions are equal when they record the same event — `id`
     /// included, so a copy equals its original and a re-entry does not.
     ///
-    /// `sourceText` is excluded on purpose. Comparing it would make a parsed
-    /// transaction unequal to the identical one a caller reconstructs, and
-    /// `Journal.remove(_:)` finds items by value: removing a transaction would
-    /// start depending on whether the caller happened to hold the parsed copy.
+    /// `sourceText` and `precedingComments` are excluded on purpose.
+    /// Comparing either would make a parsed transaction unequal to the
+    /// identical one a caller reconstructs, and `Journal.remove(_:)` finds
+    /// items by value: removing a transaction would start depending on
+    /// whether the caller happened to hold the parsed copy.
     public static func == (lhs: Transaction, rhs: Transaction) -> Bool {
         lhs.id == rhs.id
             && lhs.date == rhs.date

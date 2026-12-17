@@ -77,6 +77,9 @@ public struct AccountDirective: Sendable, Codable, Hashable {
 public enum JournalItem: Sendable, Codable, Hashable {
     case transaction(Transaction)
     case accountDirective(AccountDirective)
+    /// A full-line comment between entries, verbatim. One directly above an
+    /// entry is that entry's as well, as hledger 2.0 reads it, and goes where
+    /// the entry goes (`Transaction.precedingComments`).
     case comment(String)
     /// A line SwiftLedger does not model: an unsupported directive such as
     /// `P`, `commodity`, `alias`, `D` or `year`, an `include` line read from
@@ -203,6 +206,7 @@ public struct Journal: Sendable, Codable, Hashable {
         self.amountAlignment = amountAlignment
         self.postingIndent = postingIndent
         self.lineEnding = lineEnding
+        attachComments()
     }
 
     /// The encoded shape of a journal. `commodityFormats`, `amountAlignment`,
@@ -223,8 +227,11 @@ public struct Journal: Sendable, Codable, Hashable {
     /// the open block stays the last thing in the file.
     ///
     /// Only the item is inserted, with no blank line beside it, exactly as at
-    /// the end of a journal. Removing it again therefore gives the file back
-    /// byte for byte, which an undo step depends on.
+    /// the end of a journal, and in front of an entry the comment lines that
+    /// belong to it (`Transaction.precedingComments`). Removing it again
+    /// therefore gives the file back byte for byte, and appending an entry
+    /// `remove(_:)` took out puts its comments back, which an undo step
+    /// depends on.
     ///
     /// A `.directive` or a `.blank` goes at the end whatever the journal ends
     /// in. Those are the items a block is made of, so a journal copied or
@@ -234,80 +241,20 @@ public struct Journal: Sendable, Codable, Hashable {
     public mutating func append(_ item: JournalItem) {
         switch item {
         case .transaction, .accountDirective, .comment, .include:
-            items.insert(item, at: openBlockCommentIndex ?? items.endIndex)
+            let index = openBlockCommentIndex ?? items.endIndex
+            items.insert(contentsOf: Self.withAttachedComments(item), at: index)
+            attachComments(from: index)
         case .directive, .blank:
             items.append(item)
         }
         edited.isSet = true
     }
 
-    /// The index of the line opening the block comment this journal ends
-    /// inside, or `nil` when it ends outside one.
-    ///
-    /// Read forward, the way `JournalParser` reads the file and with its own
-    /// keyword rule, because a block cannot be told from its last lines: an
-    /// opening keyword inside a block is one more line of it, so the last
-    /// such line in the journal is not always where its block began.
-    ///
-    /// The reading starts after the last item that is neither a directive nor
-    /// a blank, rather than at the top. The parser reads no other kind inside
-    /// a block and `append` puts none there, so in a journal those two made,
-    /// whatever follows the last such item starts outside a block. Reading
-    /// from the top instead costs a pass over every item on every append,
-    /// which an importer adding entries in a loop pays once per entry.
-    ///
-    /// `remove` and `replace` can undo that, by taking a closing line out or
-    /// putting an opening one in front of an entry, and so can a hand-built
-    /// list of items. The entry left behind the opening line is then already
-    /// text on the next load, and one appended afterwards follows it there.
-    private var openBlockCommentIndex: Int? {
-        trailingBlocks.opening
-    }
-
-    /// Whether the journal's last line is a line of a block comment, its
-    /// closing keyword included, rather than a blank one.
-    ///
-    /// hledger refuses a file whose last line is one of these with no newline
-    /// after it, and so does `JournalParser` (issue #66). A parsed journal
-    /// that ended in a newline ends on a blank item instead, but removing the
-    /// entry that followed a closed block leaves the closing line last, so
-    /// `JournalSerializer` asks this and writes the newline the file needs.
-    var endsOnBlockCommentLine: Bool {
-        trailingBlocks.endsOnBlockLine
-    }
-
-    /// Walks the directives and blanks at the end of the journal the way
-    /// `JournalParser` reads them, for `openBlockCommentIndex` and
-    /// `endsOnBlockCommentLine`.
-    private var trailingBlocks: (opening: Int?, endsOnBlockLine: Bool) {
-        // ponytail: starts after the last non-block item, which trusts that
-        // none sits inside an open block. Scan from index 0, or have the
-        // parser record the open block, if `remove`/`replace` on a block's
-        // keyword lines has to be survived.
-        let lastOutside = items.lastIndex {
-            switch $0 {
-            case .transaction, .accountDirective, .comment, .include: true
-            case .directive, .blank: false
-            }
-        }
-        let parser = JournalParser()
-        var opening: Int?
-        var inBlock = false
-        for index in (lastOutside.map { $0 + 1 } ?? items.startIndex) ..< items.endIndex {
-            guard case let .directive(text) = items[index] else { continue }
-            inBlock = opening != nil || parser.isCommentBlockStart(text)
-            if opening == nil {
-                if parser.isCommentBlockStart(text) { opening = index }
-            } else if parser.isCommentBlockEnd(text) {
-                opening = nil
-            }
-        }
-        guard case .directive = items.last else { return (opening, false) }
-        return (opening, inBlock)
-    }
-
-    /// Removes the first occurrence of `item` from the journal, and with an
-    /// `account` directive the indented lines under it (`removeItem(at:)`).
+    /// Removes the first occurrence of `item` from the journal, with an entry
+    /// the comment lines directly above it, which hledger 2.0 counts as part
+    /// of it, and with an `account` directive the indented lines under it
+    /// (`removeItem(at:)`). The entry the journal held carries those comments
+    /// (`Transaction.precedingComments`), for `append(_:)` to put back.
     ///
     /// Equality is value-based: if the journal contains two structurally
     /// identical items, only the first one is removed. This file's own items
@@ -338,14 +285,19 @@ public struct Journal: Sendable, Codable, Hashable {
     /// alone.
     private mutating func removeItem(at index: Int) {
         edited.isSet = true
-        guard case .accountDirective = items.remove(at: index) else { return }
-        let indented = { (text: String) in text.unicodeScalars.first == " " || text.unicodeScalars.first == "\t" }
-        while index < items.count, let text = items[index].verbatimLine, indented(text) {
-            items.remove(at: index)
+        let removed = items[index]
+        let start = if case .transaction = removed { attachedCommentRange(above: index).lowerBound } else { index }
+        items.removeSubrange(start ... index)
+        if case .accountDirective = removed {
+            while start < items.count, let text = items[start].verbatimLine, text.isIndentedLine {
+                items.remove(at: start)
+            }
         }
+        attachComments(from: start)
     }
 
-    /// Replaces the first occurrence of `item` with `replacement`, in place.
+    /// Replaces the first occurrence of `item` with `replacement`, in place,
+    /// below the comment lines that belonged to the entry it replaces.
     ///
     /// The position is the point. Removing an item and appending its successor
     /// leaves the file reordered — the edited entry torn out of its date order
@@ -362,6 +314,7 @@ public struct Journal: Sendable, Codable, Hashable {
             return editIncluded { $0.replace(item, with: replacement) ? true : nil } ?? false
         }
         items[idx] = replacement
+        attachComments(from: idx)
         edited.isSet = true
         return true
     }

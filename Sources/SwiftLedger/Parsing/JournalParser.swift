@@ -66,7 +66,8 @@ import Foundation
 ///   however few spaces come before it: `$66.00 ; an expense` is an amount
 ///   and a comment, as it is in ledger and hledger. A posting that writes no
 ///   amount has no field for that to apply to, so its `;` still needs the
-///   two spaces.
+///   two spaces. Comment lines directly above an entry belong to it, as
+///   hledger 2.0 attaches them (`Transaction.precedingComments`).
 /// - A `comment` or `test` line at column 0 opens a block comment, anything
 ///   after the keyword being ignored, and the block runs to the next
 ///   `end comment` or `end test` line at column 0, or to the end of the file.
