@@ -234,6 +234,15 @@ end apply year
     [Assets:Checking:Available]         $60.00
     (Reserve:Capital)                   $250.00
 
+; ── A parenthesised posting with no amount ──────────────────────────────────
+; A parenthesised posting takes part in no balance, so an amount left off one
+; has nothing to be inferred from: it reads as a zero in no commodity, as
+; hledger reads it, and an entry SwiftLedger rebuilds writes it as 0, the way
+; hledger's print does, rather than in the dollars the reserve is kept in.
+
+2024-03-02 Reserve reviewed, nothing moved
+    (Reserve:Capital)
+
 ; ── A total price with a sign of its own ────────────────────────────────────
 ; A sign written on a total price is kept, and the sign of the amount it
 ; prices is applied on top of it, as hledger weighs it: €100,00 @@ -$110.00
