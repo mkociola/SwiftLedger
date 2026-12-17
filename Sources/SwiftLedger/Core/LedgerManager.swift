@@ -75,12 +75,17 @@ public final class LedgerManager {
     /// - Returns: `true` if a matching item was found and replaced;
     ///   `false` if no match exists, in which case nothing was written.
     /// - Throws: `LedgerError.generatedEntry` for an entry generated from
-    ///   CSV data, before anything is written.
+    ///   CSV data, before anything is written, and
+    ///   `LedgerError.droppedCostBasis` for a replacement that leaves out a
+    ///   lot the original wrote (`Transaction.requireKeepsLots(of:)`).
     @discardableResult
     public func replace(_ item: JournalItem, with replacement: JournalItem) throws -> Bool {
         try requireEditable(item)
         var updated = ledger
         guard updated.replace(item, with: replacement) else { return false }
+        if case let .transaction(original) = item, case let .transaction(rebuilt) = replacement {
+            try rebuilt.requireKeepsLots(of: original)
+        }
         try requireReloadable(replacement, formats: formats(replacing: item))
         let reloaded = try Self.reloaded(updated, after: [item, replacement])
         try store?.save(updated)
