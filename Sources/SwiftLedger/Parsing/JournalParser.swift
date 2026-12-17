@@ -295,14 +295,14 @@ public struct JournalParser {
     ///
     /// The account is declared under the name the `alias` and `apply
     /// account` lines in force give it, as hledger declares it, and the name
-    /// the line wrote is kept for the serializer (`AccountNameRewrites`).
+    /// the line wrote is kept for the serializer (`AccountNameRewrites`). An
+    /// alias that rewrites the name to nothing leaves nothing to declare, and
+    /// hledger 2.0 declares nothing, so the line is kept as one the parser
+    /// does not model.
     func parseAccountDirective(_ line: String, in style: JournalStyleCollector) throws -> AccountDirective? {
-        guard line.lowercased().hasPrefix("account ") else { return nil }
-        let (mainPart, comment) = splitInlineComment(line.replacingOccurrences(of: "\r", with: " "))
-        let name = String(mainPart.dropFirst("account ".count)).trimmingCharacters(in: .whitespaces)
-            .replacingOccurrences(of: "\t", with: " ")
-        guard !name.isEmpty else { return nil }
+        guard let (name, comment) = accountName(in: line) else { return nil }
         let booked = style.accountNames.booked(name)
+        guard !booked.isEmpty else { return nil }
         var directive = try AccountDirective(
             name: booked,
             comment: comment?.trimmingCharacters(in: .whitespaces),

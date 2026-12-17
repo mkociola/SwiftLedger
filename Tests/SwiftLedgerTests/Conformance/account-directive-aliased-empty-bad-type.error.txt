@@ -1,0 +1,5 @@
+hledger: Error: account-directive-aliased-empty-bad-type.journal:2:1:
+  |
+2 | account a  ; type: Q
+  | ^
+invalid account type code Q, should be one of A, L, E, R, X, C, V, G, U, M, Asset, Liability, Equity, Revenue, Expense, Cash, Conversion, Gain, UnrealisedGain, Imbalance

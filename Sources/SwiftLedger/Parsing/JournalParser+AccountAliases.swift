@@ -57,11 +57,26 @@ extension JournalParser {
     ) throws -> AccountDirective? {
         let line = lines[index]
         return try located(line: index + 1, entry: nil) {
-            guard var directive = try parseAccountDirective(Self.directive(line), in: style) else { return nil }
+            guard var directive = try parseAccountDirective(Self.directive(line), in: style) else {
+                // A name an alias rewrites to nothing declares nothing, and
+                // its type is still read, as hledger reads it.
+                if accountName(in: Self.directive(line)) != nil { try requireAccountType(at: index, in: lines) }
+                return nil
+            }
             directive.sourceText = line
             try requireAccountType(at: index, in: lines)
             try declareAccountAliases(of: Self.directive(line), below: lines[(index + 1)...], into: &style.accountNames)
             return directive
         }
+    }
+
+    /// The account name an `account` line writes, and its comment, or `nil`
+    /// for a line that is no `account` line or names nothing.
+    func accountName(in line: String) -> (name: String, comment: String?)? {
+        guard line.lowercased().hasPrefix("account ") else { return nil }
+        let (mainPart, comment) = splitInlineComment(line.replacingOccurrences(of: "\r", with: " "))
+        let name = String(mainPart.dropFirst("account ".count)).trimmingCharacters(in: .whitespaces)
+            .replacingOccurrences(of: "\t", with: " ")
+        return name.isEmpty ? nil : (name, comment)
     }
 }
