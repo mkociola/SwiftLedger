@@ -13,14 +13,13 @@ extension Transaction {
         name.isEmpty || name.first == ":" || name.last == ":" || name.contains("::")
     }
 
-    /// Refuses a posting's name hledger 2.0 refuses to read, by the two rules
-    /// below, so that a transaction built in code is never written on a line
-    /// the next parse refuses. The parser has refused such a line at the
-    /// posting already, where it can say which line it was.
+    /// Refuses a posting's name hledger 2.0 refuses to read, one with an
+    /// empty part, so that a transaction built in code is never written on a
+    /// line the next parse refuses. The parser has refused such a line at
+    /// the posting already, where it can say which line it was.
     static func validateAccountNameParts(_ postings: [Posting]) throws {
         for posting in postings {
             try requireWholeParts(posting.writtenAccountName ?? posting.accountName)
-            try requireLotNameIfBraced(posting.accountName)
         }
     }
 
@@ -33,21 +32,19 @@ extension Transaction {
         guard !hasEmptyPart(name) else { throw LedgerError.invalidAccountName(name, reason: emptyPartRule) }
     }
 
-    /// Refuses a posting's account whose final part is in braces and is not
-    /// a lot name, as hledger 2.0 refuses it: `Assets:{foo}`.
+    /// Whether a posting's account has a final part in braces that is not
+    /// a lot name, `Assets:{foo}`, which hledger 2.0 refuses as a lot error
+    /// (`Ledger.checkLotNames()`).
     ///
     /// hledger reserves that part for lot subaccounts and checks the name a
     /// posting is booked under, after its `alias` and `apply account` lines.
     /// Braces anywhere else are a plain name: `Assets:{foo}:Bar`, a name of
     /// one part such as `{foo}`, and an `account` line, which hledger does
     /// not check.
-    static func requireLotNameIfBraced(_ name: String) throws {
-        guard let colon = name.lastIndex(of: ":") else { return }
+    static func hasInvalidLotPart(_ name: String) -> Bool {
+        guard let colon = name.lastIndex(of: ":") else { return false }
         let part = name[name.index(after: colon)...]
-        guard part.first == "{", part.last == "}", !isLotName(part.dropFirst().dropLast()) else { return }
-        throw LedgerError.invalidAccountName(
-            name, reason: "a final account name part enclosed in { } must be a valid lot subaccount name",
-        )
+        return part.first == "{" && part.last == "}" && !isLotName(part.dropFirst().dropLast())
     }
 
     /// Whether `text`, what a final `{…}` part holds, is a complete lot name

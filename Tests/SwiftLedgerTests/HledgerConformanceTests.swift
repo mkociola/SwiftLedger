@@ -9,9 +9,10 @@ import Testing
 /// `NAME.print.json` holds every transaction hledger read, with elided amounts
 /// filled in and costs inferred, `NAME.balance.json` holds its flat balance
 /// report, and `NAME.error.txt` means hledger refused the file. A file hledger
-/// refuses over a balance assertion or an `assert` rule loads here, so what
-/// `checkBalanceAssertions()` or `checkAssertRules(today:)` reports counts as
-/// the refusal, and a file hledger loads has to report none. The tests never
+/// refuses over a balance assertion, an `assert` rule or a lot name loads
+/// here, so what `checkBalanceAssertions()`, `checkAssertRules(today:)` or
+/// `checkLotNames()` reports counts as the refusal, and a file hledger loads
+/// has to report none. The tests never
 /// run hledger; they read the fixtures, read the same journal with
 /// `JournalParser.parse(fileAt:)`, following its `include` lines as hledger
 /// does, and compare values, never text.
@@ -116,6 +117,7 @@ import Testing
     private static func checkFailures(_ ledger: Ledger) -> [String] {
         ledger.checkBalanceAssertions().map { "a failed assertion in \($0.transaction.description): \($0.actual)" }
             + ledger.checkAssertRules(today: JournalDate(Date(timeIntervalSince1970: 1_798_200_000))).map(\.rule)
+            + ledger.checkLotNames().map { "a lot name in \($0.transaction.postings[$0.postingIndex].accountName)" }
     }
 
     private static func fixture(_ file: String) -> URL {
