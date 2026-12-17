@@ -217,8 +217,10 @@ struct CommodityAliases {
     /// $10`. An amount whose quantity changed balances at the places its
     /// commodity's style shows, as hledger 2.0 balances it, since the digits
     /// the line wrote were the alias's: `10 min` pays for `-0.17 hrs` under
-    /// `commodity 1.00 hrs`. A lot's cost is per unit, and is scaled the same
-    /// way.
+    /// `commodity 1.00 hrs`. A lot's cost written after the amount is per
+    /// unit of the alias, and is scaled the same way; one a lot subaccount's
+    /// name writes is per unit of the commodity already, as hledger reads it,
+    /// and is kept.
     func converted(_ posting: JournalParser.RawPosting) -> JournalParser.RawPosting {
         guard !aliases.isEmpty else { return posting }
         var result = posting
@@ -232,9 +234,10 @@ struct CommodityAliases {
         if let price = posting.price?.amount, (aliases[price.commodity]?.quantity ?? 1) != 1 {
             result.written.price = nil
         }
-        let units = posting.amount.map { $0.quantity / converted($0).quantity } ?? 1
+        let units = posting.amount.flatMap { aliases[$0.commodity]?.quantity } ?? 1
         result.costBasis = posting.costBasis.map { basis in
-            let cost = basis.cost.map { converted($0) * (units.isFinite ? units : 1) }
+            guard basis.written != nil else { return basis }
+            let cost = basis.cost.map { converted($0) * units }
             var scaled = CostBasis(date: basis.date, label: basis.label, cost: cost, isTotal: basis.isTotal)
             scaled.written = basis.written
             return scaled
