@@ -34,8 +34,8 @@ import Testing
 
     /// A tag spells the type by its letter or its long name, in any case, on
     /// the line or on a comment line under it, and subaccounts inherit it.
-    /// Within one declaration the first tag counts; a later declaration of
-    /// the same account, even below the entries, overrides an earlier one.
+    /// Within one declaration the first tag counts; a declaration of the
+    /// same account below the entries counts as one above them.
     @Test
     func `type tags declare a type that subaccounts inherit`() throws {
         let types = try Self.types("""

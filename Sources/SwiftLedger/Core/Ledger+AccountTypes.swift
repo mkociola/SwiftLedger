@@ -7,19 +7,23 @@ import Foundation
 /// written after the entries, or in an included file, types the accounts all
 /// the same. The tags come from the line's comment and from the indented
 /// comment lines straight under it. Within one declaration the first `type:`
-/// tag counts; where two lines declare one account, the later one's type
-/// wins and the tags of both count.
+/// tag counts. Where two lines declare one account, hledger 2.0 keeps the
+/// type that comes later in `DetailedAccountType.allCases`, whichever line
+/// comes first, and the tags of both count.
 struct AccountDeclarations {
     private var types: [String: DetailedAccountType] = [:]
     private var tags: [String: [Tag]] = [:]
-    /// The subtypes some account declares, which hledger then no longer
-    /// infers from names (`DetailedAccountType.inferred(from:excluding:)`).
+    /// Every type some line declares, a type a later line outranks included.
+    private var declared: Set<DetailedAccountType> = []
+    /// The subtypes hledger no longer infers from names
+    /// (`DetailedAccountType.inferred(from:excluding:)`): those some account
+    /// declares while no account declares the base type above them.
     private var declaredSubtypes: Set<DetailedAccountType> = []
     private var memo: [String: DetailedAccountType?] = [:]
 
     init(journal: Journal) {
         read(journal)
-        declaredSubtypes = Set(types.values.filter { $0.parent != $0 })
+        declaredSubtypes = declared.filter { $0.parent != $0 && !declared.contains($0.parent) }
     }
 
     private mutating func read(_ journal: Journal) {
@@ -35,10 +39,18 @@ struct AccountDeclarations {
                 // tag naming no type refuses the file, so never gets here.
                 let coded = directive.type.flatMap { DetailedAccountType(rawValue: $0.rawValue.capitalized) }
                 let tagged = try? DetailedAccountType.declared(in: lines, directive: "")
-                if let type = coded ?? tagged ?? nil { types[directive.name] = type }
+                guard let type = coded ?? tagged ?? nil else { continue }
+                declared.insert(type)
+                types[directive.name] = types[directive.name].map { Self.higherRanked($0, type) } ?? type
             default: continue
             }
         }
+    }
+
+    /// Of two types one account is declared with, the one hledger 2.0 keeps.
+    private static func higherRanked(_ lhs: DetailedAccountType, _ rhs: DetailedAccountType) -> DetailedAccountType {
+        let order = DetailedAccountType.allCases
+        return (order.firstIndex(of: lhs) ?? 0) > (order.firstIndex(of: rhs) ?? 0) ? lhs : rhs
     }
 
     /// The indented comment lines straight under the `account` line at

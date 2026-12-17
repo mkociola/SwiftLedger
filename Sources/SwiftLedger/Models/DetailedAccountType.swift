@@ -61,15 +61,33 @@ public enum DetailedAccountType: String, Sendable, Codable, Hashable, CaseIterab
         }
     }
 
-    /// Reads a `type:` tag's value, a code or a long name in any case, as
-    /// hledger 2.0 reads it, or returns `nil` for one it refuses.
+    /// Reads a `type:` tag's value, a code, a long name or one of the other
+    /// spellings hledger 2.0 takes, in any case, or returns `nil` for one it
+    /// refuses.
     init?(tagValue: some StringProtocol) {
         let value = tagValue.lowercased()
-        guard let match = Self.allCases.first(where: {
+        if let match = Self.allCases.first(where: {
             value == String($0.code).lowercased() || value == $0.rawValue.lowercased()
-        }) else { return nil }
-        self = match
+        }) {
+            self = match
+        } else if let match = Self.otherSpellings[value] {
+            self = match
+        } else {
+            return nil
+        }
     }
+
+    /// The spellings beyond the code and the long name that hledger 2.0
+    /// reads in a `type:` tag, lowercased. Its error message lists only the
+    /// codes and long names, so these were found by trying them.
+    private static let otherSpellings: [String: DetailedAccountType] = [
+        "gains": .gain,
+        "unrealised": .unrealisedGain,
+        "unrealized": .unrealisedGain,
+        "unrealizedgain": .unrealisedGain,
+        "unrealised-gain": .unrealisedGain,
+        "unrealized-gain": .unrealisedGain,
+    ]
 
     /// The type the first `type:` tag in `lines` declares, as hledger reads
     /// an `account` line's comment and the comment lines under it, or `nil`
@@ -93,12 +111,15 @@ public enum DetailedAccountType: String, Sendable, Codable, Hashable, CaseIterab
 
     /// The patterns hledger 2.0 infers a type from, in the order it tries
     /// them, as its manual lists them under "Account types". Each is matched
-    /// against the whole account name, ignoring case.
+    /// against the whole account name, ignoring case. The conversion pattern
+    /// follows the binary rather than the manual, which writes
+    /// `(trad(e|ing)|conversion)s?`: hledger 2.0 types `equity:trades` as
+    /// Conversion and `equity:tradings` and `equity:conversions` as Equity.
     static let namePatterns: [(pattern: NSRegularExpression, type: DetailedAccountType)] = [
         (#"^assets?(:.+)?:(cash|bank|che(ck|que?)(ing)?|savings?|current)(:|$)"#, .cash),
         (#"^assets?(:|$)"#, .asset),
         (#"^(debts?|liabilit(y|ies))(:|$)"#, .liability),
-        (#"^equity:(trad(e|ing)|conversion)s?(:|$)"#, .conversion),
+        (#"^equity:(trades?|trading|conversion)(:|$)"#, .conversion),
         (#"^equity:unreali[sz]ed([- ](capital[- ])?gains?)?(:|$)"#, .unrealisedGain),
         (#"^equity:imbalances?(:|$)"#, .imbalance),
         (#"^equity(:|$)"#, .equity),
@@ -115,9 +136,10 @@ public enum DetailedAccountType: String, Sendable, Codable, Hashable, CaseIterab
     /// The type hledger infers from `name`, skipping the subtypes in
     /// `declaredSubtypes`, or `nil` when no pattern matches.
     ///
-    /// hledger stops inferring a subtype once any account declares it, so
-    /// that a journal declaring its one cash account does not also have every
-    /// `assets:bank` it never meant counted as cash. Such an account falls
+    /// hledger stops inferring a subtype once any account declares it and no
+    /// account declares the base type above it, so that a journal declaring
+    /// its one cash account does not also have every `assets:bank` it never
+    /// meant counted as cash. Such an account falls
     /// through to the base type's pattern below. A parent's name never types
     /// an account its own name does not: every pattern ends at a `:` or the
     /// end of the name, so whatever matches a parent matches its children.
