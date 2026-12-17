@@ -116,9 +116,9 @@ struct CSVConversion {
     /// `entries` in hledger's order. Same-day runs are reversed first under
     /// `intra-day-reversed`; then the whole list is reversed when the records
     /// are newest first, which the `newest-first` rule says, or which the
-    /// dates show: the first record's date is later than that of the last
-    /// record dated otherwise. Records all of one date are taken as oldest
-    /// first.
+    /// dates show as hledger 2.0 reads them: of the dates in the order they
+    /// first turn up, the first is later than the last. Records all of one
+    /// date are taken as oldest first.
     private func ordered(_ entries: [JournalParser.RawEntry]) -> [JournalParser.RawEntry] {
         var result = entries
         if rules.intraDayReversed {
@@ -130,9 +130,9 @@ struct CSVConversion {
                 start = end
             }
         }
-        let first = result.first?.header.date
-        let lastOther = result.last { $0.header.date != first }?.header.date
-        if rules.newestFirst || first.flatMap { first in lastOther.map { first > $0 } } == true {
+        var seen: Set<JournalDate> = []
+        let dates = result.map(\.header.date).filter { seen.insert($0).inserted }
+        if rules.newestFirst || dates.first.flatMap { first in dates.last.map { first > $0 } } == true {
             result.reverse()
         }
         return result
