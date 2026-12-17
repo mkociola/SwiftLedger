@@ -101,4 +101,20 @@ extension ExampleJournalTests {
         let written = try #require(journal.transactions.first { $0 == sold })
         #expect(written.postings.count == 2)
     }
+
+    /// The move between two asset accounts is a transfer: the share keeps
+    /// its lot in the account it goes to, and no gain is generated.
+    @Test
+    func `the example's transfer keeps the lot it moves`() throws {
+        let journal = try JournalParser().parse(Self.exampleText)
+        let ledger = Ledger(journal: journal)
+        let moved = try #require(
+            ledger.transactions().first { $0.description == "Moved the second lot to retirement" },
+        )
+        #expect(moved.postings.map(\.lotType) == [.transferFrom, .transferTo])
+        #expect(moved.postings.map(\.costBasis?.label) == ["second", "second"])
+        let held = ledger.lots().filter { $0.account == "Assets:Retirement" }
+        #expect(held.map(\.basis.cost?.quantity) == [102])
+        #expect(held.map(\.amount) == [Amount(quantity: 1, commodity: "VTI")])
+    }
 }
