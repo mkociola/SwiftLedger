@@ -121,7 +121,11 @@ import Testing
         let depth = ExpressionReader.maximumDepth
         let deep = String(repeating: "(", count: depth) + "$1" + String(repeating: ")", count: depth)
         #expect(try Self.first(Self.entry(deep)).amount.quantity == 1)
-        #expect(throws: LedgerError.self) { try Self.first(Self.entry("(" + deep + ")")) }
+        #expect { try Self.first(Self.entry("(" + deep + ")")) } throws: { error in
+            guard let error = error as? LedgerError,
+                  case let .unreadableAmount(_, message) = error.withoutLocation else { return false }
+            return message.contains("nest more than \(depth) deep")
+        }
         let long = "$1" + String(repeating: " + $1", count: 20000)
         #expect(try Self.first(Self.entry(long)).amount.quantity == 20001)
     }

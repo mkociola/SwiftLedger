@@ -61,7 +61,7 @@ extension JournalParser {
             do {
                 return try reader.read()
             } catch {
-                if case .unreadableAmount = refusal, !reader.hasCombined { throw refusal }
+                if case .unreadableAmount = refusal, !reader.hasCombined, !reader.isTooDeep { throw refusal }
                 throw reader.isExpression ? error : refusal
             }
         }

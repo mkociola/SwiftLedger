@@ -22,8 +22,10 @@ import Foundation
 /// it comes, so `$10 / 4 * 2` is $5 and `1 GBP @ $1 / 7` costs a seventh of
 /// a dollar. A seventh is kept to the 38 digits a `Decimal` holds, where
 /// hledger keeps 255, which only a repeating decimal shows. A file is
-/// untrusted, so parentheses nest no deeper than `maximumDepth`, and a result
-/// too large for a `Decimal` is refused rather than read as one it is not.
+/// untrusted, so parentheses nest no deeper than `maximumDepth`, where hledger
+/// reads any depth: the reader recurses for each, and a thread's stack runs
+/// out not far past it. A result too large for a `Decimal` is refused rather
+/// than read as one it is not.
 struct ExpressionReader {
     static let maximumDepth = 32
 
@@ -49,6 +51,9 @@ struct ExpressionReader {
     /// Whether the reader got past an operator or a parenthesis, which makes
     /// the text an expression and its refusal the one to report.
     private(set) var isExpression = false
+    /// Whether the parentheses nested deeper than the reader goes, which is
+    /// the refusal to report whatever else the text could be read as.
+    private(set) var isTooDeep = false
     /// Whether it worked out an operation or closed a parenthesis before
     /// any refusal, which no amount does.
     private(set) var hasCombined = false
@@ -117,6 +122,7 @@ struct ExpressionReader {
         }
         guard current == "(" else { return try amount() }
         guard depth < Self.maximumDepth else {
+            isTooDeep = true
             throw refusal("its parentheses nest more than \(Self.maximumDepth) deep")
         }
         isExpression = true
