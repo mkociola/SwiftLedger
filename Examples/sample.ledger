@@ -573,6 +573,15 @@ commodity "BRK.B"
     Assets:Funds           -1 VTI {} @ $112.00
     Assets:Checking        $112.00
 
+; Units moved between two asset accounts, with no price, are a transfer:
+; they keep their lot, its date, label and cost, and realise no gain. The
+; share of the lot labelled second leaves Assets:Funds, and Assets:Retirement
+; holds it as bought on 2024-03-21 for $102.00.
+
+2024-03-25 Moved the second lot to retirement
+    Assets:Funds           -1 VTI {$102.00}
+    Assets:Retirement      1 VTI
+
 ; ── Another name for a commodity ────────────────────────────────────────────
 ; An alias: tag on a commodity line names another symbol for the commodity,
 ; and hledger 2.0 converts every amount written with it, in every file of the
