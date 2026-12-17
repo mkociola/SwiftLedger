@@ -114,7 +114,7 @@ extension Query {
     ]
 
     private static func period(_ text: Substring) throws -> PeriodExpression {
-        guard let period = PeriodExpression(text) else {
+        guard let period = PeriodExpression(text), period.isEvaluable else {
             throw QueryError("could not parse this as a period expression: \(text)")
         }
         return period

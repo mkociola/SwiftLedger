@@ -150,7 +150,7 @@ extension DateScanner {
         if word("day") != nil {
             if attempt({ $0.of("week") }) != nil { return .weekdays([ordinal]) }
             _ = attempt { $0.of("month") }
-            return (1 ... 31).contains(ordinal) ? .dayOfMonth(ordinal) : nil
+            return .dayOfMonth(ordinal)
         }
         if let weekday = wholeName(in: Self.weekdays) {
             _ = attempt { $0.of("month") }

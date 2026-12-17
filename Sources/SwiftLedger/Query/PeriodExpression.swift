@@ -33,6 +33,15 @@ struct PeriodExpression: Hashable {
     var start: Bound?
     var end: Bound?
 
+    /// Whether the periods can be worked out: not for `every 0th day` or
+    /// `every 32nd day`, which hledger 2.0 reads and stops at only when it
+    /// asks for the periods, so an `assert` rule naming one loads and fails
+    /// as a check.
+    var isEvaluable: Bool {
+        guard case let .dayOfMonth(day) = interval?.anchor else { return true }
+        return (1 ... 31).contains(day)
+    }
+
     /// Reads `text` whole, or returns `nil` when any of it is not part of
     /// the expression.
     init?(_ text: some StringProtocol) {
