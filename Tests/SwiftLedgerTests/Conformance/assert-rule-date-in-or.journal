@@ -1,0 +1,4 @@
+; A date: term cannot stand inside OR.
+assert none  expr:'date:2026-01 or desc:rent'
+
+include _assert-rules-data.journal

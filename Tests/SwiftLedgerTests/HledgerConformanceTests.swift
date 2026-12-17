@@ -29,7 +29,6 @@ import Testing
         // hledger 2.0 work land (issue #151).
         "account-directive-aliased-empty-bad-type",
         "account-directive-stray-cr",
-        "directive-assert-ledger",
     ]
 
     /// The corpus, read from the repository rather than bundled, so that

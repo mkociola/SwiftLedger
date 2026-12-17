@@ -1,0 +1,172 @@
+import Foundation
+
+/// A period expression, as hledger 2.0 reads one after `-p`, in a `date:`
+/// query and in an `assert` rule: an optional report interval, then an
+/// optional start and end, each a smart date (manual, "Period expressions").
+///
+/// `daily`, `weekly`, `monthly`, `quarterly`, `yearly`, `biweekly`,
+/// `fortnightly`, `bimonthly` and `every [N] units` are read. The intervals
+/// on a custom day (`every 15th day`, `every tue`, `every 11/05` and the
+/// like) are not, and refuse the expression.
+struct PeriodExpression: Hashable {
+    struct Interval: Hashable {
+        var unit: CalendarUnit
+        var count: Int
+    }
+
+    /// One end of the span: the first day of `date`, or the day after its
+    /// last when `atEnd` is set, which is how a lone date is a whole span.
+    struct Bound: Hashable {
+        var date: SmartDate
+        var atEnd = false
+
+        func resolve(today: JournalDate) throws -> JournalDate {
+            let span = try date.span(today: today)
+            return atEnd ? span.end : span.start
+        }
+    }
+
+    var interval: Interval?
+    var start: Bound?
+    var end: Bound?
+
+    /// Reads `text` whole, or returns `nil` when any of it is not part of
+    /// the expression.
+    init?(_ text: some StringProtocol) {
+        var scanner = DateScanner(text)
+        scanner.skipSpaces()
+        interval = scanner.attempt { $0.interval() }
+        if interval != nil {
+            scanner.skipSpaces()
+            _ = scanner.word("in ")
+        }
+        guard let span = Self.span(&scanner) else { return nil }
+        (start, end) = span
+        // A date the calendar does not have, such as `2026-13`, is refused
+        // when read rather than when checked.
+        let anyDay = JournalDate.epoch
+        guard (try? start?.resolve(today: anyDay)) != nil || start == nil,
+              (try? end?.resolve(today: anyDay)) != nil || end == nil else { return nil }
+    }
+
+    /// The span's first day and the day after its last, each `nil` when the
+    /// expression leaves it open.
+    func span(today: JournalDate) throws -> (start: JournalDate?, end: JournalDate?) {
+        try (start?.resolve(today: today), end?.resolve(today: today))
+    }
+
+    /// The span's dates, in the forms hledger tries in turn: `to`, `..` or
+    /// `-` before a date; two dates with one of those between them, `from`
+    /// or `since` optionally in front; one date with a dash or
+    /// `..` after it; `from` or `since` and a date; or a lone date, `in`
+    /// optionally in front, standing for its own span. Whichever form reads
+    /// the whole of what is left wins.
+    private static func span(_ scanner: inout DateScanner) -> (Bound?, Bound?)? {
+        let forms: [(inout DateScanner) -> (Bound?, Bound?)?] = [
+            { $0.isAtEnd ? (nil, nil) : nil },
+            { scanner in
+                guard scanner.separator() != nil, let end = scanner.smartDate() else { return nil }
+                return (nil, Bound(date: end))
+            },
+            { scanner in
+                _ = scanner.word("from", "since")
+                scanner.skipSpaces()
+                guard let start = scanner.smartDate() else { return nil }
+                let separator = scanner.separator()
+                // `2026-13` is more likely a mistyped date than the 13th of
+                // this month, so hledger refuses a day number right after a
+                // dash.
+                guard let end = scanner.smartDate(), !(separator == "-" && end.isDayOfMonth) else {
+                    return separator == "-" || separator == ".." ? (Bound(date: start), nil) : nil
+                }
+                return (Bound(date: start), Bound(date: end))
+            },
+            { scanner in
+                guard scanner.word("from", "since") != nil else { return nil }
+                scanner.skipSpaces()
+                return scanner.smartDate().map { (Bound(date: $0), nil) }
+            },
+            { scanner in
+                _ = scanner.word("in ")
+                scanner.skipSpaces()
+                return scanner.smartDate().map { (Bound(date: $0), Bound(date: $0, atEnd: true)) }
+            },
+        ]
+        for form in forms {
+            if let span = scanner.attempt({ scanner -> (Bound?, Bound?)? in
+                guard let span = form(&scanner) else { return nil }
+                scanner.skipSpaces()
+                return scanner.isAtEnd ? span : nil
+            }) {
+                return span
+            }
+        }
+        return nil
+    }
+
+    // MARK: - Checkpoints
+
+    /// The periods `interval` cuts `start ..< end` into, as `hledger bal`
+    /// shows them. A start the expression did not give, taken from the
+    /// journal, moves back to the interval's natural boundary, the Monday of
+    /// a week or the first of a month, quarter or year; one it gave is kept.
+    /// The last period runs past `end` to a whole interval.
+    static func periods(
+        of interval: Interval, from start: JournalDate, to end: JournalDate, adjustingStart: Bool,
+    ) -> [(start: JournalDate, end: JournalDate)] {
+        let first = adjustingStart ? start.start(of: interval.unit) : start
+        var periods: [(start: JournalDate, end: JournalDate)] = []
+        var periodStart = first
+        while periodStart < end {
+            let next = first.adding(interval.unit, interval.count * (periods.count + 1))
+            periods.append((periodStart, next))
+            periodStart = next
+        }
+        return periods
+    }
+}
+
+extension DateScanner {
+    /// A report interval.
+    mutating func interval() -> PeriodExpression.Interval? {
+        let named: [String: PeriodExpression.Interval] = [
+            "daily": .init(unit: .day, count: 1), "weekly": .init(unit: .week, count: 1),
+            "monthly": .init(unit: .month, count: 1), "quarterly": .init(unit: .quarter, count: 1),
+            "yearly": .init(unit: .year, count: 1), "biweekly": .init(unit: .week, count: 2),
+            "fortnightly": .init(unit: .week, count: 2), "bimonthly": .init(unit: .month, count: 2),
+        ]
+        if let name = named.keys.first(where: { rest.hasPrefix($0) }), word(name) != nil { return named[name] }
+        guard word("every") != nil else { return nil }
+        skipSpaces()
+        let count = digits().flatMap { Int($0) }
+        skipSpaces()
+        guard let unit = unit(), count ?? 1 > 0 else { return nil }
+        return .init(unit: unit, count: count ?? 1)
+    }
+
+    /// The word or mark between two dates, `to`, `..` or `-`, with any
+    /// spaces around it. hledger 2.0 reads no space alone as one.
+    mutating func separator() -> String? {
+        attempt { scanner in
+            scanner.skipSpaces()
+            let mark = scanner.word("..", "-", "to")
+            scanner.skipSpaces()
+            return mark
+        }
+    }
+}
+
+extension SmartDate {
+    var isDayOfMonth: Bool {
+        if case .dayOfMonth = self { return true }
+        return false
+    }
+}
+
+extension JournalDate {
+    /// A day every smart date can be read against, to tell one the calendar
+    /// does not have from one that only depends on today: a January of a
+    /// leap year, so that `02-29` and `31` both pass. Noon of 2000-01-01 in
+    /// UTC is still in that January in every time zone.
+    static let epoch = JournalDate(Date(timeIntervalSince1970: 946_728_000))
+}
