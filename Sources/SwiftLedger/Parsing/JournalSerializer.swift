@@ -339,6 +339,7 @@ public struct JournalSerializer {
     ) -> String {
         guard !posting.isElidedGain else { return "" }
         let format = { formatAmount($0, formats: formats, declared: declared) }
+        if let assigned = Self.assignedField(posting, format: format) { return assigned }
         var field = format(posting.writtenAmount ?? posting.amount)
         let account = declared.accountNames.booked(name)
         let lot = lotAnnotation(of: posting, booking: account, format: format)
