@@ -147,7 +147,9 @@ extension JournalParser {
 
     /// Reads what follows the `alias` keyword: `OLD = NEW`, or `/PATTERN/ =
     /// NEW`, where the pattern ends at the first `/` no backslash escapes,
-    /// as hledger 2.0 ends it, so `/a/b/=c` is refused.
+    /// as hledger 2.0 ends it, so `/a/b/=c` is refused. The pattern is a POSIX
+    /// one, read as a query's is (`Pattern.icu(posix:)`), so `\d` in it is
+    /// the letter `d`, as hledger reads it.
     private static func alias(from rest: Substring, line: String) throws -> AccountNameRewrites.Alias {
         let rest = rest.drop { $0 == " " || $0 == "\t" }
         let unreadable = { LedgerError.unreadableDirective(line, reason: $0) }
@@ -162,7 +164,8 @@ extension JournalParser {
             }
             let after = close < body.endIndex ? body[body.index(after: close)...].drop { $0 == " " || $0 == "\t" } : ""
             guard after.first == "=" else { throw unreadable("it takes /PATTERN/ = NEW") }
-            guard let regex = try? NSRegularExpression(pattern: String(body[..<close]), options: .caseInsensitive)
+            let pattern = Pattern.icu(posix: String(body[..<close]))
+            guard let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive)
             else { throw unreadable("its pattern is not a regular expression") }
             // The replacement runs to the end of the line, spaces after it
             // included. hledger writes a group `\1`, where a template writes
