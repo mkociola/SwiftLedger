@@ -77,7 +77,7 @@ struct LotContext {
         return postings.indices.map { index in
             var posting = postings[index]
             guard posting.kind != .virtual else { return posting }
-            if posting.price == nil, !netZero.contains(index) {
+            if posting.price == nil, posting.costBasis != nil, !netZero.contains(index) {
                 posting.price = posting.basisPrice(isLiability: isLiability(posting.accountName))
             } else if posting.price != nil, netZero.contains(index), isFee(posting, among: postings) {
                 posting.price = nil
@@ -123,7 +123,9 @@ struct LotContext {
     /// in the balance: one to a Gain account where a lot posting takes from
     /// a lot. An elided one is left as `Posting.isElidedGain`.
     mutating func isGain(_ account: String, among written: [Posting]) -> Bool {
-        accounts.type(of: account) == .gain && written.contains { $0.kind == .real && isLotPosting($0) && reduces($0) }
+        // The entry is asked first: most hold no lot, and typing an account
+        // by its name matches it against every declaration's pattern.
+        written.contains { $0.kind == .real && isLotPosting($0) && reduces($0) } && accounts.type(of: account) == .gain
     }
 
     /// Whether `posting` of `postings`, one rebuilt entry's, is written with
