@@ -44,4 +44,34 @@ import Testing
         let verdict = Transaction.balance(of: entry.postings, in: manager.currentJournal).real
         if case .unbalanced = verdict { Issue.record("\(verdict)") }
     }
+
+    /// In a disposal, hledger 2.0 reads a written amount on a posting to no
+    /// asset, liability or equity account as the gain, so the zero such a
+    /// posting holds when it wrote none, an elided fee or an elided gain, is
+    /// written with none again, however the posting was rebuilt.
+    @Test(arguments: [
+        "2024-01-01 buy\n    assets:stocks  10 ABC {$50}\n    assets:cash  -$500\n\n2024-02-01 sell\n"
+            + "    assets:stocks  -10 ABC {$50} @ $60\n    expenses:fees\n    assets:cash  $600\n",
+        "account income:gains  ; type: G\n\n2024-01-01 buy\n    assets:stocks  10 ABC {$50}\n"
+            + "    assets:cash  -$500\n\n2024-02-01 sell\n    assets:stocks  -10 ABC {$50} @ $60\n"
+            + "    assets:cash  $600\n    income:gains\n",
+    ])
+    func `a disposal's zero on a gain candidate is written with no amount`(text: String) throws {
+        let ledger = try Ledger(journal: JournalParser().parse(text))
+        let manager = try LedgerManager(store: InMemoryLedgerStore(ledger: ledger))
+        let entry = try #require(manager.currentJournal.transactions.last)
+        let postings = entry.postings.map { posting in
+            Posting(
+                accountName: posting.accountName, amount: posting.amount, price: posting.price,
+                costBasis: posting.costBasis,
+            )
+        }
+        let rebuilt = try Transaction(
+            date: entry.date, description: "edited", postings: postings, balancedIn: manager.currentJournal,
+        )
+        #expect(try manager.replace(.transaction(entry), with: .transaction(rebuilt)))
+        let written = JournalSerializer().serialize(manager.currentJournal)
+        let zero = try #require(entry.postings.first { $0.amount.isZero })
+        #expect(written.hasSuffix("\n    \(zero.accountName)\n") || written.contains("\n    \(zero.accountName)\n    "))
+    }
 }

@@ -126,6 +126,32 @@ struct LotContext {
         accounts.type(of: account) == .gain && written.contains { $0.kind == .real && isLotPosting($0) && reduces($0) }
     }
 
+    /// Whether `posting` of `postings`, one rebuilt entry's, is written with
+    /// no amount: the one zero, in an entry that disposes of a lot, on a
+    /// posting that is no lot posting and to no asset, liability or equity
+    /// account. hledger 2.0 reads a written amount there as the gain the
+    /// disposal realises, and a `$0` the parser filled in for a line that
+    /// wrote nothing, or the zero an elided gain posting holds, would be
+    /// read as a gain of nothing and refused. Written with no amount, it
+    /// reads back as it was read.
+    mutating func writesElided(_ posting: Posting, among postings: [Posting]) -> Bool {
+        let real = postings.filter { $0.kind == .real }
+        guard posting.kind == .real else { return false }
+        var zeros = 0
+        var holdsDisposal = false
+        for other in real {
+            if isDisposal(other, in: real) { holdsDisposal = true }
+            if isZeroGain(other) { zeros += 1 }
+        }
+        return holdsDisposal && zeros == 1 && isZeroGain(posting)
+    }
+
+    private mutating func isZeroGain(_ posting: Posting) -> Bool {
+        posting.amount.isZero && posting.price == nil && posting.balanceAssertion == nil && !posting.isElidedGain
+            && !isLotPosting(posting)
+            && ![.asset, .liability, .equity].contains(type(of: posting)?.base)
+    }
+
     /// Whether `posting` takes from a lot in a way that realises a gain:
     /// not when it writes no price and Conversion postings take its units,
     /// which makes it a transfer, as hledger 2.0 reads it.
