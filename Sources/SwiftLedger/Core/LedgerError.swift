@@ -76,7 +76,8 @@ public enum LedgerError: Error, Sendable, Equatable {
     /// which disposal they answer, and nothing else in the entry records
     /// it, so `LedgerManager.replace(_:with:)` refuses the edit rather than
     /// write the entry without it. A replacement that carries the lot over,
-    /// as `Posting.costBasis` or under the same account name, is written.
+    /// as `Posting.costBasis` or under the same account name, or puts
+    /// another lot in its place, is written.
     case droppedCostBasis(String)
 
     // MARK: - Transaction

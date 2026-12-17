@@ -25,4 +25,24 @@ import Testing
             #expect(try manager.replace(.transaction(entry), with: .transaction(kept)))
         }
     }
+
+    /// A lot put right, its cost corrected, is no lot left out.
+    @Test
+    func `a replacement may correct a lot the entry writes`() throws {
+        let text = "2026-01-10 Bought\n    assets:stocks  10 ABC {$50}\n    assets:cash  $-500\n"
+        let ledger = try Ledger(journal: JournalParser().parse(text))
+        let manager = try LedgerManager(store: InMemoryLedgerStore(ledger: ledger))
+        let entry = try #require(manager.currentJournal.transactions.first)
+        let dollars = { (quantity: Decimal) in Amount(quantity: quantity, commodity: "$", commodityIsPrefix: true) }
+        let postings = [
+            Posting(
+                accountName: "assets:stocks", amount: entry.postings[0].amount,
+                costBasis: CostBasis(cost: dollars(55)),
+            ),
+            Posting(accountName: "assets:cash", amount: dollars(-550)),
+        ]
+        let corrected = try Transaction(date: entry.date, description: "Bought", postings: postings)
+        #expect(try manager.replace(.transaction(entry), with: .transaction(corrected)))
+        #expect(JournalSerializer().serialize(manager.currentJournal).contains("10 ABC {$55}"))
+    }
 }
