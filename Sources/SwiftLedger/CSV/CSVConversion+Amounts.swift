@@ -8,9 +8,12 @@ struct CSVPostedAmount {
     var amount: Amount
     var price: PostingPrice?
     var written: WrittenDigits
+    /// The lot written after the amount, `{$50}`, as in a journal.
+    var annotation: JournalParser.WrittenAnnotation?
 
     /// What the unnumbered `amount` fields give the second posting: the
-    /// first's amount negated, and converted to its cost when it has one.
+    /// first's amount negated, and converted to its cost when it has one,
+    /// in the first's lot when it has none, as hledger 2.0 writes it.
     var negatedAtCost: CSVPostedAmount {
         let cost = price?.cost(of: amount.quantity) ?? amount
         let negated = Amount(
@@ -18,7 +21,9 @@ struct CSVPostedAmount {
         )
         var digits = WrittenDigits(amount: price == nil ? written.amount : nil)
         digits.isCalculated = price == nil && written.isCalculated
-        return CSVPostedAmount(amount: negated, price: nil, written: digits)
+        return CSVPostedAmount(
+            amount: negated, price: nil, written: digits, annotation: price == nil ? annotation : nil,
+        )
     }
 }
 
@@ -63,13 +68,17 @@ extension CSVConversion {
         return nonZero.first ?? texts[0]
     }
 
-    /// `text` read as a posting's amount, with a cost after `@` or `@@`,
-    /// through the parser's own amount functions, and given `currency` when
-    /// it names no commodity of its own. Either may be an amount expression,
-    /// as in a journal (`JournalParser.calculatedAmount`), unless the text is
-    /// a balance, which hledger 2.0 reads as an amount alone.
+    /// `text` read as a posting's amount, with a lot and a cost after `@`
+    /// or `@@`, through the parser's own amount functions, and given
+    /// `currency` when it names no commodity of its own. The amount and the
+    /// cost may each be an amount expression, as in a journal
+    /// (`JournalParser.calculatedAmount`), unless the text is a balance,
+    /// which hledger 2.0 reads as an amount alone.
     func parsed(_ text: String, currency: String?, isBalance: Bool = false) throws -> CSVPostedAmount {
-        let field = parser.splitAmountField(CSVSign(text).simplified)
+        var lotStyle = style
+        let (field, annotation) = try parser.readAnnotation(
+            CSVSign(text).simplified, year: nil, lineNumber: 0, in: &lotStyle,
+        )
         let calculated = try isBalance
             ? JournalParser.CalculatedAmount(
                 plain: parser.parseShapedAmount(field.amount, lineNumber: 0, in: style), raw: field.amount,
@@ -78,6 +87,7 @@ extension CSVConversion {
         var posted = try CSVPostedAmount(
             amount: withCurrency(calculated.amount, currency),
             written: WrittenDigits(amount: calculated.places, isCalculated: calculated.isCalculated),
+            annotation: annotation,
         )
         if let rawPrice = field.price, !rawPrice.isEmpty {
             let price = try parser.calculatedAmount(rawPrice, in: style)

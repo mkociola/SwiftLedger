@@ -109,6 +109,7 @@ extension CSVConversion {
             kind: kind,
             amount: posted?.amount,
             price: posted?.price,
+            costBasis: posted.flatMap { posted in posted.annotation?.costBasis(of: posted.amount) },
             balanceAssertion: asserted,
             balanceAssertionOperator: rules.balanceType,
             comment: values.nonEmpty("comment\(number)").map(Self.unescaped),
