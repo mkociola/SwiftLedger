@@ -44,4 +44,20 @@ extension ExampleJournalTests {
         #expect(bought.postings.last?.amount == Self.dollars(-101))
         #expect(Ledger(journal: journal).checkLotNames().isEmpty)
     }
+
+    /// The sale's gain is split over two income accounts that no line
+    /// types, and both are left out of its balance together, as hledger
+    /// 2.0 leaves them out, so the entry loads and can be rebuilt.
+    @Test
+    func `the example's sale leaves out a gain split over two accounts`() throws {
+        let journal = try JournalParser().parse(Self.exampleText)
+        let sold = try #require(journal.transactions.first { $0.description == "Sold a share from the first lot" })
+        #expect(sold.postings.map(\.amount) == [
+            Amount(quantity: -1, commodity: "VTI"), Self.dollars(110), Self.dollars(-8), Self.dollars(-2),
+        ])
+        #expect(Ledger(journal: journal).balance(for: "Income:Trading") == [Self.dollars(-8)])
+        #expect(throws: Never.self) {
+            try Transaction(date: sold.date, description: sold.description, postings: sold.postings)
+        }
+    }
 }

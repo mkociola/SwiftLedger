@@ -206,13 +206,15 @@ import Testing
         }
         if let basis = posting.costBasis {
             // hledger holds the cost the lot was bought at, which is the
-            // price where one is written or inferred.
+            // price where one is written or inferred. A posting taking from
+            // a lot holds the lot's cost, whatever it sold for.
             let unit: Amount? = switch price {
             case let .perUnit(amount): amount
             case let .total(amount): amount * (1 / abs(posting.amount.quantity))
             case nil: nil
             }
-            line += renderBasis(basis.date?.description, basis.label, unit ?? basis.cost)
+            let cost = posting.amount.quantity < 0 ? basis.cost ?? unit : unit ?? basis.cost
+            line += renderBasis(basis.date?.description, basis.label, cost)
         }
         // hledger checks the assertion of a posting to a lot subaccount on
         // the lot, and books the posting under the parent without it.
