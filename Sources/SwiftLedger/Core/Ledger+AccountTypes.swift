@@ -57,7 +57,8 @@ struct AccountDeclarations {
             case let .directive(line) where JournalParser.directive(line).hasPrefix("commodity "):
                 let (main, comment) = JournalParser().splitInlineComment(JournalParser.directive(line))
                 let lines = [comment ?? ""] + Self.indentedComments(after: offset, in: journal.items)
-                commodityTags[CommodityAliases.commodity(declaredBy: main).name, default: []] += lines.flatMap(Tag.all(in:))
+                let commodity = CommodityAliases.commodity(declaredBy: main).name
+                commodityTags[commodity, default: []] += lines.flatMap(Tag.all(in:))
             default: continue
             }
         }
