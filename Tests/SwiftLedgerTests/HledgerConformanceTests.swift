@@ -28,11 +28,9 @@ import Testing
     /// `amount-stray-cr` is there by choice rather than by delay: hledger
     /// reads past a `\r` stranded behind a posting's amount, where SwiftLedger
     /// takes only the `\r` that ends a line for a line ending and refuses the
-    /// file. `commodity-alias-units-cost` converts ten minutes to a repeating
-    /// decimal of hours, which hledger keeps to 255 places and writes to ten,
-    /// and `Decimal` keeps to 38.
+    /// file.
     static let knownDivergences: Set<String> = [
-        "amount-stray-cr", "commodity-alias-units-cost",
+        "amount-stray-cr",
     ]
 
     /// The corpus, read from the repository rather than bundled, so that
@@ -241,8 +239,15 @@ import Testing
         render(amount.quantity, amount.commodity)
     }
 
+    /// A quantity at no more than the ten decimal places hledger's JSON
+    /// writes, rounded half to even as it rounds them. A repeating decimal,
+    /// which hledger keeps to 255 places and `Decimal` to 38, is then
+    /// compared by what the fixture holds of it, and every other number as
+    /// it is.
     private static func render(_ quantity: Decimal, _ commodity: String) -> String {
-        "\(quantity) \(commodity)"
+        var (value, rounded) = (quantity, Decimal())
+        NSDecimalRound(&rounded, &value, 10, .bankers)
+        return "\(rounded) \(commodity)"
     }
 
     /// A posting's own dates, in the form both readings are rendered to.
