@@ -1,0 +1,12 @@
+; An assert rule sees the gain posting hledger 2.0 generates.
+commodity ABC  ; lots:
+
+assert none  revenues:gain
+
+2026-01-10 buy
+    assets:a      10 ABC @ $50
+    assets:cash
+
+2026-02-01 sell, gain generated
+    assets:a      -5 ABC @ $70
+    assets:cash

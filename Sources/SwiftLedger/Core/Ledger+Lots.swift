@@ -155,6 +155,30 @@ extension Ledger {
         return posting.writtenAccountName.flatMap(Transaction.lotSubaccount(of:))?.basis
     }
 
+    /// The account hledger 2.0 books `posting` to with lots tracked: the
+    /// lot subaccount of the lot it acquires, takes from or receives,
+    /// `assets:stocks:{2026-01-10, "0001", $50}`, its cost shown in the
+    /// commodity's style, with the further places its cost needs, up to
+    /// eight, and left out of a lot of an AVERAGE pool. Any other posting
+    /// keeps its account.
+    static func lotAccount(of posting: Posting, formats: [String: CommodityFormat]) -> String {
+        guard let type = posting.lotType, type != .gain, let lot = lot(of: posting) else { return posting.accountName }
+        let cost = lot.cost.map { cost in
+            var format = formats[cost.commodity] ?? .default(for: cost.commodity)
+            format.fractionDigits = max(format.fractionDigits, min(LotEngine.places(of: cost.quantity), 8))
+            let rounded = Amount(
+                quantity: LotEngine.rounded(cost.quantity, format.fractionDigits), commodity: cost.commodity,
+                commodityIsPrefix: cost.commodityIsPrefix,
+            )
+            var priced = posting
+            priced.amount = rounded
+            priced.price = nil
+            return QueryPosting.displayed(priced, formats: [cost.commodity: format])
+        }
+        let parts = [lot.date?.description, lot.label.map { "\"\($0)\"" }, cost].compactMap(\.self)
+        return "\(posting.accountName):{\(parts.joined(separator: ", "))}"
+    }
+
     /// The journal's entries as hledger 2.0 reads them with lots tracked,
     /// in file order (`LotEngine`): what every balance, statement, report
     /// and assert rule of `Ledger` is made of. Balance assertions are the

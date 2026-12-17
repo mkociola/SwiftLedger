@@ -10,6 +10,9 @@ import Foundation
 struct QueryPosting {
     let transaction: Transaction
     let posting: Posting
+    /// The account hledger 2.0 reports the posting under: a lot posting's
+    /// lot subaccount (`Ledger.lotAccount(of:formats:)`), else its own.
+    let account: String
     let tags: [Tag]
     let type: DetailedAccountType?
     /// The amount and its cost as hledger displays them (`displayed`).
@@ -39,7 +42,7 @@ struct QueryPosting {
     /// name, the amount as displayed, the comments, the entry's description
     /// and code, and every tag's name and value. The status is not text.
     var text: [String] {
-        [posting.accountName, amountText, transaction.description, transaction.code ?? ""]
+        [account, amountText, transaction.description, transaction.code ?? ""]
             + [posting.comment, transaction.comment].compactMap(\.self)
             + posting.trailingComments + transaction.leadingComments
             + tags.flatMap { [$0.name, $0.value] }
@@ -101,6 +104,10 @@ extension Query {
     private func matchesFields(of item: QueryPosting) -> Bool {
         if let (pattern, field) = patternAndField(of: item) { return pattern.matches(field) }
         switch self {
+        // A lot posting answers to its lot subaccount and to the account
+        // the lot is in, as hledger 2.0 matches it.
+        case let .account(pattern):
+            return pattern.matches(item.account) || pattern.matches(item.posting.accountName)
         case let .tag(name, value):
             return item.tags.contains { tag in name.matches(tag.name) && value.map { $0.matches(tag.value) } ?? true }
         case let .status(status): return (item.posting.status ?? item.transaction.status) == status
@@ -116,7 +123,6 @@ extension Query {
     /// The pattern of a term that tests one text field, with that field.
     private func patternAndField(of item: QueryPosting) -> (Pattern, String)? {
         switch self {
-        case let .account(pattern): (pattern, item.posting.accountName)
         case let .description(pattern): (pattern, item.transaction.description)
         case let .payee(pattern): (pattern, item.payee)
         case let .note(pattern): (pattern, item.note)

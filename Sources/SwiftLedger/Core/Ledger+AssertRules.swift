@@ -90,6 +90,7 @@ public extension Ledger {
                 return QueryPosting(
                     transaction: transaction,
                     posting: posting,
+                    account: Self.lotAccount(of: posting, formats: journal.commodityFormats),
                     tags: declarations.tags(of: posting.accountName)
                         + declarations.tags(ofCommodity: posting.amount.commodity) + entryTags + ownTags,
                     type: declarations.type(of: posting.accountName),
