@@ -4094,6 +4094,25 @@ private func renaming(
         #expect(kept.commodityFormats["$"]?.fractionDigits == 2)
         #expect(kept.commodityFormats["$"]?.maxFractionDigits == 3)
     }
+
+    /// hledger 2.0 balances an entry at the digits it writes, so `-1 USD`
+    /// pays for `1 EUR @ 1.5 USD`. Written at the file's two places, the
+    /// same entry is off by fifty cents, so an edit writes it at the digits
+    /// each number needs instead, as `hledger print` does.
+    @Test
+    func `an entry balanced only at its own digits is edited at them`() throws {
+        let text = "2024-01-01 a\n    x  1.00 USD\n    y\n\n2024-01-02 b\n    e  1 EUR @ 1.5 USD\n    c  -1 USD"
+        let store = try InMemoryLedgerStore(ledger: Ledger(journal: JournalParser().parse(text)))
+        let manager = try LedgerManager(store: store)
+        let entry = try #require(manager.currentJournal.transactions.last)
+        let edited = try Transaction(date: entry.date, description: "b edited", postings: entry.postings)
+        #expect(manager.balance(of: entry.postings).real == .balanced)
+        try manager.replace(.transaction(entry), with: .transaction(edited))
+        let written = JournalSerializer().serialize(manager.currentJournal)
+        #expect(written.contains("1 EUR @ 1.5 USD\n"))
+        #expect(written.hasSuffix(" -1 USD"))
+        #expect(throws: Never.self) { try JournalParser().parse(written) }
+    }
 }
 
 // MARK: - JournalSerializer: laying it out the way the file lays it out

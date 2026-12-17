@@ -116,7 +116,7 @@ public final class LedgerManager {
     /// replayed verbatim and was checked when it was read, so it passes: that
     /// is what lets a removed entry be put back exactly as it was. One built
     /// in code is held to the digits that file writes it in, with the
-    /// balance error `Transaction.init` throws. One generated from CSV data
+    /// balance error `Transaction.init` throws, as `balance(of:)` says. One generated from CSV data
     /// carries no lines either, and is held to the syntax checks `init`
     /// spared it (`Transaction.requireWritable()`): a line break or a `*` it
     /// kept from the CSV would be written as other lines, or as a status.
@@ -204,13 +204,14 @@ public final class LedgerManager {
     /// replaced, the answer `replace` gives.
     ///
     /// A number is padded to the digits the journal writes its commodity
-    /// with, and an entry is held to the digits it is written in. So an entry
-    /// that balances at `-1 USD` can be off once the file says `-1.00 USD`.
-    /// The digits are those of the file the entry lands in: the top file for
-    /// a new entry, and for a replacement the file holding the original,
-    /// which for an entry read from an included file is that file. An entry
-    /// that holds a lot is balanced by what the journal declares
-    /// (`LotContext`).
+    /// with, and an entry is held to the digits it is written in, unless it
+    /// balances only at fewer, `-1 USD` against `1 EUR @ 1.5 USD` say, and
+    /// is then written at the digits its numbers need
+    /// (`TransactionBalancing.formats(_:writing:)`). The digits are those of
+    /// the file the entry lands in: the top file for a new entry, and for a
+    /// replacement the file holding the original, which for an entry read
+    /// from an included file is that file. An entry that holds a lot is
+    /// balanced by what the journal declares (`LotContext`).
     public func balance(
         of postings: [Posting],
         replacing original: JournalItem? = nil,

@@ -86,7 +86,7 @@ import Testing
     }
 
     @Test
-    func `a transaction built in code replacing one in an included file balances against that file's formats`() throws {
+    func `a transaction built in code is written in either file at the digits it balances at`() throws {
         let files = try JournalFiles([
             "top.journal": "include part.journal\n\n2024-01-05 Rent\n    Expenses:Rent  €12.00\n    Assets:Checking\n",
             "part.journal": "2024-01-01 Opening\n    Assets:Checking  €10\n    Equity:Opening\n",
@@ -96,7 +96,7 @@ import Testing
         let opening = try #require(manager.currentJournal.transactions.first)
         // 3 × €3.33 is €9.99: within half a euro, which is all the part's
         // whole-euro amounts claim, and off by a cent at the top file's two
-        // places.
+        // places, so the top file writes it in whole euros too.
         let euros = { Amount(quantity: $0, commodity: "€", commodityIsPrefix: true) }
         let bought = try Transaction(date: opening.date, description: "Bought", postings: [
             Posting(
@@ -107,9 +107,11 @@ import Testing
             Posting(accountName: "Assets:Checking", amount: euros(-10)),
         ])
         #expect(manager.balance(of: bought.postings, replacing: .transaction(opening)).real == .balanced)
-        #expect(manager.balance(of: bought.postings).real != .balanced)
+        #expect(manager.balance(of: bought.postings).real == .balanced)
         #expect(try manager.replace(.transaction(opening), with: .transaction(bought)))
-        #expect(throws: LedgerError.self) { try manager.add(.transaction(bought)) }
+        try manager.add(.transaction(bought))
+        #expect(try files.read("top.journal").hasSuffix("  -€10"))
+        #expect(throws: Never.self) { try files.parse("top.journal") }
     }
 
     @Test
