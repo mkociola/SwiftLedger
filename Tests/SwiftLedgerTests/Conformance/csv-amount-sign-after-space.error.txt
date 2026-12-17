@@ -1,0 +1,23 @@
+hledger: Error: _csv-amount-sign-after-space.csv:1:
+1 | 2024-01-02,Coffee,- -5
+
+While converting this record with rules file _csv-amount-sign-after-space.csv.rules:
+could not parse "- -5" as an amount
+record: 2024-01-02,Coffee,- -5
+  %1 date         2024-01-02
+  %2 description  Coffee
+  %3 a            - -5
+hledger field assignment rules:
+  account1:    assets:bank                   (_csv-amount-sign-after-space.csv.rules:3)
+  amount:      %a                            (_csv-amount-sign-after-space.csv.rules:2)
+  date:        %1                            (_csv-amount-sign-after-space.csv.rules:1)
+  description: %2                            (_csv-amount-sign-after-space.csv.rules:1)
+
+the parse error is:      1:3:
+  |
+1 | - -5
+  |   ^
+unexpected '-'
+expecting amount
+
+you may need to change your amount*, balance*, or currency* rules, or add or change your skip rule

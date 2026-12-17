@@ -4,10 +4,10 @@ import Testing
 
 /// The tests for the example's include of CSV data.
 extension ExampleJournalTests {
-    /// Opened from its file, the example reads the three card payments out of
+    /// Opened from its file, the example reads the card payments out of
     /// `sample-card.csv` by its rules, books the bakery's as a grocery, reads
-    /// the tram fare's `($-2.50)` as hledger 2.0 reads it, and
-    /// holds them read only: the manager refuses to change one, and the
+    /// the tram fare's `($-2.50)` and the refund's `--4.00` as hledger 2.0
+    /// reads them, and holds them read only: the manager refuses to change one, and the
     /// serializer writes the example and its journal part, never the CSV.
     @Test
     func `the example's CSV include reads the card payments by their rules`() throws {
@@ -24,6 +24,9 @@ extension ExampleJournalTests {
         let fare = try #require(journal.transactions.first { $0.description == "Tram fare" })
         #expect(try fare.postings.first?.amount
             == Amount(quantity: #require(Decimal(string: "-2.50")), commodity: "$", commodityIsPrefix: true))
+        let refund = try #require(journal.transactions.first { $0.description == "Parking refund" })
+        #expect(try refund.postings.first?.amount
+            == Amount(quantity: #require(Decimal(string: "4.00")), commodity: "$", commodityIsPrefix: true))
         #expect(journal.isGenerated(.transaction(bakery)))
         let files = JournalSerializer().serializedFiles(journal)
         #expect(files.map { $0.file?.lastPathComponent } == ["sample.ledger", "sample-include.ledger"])
