@@ -42,15 +42,18 @@ struct AccountNameRewrites {
     /// The names of the `apply account` blocks open here, the outermost first.
     var parents: [String] = []
 
-    /// The account a name written here is booked under, as hledger reads it:
-    /// the open blocks' names go in front, outermost first, and then every
-    /// alias rewrites the result of the one before it, the latest first.
-    /// This runs on every posting a file parses, and most files hold neither
-    /// directive, so a name with nothing in force is handed back untouched
-    /// rather than joined into a copy of itself.
+    /// The account a name written here is booked under, as hledger 2.0 reads
+    /// it: every alias rewrites the name the line wrote, the latest first and
+    /// each one the result of the one before it, and then the open blocks'
+    /// names go in front, outermost first. hledger 1 put the names in front
+    /// first and let the aliases see them, so an alias inside a block had to
+    /// name the prefixed account; 2.0 reads such a file differently, and is
+    /// the reference (issue #151). This runs on every posting a file parses,
+    /// and most files hold neither directive, so a name with nothing in force
+    /// is handed back untouched rather than joined into a copy of itself.
     func booked(_ name: String) -> String {
         guard !aliases.isEmpty || !parents.isEmpty else { return name }
-        return aliases.reversed().reduce((parents + [name]).joined(separator: ":")) { $1.rewrite($0) }
+        return (parents + [aliases.reversed().reduce(name) { $1.rewrite($0) }]).joined(separator: ":")
     }
 
     /// What to write here for an account booked as `name`: the name the file
@@ -82,7 +85,9 @@ extension JournalParser {
     /// with `LedgerError.unreadableDirective`: kept as a line nobody reads,
     /// each would leave every posting below it booked under a name hledger
     /// does not book it under. The line itself is kept verbatim like any
-    /// other directive.
+    /// other directive. One colon after the block's name is dropped, as
+    /// hledger 2.0 drops it, so `apply account Assets:` puts `Assets` in
+    /// front and not an empty part.
     func declareAccountNames(from line: String, into names: inout AccountNameRewrites) throws {
         let words = line.split(whereSeparator: \.isWhitespace)
         switch (words.first ?? "", words.dropFirst().first ?? "") {
@@ -91,12 +96,15 @@ extension JournalParser {
         case ("end", "aliases"):
             names.aliases = []
         case ("apply", "account"):
-            let parent = line.dropFirst("apply".count).drop(while: \.isWhitespace)
-                .dropFirst("account".count).trimmingCharacters(in: .whitespaces)
+            var parent = Substring(
+                line.dropFirst("apply".count).drop(while: \.isWhitespace)
+                    .dropFirst("account".count).trimmingCharacters(in: .whitespaces),
+            )
             guard !parent.isEmpty, !parent.contains("  "), !parent.contains("\t") else {
                 throw LedgerError.unreadableDirective(line, reason: "it takes one account name")
             }
-            names.parents.append(parent)
+            if parent.last == ":" { parent = parent.dropLast() }
+            names.parents.append(String(parent))
         case ("end", "apply") where words.dropFirst(2).first == "account":
             guard names.parents.popLast() != nil else {
                 throw LedgerError.unreadableDirective(line, reason: "no apply account block is open")

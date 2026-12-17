@@ -106,7 +106,7 @@ import Testing
         #expect(sibling.amount.quantity == Decimal(string: "4.5"))
         let late = try Self.posting(journal, "Late")
         #expect(try Self.entry(journal, "Late").date == JournalDate(year: 2030, month: 1, day: 4))
-        #expect(late.accountName == "Kid:x")
+        #expect(late.accountName == "Kid:Child:X")
         #expect(try late.amount == Amount(quantity: #require(Decimal(string: "3.5")), commodity: "EUR"))
     }
 

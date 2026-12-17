@@ -35,6 +35,10 @@ extension ExampleJournalTests {
             "end aliases",
             "apply account Expenses",
             "end apply account",
+            "apply account Expenses:",
+            "alias cab = Transport",
+            "end aliases",
+            "end apply account",
             "decimal-mark .",
             "decimal-mark ,",
         ])

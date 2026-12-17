@@ -4,7 +4,7 @@
     "date2": null,
     "status": "Unmarked",
     "code": "",
-    "description": "The prefix goes on before the aliases are applied",
+    "description": "The aliases see the written name, and the prefix goes on after",
     "postings": [
       {
         "account": "Personal:cash",
