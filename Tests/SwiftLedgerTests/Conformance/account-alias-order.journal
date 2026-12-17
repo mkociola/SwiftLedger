@@ -1,0 +1,11 @@
+; A tag reads as an alias line written just after the account line, so a
+; later alias line rewrites first.
+alias bank = Assets:Old
+account Assets:Checking  ; alias: bank
+alias checking = Assets:Savings
+account Assets:Cash  ; alias: checking
+
+2024-01-01 Groceries
+    Expenses:Food  $5
+    bank
+    checking  $-1

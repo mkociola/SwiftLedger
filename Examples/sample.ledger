@@ -523,6 +523,20 @@ alias cab = Transport
 end aliases
 end apply account
 
+; ── A short name declared on an account line ────────────────────────────────
+; An alias: tag on an account line declares a short name for the account, as
+; an alias line written just below it would, and hledger 2.0 books the
+; entries below it under the full name: the bakery run is paid from
+; Assets:Wallet. The end aliases line forgets the short name again.
+
+account Assets:Wallet  ; alias: wallet
+
+2024-03-23 Bakery, paid from the wallet by its short name
+    Expenses:Food:Groceries  $6.00
+    wallet
+
+end aliases
+
 ; ── The mark in force where an entry stands ─────────────────────────────────
 ; A decimal-mark line speaks from where it stands to the next one, so a file
 ; can switch marks part way through, as this one does for the refund below,

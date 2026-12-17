@@ -39,6 +39,7 @@ extension ExampleJournalTests {
             "alias cab = Transport",
             "end aliases",
             "end apply account",
+            "end aliases",
             "decimal-mark .",
             "decimal-mark ,",
         ])

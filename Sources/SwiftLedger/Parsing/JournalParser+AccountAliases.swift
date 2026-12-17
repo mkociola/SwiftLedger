@@ -1,0 +1,50 @@
+// MARK: - Account aliases an `account` line declares
+
+import Foundation
+
+extension JournalParser {
+    /// Reads the account aliases the `account` line `line` declares into
+    /// `names`, `below` being the lines under it: each `alias:` tag in its
+    /// comment and in the indented comment lines straight under it, and each
+    /// indented `alias` line in its block, as hledger 2.0 reads them.
+    ///
+    /// hledger 2.0 reads such an alias as a basic `alias` line written just
+    /// after the `account` line, from the alias to the name the line writes,
+    /// so `account Assets:Checking  ; alias: checking` books a `checking`
+    /// posting below it, and `checking:Pending`, under `Assets:Checking`, and
+    /// an `end aliases` line forgets it. The name written is the one aliased
+    /// to, so that the `apply account` blocks open here go in front of it
+    /// once, as they go in front of every name. A subdirective, or a line of
+    /// nothing but spaces, ends the comment lines tags are read from, as it
+    /// ends them for a `type:` tag (`AccountDeclarations`).
+    ///
+    /// - Throws: `LedgerError.unreadableDirective` for an `alias:` tag with
+    ///   no name, which hledger 2.0 refuses.
+    func declareAccountAliases(
+        of line: String, below: some Sequence<String>, into names: inout AccountNameRewrites,
+    ) throws {
+        let (mainPart, comment) = splitInlineComment(line.replacingOccurrences(of: "\r", with: " "))
+        let written = String(mainPart.dropFirst("account ".count)).trimmingCharacters(in: .whitespaces)
+            .replacingOccurrences(of: "\t", with: " ")
+        var tagLines = [comment ?? ""]
+        var aliases: [String] = []
+        var readingTags = true
+        for text in below.prefix(while: \.isIndentedLine) {
+            let trimmed = text.trimmingCharacters(in: .whitespaces)
+            if readingTags, let first = trimmed.first, Self.fullLineCommentMarkers.contains(first) {
+                tagLines.append(text)
+                continue
+            }
+            readingTags = false
+            let words = trimmed.split(maxSplits: 1, whereSeparator: \.isWhitespace)
+            if words.first == "alias", let alias = words.dropFirst().first {
+                aliases.append(alias.trimmingCharacters(in: .whitespaces))
+            }
+        }
+        let tagged = tagLines.flatMap(Tag.all(in:)).filter { $0.name == "alias" }.map(\.value)
+        if tagged.contains(where: \.isEmpty) {
+            throw LedgerError.unreadableDirective(line, reason: "an alias: tag names the account's other name")
+        }
+        names.aliases += (tagged + aliases).map { .name(old: $0, new: written) }
+    }
+}
