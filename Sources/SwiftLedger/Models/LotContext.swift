@@ -180,6 +180,17 @@ struct LotContext {
     }
 }
 
+public extension Posting {
+    /// As `balancingAmount`, with the account typed by what `journal`
+    /// declares as well as by its name: a negative amount adds to a short
+    /// lot in an account a `type: L` line declares a liability, and weighs
+    /// in at the lot's cost.
+    func balancingAmount(in journal: Journal) -> Amount {
+        var lots = LotContext(journal: journal)
+        return lots.balancing([self])[0].atCost
+    }
+}
+
 extension Posting {
     /// What the posting weighs in its balance, once `LotContext.balancing`
     /// has set the price it balances at.

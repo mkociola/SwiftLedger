@@ -77,4 +77,16 @@ import Testing
         let zero = try #require(entry.postings.first { $0.amount.isZero })
         #expect(written.hasSuffix("\n    \(zero.accountName)\n") || written.contains("\n    \(zero.accountName)\n    "))
     }
+
+    /// A short lot in an account declared a liability weighs in at its cost.
+    @Test
+    func `a short lot in a declared liability weighs in at its cost`() throws {
+        let text = "account broker:margin  ; type: L\n\n2024-01-01 short\n    broker:margin  -10 ABC {$50}\n"
+            + "    assets:cash  $500\n"
+        let journal = try JournalParser().parse(text)
+        let entry = try #require(journal.transactions.first)
+        let cost = Amount(quantity: -500, commodity: "$", commodityIsPrefix: true)
+        #expect(entry.postings[0].balancingAmount(in: journal) == cost)
+        #expect(Transaction.balance(of: entry.postings, in: journal).real == .balanced)
+    }
 }
