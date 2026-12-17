@@ -1,0 +1,25 @@
+hledger: Error: _csv-account-two-spaces.csv:1:
+1 | 2024-01-05,shop,10,expenses:a  b
+
+While converting this record with rules file _csv-account-two-spaces.csv.rules:
+could not use "expenses:a  b" as the account name for posting 2
+record: 2024-01-05,shop,10,expenses:a  b
+  %1 date         2024-01-05
+  %2 description  shop
+  %3 amount       10
+  %4 account2     expenses:a  b
+hledger field assignment rules:
+  account2:    %4                            (_csv-account-two-spaces.csv.rules:1)
+  account1:    assets:bank                   (_csv-account-two-spaces.csv.rules:2)
+  amount:      %3                            (_csv-account-two-spaces.csv.rules:1)
+  date:        %1                            (_csv-account-two-spaces.csv.rules:1)
+  description: %2                            (_csv-account-two-spaces.csv.rules:1)
+
+the parse error is:      1:11:
+  |
+1 | expenses:a  b
+  |           ^
+unexpected space
+expecting end of input
+
+you may need to change your account2 rules
