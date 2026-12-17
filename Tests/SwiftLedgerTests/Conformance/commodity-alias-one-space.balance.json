@@ -1,0 +1,42 @@
+[
+  {
+    "account": "assets:bank",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": -5,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:cash",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 5,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:vault",
+    "amounts": [
+      {
+        "commodity": "€",
+        "mantissa": 5000,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "equity:other",
+    "amounts": [
+      {
+        "commodity": "€",
+        "mantissa": -5000,
+        "places": 0
+      }
+    ]
+  }
+]

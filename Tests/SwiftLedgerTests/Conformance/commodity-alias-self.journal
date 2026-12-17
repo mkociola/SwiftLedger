@@ -1,0 +1,7 @@
+; A commodity named as its own alias leaves the name free for another to alias.
+commodity USD  ; alias: USD
+commodity $  ; alias: USD
+
+2026-01-10 dollars both ways
+    assets:cash        $5
+    assets:bank        -5 USD
