@@ -97,8 +97,11 @@ enum TransactionBalancing {
         var prices: [String: Int] = [:]
         for (index, posting) in postings.enumerated() {
             let amount = posting.amount
+            // An amount a unit alias converted is written in the alias, and
+            // counts at the places its commodity shows, as the parser counts it.
+            let aliased = posting.writtenAmount.map { _ in formats?[amount.commodity]?.fractionDigits ?? 0 }
             amounts[amount.commodity] = max(
-                amounts[amount.commodity] ?? 0, digits(amount, written: written?[index].amount),
+                amounts[amount.commodity] ?? 0, digits(amount, written: written?[index].amount ?? aliased),
             )
             if let price = posting.price?.amount {
                 prices[price.commodity] = max(

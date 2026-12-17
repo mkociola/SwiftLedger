@@ -247,6 +247,7 @@ struct CommodityAliases {
         result.amount = canonical
         let quantity = aliases[amount.commodity]?.quantity ?? 1
         guard quantity != 1 else { return result }
+        result.writtenAmount = amount
         result.written.amount = places[canonical.commodity] ?? 0
         if case let .perUnit(price) = result.price {
             let exact = canonical.quantity * quantity == amount.quantity

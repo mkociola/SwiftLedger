@@ -8,7 +8,9 @@ import Testing
 @Suite("building an entry for a journal") struct JournalBalancedEntryTests {
     /// Each journal's last entry needs a declaration to balance: a Gain
     /// account, a commodity tagged `lots:`, a liability holding a short lot,
-    /// or a Gain account beside a fee.
+    /// or a Gain account beside a fee; or minutes under a unit alias, which
+    /// balance against hours at the places the hour shows and are written
+    /// back in minutes, with the cost the file wrote per minute.
     static let journals = [
         "account equity:realized  ; type:G\n\n2024-01-01 buy\n    assets:stocks  10 ABC {$50}\n"
             + "    assets:cash  -$500\n\n2024-02-01 sell\n    assets:stocks  -10 ABC {$50} @ $60\n"
@@ -20,6 +22,12 @@ import Testing
         "account income:trading  ; type: G\n\n2024-01-01 buy\n    assets:stocks  10 ABC {$50}\n"
             + "    assets:cash  -$500\n\n2024-02-01 sell\n    assets:stocks  -10 ABC {$50} @ $60\n"
             + "    assets:cash  $595\n    expenses:fees  $5\n    income:trading  $-100\n",
+        "commodity 1.00 hrs  ; alias: 60 min\n\n2024-01-01 t\n    a  100 min\n    b  -1.67 hrs\n",
+        "commodity 1.0 hrs  ; alias: 60 min\n\n2024-01-01 t\n    a  10 min\n    b  -0.2 hrs\n",
+        "commodity 1.00 hrs  ; alias: 60 min\n\n2026-01-13 x\n    time:billed  60 min {$1}\n    assets:cash\n",
+        "commodity 1.00 hrs  ; alias: 60 min\n\n2026-01-13 x\n    time:billed  10 min {{$10}}\n"
+            + "    assets:cash  -$10\n",
+        "commodity 1.00 hrs  ; alias: 60 min\n\n2026-01-13 x\n    time:billed  60 min @ $1\n    assets:cash\n",
     ]
 
     @Test(arguments: journals)
@@ -31,6 +39,8 @@ import Testing
             date: entry.date, description: "edited", postings: entry.postings, balancedIn: manager.currentJournal,
         )
         #expect(try manager.replace(.transaction(entry), with: .transaction(rebuilt)))
+        let saved = try JournalParser().parse(JournalSerializer().serialize(manager.currentJournal))
+        #expect(saved.transactions.last?.postings == entry.postings)
         let verdict = Transaction.balance(of: entry.postings, in: manager.currentJournal).real
         if case .unbalanced = verdict { Issue.record("\(verdict)") }
     }

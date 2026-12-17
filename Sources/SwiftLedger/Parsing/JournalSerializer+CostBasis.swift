@@ -23,4 +23,15 @@ extension JournalSerializer {
         let body = parts.joined(separator: ", ")
         return basis.isTotal ? "{{\(body)}}" : "{\(body)}"
     }
+
+    /// `price`, a cost per unit of `posting`'s amount, per unit of the
+    /// amount as the file wrote it: per minute for `60 min @ $1`, which is
+    /// booked as one hour at $60.
+    func perWrittenUnit(_ price: Amount, of posting: Posting) -> Amount {
+        guard let written = posting.writtenAmount, posting.amount.quantity != 0 else { return price }
+        let units = written.quantity / posting.amount.quantity
+        return Amount(
+            quantity: price.quantity / units, commodity: price.commodity, commodityIsPrefix: price.commodityIsPrefix,
+        )
+    }
 }

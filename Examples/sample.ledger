@@ -570,7 +570,9 @@ commodity 1.00 CAD  ; alias: C$
 
 ; An alias with a quantity is a smaller unit: 60 min make one hour. Ten
 ; minutes are a sixth of an hour, divided as far as a number holds, and
-; balance against -0.17 hrs at the two places the commodity line shows.
+; balance against -0.17 hrs at the two places the commodity line shows. A
+; sixth of an hour has no last digit, so an entry SwiftLedger rebuilds
+; writes the minutes back as the file wrote them.
 
 commodity 1.00 hrs  ; alias: 60 min
 
