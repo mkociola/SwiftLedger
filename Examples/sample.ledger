@@ -565,6 +565,15 @@ D $1000.00
     Expenses:Food:Restaurants  25.00
     Assets:Checking
 
+; A parenthesised posting with no amount is a zero in no commodity, even
+; here, and a rebuilt entry writes it with no amount again: a bare 0 below
+; the D line would read back as $0.
+
+2024-03-21 Coffee, noted against the budget
+    Expenses:Food:Restaurants  3.00
+    Assets:Checking
+    (Budget:Food)
+
 ; ── Entries kept in another file ────────────────────────────────────────────
 ; An include line reads another journal file where it stands, as hledger
 ; reads it, here sample-include.ledger beside this one, under the directives

@@ -274,9 +274,9 @@ public struct JournalSerializer {
 
         // Posting lines, each followed by the comment lines written below it
         for posting in transaction.postings {
-            var line = serializePosting(
-                posting, formats: formats, declared: declared, alignment: alignment, indent: indent,
-            )
+            var line = Self.writesElided(posting, among: transaction.postings, declared: declared)
+                ? Self.elidedLine(posting, declared: declared, indent: indent)
+                : serializePosting(posting, formats: formats, declared: declared, alignment: alignment, indent: indent)
             // A leg of a split elided line may hold a date its own comments
             // do not write, and the next parse reads dates from comments alone.
             if let tags = posting.unwrittenDateTags(year: transaction.date.year) {
