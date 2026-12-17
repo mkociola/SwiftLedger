@@ -63,7 +63,7 @@ public extension Ledger {
                     ? own.filter { Self.isInSubtree($0.key, prefix: account) }
                     .compactMap { $0.value[amount.commodity]?.quantity }.reduce(Decimal.zero, +)
                     : own[account]?[amount.commodity]?.quantity ?? .zero
-                guard quantity != amount.quantity else { continue }
+                guard !Self.agrees(quantity, amount.quantity) else { continue }
                 failures.append(BalanceAssertionFailure(
                     transaction: transaction,
                     postingIndex: index,
@@ -76,5 +76,17 @@ public extension Ledger {
             }
         }
         return failures
+    }
+
+    /// Whether a balance is the amount asserted, to within what a `Decimal`
+    /// holds of the larger. An amount a unit alias divides, 20 min under
+    /// `alias: 60 min`, repeats past the 38 digits a `Decimal` keeps, so
+    /// three of them sum to 0.99…9 hrs where hledger 2.0, keeping far more
+    /// digits, sums them to the 1 hrs a file asserts. A difference no
+    /// written amount can make, under one part in 10^30, is no difference.
+    private static func agrees(_ balance: Decimal, _ asserted: Decimal) -> Bool {
+        guard balance != asserted else { return true }
+        let scale = max(abs(balance), abs(asserted), 1)
+        return abs(balance - asserted) < scale * Decimal(sign: .plus, exponent: -30, significand: 1)
     }
 }

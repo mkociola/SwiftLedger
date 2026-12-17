@@ -1,0 +1,47 @@
+[
+  {
+    "account": "time:billed",
+    "amounts": [
+      {
+        "commodity": "",
+        "mantissa": 0,
+        "places": 0
+      },
+      {
+        "commodity": "hrs",
+        "mantissa": 10000000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "time:budget",
+    "amounts": [
+      {
+        "commodity": "",
+        "mantissa": 0,
+        "places": 0
+      },
+      {
+        "commodity": "hrs",
+        "mantissa": -20000000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "time:spent",
+    "amounts": [
+      {
+        "commodity": "",
+        "mantissa": 0,
+        "places": 0
+      },
+      {
+        "commodity": "hrs",
+        "mantissa": 10000000000,
+        "places": 10
+      }
+    ]
+  }
+]
