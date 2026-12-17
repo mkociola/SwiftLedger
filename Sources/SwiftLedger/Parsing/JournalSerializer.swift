@@ -92,6 +92,8 @@ public struct JournalSerializer {
         var file: URL?
         var text: String
         var edited: Bool
+        /// The line each of the journal's items starts on, counting from 1.
+        var itemLines: [Int] = []
     }
 
     /// Writes `journal` as one file, starting from the directives `walk`
@@ -108,6 +110,7 @@ public struct JournalSerializer {
         walk.lines = []
         walk.inBlockComment = false
         for (offset, item) in journal.items.enumerated() {
+            files[slot].itemLines.append(walk.lines.count + 1)
             write(item, of: journal, walk: &walk, files: &files)
             if case .accountDirective = item { declareAccountAliases(below: journal.items[(offset + 1)...], in: &walk) }
         }

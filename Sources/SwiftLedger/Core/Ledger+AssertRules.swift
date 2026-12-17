@@ -7,6 +7,9 @@ public struct AssertRuleFailure: Sendable, Hashable {
     public let rule: String
     /// The file the rule is written in, `nil` for a journal read from text.
     public let file: URL?
+    /// Where the rule's line is in `file`, or in the text, counting from 1,
+    /// as hledger names the line of the rule that failed.
+    public let lineNumber: Int
     /// Each checkpoint the rule fails at, in date order, as hledger lists
     /// the periods a rule failed in.
     public let checkpoints: [Checkpoint]
@@ -64,7 +67,9 @@ public extension Ledger {
         return rules.compactMap { written in
             let failing = written.rule.failingCheckpoints(in: entries, journalSpan: journalSpan, today: today)
             return failing.isEmpty
-                ? nil : AssertRuleFailure(rule: written.line, file: written.file, checkpoints: failing)
+                ? nil : AssertRuleFailure(
+                    rule: written.line, file: written.file, lineNumber: written.lineNumber, checkpoints: failing,
+                )
         }
     }
 
@@ -100,6 +105,7 @@ public extension Ledger {
         let parser = JournalParser()
         var rules: [WrittenRule] = []
         var inBlockComment = false
+        lazy var lines = JournalSerializer().serializedFiles(journal)[0].itemLines
         for (offset, item) in journal.items.enumerated() {
             if case let .include(included) = item {
                 rules += included.journals.flatMap { assertRules(in: $0) }
@@ -113,7 +119,7 @@ public extension Ledger {
             for case let .directive(indented) in journal.items.dropFirst(offset + 1).prefix(while: isIndented) {
                 try? rule.read(indented: indented)
             }
-            rules.append(WrittenRule(rule: rule, line: line, file: journal.file))
+            rules.append(WrittenRule(rule: rule, line: line, file: journal.file, lineNumber: lines[offset]))
         }
         return rules
     }
@@ -122,6 +128,7 @@ public extension Ledger {
         let rule: AssertRule
         let line: String
         let file: URL?
+        let lineNumber: Int
     }
 
     private static func isIndented(_ item: JournalItem) -> Bool {
