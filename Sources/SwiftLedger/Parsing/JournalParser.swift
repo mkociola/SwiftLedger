@@ -218,6 +218,7 @@ public struct JournalParser {
             // belongs to nothing (issue #118); the last branch settles which.
             let directive = try located(line: index + 1, entry: nil) { try parseAccountDirective(line, in: style) }
             if let directive {
+                try located(line: index + 1, entry: nil) { try requireAccountType(at: index, in: lines) }
                 items.append(.item(.accountDirective(directive)))
                 index += 1
                 continue

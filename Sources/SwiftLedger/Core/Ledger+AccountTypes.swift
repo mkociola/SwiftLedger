@@ -1,0 +1,105 @@
+import Foundation
+
+/// What the `account` lines of a journal's whole file tree declare: each
+/// account's type and its tags, as hledger 2.0 reads them.
+///
+/// hledger reads every declaration before it types a single account, so one
+/// written after the entries, or in an included file, types the accounts all
+/// the same. The tags come from the line's comment and from the indented
+/// comment lines straight under it. Within one declaration the first `type:`
+/// tag counts; where two lines declare one account, the later one's type
+/// wins and the tags of both count.
+struct AccountDeclarations {
+    private var types: [String: DetailedAccountType] = [:]
+    private var tags: [String: [Tag]] = [:]
+    /// The subtypes some account declares, which hledger then no longer
+    /// infers from names (`DetailedAccountType.inferred(from:excluding:)`).
+    private var declaredSubtypes: Set<DetailedAccountType> = []
+    private var memo: [String: DetailedAccountType?] = [:]
+
+    init(journal: Journal) {
+        read(journal)
+        declaredSubtypes = Set(types.values.filter { $0.rawValue != $0.base.rawValue.capitalized })
+    }
+
+    private mutating func read(_ journal: Journal) {
+        for (offset, item) in journal.items.enumerated() {
+            switch item {
+            case let .include(included): included.journals.forEach { read($0) }
+            case let .accountDirective(directive):
+                let lines = [directive.comment ?? ""] + Self.indentedComments(after: offset, in: journal.items)
+                let written = lines.flatMap { Tag.all(in: $0) }
+                tags[directive.name, default: []] += written
+                // A type set in code is what its caller asked for; one read
+                // from the file is the first `type:` tag the lines write. A
+                // tag naming no type refuses the file, so never gets here.
+                let coded = directive.type.flatMap { DetailedAccountType(rawValue: $0.rawValue.capitalized) }
+                let tagged = try? DetailedAccountType.declared(in: lines, directive: "")
+                if let type = coded ?? tagged ?? nil { types[directive.name] = type }
+            default: continue
+            }
+        }
+    }
+
+    /// The indented comment lines straight under the `account` line at
+    /// `offset`. hledger reads tags from those alone: a subdirective, or a
+    /// line of nothing but spaces, ends them.
+    private static func indentedComments(after offset: Int, in items: [JournalItem]) -> [String] {
+        var lines: [String] = []
+        for item in items.dropFirst(offset + 1) {
+            guard case let .comment(line) = item, line.first == " " || line.first == "\t" else { break }
+            lines.append(line)
+        }
+        return lines
+    }
+
+    /// The account's type, decided by the first of these that gives one, as
+    /// hledger's manual lists them: a declaration for the account, one for
+    /// the nearest parent declaring a type, and the account's name.
+    mutating func type(of name: String) -> DetailedAccountType? {
+        if let known = memo[name] { return known }
+        var candidate = name[...]
+        var type: DetailedAccountType?
+        while type == nil {
+            type = types[String(candidate)]
+            guard let colon = candidate.lastIndex(of: ":") else { break }
+            candidate = candidate[..<colon]
+        }
+        type = type ?? DetailedAccountType.inferred(from: name, excluding: declaredSubtypes)
+        memo[name] = type
+        return type
+    }
+
+    /// The account's base type, `.unclassified` when it has none.
+    mutating func baseType(of name: String) -> AccountType {
+        type(of: name)?.base ?? .unclassified
+    }
+
+    /// The tags the account and every parent above it declare, parents
+    /// first, as a posting to the account inherits them.
+    func tags(of name: String) -> [Tag] {
+        var result: [Tag] = []
+        var prefix = ""
+        for part in name.split(separator: ":", omittingEmptySubsequences: false) {
+            prefix += prefix.isEmpty ? String(part) : ":" + part
+            result += tags[prefix] ?? []
+        }
+        return result
+    }
+}
+
+public extension Ledger {
+    /// The account's type as hledger 2.0 decides it: a `type:` tag on its
+    /// `account` line or on an indented comment line under it, a type set on
+    /// an `AccountDirective` in code, the same for its nearest typed parent,
+    /// or else its name, by the patterns `DetailedAccountType` lists. `nil`
+    /// when none of these gives one.
+    ///
+    /// The declarations of every file the journal includes count, wherever
+    /// they are written. `Account.type` in `accounts`, and every report
+    /// grouping accounts by type, is this type's `base`.
+    func detailedType(of accountName: String) -> DetailedAccountType? {
+        var declarations = AccountDeclarations(journal: journal)
+        return declarations.type(of: accountName)
+    }
+}

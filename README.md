@@ -263,25 +263,23 @@ a blank line cut off from its entry, refuses the file at its line with
 
 ### Account naming and types
 
-Accounts are identified by name only — no pre-registration is required. Types are inferred automatically from the top-level name segment:
+Accounts are identified by name only — no pre-registration is required. Types are inferred automatically from the top-level name segment, by the patterns hledger 2.0 uses, ignoring case:
 
-| Root word                      | Type           |
-|-------------------------------|----------------|
-| `Assets` / `Asset`            | `.asset`       |
-| `Liabilities` / `Liability`   | `.liability`   |
-| `Equity` / `Equities`         | `.equity`      |
-| `Income` / `Revenue`          | `.revenue`     |
-| `Expenses` / `Expense`        | `.expense`     |
-| anything else                 | `.unclassified`|
+| Root word                                  | Type           |
+|--------------------------------------------|----------------|
+| `Assets` / `Asset`                         | `.asset`       |
+| `Liabilities` / `Liability` / `Debts` / `Debt` | `.liability` |
+| `Equity`                                   | `.equity`      |
+| `Income` / `Incomes` / `Revenue` / `Revenues` | `.revenue`  |
+| `Expenses` / `Expense`                     | `.expense`     |
+| anything else                              | `.unclassified`|
 
 > **Important:** `BalanceSheet` and `IncomeStatement` only include accounts with a recognised type. Name your accounts `Assets:Cash`, not `Cash`, or they will not appear in reports.
 
-Use `account NAME` directives to override the inferred type:
+Use a `type:` tag on an `account` directive to override the inferred type, as hledger reads it: a letter or a long name, on the line or on a comment line straight under it, inherited by subaccounts, from any file of the journal. `Ledger.detailedType(of:)` also tells hledger's subtypes apart (cash, conversion, gain, unrealised gain, imbalance) as a `DetailedAccountType`:
 
 ```ledger
-account Cash
-  ; Without a directive this becomes .unclassified.
-  ; With explicit type (not yet parsed from directives) use Account(name:type:) programmatically.
+account Cash  ; type: A
 ```
 
 An `account` directive is identified by the account name it declares, not by

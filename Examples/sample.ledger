@@ -2,19 +2,24 @@
 ; supported by SwiftLedger.
 
 ; Account declarations are optional. They let you explicitly set the
-; account type when the name root doesn't match the recognised conventions.
+; account type when the name root doesn't match the recognised conventions,
+; with a type: tag on the line or on a comment line straight under it. Petty
+; cash is cash, which hledger infers only from a segment such as cash or
+; bank, and once one account is declared cash it infers cash for no other,
+; so checking and savings say it too.
 ; An indented line under one is a subdirective of it, and one hledger does
 ; not know is skipped, here too: the decimal-mark under the first account
 ; declares nothing, and the dollars below are still read with the point. So
 ; is a format line, which states a style only under a commodity block: the one
 ; below leaves the dollars alone, and an entry SwiftLedger rebuilds in dollars
 ; is still written with the point.
-account Assets:Checking
+account Assets:Checking  ; type: C
     decimal-mark ,
     format $1.000,00
-account Assets:Savings
+account Assets:Savings  ; type: Cash
 account Assets:Brokerage
 account Assets:PettyCash
+    ; type: C
 account Assets:EuroAccount
 account Assets:PoundAccount
 account Assets:SwissAccount
