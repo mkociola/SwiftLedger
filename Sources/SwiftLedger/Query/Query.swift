@@ -44,16 +44,16 @@ indirect enum Query {
 /// A case-insensitive regular expression, matched anywhere in the text
 /// unless written with anchors, as hledger matches one.
 ///
-/// hledger's regular expressions are POSIX extended ones; the ICU syntax
-/// `NSRegularExpression` reads is a superset of what a journal writes in
-/// practice, `\b` and the like included.
+/// hledger's regular expressions are POSIX extended ones, written in the
+/// ICU dialect `NSRegularExpression` reads before they are compiled
+/// (`icu(posix:)`).
 struct Pattern {
     let regex: NSRegularExpression
 
     init(_ source: some StringProtocol, whole: Bool = false) throws {
         // An empty pattern matches anything, and `NSRegularExpression` reads
         // an empty group as one.
-        let source = source.isEmpty ? "(?:)" : String(source)
+        let source = source.isEmpty ? "(?:)" : Self.icu(posix: String(source))
         do {
             regex = try NSRegularExpression(
                 pattern: whole ? "^(?:\(source))$" : source, options: .caseInsensitive,

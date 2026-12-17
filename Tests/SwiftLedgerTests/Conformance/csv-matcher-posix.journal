@@ -1,0 +1,2 @@
+; A CSV matcher reads a backslash as POSIX does: \d is the letter d.
+include _csv-matcher-posix.csv
