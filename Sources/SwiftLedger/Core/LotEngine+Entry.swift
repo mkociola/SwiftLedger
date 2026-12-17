@@ -1,45 +1,85 @@
 import Foundation
 
 extension LotEngine {
-    /// What one disposal took: the posting, priced, and the units of each
-    /// lot it took them from, for the gain it realises.
+    /// Units one posting took from one lot, or that one transfer moved: the
+    /// lot as the posting names it, the units, what they cost in all, and
+    /// whether the lot is in an AVERAGE pool (`LotReading.isPooled`).
+    struct Part {
+        var basis: CostBasis
+        var quantity: Decimal
+        var cost: Amount?
+        var isPooled: Bool
+    }
+
+    /// What one disposal took: the posting, as priced, where it stands in
+    /// its entry, the lots it took from, and whether it gives its units
+    /// away in kind, which realises no gain.
     struct Disposal {
         var posting: Posting
-        var parts: [(basis: CostBasis, quantity: Decimal)]
+        var index: Int
+        var parts: [Part]
+        var isInKind: Bool
+    }
+
+    /// What the postings of one entry took from lots, for the gain its
+    /// disposals realise and for the lots its transfers deliver.
+    struct Moves {
+        /// The entry's gain postings, left out of what pays for a lot.
+        var gains: [Int]
+        /// The fee postings each transfer-from posting pays (`fees(of:in:)`).
+        var fees: [Int: [Int]]
+        var disposals: [Disposal] = []
+        /// The lots the entry's transfers took, by commodity, and the
+        /// postings that took them.
+        var moved: [String: [Part]] = [:]
+        var sources: [String: [Int]] = [:]
     }
 
     /// `entry` as hledger 2.0 reads it with lots tracked, or `nil` where
     /// that changes nothing. Its failures are added to `failures`.
     mutating func process(_ entry: Transaction) -> Transaction? {
-        var postings = entry.postings
+        var postings = withElidedBases(entry)
         let tracked = postings.indices.filter { isTracked(postings[$0]) }
         pricingBases(&postings, except: Set(tracked))
         guard !tracked.isEmpty else { return postings == entry.postings ? nil : derived(entry, postings) }
-        if let (index, reason) = unsupported(tracked, in: entry) {
-            fail(.notYetSupported, "SwiftLedger does not yet track \(reason)", in: entry, at: index)
-            return derived(entry, postings)
-        }
         let before = failures.count
-        let gains = TransactionBalancing.gains(in: entry.postings, written: entry.writtenDigits, lots: &context)
+        let gains = gainPostings(of: entry, tracked: tracked, in: postings)
         // Disposals are priced first, so that an acquisition beside them is
         // paid for by what they fetch.
-        for index in tracked where postings[index].amount.quantity < 0 && !isInKind(index, in: postings) {
+        for index in tracked where context.reduces(postings[index]) && !isInKind(index, in: postings) {
             if postings[index].price == nil, let total = inferredTotal(for: index, in: postings, gains: gains) {
                 postings[index].price = .total(total)
             }
         }
+        let types = classify(tracked, in: postings)
+        if let index = tracked.first(where: { types[$0] == nil }) {
+            fail(.unclassified, "\(postings[index].amount.commodity) is declared lotful (commodity lots: tag) but "
+                + "this posting was not classified as acquire, dispose, or transfer.", in: entry, at: index)
+            return derived(entry, postings)
+        }
         var out = postings.map { [$0] }
-        var disposals: [Disposal] = []
+        var moves = Moves(gains: gains, fees: fees(of: types, in: postings))
         for index in tracked {
-            if postings[index].amount.quantity < 0 {
-                out[index] = dispose(index, of: postings, in: entry, into: &disposals)
-            } else {
-                out[index] = [acquire(index, of: postings, in: entry, gains: gains)]
-            }
+            out[index] = move(index, as: types[index], postings, entry, &moves)
+        }
+        if failures.count == before {
+            deliver(moves, to: tracked.filter { types[$0] == .transferTo }, of: postings, in: entry, into: &out)
         }
         guard failures.count == before else { return derived(entry, out.flatMap(\.self)) }
-        let generated = realise(disposals, gains: gains, in: entry, into: &out)
+        let generated = realise(moves.disposals, gains: gains, in: entry, into: &out)
         return derived(entry, out.flatMap(\.self) + generated)
+    }
+
+    /// The posting at `index` as its type moves lots, in posting order.
+    private mutating func move(
+        _ index: Int, as type: LotPostingType?, _ postings: [Posting], _ entry: Transaction, _ moves: inout Moves,
+    ) -> [Posting] {
+        switch type {
+        case .dispose: dispose(index, of: postings, in: entry, into: &moves)
+        case .transferFrom: transferFrom(index, fees: moves.fees[index] ?? [], of: postings, in: entry, into: &moves)
+        case .acquire: [acquire(index, of: postings, in: entry, gains: moves.gains)]
+        default: [postings[index]]
+        }
     }
 
     /// `entry` with `postings` in place of the ones its file writes, which
@@ -52,6 +92,28 @@ extension LotEngine {
         return copy
     }
 
+    /// The postings of `entry` with the lot of the lot posting an elided
+    /// posting takes the other side of given to it as well, as hledger
+    /// 2.0's balancing copies it: `-5 ABC {}` beside an elided `assets:cash`
+    /// gives the cash `5 ABC {}`, a lot posting receiving the units. An
+    /// expense, a revenue or equity receiving them tracks no lot, and keeps
+    /// none.
+    private mutating func withElidedBases(_ entry: Transaction) -> [Posting] {
+        var postings = entry.postings
+        guard let digits = entry.writtenDigits, digits.count == postings.count else { return postings }
+        for index in postings.indices where digits[index].amount == nil {
+            var posting = postings[index]
+            guard posting.costBasis == nil, posting.balanceAssertion == nil, !posting.isElidedGain else { continue }
+            posting.costBasis = postings.first { other in
+                other.kind == posting.kind && other.costBasis != nil
+                    && other.amount.commodity == posting.amount.commodity
+                    && (other.amount.quantity < 0) != (posting.amount.quantity < 0)
+            }?.costBasis
+            if isTracked(posting) { postings[index] = posting }
+        }
+        return postings
+    }
+
     /// Whether `posting` moves units in lots: a lot posting
     /// (`LotContext.isLotPosting(_:)`) that moves some, to an account that
     /// is no expense, revenue or equity, which hledger 2.0 leaves
@@ -59,6 +121,19 @@ extension LotEngine {
     mutating func isTracked(_ posting: Posting) -> Bool {
         guard posting.kind == .real, posting.amount.quantity != 0, context.isLotPosting(posting) else { return false }
         return ![.expense, .revenue, .equity].contains(context.type(of: posting)?.base)
+    }
+
+    /// The gain postings of `entry`: the ones its balance leaves out, or,
+    /// where a lot posting takes from lots that realise no gain the
+    /// balance leaves out, its postings to a Gain account, which hledger
+    /// 2.0 still checks against the gain of nothing.
+    private mutating func gainPostings(of entry: Transaction, tracked: [Int], in postings: [Posting]) -> [Int] {
+        let gains = TransactionBalancing.gains(in: entry.postings, written: entry.writtenDigits, lots: &context)
+        guard gains.isEmpty, tracked.contains(where: { context.reduces(postings[$0]) }) else { return gains }
+        return postings.indices.filter { index in
+            postings[index].kind == .real && !context.isLotPosting(postings[index])
+                && context.type(of: postings[index]) == .gain
+        }
     }
 
     /// Gives each posting of `postings` outside `tracked` that adds to a lot
@@ -70,59 +145,25 @@ extension LotEngine {
         }
     }
 
-    /// The first of `tracked`, lot postings of `entry`, needing a reading
-    /// not built yet, and which.
-    private mutating func unsupported(_ tracked: [Int], in entry: Transaction) -> (Int, String)? {
-        for index in tracked {
-            let posting = entry.postings[index]
-            if context.isLiability(posting.accountName) {
-                return (index, "short lots, held in a liability account")
-            }
-            let method = method(of: Holding(account: posting.accountName, commodity: posting.amount.commodity))
-            if method.hasPrefix("AVERAGE") || method.hasSuffix("ALL") {
-                return (index, "lots taken by the \(method) method")
-            }
-            if isTransfer(index, in: entry.postings) {
-                return (index, "lots transferred between accounts")
-            }
-        }
-        return nil
-    }
-
-    /// Whether the lot posting at `index` moves its units to or from another
-    /// account that keeps them, an asset or equity, rather than buying or
-    /// selling them, as hledger 2.0 reads a transfer.
-    private mutating func isTransfer(_ index: Int, in postings: [Posting]) -> Bool {
-        let posting = postings[index]
-        let isNegative = posting.amount.quantity < 0
-        var others: [Int] = []
-        for other in postings.indices where other != index && postings[other].kind == .real {
-            let amount = postings[other].amount
-            if amount.commodity == posting.amount.commodity, amount.quantity != 0, (amount.quantity < 0) != isNegative {
-                others.append(other)
-            }
-        }
-        if isNegative, posting.price != nil { return others.contains { isTracked(postings[$0]) } }
-        let keeping = others.filter { [nil, .asset, .equity].contains(context.type(of: postings[$0])?.base) }
-        if isNegative { return !keeping.isEmpty }
-        return posting.price == nil && posting.costBasis?.cost == nil && keeping.contains { !isTracked(postings[$0]) }
-    }
-
-    /// Whether the disposal at `index` gives its units away in kind, to an
-    /// expense or a revenue posting of the same commodity.
+    /// Whether the disposal at `index` gives its units away in kind: it has
+    /// no price, and an account that keeps no lots, an expense, a revenue,
+    /// equity or an account out of lot tracking, receives units of the same
+    /// commodity. A liability receiving them is no such account: hledger
+    /// 2.0 wants a price then.
     mutating func isInKind(_ index: Int, in postings: [Posting]) -> Bool {
         let posting = postings[index]
         guard posting.price == nil else { return false }
         return postings.contains { other in
-            other.kind == .real && other.amount.commodity == posting.amount.commodity && other.amount.quantity > 0
-                && [.expense, .revenue].contains(context.type(of: other)?.base)
+            other.kind == .real && other.amount.commodity == posting.amount.commodity
+                && (other.amount.quantity < 0) != (posting.amount.quantity < 0) && other.amount.quantity != 0
+                && !isTracked(other) && !context.isLiability(other.accountName)
         }
     }
 
     /// What the other postings of `postings` pay for, or fetch for, the lot
     /// posting at `index`, as its total price: minus what they add up to at
     /// cost, the gains left out, when that is in one other commodity alone.
-    private mutating func inferredTotal(for index: Int, in postings: [Posting], gains: [Int]) -> Amount? {
+    mutating func inferredTotal(for index: Int, in postings: [Posting], gains: [Int]) -> Amount? {
         let posting = postings[index]
         let priced = context.balancing(postings)
         var sums: [String: Amount] = [:]
@@ -137,74 +178,38 @@ extension LotEngine {
         return Amount(quantity: quantity, commodity: sum.commodity, commodityIsPrefix: sum.commodityIsPrefix)
     }
 
-    // MARK: - Acquisitions
-
-    /// The posting at `index`, which adds to a lot, as hledger 2.0 reads
-    /// it: its lot dated by the lot it writes or by the entry, and costed by
-    /// the lot it writes, by its price, or by what the other postings pay.
-    private mutating func acquire(
-        _ index: Int, of postings: [Posting], in entry: Transaction, gains: [Int],
-    ) -> Posting {
-        var posting = postings[index]
-        let commodity = posting.amount.commodity
-        let written = posting.costBasis
-        let cost: Amount
-        if let price = posting.price {
-            cost = checkedCost(written, price.cost(of: posting.amount.quantity) / posting.amount.quantity, entry, index)
-        } else if let basisCost = written?.cost {
-            cost = basisCost
-            posting.price = .perUnit(basisCost)
-        } else if let total = inferredTotal(for: index, in: postings, gains: gains) {
-            cost = total / posting.amount.quantity
-            posting.price = .total(total)
-        } else {
-            fail(.noAcquisitionCost, "\(commodity) is lotful but this acquire posting has no cost basis or price.",
-                 in: entry, at: index)
-            return posting
+    /// `posting`, which took `parts` from lots, as one posting per lot, each
+    /// naming its lot, as hledger 2.0 splits it. A total price is spread
+    /// over the parts, and a balance assertion stays on the last.
+    func split(_ posting: Posting, into parts: [Part], as type: LotPostingType, generated: Bool = false) -> [Posting] {
+        let sign: Decimal = posting.amount.quantity < 0 ? -1 : 1
+        return parts.enumerated().map { offset, part in
+            var split = posting
+            split.costBasis = part.basis
+            split.lotReading = LotReading(
+                type: type, isGenerated: generated, isSplit: parts.count > 1, isPooled: part.isPooled,
+            )
+            guard parts.count > 1 else { return split }
+            split.amount = Amount(
+                quantity: sign * part.quantity, commodity: posting.amount.commodity,
+                commodityIsPrefix: posting.amount.commodityIsPrefix,
+            )
+            if case let .total(total)? = posting.price {
+                split.price = .perUnit(total / abs(posting.amount.quantity))
+            }
+            if offset < parts.count - 1 { split.balanceAssertion = nil }
+            return split
         }
-        let basis = CostBasis(date: written?.date ?? entry.date, label: written?.label, cost: cost)
-        let identity = "\(commodity) \(basis.date?.description ?? "") \(basis.label ?? "")"
-        if !made.insert(identity).inserted {
-            let reason = basis.label == nil ? "automatic labels for lots" : "a lot label used twice"
-            fail(.notYetSupported, "SwiftLedger does not yet track \(reason)", in: entry, at: index)
-        }
-        held[Holding(account: posting.accountName, commodity: commodity), default: []]
-            .append(HeldLot(basis: basis, quantity: posting.amount.quantity))
-        posting.costBasis = basis
-        posting.lotReading = LotReading(type: .acquire)
-        return posting
-    }
-
-    /// The cost of a lot `written` with a price costing `unit` apiece: the
-    /// price's exact cost, when it rounds to the cost the lot writes at the
-    /// places that writes it with, or else the lot's own, reported.
-    private mutating func checkedCost(
-        _ written: CostBasis?, _ unit: Amount, _ entry: Transaction, _ index: Int,
-    ) -> Amount {
-        guard let basisCost = written?.cost, basisCost.commodity == unit.commodity else { return written?.cost ?? unit }
-        let places = written?.isTotal == true ? 38 : written?.places ?? Self.places(of: basisCost.quantity)
-        guard Self.rounded(unit.quantity, places) != basisCost.quantity else { return unit }
-        fail(.basisDiffersFromCost, "This acquire posting's cost basis (\(basisCost)) differs from its "
-            + "transacted cost (\(unit)).", in: entry, at: index)
-        return basisCost
-    }
-
-    /// `value` rounded half to even to `places` decimal places.
-    static func rounded(_ value: Decimal, _ places: Int, _ mode: NSDecimalNumber.RoundingMode = .bankers) -> Decimal {
-        var (input, output) = (value, Decimal())
-        NSDecimalRound(&output, &input, places, mode)
-        return output
-    }
-
-    /// The decimal places `value` needs.
-    static func places(of value: Decimal) -> Int {
-        max(0, -value.exponent)
     }
 }
 
 extension Amount {
     static func += (lhs: inout Amount, rhs: Amount) {
         lhs = lhs + rhs
+    }
+
+    static func -= (lhs: inout Amount, rhs: Amount) {
+        lhs = lhs - rhs
     }
 
     /// This amount divided among `quantity` units.

@@ -1,0 +1,15 @@
+hledger: Error: lot-xfer-fee-mismatch.journal:8:
+8 | 2026-02-01 transfer, fees do not make up the difference exactly
+  |     assets:wallet1                               -10 ETH
+  |     assets:wallet2                                 9.98 ETH
+  |     expenses:fees                                  0.03 ETH
+  |     equity:adjust                                 -0.01 ETH
+
+Mismatched transfer quantities for lot-tracked commodity ETH: 10 transferred out but 9.98 received.
+If the difference is a fee, you can either
+- record the fee expense in the lot-tracked commodity, with posting(s)
+  adding up to the missing quantity
+- or split the sending posting into a transfer part and fee part(s)
+  matching the fee expense(s).
+
+Postings were read as: transfer-from, transfer-to, unclassified, unclassified.

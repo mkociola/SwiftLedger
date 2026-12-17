@@ -1,0 +1,20 @@
+; Commodity and unit aliases apply before lots are tracked.
+commodity ABC  ; lots:, alias: XYZ
+commodity USD 1.00  ; alias: $
+commodity 1.00 hrs  ; lots:, alias: 60 min
+
+2026-01-10 buy written with the alias
+    assets:stocks   10 XYZ @ $50
+    assets:cash
+
+2026-01-11 buy hours in minutes
+    assets:time     120 min @ $1
+    assets:cash
+
+2026-02-01 sell with the symbol itself and a selector priced in the alias
+    assets:stocks   -4 ABC {$50} @ USD 70
+    assets:cash
+
+2026-02-02 sell hours in hours
+    assets:time     -1 hrs @ $90
+    assets:cash

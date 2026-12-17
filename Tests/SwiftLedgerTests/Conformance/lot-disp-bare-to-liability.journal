@@ -1,0 +1,11 @@
+; A bare move to a liability is two disposals: a liability is never a transfer
+; counterpart, and the loan account holds no lots to dispose of.
+commodity ABC  ; lots:
+
+2026-01-10 buy
+    assets:a      10 ABC @ $50
+    assets:cash
+
+2026-02-01 move to a liability, bare
+    assets:a      -5 ABC
+    liabilities:loan  5 ABC

@@ -43,11 +43,11 @@ extension ExampleJournalTests {
         #expect(lot.costBasis == CostBasis(date: date, cost: Self.dollars(101)))
         #expect(bought.postings.last?.amount == Self.dollars(-101))
         // Its lot shares its date with the one bought for a round sum, so
-        // hledger 2.0 labels both, which SwiftLedger does not do yet
-        // (issue #151).
-        withKnownIssue("automatic lot labels are not tracked yet") {
-            #expect(Ledger(journal: journal).checkLots().isEmpty)
-        }
+        // hledger 2.0 numbers both, in the order they are read.
+        let ledger = Ledger(journal: journal)
+        #expect(ledger.checkLots().isEmpty)
+        let labels = ledger.lots().filter { $0.basis.date == date }.map(\.basis.label)
+        #expect(labels == ["0001", "0002"])
     }
 
     /// The sale's gain is split over two income accounts that no line

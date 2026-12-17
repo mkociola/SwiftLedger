@@ -1,0 +1,27 @@
+[
+  {
+    "account": "assets:ira:fund",
+    "amounts": [
+      {
+        "commodity": "ABC",
+        "mantissa": 10,
+        "places": 0
+      },
+      {
+        "commodity": "ABC",
+        "mantissa": -5,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:cash",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -150,
+        "places": 0
+      }
+    ]
+  }
+]

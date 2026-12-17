@@ -1,0 +1,8 @@
+2026-01-10 buy twice on one date
+    assets:stocks      10 ABC {$50}
+    assets:stocks      10 ABC {$60}
+    assets:cash
+
+2026-02-01 dispose: selecting the automatic label 0002
+    assets:stocks      -5 ABC {2026-01-10, "0002"} @ $80
+    assets:cash

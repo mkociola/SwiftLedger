@@ -1,0 +1,14 @@
+commodity ETH  ; lots:
+
+2026-01-10 buy
+    assets:wallet1      0.005 ETH @ $3000
+    assets:cash
+
+2026-01-20 buy
+    assets:wallet1      10 ETH @ $3200
+    assets:cash
+
+2026-02-01 transfer: the fee consumes lots first in FIFO order, before the transfer
+    assets:wallet1     -10.005 ETH
+    assets:wallet2      9.995 ETH
+    expenses:fees       0.01 ETH

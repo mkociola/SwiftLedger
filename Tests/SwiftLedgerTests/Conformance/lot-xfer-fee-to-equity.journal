@@ -1,0 +1,13 @@
+; Units that go to equity instead of the destination are a fee, split off as
+; units sent to revenue are.
+commodity ABC  ; lots:
+
+2026-01-10 buy
+    assets:a      10 ABC @ $50
+    assets:cash
+
+2026-02-01 transfer short of the source, rest elsewhere unmatched
+    assets:a      -10 ABC
+    assets:b        8 ABC
+    expenses:fee    1 ABC
+    equity:x        1 ABC

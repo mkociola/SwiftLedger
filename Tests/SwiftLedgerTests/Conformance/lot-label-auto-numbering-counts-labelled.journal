@@ -1,0 +1,5 @@
+2026-01-10 buy a labelled lot then two unlabelled lots on one date
+    assets:stocks      10 ABC {"zz", $50}
+    assets:stocks      10 ABC {$60}
+    assets:stocks      10 ABC {$70}
+    assets:cash

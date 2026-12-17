@@ -46,29 +46,36 @@ extension LotEngine {
         return []
     }
 
-    /// The gain of each of `disposals`, summed per commodity it was sold
-    /// for, in the order those first appear, or `nil` where a lot cost
-    /// something other than what it was sold for, which is not tracked yet.
+    /// The gain of each of `disposals`, summed per commodity, in the order
+    /// those first appear: what it was sold for, less what its lots cost,
+    /// each in its own commodity, so that a lot bought in euros and sold
+    /// for dollars realises a gain in both, as hledger 2.0 books it. A
+    /// short lot covered gains what it was sold short for less what covers
+    /// it. `nil` where a disposal has no price and gives nothing away in
+    /// kind, which is reported.
     private mutating func calculatedGains(_ disposals: [Disposal], _ entry: Transaction) -> [Amount]? {
         var gains: [Amount] = []
+        var isPriced = true
         for disposal in disposals {
-            guard let price = disposal.posting.price else { continue }
-            var gain = price.cost(of: disposal.posting.amount.quantity)
-            for part in disposal.parts {
-                guard let cost = part.basis.cost, cost.commodity == gain.commodity else {
-                    fail(.notYetSupported, "SwiftLedger does not yet track a gain on a lot sold for another "
-                        + "commodity than it cost", in: entry)
-                    return nil
-                }
-                gain += cost * part.quantity
+            let posting = disposal.posting
+            guard let price = posting.price else {
+                guard !disposal.isInKind else { continue }
+                fail(.noSellingPrice, "dispose posting has no transacted price (selling price) for "
+                    + posting.amount.commodity, in: entry, at: disposal.index)
+                isPriced = false
+                continue
             }
-            if let index = gains.firstIndex(where: { $0.commodity == gain.commodity }) {
-                gains[index] += gain
-            } else {
-                gains.append(gain)
+            let sign: Decimal = posting.amount.quantity < 0 ? 1 : -1
+            let bases = disposal.parts.compactMap(\.cost).map { $0 * sign }
+            for amount in [price.cost(of: posting.amount.quantity)] + bases {
+                if let index = gains.firstIndex(where: { $0.commodity == amount.commodity }) {
+                    gains[index] += amount
+                } else {
+                    gains.append(amount)
+                }
             }
         }
-        return gains
+        return isPriced ? gains : nil
     }
 
     /// Checks the gain postings at `written` against `calculated`, per

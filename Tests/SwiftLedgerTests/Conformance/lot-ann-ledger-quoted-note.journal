@@ -1,0 +1,3 @@
+2026-01-15 annotation: a quoted Ledger note loses its quotes
+    assets:stocks      10 ABC {$50} ("quoted")
+    assets:cash     -$500

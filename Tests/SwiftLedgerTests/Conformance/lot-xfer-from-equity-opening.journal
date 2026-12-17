@@ -1,0 +1,10 @@
+; An opening entry from equity is a transfer-to with no source, and opens the
+; lot from the basis it writes.
+
+2026-01-01 opening lots from equity
+    assets:a      10 ABC {2025-06-01, $50}
+    equity:opening  -10 ABC
+
+2026-02-01 sell
+    assets:a      -5 ABC {} @ $70
+    assets:cash

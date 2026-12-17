@@ -1,0 +1,13 @@
+commodity ABC  ; lots: FIFOALL
+
+2026-01-10 buy at broker A
+    assets:brokerA      10 ABC @ $50
+    assets:cash
+
+2026-01-20 buy at broker B
+    assets:brokerB      10 ABC @ $60
+    assets:cash
+
+2026-02-01 dispose: FIFOALL, 15 from broker A which holds only 10
+    assets:brokerA      -15 ABC @ $80
+    assets:cash

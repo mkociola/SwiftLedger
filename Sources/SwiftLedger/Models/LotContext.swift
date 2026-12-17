@@ -169,8 +169,10 @@ struct LotContext {
         }
     }
 
-    /// Whether `posting` takes from a lot rather than adding to one.
-    private mutating func reduces(_ posting: Posting) -> Bool {
+    /// Whether `posting` takes from a lot rather than adding to one: a
+    /// negative amount in an asset, a positive one in a liability, which
+    /// holds short lots.
+    mutating func reduces(_ posting: Posting) -> Bool {
         isLiability(posting.accountName) ? posting.amount.quantity > 0 : posting.amount.quantity < 0
     }
 

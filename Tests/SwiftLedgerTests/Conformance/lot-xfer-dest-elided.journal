@@ -1,0 +1,9 @@
+commodity ABC  ; lots:
+
+2026-01-10 buy
+    assets:brokerA      10 ABC @ $50
+    assets:cash
+
+2026-02-01 transfer: destination amount elided
+    assets:brokerA     -10 ABC
+    assets:brokerB

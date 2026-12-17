@@ -1,0 +1,4 @@
+date,description,quantity,price
+2026-01-10,buy,10,50
+2026-01-20,buy,10,60
+2026-02-01,sell,-15,70

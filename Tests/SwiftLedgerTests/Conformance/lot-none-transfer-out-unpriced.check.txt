@@ -1,0 +1,9 @@
+hledger: Error: lot-none-transfer-out-unpriced.journal:10:
+   | 2026-02-01 move out to a tracked account without a basis
+   |     assets:ira                                   -10 ABC
+10 |     assets:broker                                 10 ABC
+
+ABC is declared lotful (commodity lots: tag) but this posting was not classified as
+acquire, dispose, or transfer. Lot state will not be updated.
+Possible fixes: add a cost basis ({$X}), a price (@ $X),
+or check the account type declaration.

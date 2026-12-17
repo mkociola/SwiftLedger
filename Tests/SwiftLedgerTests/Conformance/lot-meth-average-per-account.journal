@@ -1,0 +1,13 @@
+commodity ABC  ; lots: AVERAGE
+
+2026-01-10 buy at broker A
+    assets:brokerA      10 ABC @ $50
+    assets:cash
+
+2026-01-20 buy at broker B
+    assets:brokerB      10 ABC @ $70
+    assets:cash
+
+2026-02-01 dispose: AVERAGE pools are per account, broker A average is $50
+    assets:brokerA      -5 ABC @ $80
+    assets:cash

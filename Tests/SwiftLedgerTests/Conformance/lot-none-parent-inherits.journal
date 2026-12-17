@@ -1,0 +1,10 @@
+commodity ABC  ; lots:
+account assets:ira  ; lots: NONE
+
+2026-01-10 buy in a subaccount of the opted out account
+    assets:ira:fund      10 ABC @ $50
+    assets:cash
+
+2026-02-01 sell from the subaccount
+    assets:ira:fund      -5 ABC @ $70
+    assets:cash

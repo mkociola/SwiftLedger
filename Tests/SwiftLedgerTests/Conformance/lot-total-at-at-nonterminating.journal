@@ -1,0 +1,9 @@
+commodity ABC  ; lots:
+
+2026-01-10 buy 3 units at @@ $10 on a lotful commodity
+    assets:stocks      3 ABC @@ $10
+    assets:cash
+
+2026-02-01 dispose 1 unit
+    assets:stocks      -1 ABC @ $5
+    assets:cash

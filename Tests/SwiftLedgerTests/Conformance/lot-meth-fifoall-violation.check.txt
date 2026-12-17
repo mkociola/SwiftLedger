@@ -1,0 +1,13 @@
+hledger: Error: lot-meth-fifoall-violation.journal:11:
+11 | 2026-02-01 dispose: FIFOALL from broker B while broker A holds an older lot
+   |     assets:brokerB                                -5 ABC @ $80
+   |     assets:cash
+
+FIFOALL: lot(s) on other account(s) have higher priority than the lots in assets:brokerB:
+  assets:brokerA: {2026-01-10, $50}  10
+Selected from assets:brokerB:
+  {2026-01-20, $60}  5
+Consider disposing from the account(s) listed above first, or use FIFO for per-account scope.
+Using FIFOALL (from commodity tag on ABC).
+
+Postings were read as: dispose, unclassified.

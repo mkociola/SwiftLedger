@@ -1,0 +1,11 @@
+; Same-date short lots are numbered as long ones are.
+commodity XYZ  ; lots:
+
+2026-01-02 short twice on one date
+    liabilities:broker    -10 XYZ @ $100
+    liabilities:broker    -10 XYZ @ $110
+    assets:cash
+
+2026-02-02 cover
+    liabilities:broker     5 XYZ @ $90
+    assets:cash

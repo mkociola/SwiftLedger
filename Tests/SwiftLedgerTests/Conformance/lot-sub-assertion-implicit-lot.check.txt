@@ -1,0 +1,19 @@
+hledger: Error: lot-sub-assertion-implicit-lot.journal:8:48:
+  | 2026-03-01 assertion on the lot subaccount that was never written explicitly
+8 |     assets:stocks:{2026-01-10, $50}                0 ABC {2026-01-10, $50} = 10 ABC
+  |                                                                            ^^^^^^^^
+  |     assets:cash                                    0 ABC {2026-01-10, $50}
+
+Balance assertion failed in assets:stocks:{2026-01-10, $50}
+In commodity ABC at this point, excluding subaccounts, ignoring costs,
+the asserted balance is:        10 ABC
+but the calculated balance is:   0 ABC
+(difference: 10 ABC)
+To troubleshoot, check this account's running balance with assertions disabled, eg:
+hledger reg -E --ignore-assertions 'assets:stocks:\{2026-01-10, \$50\}$' cur:ABC -e 2026-03-02
+
+Note 'assets:stocks:{2026-01-10, $50}' is a lot subaccount.
+Balance assertions aren't supported here unless all postings
+to this lot mention the lot subaccount name explicitly.
+So it's probably best to avoid using balance assertions on this account.
+If needed, you could assert the parent account's balance instead.

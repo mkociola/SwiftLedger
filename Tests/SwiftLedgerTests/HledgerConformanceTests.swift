@@ -30,13 +30,11 @@ import Testing
 @Suite("hledger conformance") struct HledgerConformanceTests {
     /// Journals SwiftLedger does not yet read the way hledger does.
     static let knownDivergences: Set<String> = [
-        // hledger 2.0 labels unlabelled lots of one commodity and date
-        // `"0001"`, `"0002"`, which SwiftLedger does not do yet (issue #151).
-        "lot-ann-expression", "lot-ann-hledger-forms", "lot-ann-ledger-forms", "lot-subaccount-assertion",
-        // hledger 2.0 reads these as transfers of lots, from or to cash or
-        // equity, which SwiftLedger does not track yet (issue #151).
-        "lot-acq-bare-lotful-elided-other", "lot-acq-empty-braces-elided-other", "lot-disp-in-kind-equity",
-        "lot-disp-priceless-cash-elided", "lot-gain-conversion-postings",
+        // hledger 2.0 reads `= 4 ABC @ $70` on a lot parent as one posting
+        // of two amounts, and its lot tracking then takes the cash posting,
+        // `$-280` and `10 ABC`, for a disposal of dollar lots, which looks
+        // like a defect of hledger's and is not reproduced (issue #151).
+        "lot-assign-with-cost",
     ]
 
     /// The corpus, read from the repository rather than bundled, so that
@@ -137,13 +135,11 @@ import Testing
     }
 
     /// A file hledger loads with its checks off and refuses with them on has
-    /// to load and report a failure. A lot failure that names a reading not
-    /// built yet is no verdict, and the first real one has to be the one
-    /// hledger reports, since both report lot failures in processing order:
-    /// its message stands in hledger's, whose wording it follows.
+    /// to load and report a failure, and the first has to be the one hledger
+    /// reports, since both report lot failures in processing order: its
+    /// message stands in hledger's, whose wording it follows.
     private static func expectReported(_ failures: [Failure], as message: String, _ name: String) {
-        let real = failures.filter { $0.lot?.kind != .notYetSupported }
-        guard let first = real.first else {
+        guard let first = failures.first else {
             Issue.record(
                 """
                 hledger's checks fail on \(name).journal and SwiftLedger reports \
