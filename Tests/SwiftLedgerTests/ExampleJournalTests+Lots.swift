@@ -60,4 +60,21 @@ extension ExampleJournalTests {
             try Transaction(date: sold.date, description: sold.description, postings: sold.postings)
         }
     }
+
+    /// The elided leg pays a `{{…}}` total in full, and a rebuilt entry
+    /// writes the total the file wrote.
+    @Test
+    func `the example's total cost is paid in full and written back`() throws {
+        var journal = try JournalParser().parse(Self.exampleText)
+        let bought = try #require(
+            journal.transactions.first { $0.description == "Bought three shares for a round sum" },
+        )
+        #expect(bought.postings.last?.amount == Self.dollars(-100))
+        let revised = try Transaction(
+            date: bought.date, description: "Bought three shares (revised)", postings: bought.postings,
+        )
+        let replaced = journal.replace(.transaction(bought), with: .transaction(revised))
+        #expect(replaced)
+        #expect(JournalSerializer().serialize(journal).contains("3 VTI {{$100.00}}\n"))
+    }
 }

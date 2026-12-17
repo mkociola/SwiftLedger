@@ -14,14 +14,32 @@ extension JournalSerializer {
     /// lot's total cost.
     func lotAnnotation(of posting: Posting, booking account: String, format: (Amount) -> String) -> String? {
         guard let basis = posting.costBasis else { return nil }
-        if let written = basis.written { return written }
+        // A `{{…}}` total holds for the units it was written against, and
+        // one whose units changed is written afresh, at the cost per unit.
+        if let written = basis.written, !basis.isTotal || basis.total(of: posting.amount.quantity) != nil {
+            return written
+        }
         if let named = Transaction.lotSubaccount(of: account), named.basis.isSameLot(as: basis) { return nil }
         let cost = basis.cost.map { unit in
-            basis.isTotal ? format(unit * abs(posting.amount.quantity)) : format(unit)
+            basis.isTotal ? format(Self.total(unit, times: abs(posting.amount.quantity))) : format(unit)
         }
         let parts = [basis.date.map(\.description), basis.label.map { "\"\($0)\"" }, cost].compactMap(\.self)
         let body = parts.joined(separator: ", ")
         return basis.isTotal ? "{{\(body)}}" : "{\(body)}"
+    }
+
+    /// `unit` times `units`, to 34 significant digits. A `{{…}}` total is
+    /// held per unit, and one divided among three units repeats past the
+    /// 38 digits a `Decimal` holds, so multiplied back it falls short in the
+    /// last of them: `{{$100}}` on 3 units would be written
+    /// `{{$99.99…9}}`. A total a file writes has far fewer digits.
+    static func total(_ unit: Amount, times units: Decimal) -> Amount {
+        var product = unit.quantity * units
+        var exact = product
+        let magnitude = abs(product)
+        let integerDigits = max(0, "\(magnitude.significand)".count + magnitude.exponent)
+        NSDecimalRound(&product, &exact, max(0, 34 - integerDigits), .plain)
+        return Amount(quantity: product, commodity: unit.commodity, commodityIsPrefix: unit.commodityIsPrefix)
     }
 
     /// `price`, a cost per unit of `posting`'s amount, per unit of the

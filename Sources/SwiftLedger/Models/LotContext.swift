@@ -160,9 +160,10 @@ extension Posting {
     }
 
     /// The price a posting adding to its lot with none of its own balances
-    /// at: the lot's cost per unit. A posting taking from the lot has none.
+    /// at: the lot's cost per unit, or the total a `{{…}}` lot was written
+    /// with (`CostBasis.total(of:)`). A posting taking from the lot has none.
     func basisPrice(isLiability: Bool) -> PostingPrice? {
         guard let cost = costBasis?.cost, isLiability ? amount.quantity < 0 : amount.quantity > 0 else { return nil }
-        return .perUnit(cost)
+        return costBasis?.total(of: amount.quantity).map(PostingPrice.total) ?? .perUnit(cost)
     }
 }
