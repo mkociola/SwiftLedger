@@ -53,22 +53,40 @@ import Testing
         #expect(journal.transactions.first?.precedingComments == ["; the entry's"])
     }
 
-    /// The entry the journal holds carries its comments, so a caller holding
-    /// one built in code can still undo by handing back the journal's copy.
+    /// An entry appended under a comment the journal already ends with
+    /// does not take it, so undoing the append by removing the entry leaves
+    /// the comment, and the file, as they were.
     @Test
-    func `an entry appended under a comment carries it`() throws {
+    func `an entry appended under a comment leaves it when removed`() throws {
         let parsed = try Self.lunch(Self.entry)
         let built = try Transaction(date: parsed.date, description: "Lunch", postings: parsed.postings)
-        var journal = Journal(items: [.comment("note")])
+        var journal = Journal(items: [.comment("; note")])
         journal.append(.transaction(built))
         let held = try #require(journal.transactions.first)
-        #expect(held == built)
-        #expect(held.precedingComments == ["note"])
-        let done2 = journal.remove(.transaction(built))
-        #expect(done2)
-        #expect(journal.items.isEmpty)
-        journal.append(.transaction(held))
-        #expect(journal.items == [.comment("note"), .transaction(built)])
+        #expect(held.precedingComments == [])
+        let removed = journal.remove(.transaction(built))
+        #expect(removed)
+        #expect(journal.items == [.comment("; note")])
+    }
+
+    /// An indented comment of an entry appended under another entry would
+    /// be read as that entry's posting comment, so it is written flush left.
+    @Test
+    func `an entry appended again keeps its indented comments`() throws {
+        let text = "P 2024-01-01 X $1\n  ; under a price\n" + Self.entry
+            + "\n2024-01-03 Coffee\n    Expenses:Food  $2\n    Assets:Cash"
+        var journal = try JournalParser().parse(text)
+        let lunch = try #require(journal.transactions.first)
+        let removed = journal.remove(.transaction(lunch))
+        #expect(removed)
+        journal.append(.transaction(lunch))
+        let reread = try JournalParser().parse(JournalSerializer().serialize(journal))
+        #expect(reread.transactions.map(\.precedingComments) == [[], ["; under a price"]])
+        #expect(reread.transactions.first?.postings.last?.trailingComments == [])
+        let removedAgain = journal.remove(.transaction(lunch))
+        #expect(removedAgain)
+        #expect(JournalSerializer().serialize(journal) == "P 2024-01-01 X $1\n" + text.split(separator: "\n").suffix(3)
+            .joined(separator: "\n"))
     }
 
     /// A replacement stands where the entry stood, under its comments, and
@@ -119,6 +137,17 @@ import Testing
         let journal = try JournalParser().parse("; a note\n" + Self.entry)
         let decoded = try JSONDecoder().decode(Journal.self, from: JSONEncoder().encode(journal))
         #expect(decoded.transactions.first?.precedingComments == ["; a note"])
+    }
+
+    @Test
+    func `undoing an add keeps a comment the file ended with`() throws {
+        let text = "2024-01-01 Coffee\n    Expenses:Food  $2\n    Assets:Cash\n\n; reconcile January"
+        let store = try InMemoryLedgerStore(ledger: Ledger(journal: JournalParser().parse(text)))
+        let manager = try LedgerManager(store: store)
+        let lunch = try Self.lunch(Self.entry)
+        try manager.add(.transaction(lunch))
+        #expect(try manager.remove(.transaction(lunch)))
+        #expect(JournalSerializer().serialize(manager.currentJournal) == text)
     }
 
     @Test
