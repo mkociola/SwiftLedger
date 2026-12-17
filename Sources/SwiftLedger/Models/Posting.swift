@@ -201,8 +201,20 @@ public struct Posting: Sendable, Codable, Hashable {
     /// that spans two commodities: `10 AAPL @ $150.00` contributes `$1,500.00`
     /// and nets to zero against a plain `$-1,500.00` cash leg, even though no
     /// two postings share a commodity.
+    ///
+    /// A posting booked to a lot subaccount with no price of its own is
+    /// balanced at the cost the lot names (`balancingPrice`).
     public var balancingAmount: Amount {
-        price?.cost(of: amount.quantity) ?? amount
+        balancingPrice?.cost(of: amount.quantity) ?? amount
+    }
+
+    /// The price this posting is balanced at: the one it writes, or else,
+    /// for one adding to a lot subaccount, `Assets:{2026-01-15, $50}`, the
+    /// lot's cost per unit, as hledger 2.0 infers it with lots ignored. One
+    /// taking from a lot is balanced like any other posting. The inferred
+    /// price is never stored or written.
+    var balancingPrice: PostingPrice? {
+        price ?? Transaction.lotPrice(of: accountName, for: amount)
     }
 
     /// The account name written the way a journal writes it for this kind of

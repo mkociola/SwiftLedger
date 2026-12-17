@@ -78,7 +78,10 @@ extension JournalParser {
     /// dropped, which hledger does too.
     func remainders(of group: [RawPosting]) -> [Amount] {
         let written = group.compactMap { raw in
-            raw.amount.map { raw.price?.cost(of: $0.quantity) ?? $0 }
+            raw.amount.map { amount in
+                let price = raw.price ?? Transaction.lotPrice(of: raw.accountName, for: amount)
+                return price?.cost(of: amount.quantity) ?? amount
+            }
         }
         guard !written.isEmpty else { return [Self.zero] }
 

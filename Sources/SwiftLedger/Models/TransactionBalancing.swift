@@ -83,7 +83,7 @@ enum TransactionBalancing {
             amounts[amount.commodity] = max(
                 amounts[amount.commodity] ?? 0, digits(amount, written: written?[index].amount),
             )
-            if let price = posting.price?.amount {
+            if let price = posting.balancingPrice?.amount {
                 prices[price.commodity] = max(
                     prices[price.commodity] ?? 0, digits(price, written: written?[index].price),
                 )
@@ -117,7 +117,9 @@ enum TransactionBalancing {
         // nothing; a total price is charged in full on every posting that
         // carries it, so `4 AAPL @@ 1500 USD`, `6 AAPL @@ 1500 USD` and
         // `-10 AAPL @@ 1500 USD` move nothing and still cost 1500.
-        let costs = sums(group.filter { $0.price != nil }.map { ($0.balancingAmount.commodity, $0.balancingAmount) })
+        let costs = sums(
+            group.filter { $0.balancingPrice != nil }.map { ($0.balancingAmount.commodity, $0.balancingAmount) },
+        )
         guard costs.allSatisfy({ isZero($0.amount, places: places) }) else { return .unbalanced(residuals) }
 
         // `left` is in the order of the first unpriced posting, but hledger
@@ -138,7 +140,7 @@ enum TransactionBalancing {
         /// they do in hledger 1.52.4.
         init(_ posting: Posting) {
             commodity = posting.amount.commodity
-            price = posting.price.map { price in
+            price = posting.balancingPrice.map { price in
                 let amount = Amount(quantity: price.amount.quantity, commodity: price.amount.commodity)
                 return switch price {
                 case .perUnit: .perUnit(amount)

@@ -67,9 +67,24 @@ extension Transaction {
     /// one part such as `{foo}`, and an `account` line, which hledger does
     /// not check.
     static func hasInvalidLotPart(_ name: String) -> Bool {
-        guard let colon = name.lastIndex(of: ":") else { return false }
+        guard let part = lotPart(of: name) else { return false }
+        return !isLotName(part)
+    }
+
+    /// The price per unit the lot subaccount an account names states, `@
+    /// $50` for `Assets:Broker:{2026-01-15, $50}`, when `amount` adds to the
+    /// lot, or `nil` for an account that names none.
+    static func lotPrice(of name: String, for amount: Amount) -> PostingPrice? {
+        guard amount.quantity > 0 else { return nil }
+        return lotPart(of: name).flatMap(lotCost).map(PostingPrice.perUnit)
+    }
+
+    /// What the account's final part holds inside its braces, when it is in
+    /// braces and is not the name's only part.
+    private static func lotPart(of name: String) -> Substring? {
+        guard name.last == "}", let colon = name.lastIndex(of: ":") else { return nil }
         let part = name[name.index(after: colon)...]
-        return part.first == "{" && part.last == "}" && !isLotName(part.dropFirst().dropLast())
+        return part.first == "{" ? part.dropFirst().dropLast() : nil
     }
 
     /// Whether `text`, what a final `{…}` part holds, is a complete lot name
@@ -78,16 +93,21 @@ extension Transaction {
     /// `2026-01-15, $50`. hledger also takes a comma after the cost, and
     /// needs none after the label.
     static func isLotName(_ text: Substring) -> Bool {
+        lotCost(text) != nil
+    }
+
+    /// The cost a lot name states, `nil` when `text` is not one.
+    private static func lotCost(_ text: Substring) -> Amount? {
         let parts = text.split(separator: ",", maxSplits: 1)
-        guard parts.count == 2, isLotDate(parts[0].trimmingCharacters(in: .whitespaces)) else { return false }
+        guard parts.count == 2, isLotDate(parts[0].trimmingCharacters(in: .whitespaces)) else { return nil }
         var cost = parts[1].drop { $0 == " " || $0 == "\t" }
         if cost.first == "\"" {
-            guard let close = cost.dropFirst().firstIndex(of: "\"") else { return false }
+            guard let close = cost.dropFirst().firstIndex(of: "\"") else { return nil }
             cost = cost[cost.index(after: close)...].drop { $0 == " " || $0 == "\t" }
             if cost.first == "," { cost = cost.dropFirst() }
         }
         if cost.last == "," { cost = cost.dropLast() }
-        return (try? JournalParser().parseAmount(String(cost), lineNumber: 0)) != nil
+        return try? JournalParser().parseAmount(String(cost), lineNumber: 0)
     }
 
     /// Whether `text` is a date of the one shape a lot name takes it in.
