@@ -1282,7 +1282,7 @@ private func oneLineTexts(of transaction: Transaction) -> [String] {
 
     /// The rows of the issue's table that were read as a number they are not.
     @Test(arguments: [
-        "$1x2y", "$-1x2y", "$1e5", "$-1e5", "$1_000", "$-1_000", "$0x10", "$-0x10", "$.",
+        "$1x2y", "$-1x2y", "$1e5", "$-1e5", "$1__000", "$-1__000", "$0x10", "$-0x10", "$.",
     ])
     func `an amount that is not a number is refused`(raw: String) throws {
         #expect(throws: LedgerError.invalidAmount(raw)) {
@@ -1342,14 +1342,14 @@ private func oneLineTexts(of transaction: Transaction) -> [String] {
         #expect(try value("1,5") == Decimal(string: "1.5"))
         #expect(try value("1,0000") == 1)
         #expect(try value(".5") == Decimal(string: "0.5"))
-        #expect(try value(",5") == Decimal(string: "0.5"))
+        #expect(try value("€ ,5") == Decimal(string: "0.5"))
         #expect(try value("5.") == 5)
         #expect(try value("5,") == 5)
     }
 
     /// A group mark needs a digit on each side, and every group mark has to be
     /// the same character.
-    @Test(arguments: [",000", "1,,000", "1,000,", "1,.5", "1.000,000.00", "."])
+    @Test(arguments: ["1 ,000", "1,,000", "1,000,", "1,.5", "1.000,000.00", "."])
     func `a number whose marks do not add up is refused`(raw: String) throws {
         #expect(throws: LedgerError.invalidAmount(raw)) {
             try JournalParser().parseAmount(raw, lineNumber: 1)
@@ -1359,7 +1359,7 @@ private func oneLineTexts(of transaction: Transaction) -> [String] {
     /// Nothing that is not a digit or a mark belongs in a number. With the
     /// commodity in front, the whole of the rest of the text is the number, so
     /// there is nowhere for the stray characters to hide.
-    @Test(arguments: ["$1e5", "$0x10", "$1_000", "$1x2y", "$1 000", "$1-2", "$100 USD"])
+    @Test(arguments: ["$1e5", "$0x10", "$1__000", "$1x2y", "$1  000", "$1-2", "$100 USD"])
     func `a number carrying anything else is refused`(raw: String) throws {
         #expect(throws: LedgerError.invalidAmount(raw)) {
             try JournalParser().parseAmount(raw, lineNumber: 1)
@@ -1401,7 +1401,7 @@ private func oneLineTexts(of transaction: Transaction) -> [String] {
     /// `e5` or of `x2y`. The number also has to stop of its own accord: text
     /// beginning where the digits could have carried on means it was cut
     /// short, not that the commodity began.
-    @Test(arguments: ["1e5", "0x10", "1_000", "1x2y", "1 000 EUR", "1-2"])
+    @Test(arguments: ["1e5", "0x10", "1__000", "1x2y", "1  000 EUR", "1-2"])
     func `a bare number that runs into its commodity is refused`(raw: String) throws {
         #expect(throws: LedgerError.invalidAmount(raw)) {
             try JournalParser().parseAmount(raw, lineNumber: 1)
@@ -1668,12 +1668,12 @@ private let badEntries: [BadEntry] = [
     ),
     BadEntry(
         text: """
-        2026-02-01 A space in the number
-            Expenses:Food       $1 000
+        2026-02-01 Two spaces in the number
+            Expenses:Food      $1  000
             Assets:Checking  $-1000.00
         """,
         line: 38,
-        cause: .invalidAmount("$1 000"),
+        cause: .invalidAmount("$1  000"),
     ),
     BadEntry(
         text: """
@@ -1747,9 +1747,9 @@ private extension LedgerError {
     /// the header alone would send the reader to the right entry and the wrong
     /// line. It is named too, not instead.
     @Test(arguments: [
-        ("    Assets:Savings       $1 000", "$1 000"),
+        ("    Assets:Savings       $1x000", "$1x000"),
         ("    Assets:Brokerage     10 AAPL @ $1x", "$1x"),
-        ("    Assets:Savings       $10.00 = $1 000", "$1 000"),
+        ("    Assets:Savings       $10.00 = $1x000", "$1x000"),
     ])
     func `a bad amount, price or assertion reports the posting's own line`(
         posting: String, raw: String,

@@ -96,11 +96,13 @@ import Testing
 
     /// A rebuilt amount is written with the quotes when the symbol needs
     /// them, which is hledger's list (a digit, whitespace, or one of
-    /// `-+.@*;"{}=`) and the comma, which opens a number here, and bare
-    /// otherwise, as hledger's `print` writes it.
+    /// `-+.@*;"{}=`) and a symbol opening `(` or `/`, which hledger 2.0
+    /// reads as an expression on one side of the number, and bare otherwise,
+    /// as hledger's `print` writes it.
     @Test(arguments: [
-        ("Mutual Fund", "\"Mutual Fund\""), ("AAPL2", "\"AAPL2\""), ("E,R", "\"E,R\""), ("E*R", "\"E*R\""),
+        ("Mutual Fund", "\"Mutual Fund\""), ("AAPL2", "\"AAPL2\""), ("E,R", "E,R"), ("E*R", "\"E*R\""),
         ("E{R", "\"E{R\""), ("E\tR", "\"E\tR\""), ("USD", "USD"), ("A(B)", "A(B)"), ("m²", "m²"),
+        ("(A)", "\"(A)\""), ("/kg", "\"/kg\""),
     ])
     func `a rebuilt amount quotes a symbol that needs it`(symbol: String, written: String) throws {
         let entry = try Transaction(

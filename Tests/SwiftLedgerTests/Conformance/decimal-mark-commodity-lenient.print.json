@@ -1,0 +1,110 @@
+[
+  {
+    "date": "2024-01-01",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "A leading and a trailing point divide",
+    "postings": [
+      {
+        "account": "Expenses:Rent",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "€",
+            "mantissa": 500,
+            "places": 3,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "Expenses:Rent",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "€",
+            "mantissa": 5,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "Assets:Checking",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "€",
+            "mantissa": -5500,
+            "places": 3,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2024-01-02",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "Two marks, the last divides whatever is declared",
+    "postings": [
+      {
+        "account": "Expenses:Rent",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "€",
+            "mantissa": 10005,
+            "places": 1,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "Expenses:Rent",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "€",
+            "mantissa": 123,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "Assets:Checking",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "€",
+            "mantissa": -11235,
+            "places": 1,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  }
+]

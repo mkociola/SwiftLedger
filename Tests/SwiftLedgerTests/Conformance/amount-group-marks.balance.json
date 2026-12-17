@@ -1,0 +1,92 @@
+[
+  {
+    "account": "Assets:Savings",
+    "amounts": [
+      {
+        "commodity": "",
+        "mantissa": 100,
+        "places": 0
+      },
+      {
+        "commodity": "$",
+        "mantissa": 1000,
+        "places": 0
+      },
+      {
+        "commodity": "AAPL",
+        "mantissa": 10,
+        "places": 0
+      },
+      {
+        "commodity": "CHF",
+        "mantissa": 100000000,
+        "places": 2
+      },
+      {
+        "commodity": "E'",
+        "mantissa": 1000,
+        "places": 0
+      },
+      {
+        "commodity": "E'R",
+        "mantissa": 1000,
+        "places": 0
+      },
+      {
+        "commodity": "EUR",
+        "mantissa": 100100050,
+        "places": 2
+      },
+      {
+        "commodity": "EUR",
+        "mantissa": 1000000,
+        "places": 3
+      },
+      {
+        "commodity": "USD",
+        "mantissa": 100000000,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Equity:Opening",
+    "amounts": [
+      {
+        "commodity": "",
+        "mantissa": -100,
+        "places": 0
+      },
+      {
+        "commodity": "$",
+        "mantissa": -1002000,
+        "places": 0
+      },
+      {
+        "commodity": "CHF",
+        "mantissa": -100000000,
+        "places": 2
+      },
+      {
+        "commodity": "E'",
+        "mantissa": -1000,
+        "places": 0
+      },
+      {
+        "commodity": "E'R",
+        "mantissa": -1000,
+        "places": 0
+      },
+      {
+        "commodity": "EUR",
+        "mantissa": -100100050,
+        "places": 2
+      },
+      {
+        "commodity": "USD",
+        "mantissa": -100000000,
+        "places": 2
+      }
+    ]
+  }
+]

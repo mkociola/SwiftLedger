@@ -15,9 +15,12 @@ import Foundation
 ///   year a `Y` or `year` line sets (see `consumeDates`)
 /// - Amount formats: `$100`, `-$50`, `$-50`, `100 USD`, `100.00 EUR`, `£500`.
 ///   The number is ASCII digits, at most one decimal mark and any number of
-///   digit-group marks, and nothing else: `$1e5`, `$0x10`, `$1_000`, `$1x2y`
-///   and `1 000 EUR` are `LedgerError.invalidAmount` rather than the 100000,
-///   0, 1, 1 and 1 that keeping the longest numeric prefix would make of them.
+///   digit-group marks, and nothing else: `$1e5`, `$0x10`, `$1x2y` and
+///   `1  000 EUR` are `LedgerError.invalidAmount` rather than the 100000, 0,
+///   1 and 1 that keeping the longest numeric prefix would make of them. A
+///   group mark is `.` or `,`, whichever does not divide, or `_`, `'` or one
+///   space between digits, as hledger 2.0 reads them: `$1_000`, `CHF
+///   1'000.00` and `1 000 EUR` are all a thousand.
 ///   Digits followed by letters still name a commodity, as `10AAPL` does in
 ///   both tools, but an unquoted commodity symbol carries no digit of its own
 ///   there or here, so a bare `1e5` is invalid too rather than one unit of a
@@ -42,7 +45,9 @@ import Foundation
 ///   follows it, as hledger reads it, so `€12,50` is twelve fifty, `€0,750`
 ///   three quarters and `$1,000` one dollar; ledger-cli would read the last
 ///   as a thousand, and a file written for it says so with a `commodity` or
-///   `decimal-mark` line.
+///   `decimal-mark` line. Below a `decimal-mark` line a number that divides
+///   by the other mark, or writes the declared one twice, is refused, as
+///   hledger 2.0 refuses it (`LedgerError.unreadableAmount`).
 /// - A posting amount may be followed by a price (`@` per unit, `@@` total)
 ///   and/or a balance assertion (`=`, `==`, `=*` or `==*`), in that order,
 ///   each written in either commodity style: `10 AAPL @ $150.00 = 30 AAPL`.

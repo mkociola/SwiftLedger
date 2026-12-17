@@ -1,0 +1,72 @@
+[
+  {
+    "account": "Assets:Stock",
+    "amounts": [
+      {
+        "commodity": "(A)",
+        "mantissa": 20,
+        "places": 0
+      },
+      {
+        "commodity": "/R",
+        "mantissa": 10,
+        "places": 0
+      },
+      {
+        "commodity": "/kg",
+        "mantissa": 10,
+        "places": 0
+      },
+      {
+        "commodity": "E(R)",
+        "mantissa": 10,
+        "places": 0
+      },
+      {
+        "commodity": "kg/h",
+        "mantissa": 10,
+        "places": 0
+      },
+      {
+        "commodity": "km/",
+        "mantissa": 10,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "Equity:Opening",
+    "amounts": [
+      {
+        "commodity": "(A)",
+        "mantissa": -20,
+        "places": 0
+      },
+      {
+        "commodity": "/R",
+        "mantissa": -10,
+        "places": 0
+      },
+      {
+        "commodity": "/kg",
+        "mantissa": -10,
+        "places": 0
+      },
+      {
+        "commodity": "E(R)",
+        "mantissa": -10,
+        "places": 0
+      },
+      {
+        "commodity": "kg/h",
+        "mantissa": -10,
+        "places": 0
+      },
+      {
+        "commodity": "km/",
+        "mantissa": -10,
+        "places": 0
+      }
+    ]
+  }
+]

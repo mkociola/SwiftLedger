@@ -24,6 +24,13 @@ public enum LedgerError: Error, Sendable, Equatable {
     indirect case inJournal(line: Int, entry: String?, underlying: LedgerError)
     case invalidDate(String)
     case invalidAmount(String)
+    /// An amount hledger 2.0 refuses for a reason that has a name, worded
+    /// close to hledger's: a number that divides by the other mark than a
+    /// `decimal-mark` line declares, or writes the declared one twice, and a
+    /// bare symbol that would open an amount expression. The first
+    /// associated value is the amount as the file writes it; `reason` says
+    /// in words what is wrong with it.
+    case unreadableAmount(String, reason: String)
     case multipleElidedPostings
     /// An elided amount has nothing to balance against. An elided posting
     /// spanning several commodities is not this error: it absorbs the
@@ -140,6 +147,8 @@ extension LedgerError: LocalizedError {
             "Invalid date: '\(string)'"
         case let .invalidAmount(string):
             "Invalid amount: '\(string)'"
+        case let .unreadableAmount(string, reason):
+            "Invalid amount '\(string)': \(reason)"
         case .multipleElidedPostings:
             "A transaction may have at most one posting with an elided amount"
         case .cannotResolveElision:

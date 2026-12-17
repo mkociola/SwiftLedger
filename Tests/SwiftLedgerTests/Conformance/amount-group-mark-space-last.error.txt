@@ -1,0 +1,5 @@
+hledger: Error: amount-group-mark-space-last.journal:2:29:
+  |
+2 |     Assets:Savings    1,000 000 EUR
+  |                             ^
+invalid number (excessive trailing digits)

@@ -1,0 +1,6 @@
+hledger: Error: amount-group-mark-two-spaces.journal:2:27:
+  |
+2 |     Assets:Savings    $1  000
+  |                           ^
+unexpected '0'
+expecting end of input or newline

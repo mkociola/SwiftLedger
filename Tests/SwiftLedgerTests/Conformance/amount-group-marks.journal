@@ -1,0 +1,29 @@
+; hledger 2.0 reads an underscore, an apostrophe or one space between digits
+; as a digit group mark, which never divides the fraction.
+
+commodity CHF 1'000.00
+
+2024-01-01 Underscores and apostrophes
+    Assets:Savings    1_000_000.00 EUR
+    Assets:Savings    CHF 1'000'000.00
+    Assets:Savings    1'000 E'R
+    Assets:Savings    E'1'000
+    Equity:Opening    -1_000_000.00 EUR
+    Equity:Opening    CHF -1'000'000.00
+    Equity:Opening    -1_000 E'R
+    Equity:Opening    E'-1000
+
+2024-01-02 Spaces
+    Assets:Savings    1 000 000.00 USD
+    Assets:Savings    $1 000
+    Assets:Savings    EUR 1 000,50
+    Assets:Savings    1 0 0
+    Equity:Opening    -1 000 000.00 USD = -1 000 000 USD
+    Equity:Opening    $-1 000
+    Equity:Opening    EUR -1 000,50
+    Equity:Opening    -100
+
+2024-01-03 With the other marks and a cost
+    Assets:Savings    1_000,000 EUR @ $1 000.00
+    Assets:Savings    10 AAPL @@ $1_000
+    Equity:Opening
