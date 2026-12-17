@@ -1,0 +1,11 @@
+; A commodity line's comment needs no two spaces in front of its ';'.
+commodity USD ; alias: $
+commodity €1.00 ; alias: 0.001 K
+
+2026-01-10 an alias after one space converts
+    assets:cash        $5
+    assets:bank        -5 USD
+
+2026-01-11 and a unit alias after one space too
+    assets:vault       5 K
+    equity:other

@@ -1,0 +1,6 @@
+commodity USD ; alias: $
+commodity EUR ; alias: $
+
+2026-01-10 the alias is declared on two commodities
+    assets:cash        $5
+    assets:bank

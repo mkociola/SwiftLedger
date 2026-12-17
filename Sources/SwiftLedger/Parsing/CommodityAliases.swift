@@ -39,7 +39,8 @@ struct CommodityAliases {
     /// The aliases every `commodity` line of `journal`'s file tree declares.
     ///
     /// - Throws: `LedgerError.unreadableDirective`, as hledger 2.0 refuses
-    ///   them, for an alias with no symbol or a quantity of zero, one
+    ///   them, for an alias with no symbol or a quantity that is not
+    ///   positive, one
     ///   declared on two commodities, and a commodity that has aliases and
     ///   is an alias itself, located at the line as the parser locates an
     ///   error (`LedgerError.inJournal`, and `LedgerError.inIncludedFile` in
@@ -104,7 +105,7 @@ struct CommodityAliases {
         let below = journal.items[(offset + 1)...].prefix {
             if case let .comment(text) = $0 { text.isIndentedLine } else { false }
         }
-        let comment = JournalParser().splitInlineComment(line).1 ?? ""
+        let comment = split(line).comment ?? ""
         let tagLines = [comment] + below.compactMap { if case let .comment(text) = $0 { text } else { nil } }
         return tagLines.flatMap(Tag.all(in:))
     }
@@ -112,10 +113,17 @@ struct CommodityAliases {
     /// The commodity a `commodity` line declares, and its sample amount
     /// when it writes one.
     static func commodity(declaredBy line: String) -> (name: String, sample: Amount?) {
-        let main = JournalParser().splitInlineComment(line).0
-        let sample = main.dropFirst("commodity ".count).trimmingCharacters(in: .whitespaces)
+        let sample = split(line).sample
         let declared = try? JournalParser().parseShapedAmount(sample, lineNumber: 0).amount
         return (declared?.commodity ?? unquoted(sample), declared)
+    }
+
+    /// The sample and the comment of a `commodity` line, split at its first
+    /// `;`, which needs no space in front of it there, as hledger reads the
+    /// line: `commodity USD ; alias: $` declares an alias.
+    private static func split(_ line: String) -> (sample: String, comment: String?) {
+        let (sample, comment) = JournalParser().splitPostingComment(String(line.dropFirst("commodity ".count)))
+        return (sample ?? "", comment)
     }
 
     private mutating func declare(
@@ -132,9 +140,12 @@ struct CommodityAliases {
             }
             let symbol = written?.commodity ?? Self.unquoted(value)
             let quantity = written?.quantity ?? 1
-            guard !symbol.isEmpty, quantity != 0 else {
+            guard !symbol.isEmpty, quantity > 0 else {
                 throw LedgerError.unreadableDirective(line, reason: "an alias: tag names another symbol for it")
             }
+            // A commodity named as its own alias converts nothing, and
+            // hledger lets another commodity take the name as an alias.
+            guard symbol != commodity else { continue }
             if let known = aliases[symbol], known.commodity != commodity, let first = lines[symbol] {
                 throw Located(error: first.locate(.unreadableDirective(
                     first.line, reason: "alias '\(symbol)' is declared on more than one commodity",
