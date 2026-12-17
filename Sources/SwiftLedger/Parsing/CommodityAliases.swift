@@ -228,6 +228,8 @@ struct CommodityAliases {
             let cost = basis.cost.map { converted($0) * units }
             var scaled = CostBasis(date: basis.date, label: basis.label, cost: cost, isTotal: basis.isTotal)
             scaled.written = basis.written
+            scaled.total = basis.total.map(converted)
+            scaled.units = basis.units.map { $0 / units }
             return scaled
         }
         guard let amount = posting.amount else { return result }

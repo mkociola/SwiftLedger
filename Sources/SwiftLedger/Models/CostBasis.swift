@@ -40,6 +40,10 @@ public struct CostBasis: Sendable, Codable, Hashable {
     /// takes part in `==` as `Amount.commodityIsPrefix` does: two files that
     /// spell one lot differently hold two different postings.
     public internal(set) var written: String?
+    /// The total a `{{…}}` lot was written with, and the units it was
+    /// written against, for `total(of:)`.
+    var total: Amount?
+    var units: Decimal?
 
     public init(date: JournalDate? = nil, label: String? = nil, cost: Amount? = nil, isTotal: Bool = false) {
         self.date = date
@@ -52,6 +56,15 @@ public struct CostBasis: Sendable, Codable, Hashable {
     /// `nil` when no cost is written.
     public func cost(of quantity: Decimal) -> Amount? {
         cost.map { $0 * quantity }
+    }
+
+    /// The total the file wrote for `quantity` units of a `{{…}}` lot, while
+    /// `quantity` is the one it was written against, or `nil`. A total
+    /// divided among three units repeats past the digits `cost` holds, so
+    /// the units weigh in at the total itself: `3 ABC {{$100}}` costs $100,
+    /// not 99.99…9.
+    func total(of quantity: Decimal) -> Amount? {
+        isTotal && units == abs(quantity) ? total : nil
     }
 
     /// Whether `other` names the same lot, whatever either's spelling: the

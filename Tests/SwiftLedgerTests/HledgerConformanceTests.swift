@@ -160,7 +160,12 @@ import Testing
         var lots = lots
         let priced = lots.balancing(transaction.postings)
         return [header] + transaction.postings.enumerated().map { index, posting in
-            render(posting, inferred: inferred[index] ?? priced[index].price)
+            // hledger records the cost a `{{…}}` lot balances at per unit.
+            var lotPrice = priced[index].price
+            if posting.price == nil, case let .total(total) = lotPrice, posting.amount.quantity != 0 {
+                lotPrice = .perUnit(total * (1 / abs(posting.amount.quantity)))
+            }
+            return render(posting, inferred: inferred[index] ?? lotPrice)
         }
     }
 

@@ -26,6 +26,7 @@ extension JournalParser {
             }
             var basis = CostBasis(date: date, label: label, cost: unit, isTotal: isTotal)
             basis.written = written
+            if isTotal, units != 0 { (basis.total, basis.units) = (cost, units) }
             return basis
         }
     }

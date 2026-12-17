@@ -527,6 +527,14 @@ commodity "BRK.B"
     Assets:Funds:{2024-03-22, $101.00}  1 VTI
     Assets:Checking
 
+; A cost in double braces is the whole lot's, divided among its units as
+; hledger divides it. The elided leg pays the total, $100.00, and not three
+; times a third of it, and a rebuilt entry writes the total back.
+
+2024-03-22 Bought three shares for a round sum
+    Assets:Funds           3 VTI {{$100.00}}
+    Assets:Checking
+
 ; A sale takes units from a lot at its @ price, and what it makes over the
 ; lot's cost is a gain, left out of the balance. With no account typed G
 ; (gain), hledger 2.0 takes every posting to an account that is no asset,
