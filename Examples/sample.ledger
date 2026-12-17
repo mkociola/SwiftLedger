@@ -616,6 +616,12 @@ account Assets:Wallet  ; alias: wallet
 
 end aliases
 
+; ── An account line kept as written ─────────────────────────────────────────
+; An account line nobody changed is written back exactly as the file wrote
+; it, the wide gap before its comment included.
+
+account Expenses:Car    ; fuel, parking and the car wash
+
 ; ── The mark in force where an entry stands ─────────────────────────────────
 ; A decimal-mark line speaks from where it stands to the next one, so a file
 ; can switch marks part way through, as this one does for the refund below,

@@ -27,6 +27,10 @@ public struct AccountDirective: Sendable, Codable, Hashable {
     /// is; a decoded one is held to the rules `name` is held to, since it is
     /// the name the line is written with.
     public internal(set) var writtenName: String?
+    /// The line this directive was read from, verbatim, or `nil` for one
+    /// built in code. Written back in place of the line the fields make, for
+    /// the reasons `Transaction.sourceText` is, and no part of the value.
+    public internal(set) var sourceText: String?
 
     /// - Throws: `LedgerError.lineBreakInField` if `name` or `comment` holds
     ///   `\n` or `\r`; `LedgerError.syntaxInField` if `name` is empty, has
