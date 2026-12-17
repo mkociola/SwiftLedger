@@ -30,7 +30,6 @@ import Testing
         "account-directive-stray-cr",
         "account-name-lot-booked",
         "amount-stray-cr",
-        "commodity-alias-units-cost",
         "directive-assert-ledger",
     ]
 
@@ -210,8 +209,15 @@ import Testing
         render(amount.quantity, amount.commodity)
     }
 
+    /// A quantity at no more than the ten decimal places hledger's JSON
+    /// writes, rounded half to even as it rounds them. A repeating decimal,
+    /// which hledger keeps to 255 places and `Decimal` to 38, is then
+    /// compared by what the fixture holds of it, and every other number as
+    /// it is.
     private static func render(_ quantity: Decimal, _ commodity: String) -> String {
-        "\(quantity) \(commodity)"
+        var (value, rounded) = (quantity, Decimal())
+        NSDecimalRound(&rounded, &value, 10, .bankers)
+        return "\(rounded) \(commodity)"
     }
 
     /// A posting's own dates, in the form both readings are rendered to.
