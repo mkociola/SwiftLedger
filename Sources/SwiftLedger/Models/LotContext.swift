@@ -69,6 +69,9 @@ struct LotContext {
     /// the source at the fee's own price, which pays for it, so the fee's
     /// price is left out here.
     mutating func balancing(_ postings: [Posting]) -> [Posting] {
+        // Most entries hold no lot, and nothing below changes one of them.
+        guard postings.contains(where: { $0.costBasis != nil || lotCommodities.contains($0.amount.commodity) })
+        else { return postings }
         let netZero = Set(postings.indices.filter { index in
             let (kind, commodity) = (postings[index].kind, postings[index].amount.commodity)
             return postings.filter { $0.kind == kind && $0.amount.commodity == commodity }
