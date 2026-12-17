@@ -124,6 +124,10 @@ public final class LedgerManager {
     /// the journal as it would be saved knows all of that, so
     /// `reloaded(_:after:)` writes and reads `updated` once before the store
     /// sees it (issue #130).
+    ///
+    /// An entry that holds a lot balances by what the journal declares, a
+    /// Gain account or a commodity tagged `lots:`, wherever it declares it
+    /// (`LotContext`), as it would when the file is next read.
     private func requireReloadable(_ item: JournalItem, formats: [String: CommodityFormat]) throws {
         switch item {
         case let .directive(text):
@@ -132,7 +136,9 @@ public final class LedgerManager {
             if included.line.unicodeScalars.contains("\n") { throw LedgerError.lineBreakInField("directive") }
         case let .transaction(transaction) where transaction.sourceText == nil:
             try transaction.requireWritable()
-            try Transaction.requireBalanced(transaction.postings, formats: formats)
+            try Transaction.requireBalanced(
+                transaction.postings, formats: formats, lots: LotContext(journal: ledger.journal),
+            )
         default:
             break
         }
@@ -192,12 +198,15 @@ public final class LedgerManager {
     /// that balances at `-1 USD` can be off once the file says `-1.00 USD`.
     /// The digits are those of the file the entry lands in: the top file for
     /// a new entry, and for a replacement the file holding the original,
-    /// which for an entry read from an included file is that file.
+    /// which for an entry read from an included file is that file. An entry
+    /// that holds a lot is balanced by what the journal declares
+    /// (`LotContext`).
     public func balance(
         of postings: [Posting],
         replacing original: JournalItem? = nil,
     ) -> (real: BalanceVerdict, bracketed: BalanceVerdict) {
-        Transaction.balance(of: postings, formats: formats(replacing: original))
+        let lots = LotContext(journal: ledger.journal)
+        return Transaction.balance(of: postings, formats: formats(replacing: original), lots: lots)
     }
 
     /// The styles of the file an item lands in: the one holding `original`,

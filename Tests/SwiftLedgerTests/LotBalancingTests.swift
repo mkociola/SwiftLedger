@@ -109,4 +109,23 @@ import Testing
             + "    equity:conversion  $-250\n    assets:cash  $350\n    revenues:gain  $-100\n"
         #expect(throws: Never.self) { try Self.journal(text) }
     }
+
+    @Test
+    func `an entry built in code balances by the journal's declarations`() throws {
+        let text = "account income:zeta  ; type: G\n\n" + Self.bought
+        let manager = try LedgerManager(store: InMemoryLedgerStore(ledger: Ledger(journal: Self.journal(text))))
+        let stocks = Amount(quantity: -5, commodity: "ABC")
+        let sale = try Transaction(
+            date: JournalDate(year: 2026, month: 2, day: 1), description: "Sold",
+            postings: [
+                Posting(accountName: "assets:stocks", amount: stocks, price: .perUnit(Self.dollars(70)),
+                        costBasis: CostBasis()),
+                Posting(accountName: "assets:cash", amount: Self.dollars(350)),
+                Posting(accountName: "income:zeta", amount: Self.dollars(-100)),
+            ],
+            written: nil, lots: LotContext(journal: Self.journal(text)),
+        )
+        if case .unbalanced = manager.balance(of: sale.postings).real { Issue.record("the gain counted") }
+        try manager.add(.transaction(sale))
+    }
 }
