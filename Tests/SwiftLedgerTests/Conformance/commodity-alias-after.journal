@@ -1,0 +1,6 @@
+; A declaration converts the amounts above it too.
+2024-01-01 Groceries
+    Expenses:Food  $5.00
+    Assets:Checking
+
+commodity USD 1.00  ; alias: $

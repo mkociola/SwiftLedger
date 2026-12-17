@@ -30,6 +30,7 @@ import Testing
         "account-directive-stray-cr",
         "account-name-lot-booked",
         "amount-stray-cr",
+        "commodity-alias-units-cost",
         "directive-assert-ledger",
     ]
 

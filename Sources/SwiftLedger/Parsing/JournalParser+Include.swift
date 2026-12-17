@@ -17,6 +17,28 @@ extension JournalParser {
         var chain: [URL] = []
         var style = JournalStyleCollector()
         var year = YearScope()
+        /// Whether the parse only looks for commodity aliases, and reads no
+        /// entry beyond its extent (`withCommodityAliases(_:)`).
+        var findingAliases = false
+    }
+
+    /// The journal `read` parses from `context`, with the commodity aliases
+    /// its file tree declares, which convert the amounts above their
+    /// `commodity` line too (`CommodityAliases`).
+    ///
+    /// Most journals declare none, and are read once. One that does, or that
+    /// is refused, is read again for the aliases alone, passing over every
+    /// entry, since an entry may balance only once its amounts are
+    /// converted, and then a third time with them.
+    func withCommodityAliases(_ context: ParseContext, _ read: (ParseContext) throws -> ParsedFile) throws -> Journal {
+        let plain = Result { try finish(read(context)) }
+        if case let .success(journal) = plain, try CommodityAliases(journal: journal).isEmpty { return journal }
+        var scan = context
+        scan.findingAliases = true
+        var full = context
+        full.style.commodityAliases = try CommodityAliases(journal: finish(read(scan)))
+        guard !full.style.commodityAliases.isEmpty else { return try plain.get() }
+        return try finish(read(full))
     }
 
     /// The reader formats hledger reads through `include` besides the
@@ -55,7 +77,10 @@ extension JournalParser {
     /// serve the text it is about to save.
     func parse(fileAt url: URL, reading read: @escaping (URL) throws -> String) throws -> Journal {
         let file = url.standardizedFileURL
-        return try finish(parse(read(file), in: ParseContext(file: file, read: read, chain: [file])))
+        let text = try read(file)
+        return try withCommodityAliases(ParseContext(file: file, read: read, chain: [file])) {
+            try parse(text, in: $0)
+        }
     }
 
     /// The item for a line the earlier branches of `parse` left alone: the
@@ -88,6 +113,7 @@ extension JournalParser {
             }
             let child = ParseContext(
                 file: url, read: read, chain: context.chain + [url], style: style.declarations, year: year,
+                findingAliases: context.findingAliases,
             )
             do {
                 let parsed = try parse(text, in: child)

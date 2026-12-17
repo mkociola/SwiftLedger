@@ -1,0 +1,22 @@
+[
+  {
+    "account": "Assets:Checking",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -10,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "Time:Project",
+    "amounts": [
+      {
+        "commodity": "hrs",
+        "mantissa": 1666666667,
+        "places": 10
+      }
+    ]
+  }
+]

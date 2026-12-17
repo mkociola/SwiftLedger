@@ -29,6 +29,7 @@ extension ExampleJournalTests {
             "    Assets:Checking",
             "end comment",
             "commodity \"BRK.B\"",
+            "commodity 1.00 CAD  ; alias: C$",
             "D $1000.00",
             "include sample-include.ledger",
             "alias checking = Assets:Checking",
