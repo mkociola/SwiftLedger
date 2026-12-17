@@ -278,11 +278,13 @@ public struct JournalParser {
         let name = String(mainPart.dropFirst("account ".count)).trimmingCharacters(in: .whitespaces)
         guard !name.isEmpty else { return nil }
         let booked = style.accountNames.booked(name)
-        return try AccountDirective(
+        var directive = try AccountDirective(
             name: booked,
             comment: comment?.trimmingCharacters(in: .whitespaces),
             writtenName: booked == name ? nil : name,
         )
+        directive.sourceText = line
+        return directive
     }
 
     // MARK: - Transaction parsing
