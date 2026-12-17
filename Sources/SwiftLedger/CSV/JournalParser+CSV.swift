@@ -63,7 +63,14 @@ extension JournalParser {
                 in: text, separator: rules.separator ?? separator, skip: rules.skip ?? 0,
             )
             let conversion = CSVConversion(rules: rules, parser: self, aliases: style.accountNames)
-            parsed.items = try conversion.entries(of: records).map(item)
+            // A commodity alias converts an amount from CSV data as it does
+            // one a journal writes, as hledger 2.0 converts it.
+            let aliases = style.commodityAliases
+            parsed.items = try conversion.entries(of: records).map { entry in
+                var converted = entry
+                converted.rawPostings = entry.rawPostings.map(aliases.converted)
+                return try item(converted)
+            }
         } catch let error as LedgerError {
             throw LedgerError.inIncludedFile(data.path, underlying: error)
         }
