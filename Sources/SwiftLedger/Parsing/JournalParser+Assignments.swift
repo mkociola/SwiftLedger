@@ -246,6 +246,9 @@ extension JournalParser {
             for (index, (amount, price)) in amounts.enumerated() {
                 var leg = raw
                 leg.amount = amount
+                // A lot subaccount's name gives no lot to an amount assigned
+                // to it, as hledger 2.0 reads it, any more than to an elided one.
+                leg.costBasis = nil
                 leg.balanceAssertion = index == amounts.count - 1 ? asserted : nil
                 leg.price = price
                 leg.comment = index == 0 ? raw.comment : nil
