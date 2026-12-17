@@ -136,11 +136,21 @@ extension Transaction {
     ///
     /// The parser cannot hand `init` one of these: a symbol it read in quotes
     /// stopped at the first quote, and a bare one at the first `;`.
+    ///
+    /// A lot's cost is written in the same grammar, and its label in double
+    /// quotes, so a label can hold neither a quote nor a line break.
     static func validateCommoditySyntax(_ postings: [Posting]) throws {
         for (index, posting) in postings.enumerated() {
             try requireReadable(posting.amount, at: "postings[\(index)].amount.commodity")
             try requireReadable(posting.price?.amount, at: "postings[\(index)].price.amount.commodity")
             try requireReadable(posting.balanceAssertion, at: "postings[\(index)].balanceAssertion.commodity")
+            try requireReadable(posting.costBasis?.cost, at: "postings[\(index)].costBasis.cost.commodity")
+            if let label = posting.costBasis?.label {
+                try require(
+                    !label.contains { $0 == "\"" || $0.isNewline }, at: "postings[\(index)].costBasis.label",
+                    rule: "a lot's label is written in double quotes, on the posting's line",
+                )
+            }
         }
     }
 

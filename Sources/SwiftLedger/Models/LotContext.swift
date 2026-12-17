@@ -1,0 +1,167 @@
+import Foundation
+
+/// What a journal's file tree declares that decides how an entry holding a
+/// lot balances, as hledger 2.0 balances it with lots on, and the rules it
+/// balances by.
+///
+/// A lot posting is a real posting that writes a lot, `{…}` after its
+/// amount or a lot subaccount, or one in a commodity a `commodity` line
+/// tags `lots:`, in an account no `lots: NONE` tag takes out of tracking.
+/// One that adds to a lot with no `@` cost balances at the cost the lot
+/// names; and in an entry where one takes from a lot, the postings to Gain
+/// accounts are left out of the balance, since the gain is what the
+/// disposal realises over the lot's cost. A Gain account is one typed `G`
+/// by a declaration or by its name (`AccountDeclarations`); failing any,
+/// hledger takes the one posting to an account that is no asset, liability
+/// or equity, if the entry balances without it and not with it.
+///
+/// Every one of these is declared anywhere in the file tree, below an entry
+/// as well as above it, so the parser reads them before the entries
+/// (`JournalParser.withDeclarations(_:_:)`). Without a journal, as for a
+/// transaction built in code, accounts are typed by their names alone and
+/// no commodity is tracked.
+struct LotContext {
+    private var lotCommodities: Set<String> = []
+    private var accounts = AccountDeclarations()
+    /// Whether the file tree declares anything beyond what names say, so
+    /// that a journal declaring nothing is read once.
+    private(set) var declaresAnything = false
+
+    init() {}
+
+    init(journal: Journal) {
+        accounts = AccountDeclarations(journal: journal)
+        for (line, tags) in CommodityAliases.commodityLines(of: journal) {
+            guard let value = tags.last(where: { $0.name == "lots" })?.value, value.uppercased() != "NONE"
+            else { continue }
+            lotCommodities.insert(CommodityAliases.commodity(declaredBy: line).name)
+        }
+        declaresAnything = !lotCommodities.isEmpty || accounts.declaresAnything
+    }
+
+    /// Whether some entry of `journal` may hold a lot posting, for a parse
+    /// to read it again by these declarations only when they can matter.
+    func mayHoldLots(_ journal: Journal) -> Bool {
+        !lotCommodities.isEmpty || journal.transactions.contains { $0.postings.contains { $0.costBasis != nil } }
+    }
+
+    /// Whether `posting` is a lot posting.
+    mutating func isLotPosting(_ posting: Posting) -> Bool {
+        guard posting.kind == .real else { return false }
+        if posting.costBasis != nil { return true }
+        guard lotCommodities.contains(posting.amount.commodity) else { return false }
+        let tag = accounts.tags(of: posting.accountName).last { $0.name == "lots" }
+        return tag?.value.uppercased() != "NONE"
+    }
+
+    /// `postings`, one entry's, each with the cost it balances at as its
+    /// price: the one it writes, or, when it adds to a lot and writes none,
+    /// the lot's cost per unit. A liability holds short lots, which a
+    /// negative amount adds to.
+    ///
+    /// Where a lot commodity's units net to zero within a balancing group,
+    /// the entry moves lots rather than buys them, and hledger 2.0 prices
+    /// none of it from a lot: a destination that names its own lot,
+    /// `10 ABC {$60}` against `-10 ABC`, is checked against the source and
+    /// not paid for. A fee taken in the commodity on the way, `0.01 ETH @
+    /// $3500` to an expense beside `-10 ETH` and `9.99 ETH`, is split off
+    /// the source at the fee's own price, which pays for it, so the fee's
+    /// price is left out here.
+    mutating func balancing(_ postings: [Posting]) -> [Posting] {
+        let netZero = Set(postings.indices.filter { index in
+            let (kind, commodity) = (postings[index].kind, postings[index].amount.commodity)
+            return postings.filter { $0.kind == kind && $0.amount.commodity == commodity }
+                .reduce(Decimal.zero) { $0 + $1.amount.quantity } == .zero
+        })
+        return postings.indices.map { index in
+            var posting = postings[index]
+            guard posting.kind != .virtual else { return posting }
+            if posting.price == nil, !netZero.contains(index) {
+                posting.price = posting.basisPrice(isLiability: isLiability(posting.accountName))
+            } else if posting.price != nil, netZero.contains(index), isFee(posting, among: postings) {
+                posting.price = nil
+            }
+            return posting
+        }
+    }
+
+    /// Whether `posting` is a fee taken in a lot commodity out of a
+    /// transfer: a positive lot posting to an account that is no asset or
+    /// liability, beside an unpriced asset posting taking from a lot in the
+    /// same commodity.
+    private mutating func isFee(_ posting: Posting, among postings: [Posting]) -> Bool {
+        guard posting.amount.quantity > 0, isLotPosting(posting),
+              ![.asset, .liability].contains(type(of: posting)?.base) else { return false }
+        return postings.contains { source in
+            source.kind == posting.kind && source.price == nil && source.amount.commodity == posting.amount.commodity
+                && type(of: source)?.base == .asset && isLotPosting(source) && reduces(source)
+        }
+    }
+
+    /// The indices of the postings in `group`, one balancing group's, that
+    /// are left out of its balance: none unless a lot posting takes from a
+    /// lot, and then every posting to a Gain account. `balances` says
+    /// whether some of the group balances, for hledger's guess at a gain
+    /// when no Gain account is written to.
+    mutating func gains(in group: [Posting], balances: ([Posting]) -> Bool) -> Set<Int> {
+        guard group.contains(where: { isDisposal($0, in: group) }) else { return [] }
+        let gains = Set(group.indices.filter { !isLotPosting(group[$0]) && type(of: group[$0]) == .gain })
+        guard gains.isEmpty, !balances(group) else { return gains }
+        let candidates = group.indices.filter { index in
+            let posting = group[index]
+            let base = type(of: posting)?.base
+            return !isLotPosting(posting) && !posting.isElidedGain && ![.asset, .liability, .equity].contains(base)
+        }
+        guard candidates.count == 1, let candidate = candidates.first else { return [] }
+        let without = group.indices.filter { $0 != candidate }.map { group[$0] }
+        return balances(without) ? [candidate] : []
+    }
+
+    /// Whether a posting to `account`, in an entry where `written` are the
+    /// postings that write an amount, is a gain posting that takes no part
+    /// in the balance: one to a Gain account where a lot posting takes from
+    /// a lot. An elided one is left as `Posting.isElidedGain`.
+    mutating func isGain(_ account: String, among written: [Posting]) -> Bool {
+        accounts.type(of: account) == .gain && written.contains { $0.kind == .real && isLotPosting($0) && reduces($0) }
+    }
+
+    /// Whether `posting` takes from a lot in a way that realises a gain:
+    /// not when it writes no price and Conversion postings take its units,
+    /// which makes it a transfer, as hledger 2.0 reads it.
+    private mutating func isDisposal(_ posting: Posting, in group: [Posting]) -> Bool {
+        guard isLotPosting(posting), reduces(posting) else { return false }
+        return posting.price != nil || !group.contains { other in
+            other.amount.commodity == posting.amount.commodity
+                && (other.amount.quantity < 0) != (posting.amount.quantity < 0)
+                && type(of: other) == .conversion
+        }
+    }
+
+    /// Whether `posting` takes from a lot rather than adding to one.
+    private mutating func reduces(_ posting: Posting) -> Bool {
+        isLiability(posting.accountName) ? posting.amount.quantity > 0 : posting.amount.quantity < 0
+    }
+
+    private mutating func isLiability(_ account: String) -> Bool {
+        accounts.type(of: account)?.base == .liability
+    }
+
+    private mutating func type(of posting: Posting) -> DetailedAccountType? {
+        accounts.type(of: posting.accountName)
+    }
+}
+
+extension Posting {
+    /// What the posting weighs in its balance, once `LotContext.balancing`
+    /// has set the price it balances at.
+    var atCost: Amount {
+        price?.cost(of: amount.quantity) ?? amount
+    }
+
+    /// The price a posting adding to its lot with none of its own balances
+    /// at: the lot's cost per unit. A posting taking from the lot has none.
+    func basisPrice(isLiability: Bool) -> PostingPrice? {
+        guard let cost = costBasis?.cost, isLiability ? amount.quantity < 0 : amount.quantity > 0 else { return nil }
+        return .perUnit(cost)
+    }
+}

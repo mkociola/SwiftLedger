@@ -1,0 +1,23 @@
+; An assertion on a lot subaccount sees only the postings that name the
+; lot in the same spelling. To one on the parent the lot subaccounts are
+; subaccounts.
+
+2026-01-10 Bought into a lot
+    assets:stocks:{2026-01-10, $50}    10 ABC = 10 ABC
+    assets:cash                       -$500
+
+2026-01-11 Bought more of the same lot under the parent
+    assets:stocks                       5 ABC {2026-01-10, $50}
+    assets:cash                       -$250
+
+2026-01-12 Bought into the lot again
+    assets:stocks:{2026-01-10, $50}     2 ABC = 12 ABC
+    assets:cash                       -$100
+
+2026-01-12 Bought into the lot spelled another way
+    assets:stocks:{2026-01-10,$50}      1 ABC = 1 ABC
+    assets:cash                        -$50
+
+2026-01-13 Checked the parent
+    assets:stocks                       0 ABC = 5 ABC
+    assets:stocks                       0 ABC =* 18 ABC

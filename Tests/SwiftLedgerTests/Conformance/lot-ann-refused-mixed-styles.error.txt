@@ -1,0 +1,5 @@
+hledger: Error: lot-ann-refused-mixed-styles.journal:2:61:
+  |
+2 |     assets:stocks      10 ABC {2026-01-15, $50} [2026-01-16]
+  |                                                             ^
+hledger lot syntax {...} cannot be combined with ledger-style [DATE] or (NOTE)

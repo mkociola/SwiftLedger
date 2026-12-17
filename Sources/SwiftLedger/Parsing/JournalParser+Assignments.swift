@@ -19,6 +19,8 @@ extension JournalParser {
         /// locates one found while reading it.
         var lineNumber: Int
         var headerLine: String
+        /// What the file tree declares that the entry balances by.
+        var lots = LotContext()
     }
 
     /// What `parse(_:in:)` makes of one line or block: a finished item, an
@@ -50,7 +52,7 @@ extension JournalParser {
 
     /// The transaction `entry` reads as, its elided amounts resolved.
     func transaction(of entry: RawEntry) throws -> Transaction {
-        let resolved = try resolveElisions(entry.rawPostings, year: entry.header.date.year)
+        let resolved = try resolveElisions(entry.rawPostings, year: entry.header.date.year, lots: entry.lots)
         let transaction = try Transaction(
             date: entry.header.date,
             auxDate: entry.header.auxDate,
@@ -62,6 +64,7 @@ extension JournalParser {
             leadingComments: entry.leadingComments,
             written: resolved.written,
             checkingSyntax: entry.source != nil,
+            lots: entry.lots,
         )
         // Keep the lines this came from, so that a transaction nobody edits is
         // written back exactly as the user wrote it.

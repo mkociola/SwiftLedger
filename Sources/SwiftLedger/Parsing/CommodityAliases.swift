@@ -53,30 +53,46 @@ struct CommodityAliases {
     }
 
     private mutating func read(_ journal: Journal, lines: inout [String: String]) throws {
-        for (offset, item) in journal.items.enumerated() {
-            if case let .include(included) = item {
-                for child in included.journals {
-                    try read(child, lines: &lines)
-                }
-            }
-            guard case let .directive(line) = item, line.hasPrefix("commodity ") else { continue }
-            let below = journal.items[(offset + 1)...].prefix {
-                if case let .comment(text) = $0 { text.isIndentedLine } else { false }
-            }
-            let tagLines = [line] + below.compactMap { if case let .comment(text) = $0 { text } else { nil } }
-            try declare(from: line, tags: tagLines, lines: &lines)
+        for (line, tags) in Self.commodityLines(of: journal) {
+            try declare(from: line, tags: tags, lines: &lines)
         }
     }
 
-    private mutating func declare(from line: String, tags tagLines: [String], lines: inout [String: String]) throws {
-        let parser = JournalParser()
-        let (main, comment) = parser.splitInlineComment(line)
-        let values = ([comment ?? ""] + tagLines.dropFirst()).flatMap(Tag.all(in:))
-            .filter { $0.name == "alias" }.map(\.value)
-        guard !values.isEmpty else { return }
+    /// Every `commodity` line of `journal`'s file tree in the order hledger
+    /// reads them, with the tags its comment and the indented comment lines
+    /// straight under it write.
+    static func commodityLines(of journal: Journal) -> [(line: String, tags: [Tag])] {
+        journal.items.indices.flatMap { offset -> [(line: String, tags: [Tag])] in
+            switch journal.items[offset] {
+            case let .include(included):
+                return included.journals.flatMap(commodityLines)
+            case let .directive(line) where line.hasPrefix("commodity "):
+                let below = journal.items[(offset + 1)...].prefix {
+                    if case let .comment(text) = $0 { text.isIndentedLine } else { false }
+                }
+                let comment = JournalParser().splitInlineComment(line).1 ?? ""
+                let tagLines = [comment] + below.compactMap { if case let .comment(text) = $0 { text } else { nil } }
+                return [(line, tagLines.flatMap(Tag.all(in:)))]
+            default:
+                return []
+            }
+        }
+    }
+
+    /// The commodity a `commodity` line declares, and its sample amount
+    /// when it writes one.
+    static func commodity(declaredBy line: String) -> (name: String, sample: Amount?) {
+        let main = JournalParser().splitInlineComment(line).0
         let sample = main.dropFirst("commodity ".count).trimmingCharacters(in: .whitespaces)
-        let declared = try? parser.parseShapedAmount(sample, lineNumber: 0).amount
-        let commodity = declared?.commodity ?? Self.unquoted(sample)
+        let declared = try? JournalParser().parseShapedAmount(sample, lineNumber: 0).amount
+        return (declared?.commodity ?? unquoted(sample), declared)
+    }
+
+    private mutating func declare(from line: String, tags: [Tag], lines: inout [String: String]) throws {
+        let parser = JournalParser()
+        let values = tags.filter { $0.name == "alias" }.map(\.value)
+        guard !values.isEmpty else { return }
+        let (commodity, declared) = Self.commodity(declaredBy: line)
         for value in values {
             let written = (try? parser.parseShapedAmount(value, lineNumber: 0).amount).flatMap {
                 $0.commodity.isEmpty ? nil : $0
@@ -117,13 +133,21 @@ struct CommodityAliases {
     /// becomes the total price when the amount does not divide exactly, as
     /// hledger 2.0 keeps the cost exact: `10 min @ $1` is `0.1666… hrs @@
     /// $10`. An amount whose quantity changed balances at the digits it
-    /// needs, since the digits the line wrote were the alias's.
+    /// needs, since the digits the line wrote were the alias's. A lot's cost
+    /// is per unit, and is scaled the same way.
     func converted(_ posting: JournalParser.RawPosting) -> JournalParser.RawPosting {
         guard !aliases.isEmpty else { return posting }
         var result = posting
         result.balanceAssertion = posting.balanceAssertion.map(converted)
         result.assertionCost = posting.assertionCost.map(converted)
         result.price = posting.price.map(converted)
+        let units = posting.amount.map { $0.quantity / converted($0).quantity } ?? 1
+        result.costBasis = posting.costBasis.map { basis in
+            let cost = basis.cost.map { converted($0) * (units.isFinite ? units : 1) }
+            var scaled = CostBasis(date: basis.date, label: basis.label, cost: cost, isTotal: basis.isTotal)
+            scaled.written = basis.written
+            return scaled
+        }
         guard let amount = posting.amount else { return result }
         let canonical = converted(amount)
         result.amount = canonical

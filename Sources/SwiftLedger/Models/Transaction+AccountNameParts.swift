@@ -42,16 +42,29 @@ extension Transaction {
     /// one part such as `{foo}`, and an `account` line, which hledger does
     /// not check.
     static func hasInvalidLotPart(_ name: String) -> Bool {
-        guard let part = lotPart(of: name) else { return false }
-        return !isLotName(part)
+        lotPart(of: name) != nil && lotSubaccount(of: name) == nil
     }
 
-    /// The price per unit the lot subaccount an account names states, `@
-    /// $50` for `Assets:Broker:{2026-01-15, $50}`, when `amount` adds to the
-    /// lot, or `nil` for an account that names none.
-    static func lotPrice(of name: String, for amount: Amount) -> PostingPrice? {
-        guard amount.quantity > 0 else { return nil }
-        return lotPart(of: name).flatMap(lotCost).map(PostingPrice.perUnit)
+    /// The account a lot subaccount belongs to and the lot it names, for
+    /// `Assets:Broker:{2026-01-15, "first", $50}`, or `nil` for a name whose
+    /// final part is no lot name.
+    ///
+    /// A lot name is what an amount's braces hold, read the same way
+    /// (`JournalParser.basisParts(_:in:)`), held to what hledger 2.0 holds a
+    /// name to: a date written `YYYY-MM-DD` and a cost, with the label
+    /// optional, and neither Ledger's `=` nor a total's second pair of
+    /// braces. The name is split at its last colon, so a label holding one,
+    /// as the manual's own `"12:05"` does, leaves an ordinary account, as it
+    /// does in hledger.
+    static func lotSubaccount(of name: String) -> (parent: String, basis: CostBasis)? {
+        guard let part = lotPart(of: name),
+              let parts = try? JournalParser.basisParts(part, in: name, isLotName: true),
+              let date = parts.date, parts.dateText?.count == 10,
+              let costText = parts.cost,
+              let cost = try? JournalParser().parseAmount(String(costText), lineNumber: 0)
+        else { return nil }
+        let parent = String(name[..<name.index(part.startIndex, offsetBy: -2)])
+        return (parent, CostBasis(date: date, label: parts.label, cost: cost))
     }
 
     /// What the account's final part holds inside its braces, when it is in
@@ -60,37 +73,5 @@ extension Transaction {
         guard name.last == "}", let colon = name.lastIndex(of: ":") else { return nil }
         let part = name[name.index(after: colon)...]
         return part.first == "{" ? part.dropFirst().dropLast() : nil
-    }
-
-    /// Whether `text`, what a final `{…}` part holds, is a complete lot name
-    /// as hledger 2.0 reads one, `DATE, "LABEL", COST`: the date written
-    /// `YYYY-MM-DD`, the label optional, and the cost one amount, as in
-    /// `2026-01-15, $50`. hledger also takes a comma after the cost, and
-    /// needs none after the label.
-    static func isLotName(_ text: Substring) -> Bool {
-        lotCost(text) != nil
-    }
-
-    /// The cost a lot name states, `nil` when `text` is not one.
-    private static func lotCost(_ text: Substring) -> Amount? {
-        let parts = text.split(separator: ",", maxSplits: 1)
-        guard parts.count == 2, isLotDate(parts[0].trimmingCharacters(in: .whitespaces)) else { return nil }
-        var cost = parts[1].drop { $0 == " " || $0 == "\t" }
-        if cost.first == "\"" {
-            guard let close = cost.dropFirst().firstIndex(of: "\"") else { return nil }
-            cost = cost[cost.index(after: close)...].drop { $0 == " " || $0 == "\t" }
-            if cost.first == "," { cost = cost.dropFirst() }
-        }
-        if cost.last == "," { cost = cost.dropLast() }
-        return try? JournalParser().parseAmount(String(cost), lineNumber: 0)
-    }
-
-    /// Whether `text` is a date of the one shape a lot name takes it in.
-    private static func isLotDate(_ text: String) -> Bool {
-        let fields = text.split(separator: "-", omittingEmptySubsequences: false)
-        let isDigits = { (field: Substring) in field.allSatisfy { $0.isASCII && $0.isNumber } }
-        guard fields.map(\.count) == [4, 2, 2], fields.allSatisfy(isDigits) else { return false }
-        let numbers = fields.compactMap { Int($0) }
-        return (try? JournalDate(year: numbers[0], month: numbers[1], day: numbers[2])) != nil
     }
 }

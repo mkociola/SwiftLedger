@@ -11,6 +11,9 @@ extension JournalParser {
         var kind: Posting.Kind
         var amount: Amount?
         var price: PostingPrice?
+        /// The lot the line writes after its amount, or in its account's
+        /// name once `booked(by:)` has read it there.
+        var costBasis: CostBasis?
         var balanceAssertion: Amount?
         var balanceAssertionOperator = BalanceAssertionOperator.single
         /// The cost written after the assertion's amount, which a balance
@@ -29,10 +32,20 @@ extension JournalParser {
         /// lines in force give the one it wrote, which it keeps when the two
         /// differ, or refused at its line when hledger 2.0 refuses the
         /// written name (`Transaction.validateAccountNameParts`).
+        ///
+        /// A name that ends in a lot subaccount, `Assets:Broker:{2026-01-15,
+        /// $50}`, is booked under its parent, as hledger 2.0 books it, and
+        /// the lot it names is the posting's, unless the amount writes one of
+        /// its own. hledger reads the lot from the name the posting is booked
+        /// under, after its aliases.
         func booked(by names: AccountNameRewrites) throws -> RawPosting {
             try Transaction.requireWholeParts(accountName)
             var posting = self
             posting.accountName = names.booked(accountName)
+            if let lot = Transaction.lotSubaccount(of: posting.accountName) {
+                posting.accountName = lot.parent
+                posting.costBasis = costBasis ?? lot.basis
+            }
             if posting.accountName != accountName { posting.writtenAccountName = accountName }
             return posting
         }
@@ -41,6 +54,7 @@ extension JournalParser {
     func parsePosting(
         _ line: String,
         lineNumber: Int,
+        year: Int? = nil,
         into style: inout JournalStyleCollector,
     ) throws -> RawPosting {
         var rest = line.trimmingCharacters(in: .whitespaces)
@@ -60,10 +74,7 @@ extension JournalParser {
         let (amountStr, comment) = splitPostingComment(field)
         // A tab inside the name is read as a space, as hledger 2.0 reads it.
         let (accountName, kind) = Posting.Kind.split(accountToken.replacingOccurrences(of: "\t", with: " "))
-        style.observeIndent(String(line.prefix { $0 == " " || $0 == "\t" }))
-        if let amountStr, let start = Self.amountColumn(in: line, after: accountToken) {
-            style.observeAmountField(start: start, end: start + amountStr.count)
-        }
+        Self.observeLayout(of: line, account: accountToken, field: amountStr, in: &style)
 
         // The amount may be trailed by a price and/or a balance assertion.
         // An empty part is dropped rather than parsed: a dangling `@` is not
@@ -71,12 +82,14 @@ extension JournalParser {
         // failure this splitting exists to remove.
         var amount: Amount?
         var price: PostingPrice?
+        var annotation: WrittenAnnotation?
         var balanceAssertion: Amount?
         var assertionOperator = BalanceAssertionOperator.single
         var assertionCost: PostingPrice?
         var written = WrittenDigits()
         if let rawAmount = amountStr {
-            let field = splitAmountField(rawAmount)
+            let field: AmountField
+            (field, annotation) = try readAnnotation(rawAmount, year: year, lineNumber: lineNumber, in: &style)
             if !field.amount.isEmpty {
                 let parsed = try observed(field.amount, lineNumber: lineNumber, in: &style, posted: true)
                 amount = parsed.amount
@@ -102,6 +115,7 @@ extension JournalParser {
             kind: kind,
             amount: amount,
             price: price,
+            costBasis: annotation.flatMap { lot in amount.map(lot.costBasis(of:)) },
             balanceAssertion: balanceAssertion,
             balanceAssertionOperator: assertionOperator,
             assertionCost: assertionCost,
@@ -110,6 +124,18 @@ extension JournalParser {
             written: written,
             lineNumber: lineNumber,
         )
+    }
+
+    /// Shows the style collector how a posting line is laid out: its indent,
+    /// and the columns its amount field spans, `field` being the field with
+    /// the comment gone.
+    private static func observeLayout(
+        of line: String, account: String, field: String?, in style: inout JournalStyleCollector,
+    ) {
+        style.observeIndent(String(line.prefix { $0 == " " || $0 == "\t" }))
+        if let field, let start = amountColumn(in: line, after: account) {
+            style.observeAmountField(start: start, end: start + field.count)
+        }
     }
 
     /// One amount of a posting line read, and shown to the style collector

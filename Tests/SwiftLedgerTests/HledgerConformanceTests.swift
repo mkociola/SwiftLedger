@@ -102,7 +102,7 @@ import Testing
         )
 
         expectSame(
-            Self.render(journal.transactions),
+            Self.render(journal.transactions, lots: LotContext(journal: journal)),
             Self.render(expectedTransactions),
             "transactions of \(name).journal",
         )
@@ -148,24 +148,28 @@ import Testing
     /// readings are rendered to. hledger prints transactions in date order
     /// and keeps document order within a day, so SwiftLedger's are sorted the
     /// same way before rendering.
-    private static func render(_ transactions: [Transaction]) -> [String] {
+    private static func render(_ transactions: [Transaction], lots: LotContext) -> [String] {
         let sorted = transactions.enumerated().sorted { lhs, rhs in
             lhs.element.date != rhs.element.date
                 ? lhs.element.date < rhs.element.date
                 : lhs.offset < rhs.offset
         }
-        return sorted.flatMap { render($0.element) }
+        return sorted.flatMap { render($0.element, lots: lots) }
     }
 
-    private static func render(_ transaction: Transaction) -> [String] {
+    /// A posting that adds to a lot and writes no cost balances at the lot's,
+    /// which hledger records as the posting's cost, so it is rendered so.
+    private static func render(_ transaction: Transaction, lots: LotContext) -> [String] {
         var header = transaction.date.description
         if let auxDate = transaction.auxDate { header += "=\(auxDate)" }
         if let mark = marker(transaction.status) { header += " \(mark)" }
         if let code = transaction.code, !code.isEmpty { header += " (\(code))" }
         header += " \(transaction.description)"
         let inferred = inferredCosts(of: transaction.postings)
+        var lots = lots
+        let priced = lots.balancing(transaction.postings)
         return [header] + transaction.postings.enumerated().map { index, posting in
-            render(posting, inferred: inferred[index])
+            render(posting, inferred: inferred[index] ?? priced[index].price)
         }
     }
 
@@ -209,10 +213,28 @@ import Testing
         case .total: line += " @@ " + render(price?.cost(of: posting.amount.quantity) ?? posting.amount)
         case nil: break
         }
-        if let assertion = posting.balanceAssertion {
+        if let basis = posting.costBasis {
+            // hledger holds the cost the lot was bought at, which is the
+            // price where one is written or inferred.
+            let unit: Amount? = switch price {
+            case let .perUnit(amount): amount
+            case let .total(amount): amount * (1 / abs(posting.amount.quantity))
+            case nil: nil
+            }
+            line += renderBasis(basis.date?.description, basis.label, unit ?? basis.cost)
+        }
+        // hledger checks the assertion of a posting to a lot subaccount on
+        // the lot, and books the posting under the parent without it.
+        let isInLot = posting.writtenAccountName.map { Transaction.lotSubaccount(of: $0) != nil } ?? false
+        if let assertion = posting.balanceAssertion, !isInLot {
             line += " \(posting.balanceAssertionOperator.rawValue) " + render(assertion)
         }
         return line + renderDates(posting.date?.description, posting.date2?.description)
+    }
+
+    /// A lot, in the form both readings are rendered to.
+    private static func renderBasis(_ date: String?, _ label: String?, _ cost: Amount?) -> String {
+        " {\(date ?? "-"), \(label.map { "\"\($0)\"" } ?? "-"), \(cost.map(render) ?? "-")}"
     }
 
     private static func render(_ amount: Amount) -> String {
@@ -277,6 +299,10 @@ import Testing
             if let cost = amount.cost {
                 line += (cost.total ? " @@ " : " @ ") + render(cost.quantity, cost.commodity)
             }
+            if let basis = amount.basis {
+                let cost = basis.quantity.map { Amount(quantity: $0, commodity: basis.commodity ?? "") }
+                line += renderBasis(basis.date, basis.label, cost)
+            }
             if let assertion = posting.assertion, index == amounts.count - 1 {
                 let written = (assertion.total ? "==" : "=") + (assertion.inclusive ? "*" : "")
                 line += " \(written) " + render(assertion.quantity, assertion.commodity)
@@ -310,80 +336,4 @@ import Testing
         default: nil
         }
     }
-}
-
-// MARK: - The fixture format
-
-/// The projection of hledger's `print -O json` that the script writes.
-private struct HledgerTransaction: Decodable {
-    var date: String
-    var date2: String?
-    var status: String
-    var code: String
-    var description: String
-    var postings: [HledgerPosting]
-}
-
-private struct HledgerPosting: Decodable {
-    var account: String
-    var kind: String
-    var status: String
-    var date: String?
-    var date2: String?
-    var amounts: [HledgerAmount]
-    var assertion: HledgerAssertion?
-
-    var delimitedAccount: String {
-        switch kind {
-        case "VirtualPosting": "(\(account))"
-        case "BalancedVirtualPosting": "[\(account)]"
-        default: account
-        }
-    }
-}
-
-private struct HledgerAmount: Decodable {
-    var commodity: String
-    var mantissa: Int
-    var places: Int
-    var cost: HledgerCost?
-
-    var quantity: Decimal {
-        decimal(mantissa, places)
-    }
-}
-
-private struct HledgerCost: Decodable {
-    var total: Bool
-    var commodity: String
-    var mantissa: Int
-    var places: Int
-
-    var quantity: Decimal {
-        decimal(mantissa, places)
-    }
-}
-
-private struct HledgerAssertion: Decodable {
-    var commodity: String
-    var mantissa: Int
-    var places: Int
-    var total: Bool
-    var inclusive: Bool
-
-    var quantity: Decimal {
-        decimal(mantissa, places)
-    }
-}
-
-/// One row of `balance --flat -N -O json`.
-private struct HledgerBalanceRow: Decodable {
-    var account: String
-    var amounts: [HledgerAmount]
-}
-
-/// hledger's exact decimal: an integer mantissa and the number of places
-/// after the point, which is what keeps the comparison free of rounding.
-private func decimal(_ mantissa: Int, _ places: Int) -> Decimal {
-    Decimal(sign: mantissa < 0 ? .minus : .plus, exponent: -places, significand: Decimal(abs(mantissa)))
 }

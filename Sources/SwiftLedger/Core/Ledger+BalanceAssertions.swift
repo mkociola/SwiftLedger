@@ -34,12 +34,21 @@ public extension Ledger {
     /// because an editor that cannot open the file cannot fix the line
     /// either; this is how the app finds out, and it decides what to do with
     /// the answer.
+    ///
+    /// A posting to a lot subaccount, `Assets:{2026-01-10, $50}`, is booked
+    /// under its parent, but an assertion counts it to the lot subaccount
+    /// as its name spells it, a subaccount of the parent, as hledger 2.0
+    /// does: an assertion on the lot sees only the postings that name it
+    /// the same way, and `=` on the parent leaves them out where `=*` takes
+    /// them in.
     func checkBalanceAssertions() -> [BalanceAssertionFailure] {
         var own: [String: CommoditySums] = [:]
         var failures: [BalanceAssertionFailure] = []
         for (transaction, index) in postingsByDate() {
             let posting = transaction.postings[index]
-            let account = posting.accountName
+            let lot = posting.writtenAccountName.flatMap { Transaction.lotSubaccount(of: $0) == nil ? nil : $0 }
+            let account = lot.map { "\(posting.accountName):\($0.split(separator: ":").last ?? "")" }
+                ?? posting.accountName
             Self.accumulate(posting.amount, into: &own[account, default: [:]])
             guard let asserted = posting.balanceAssertion else { continue }
 

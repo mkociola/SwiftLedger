@@ -304,15 +304,17 @@ public struct JournalSerializer {
         let name = declared.accountNames.spelling(of: posting.accountName, written: posting.writtenAccountName)
         line += posting.kind.delimited(name)
 
-        let amountStr = formatPostingAmount(posting, formats: formats, declared: declared)
+        let amountStr = formatPostingAmount(posting, name: name, formats: formats, declared: declared)
         // Pad to the journal's own margin — two spaces at minimum, since one
         // is not enough to separate an account name from an amount.
         let padding: Int = switch alignment {
         case let .start(column): column - line.count
         case let .end(column): column - line.count - amountStr.count
         }
-        line += String(repeating: " ", count: max(2, padding))
-        line += amountStr
+        if !amountStr.isEmpty {
+            line += String(repeating: " ", count: max(2, padding))
+            line += amountStr
+        }
 
         if let comment = posting.comment {
             line += "  ; \(comment)"
@@ -321,15 +323,19 @@ public struct JournalSerializer {
         return line
     }
 
-    /// The whole amount field of a posting: the amount, then whatever price
-    /// and balance assertion it carries, in the order ledger writes them —
-    /// `AMOUNT @ PRICE = ASSERTION`, canonically spaced, with the assertion's
-    /// own operator.
+    /// The whole amount field of a posting: the amount, then whatever lot,
+    /// price and balance assertion it carries, in the order ledger writes
+    /// them, `AMOUNT {LOT} @ PRICE = ASSERTION`, canonically spaced, with
+    /// the assertion's own operator. A gain posting that elided its amount
+    /// writes none (`Posting.isElidedGain`).
     private func formatPostingAmount(
-        _ posting: Posting, formats: [String: CommodityFormat], declared: JournalStyleCollector,
+        _ posting: Posting, name: String, formats: [String: CommodityFormat], declared: JournalStyleCollector,
     ) -> String {
+        guard !posting.isElidedGain else { return "" }
         let format = { formatAmount($0, formats: formats, declared: declared) }
         var field = format(posting.amount)
+        let account = declared.accountNames.booked(name)
+        if let lot = lotAnnotation(of: posting, booking: account, format: format) { field += " \(lot)" }
         switch posting.price {
         case nil: break
         case let .perUnit(price): field += " @ \(format(price))"
@@ -352,7 +358,7 @@ public struct JournalSerializer {
     /// an amount carrying more digits than the house style keeps all of them.
     /// Rounding here would change what the journal says and could leave a
     /// transaction that no longer balances.
-    private func formatAmount(
+    func formatAmount(
         _ amount: Amount, formats: [String: CommodityFormat], declared: JournalStyleCollector,
     ) -> String {
         var format = formats[amount.commodity] ?? .default(for: amount.commodity)

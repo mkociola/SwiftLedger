@@ -1,0 +1,6 @@
+hledger: Error: lot-ann-refused-two-groups.journal:2:37:
+  |
+2 |     assets:stocks      10 ABC {$50} {2026-01-15}
+  |                                     ^
+unexpected '{'
+expecting end of input or newline

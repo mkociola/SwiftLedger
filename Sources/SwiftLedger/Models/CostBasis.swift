@@ -1,0 +1,63 @@
+import Foundation
+
+/// The lot a posting's amount belongs to, as hledger 2.0 writes it after the
+/// amount: the date the lot was acquired, a label telling it from other lots
+/// of that date, and what one unit of it cost.
+///
+/// hledger writes all three in braces, `10 AAPL {2026-01-15, "first", $50}`,
+/// each part optional, and Ledger writes them apart, `10 AAPL {$50}
+/// [2026-01-15] (first)`; a posting to a lot subaccount,
+/// `Assets:Broker:{2026-01-15, $50}`, names its lot in the account instead.
+/// Every spelling reads as this one value, and the spelling itself is kept
+/// in `written`, so that an entry SwiftLedger rebuilds writes the lot back
+/// the way the file wrote it.
+///
+/// A posting carries only what its file wrote. hledger fills in a lot it can
+/// infer, the date of the entry, the cost an `@` states, the lot a disposal
+/// takes from, and none of that is stored here: it is not in the file, and a
+/// rebuilt entry that wrote it would read differently in hledger, which
+/// checks a written basis where it infers a missing one.
+public struct CostBasis: Sendable, Codable, Hashable {
+    /// The date the lot was acquired, when the file writes one.
+    public let date: JournalDate?
+    /// The lot's label, when the file writes one: `first` for `"first"`,
+    /// without the quotes, which are no part of it.
+    public let label: String?
+    /// What one unit of the lot cost, when the file writes a cost. A total,
+    /// `{{$500}}` on ten units, is stored per unit, `$50`, as hledger stores
+    /// it, and `isTotal` says how it was written.
+    public let cost: Amount?
+    /// Whether the cost was written as the lot's total, `{{…}}`, rather than
+    /// per unit.
+    public let isTotal: Bool
+    /// The annotation as the file wrote it, every piece in the order it
+    /// stood, `{$50} [2026-01-15] (first)` or `{2026-01-15, $50}`, or `nil`
+    /// for a basis built in code or read from a lot subaccount's name, which
+    /// writes it there.
+    ///
+    /// `JournalSerializer` writes it back verbatim on a rebuilt posting, so
+    /// Ledger's spelling stays Ledger's and hledger's stays hledger's. It
+    /// takes part in `==` as `Amount.commodityIsPrefix` does: two files that
+    /// spell one lot differently hold two different postings.
+    public internal(set) var written: String?
+
+    public init(date: JournalDate? = nil, label: String? = nil, cost: Amount? = nil, isTotal: Bool = false) {
+        self.date = date
+        self.label = label
+        self.cost = cost
+        self.isTotal = isTotal
+    }
+
+    /// What `quantity` units of the lot cost, in the cost's commodity, or
+    /// `nil` when no cost is written.
+    public func cost(of quantity: Decimal) -> Amount? {
+        cost.map { $0 * quantity }
+    }
+
+    /// Whether `other` names the same lot, whatever either's spelling: the
+    /// same date, label and unit cost.
+    func isSameLot(as other: CostBasis) -> Bool {
+        date == other.date && label == other.label
+            && cost?.quantity == other.cost?.quantity && cost?.commodity == other.cost?.commodity
+    }
+}
