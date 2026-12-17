@@ -75,15 +75,31 @@ extension CSVConversion {
     /// `income:unknown` when it is negative and to `expenses:unknown`
     /// otherwise, and a balance alone to `expenses:unknown`, as hledger
     /// names them.
+    ///
+    /// A numbered field a rule assigns counts even when its value comes out
+    /// empty, as hledger 2.0 counts it: an empty `accountN` drops the
+    /// posting, so a record whose account field is blank leaves its entry
+    /// unbalanced rather than booked to an unknown account, and an empty
+    /// `balanceN` or `currencyN` stands in for the unnumbered field.
     private func posting(_ number: Int, _ values: CSVFieldValues, line: Int) throws -> JournalParser.RawPosting? {
-        let account = try values.nonEmpty("account\(number)")
+        let account = try values.value("account\(number)")
+        if account?.isEmpty == true { return nil }
         let amount = try amount(of: number, values)
-        let balance = try values.nonEmpty("balance\(number)") ?? (number == 1 ? values.nonEmpty("balance") : nil)
+        let balance = try (values.value("balance\(number)") ?? (number == 1 ? values.value("balance") : nil))
+            .flatMap { $0.isEmpty ? nil : $0 }
         guard account != nil || amount != nil || balance != nil else { return nil }
-        let currency = try values.nonEmpty("currency\(number)") ?? values.nonEmpty("currency")
+        let currency = try (values.value("currency\(number)") ?? values.value("currency"))
+            .flatMap { $0.isEmpty ? nil : $0 }
         var posted = try amount.map { try parsed($0.text, currency: currency) }
         if amount?.unnumbered == true, number == 2 { posted = posted?.negatedAtCost }
         let name = account ?? (posted.map { $0.amount.quantity < 0 } == true ? "income:unknown" : "expenses:unknown")
+        // A run of two spaces would end the name on a journal line, and
+        // hledger refuses the record over it.
+        if ["  ", " \t", "\t ", "\t\t"].contains(where: name.contains) {
+            throw LedgerError.parseError(
+                line: 0, message: "could not use \"\(name)\" as the account name for posting \(number)",
+            )
+        }
         let (accountName, kind) = Posting.Kind.split(name)
         let asserted = try balance.map { try parsed($0, currency: currency).amount }
         return try JournalParser.RawPosting(
