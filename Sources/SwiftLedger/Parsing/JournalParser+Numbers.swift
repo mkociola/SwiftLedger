@@ -95,7 +95,7 @@ extension JournalParser {
     /// that writes the declared mark twice (`€1,000,000`). Read the lenient
     /// way, each was a number a thousandfold from the one hledger stops at.
     /// `isStrict` is false for a directive's own sample, which hledger reads
-    /// the lenient way whatever is declared above it.
+    /// by the declared mark without refusing it on either count.
     ///
     /// Group widths are not policed beyond being non-empty, which is hledger's
     /// reading: Indian grouping (`1,00,000`) is a hundred thousand there and

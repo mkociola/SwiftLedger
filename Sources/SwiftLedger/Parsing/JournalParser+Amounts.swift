@@ -45,10 +45,12 @@ extension JournalParser {
     /// it divides.
     ///
     /// `isSample` is true for the sample amount of a `D`, `commodity` or
-    /// `format` line, which hledger 2.0 reads by the older, looser rules:
-    /// whatever `decimal-mark` says above it, and with a symbol in front
-    /// opening `(` or one behind opening `/` (`commodity (A)1.00`). A
-    /// posting's amount, price and assertion are held to both.
+    /// `format` line, which hledger 2.0 reads a lone mark in by a
+    /// `decimal-mark` line above it but does not refuse for dividing by the
+    /// other mark (`commodity 1,000.00 EUR` under `decimal-mark ,`), nor for
+    /// a symbol in front opening `(` or one behind opening `/`
+    /// (`commodity (A)1.00`). A posting's amount, price and assertion are
+    /// held to both.
     func parseShapedAmount(
         _ raw: String,
         lineNumber _: Int,
