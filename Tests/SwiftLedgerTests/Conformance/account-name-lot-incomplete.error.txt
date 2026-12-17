@@ -1,0 +1,10 @@
+hledger: Error: account-name-lot-incomplete.journal:2:
+  | 2024-01-01 Bought
+2 |     Assets:Broker:{2024-01-01}                    10 AAPL
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |     Assets:Cash
+
+lot subaccount name must contain a date and cost: {2024-01-01}
+
+A final account name part enclosed in { } must be a valid lot subaccount name.
+Please adjust the account name, or use --ignore-lots/-I.

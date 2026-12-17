@@ -24,10 +24,13 @@ extension JournalParser {
 
         /// This posting booked under the name the `alias` and `apply account`
         /// lines in force give the one it wrote, which it keeps when the two
-        /// differ.
-        func booked(by names: AccountNameRewrites) -> RawPosting {
+        /// differ, or refused at its line when hledger 2.0 refuses either
+        /// name (`Transaction.validateAccountNameParts`).
+        func booked(by names: AccountNameRewrites) throws -> RawPosting {
+            try Transaction.requireWholeParts(accountName)
             var posting = self
             posting.accountName = names.booked(accountName)
+            try Transaction.requireLotNameIfBraced(posting.accountName)
             if posting.accountName != accountName { posting.writtenAccountName = accountName }
             return posting
         }

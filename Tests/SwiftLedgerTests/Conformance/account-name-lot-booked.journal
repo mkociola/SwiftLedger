@@ -1,0 +1,7 @@
+; The name a posting is booked under is checked, after aliases and prefix.
+apply account Assets
+alias broker = Broker:{foo}
+
+2024-01-01 Bought
+    broker              10 AAPL
+    Cash

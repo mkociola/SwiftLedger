@@ -31,14 +31,26 @@ public struct AccountDirective: Sendable, Codable, Hashable {
     /// - Throws: `LedgerError.lineBreakInField` if `name` or `comment` holds
     ///   `\n` or `\r`; `LedgerError.syntaxInField` if `name` is empty, has
     ///   whitespace at either end or holds two spaces or tabs in a row, or if
-    ///   `comment` has whitespace at either end.
+    ///   `comment` has whitespace at either end;
+    ///   `LedgerError.invalidAccountName` if `name` has an empty part, `a::b`,
+    ///   `:a` or `a:`, which hledger 2.0 refuses on an `account` line.
     public init(name: String, type: AccountType? = nil, comment: String? = nil) throws {
+        try self.init(name: name, type: type, comment: comment, writtenName: nil)
+    }
+
+    /// The parser's way in, and the decoder's: the same checks, with the name
+    /// the line wrote, which is the one hledger checks for an empty part.
+    init(name: String, type: AccountType? = nil, comment: String?, writtenName: String?) throws {
         try Transaction.requireOneLine(name, at: "name")
         try Transaction.requireOneLine(comment, at: "comment")
         try Transaction.validateAccountDirectiveSyntax(name: name, comment: comment)
+        try Transaction.requireOneLine(writtenName, at: "writtenName")
+        if let writtenName { try Transaction.validateAccountName(writtenName, at: "writtenName") }
+        try Transaction.requireWholeParts(writtenName ?? name)
         self.name = name
         self.type = type
         self.comment = comment
+        self.writtenName = writtenName
     }
 
     /// Decodes a directive through `init`, so that a document SwiftLedger did
@@ -49,10 +61,8 @@ public struct AccountDirective: Sendable, Codable, Hashable {
             name: container.decode(String.self, forKey: .name),
             type: container.decodeIfPresent(AccountType.self, forKey: .type),
             comment: container.decodeIfPresent(String.self, forKey: .comment),
+            writtenName: container.decodeIfPresent(String.self, forKey: .writtenName),
         )
-        writtenName = try container.decodeIfPresent(String.self, forKey: .writtenName)
-        try Transaction.requireOneLine(writtenName, at: "writtenName")
-        if let writtenName { try Transaction.validateAccountName(writtenName, at: "writtenName") }
     }
 }
 
