@@ -76,10 +76,8 @@ extension JournalParser {
         let (accountName, kind) = Posting.Kind.split(accountToken.replacingOccurrences(of: "\t", with: " "))
         Self.observeLayout(of: line, account: accountToken, field: amountStr, in: &style)
 
-        // The amount may be trailed by a price and/or a balance assertion.
-        // An empty part is dropped rather than parsed: a dangling `@` is not
-        // an amount, and refusing to load the file over one would be the very
-        // failure this splitting exists to remove.
+        // The amount may be trailed by a price and/or a balance assertion,
+        // each with an amount of its own (`readAnnotation`).
         var amount: Amount?
         var price: PostingPrice?
         var annotation: WrittenAnnotation?
@@ -95,12 +93,12 @@ extension JournalParser {
                 amount = parsed.amount
                 (written.amount, written.isCalculated) = (parsed.places, parsed.isCalculated)
             }
-            if let rawPrice = field.price, !rawPrice.isEmpty {
+            if let rawPrice = field.price {
                 let priced = try calculated(rawPrice, in: &style)
                 price = field.priceIsTotal ? .total(priced.amount) : .perUnit(priced.amount)
                 written.price = priced.isCalculated ? nil : priced.places
             }
-            if let rawAssertion = field.assertion, !rawAssertion.isEmpty {
+            if let rawAssertion = field.assertion {
                 (balanceAssertion, written.assertion) = try assertedAmount(rawAssertion, in: &style)
                 assertionOperator = field.assertionOperator
             }

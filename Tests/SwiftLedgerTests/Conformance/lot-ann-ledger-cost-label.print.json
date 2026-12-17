@@ -1,0 +1,80 @@
+[
+  {
+    "date": "2026-01-10",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "Ledger's (@) after a cost is a label, not a second cost",
+    "postings": [
+      {
+        "account": "assets:stocks",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ABC",
+            "mantissa": 10,
+            "places": 0,
+            "cost": {
+              "total": false,
+              "commodity": "EUR",
+              "mantissa": 5,
+              "places": 0
+            },
+            "basis": {
+              "date": null,
+              "label": "@",
+              "commodity": "EUR",
+              "mantissa": 5,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:stocks",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "DEF",
+            "mantissa": 10,
+            "places": 0,
+            "cost": {
+              "total": false,
+              "commodity": "EUR",
+              "mantissa": 5,
+              "places": 0
+            },
+            "basis": {
+              "date": null,
+              "label": "@",
+              "commodity": "$",
+              "mantissa": 5,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "EUR",
+            "mantissa": -100,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  }
+]

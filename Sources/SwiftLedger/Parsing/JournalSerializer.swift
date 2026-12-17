@@ -338,12 +338,17 @@ public struct JournalSerializer {
         let format = { formatAmount($0, formats: formats, declared: declared) }
         var field = format(posting.amount)
         let account = declared.accountNames.booked(name)
-        if let lot = lotAnnotation(of: posting, booking: account, format: format) { field += " \(lot)" }
+        let lot = lotAnnotation(of: posting, booking: account, format: format)
+        // A Ledger label `(@)` in front of a cost is read as its virtual
+        // cost, so a lot that writes one goes after the cost, where it read.
+        let lotAfterCost = lot.map { $0.contains("(@)") || $0.contains("(@@)") } ?? false
+        if let lot, !lotAfterCost { field += " \(lot)" }
         switch posting.price {
         case nil: break
         case let .perUnit(price): field += " @ \(format(price))"
         case let .total(price): field += " @@ \(format(price))"
         }
+        if let lot, lotAfterCost { field += " \(lot)" }
         if let assertion = posting.balanceAssertion {
             field += " \(posting.balanceAssertionOperator.rawValue) \(format(assertion))"
         }
