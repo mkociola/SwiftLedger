@@ -479,6 +479,19 @@ end comment
 
 commodity "BRK.B"
 
+; ── Another name for a commodity ────────────────────────────────────────────
+; An alias: tag on a commodity line names another symbol for the commodity,
+; and hledger 2.0 converts every amount written with it, in every file of the
+; journal and above the line as well as below: the C$20.00 below is 20.00
+; CAD, so the entry balances in one commodity. The file keeps the symbol it
+; wrote, and an entry SwiftLedger rebuilds is written in CAD.
+
+commodity 1.00 CAD  ; alias: C$
+
+2024-03-20 Loonies for the jar
+    Assets:Jar             C$20.00
+    Assets:Canada          -20.00 CAD
+
 ; ── A default commodity ─────────────────────────────────────────────────────
 ; A D line names the commodity a bare number is in, from the line it stands
 ; on, with the side and the style its sample shows, as hledger reads it: the

@@ -1,0 +1,7 @@
+hledger: Error: Alias '$' is declared on more than one commodity:
+
+commodity-alias-conflict.journal:1:
+1 | commodity USD  ; alias: $
+
+commodity-alias-conflict.journal:2:
+2 | commodity EUR  ; alias: $

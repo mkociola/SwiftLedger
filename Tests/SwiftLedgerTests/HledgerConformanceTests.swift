@@ -28,9 +28,11 @@ import Testing
     /// `amount-stray-cr` is there by choice rather than by delay: hledger
     /// reads past a `\r` stranded behind a posting's amount, where SwiftLedger
     /// takes only the `\r` that ends a line for a line ending and refuses the
-    /// file.
+    /// file. `commodity-alias-units-cost` converts ten minutes to a repeating
+    /// decimal of hours, which hledger keeps to 255 places and writes to ten,
+    /// and `Decimal` keeps to 38.
     static let knownDivergences: Set<String> = [
-        "amount-stray-cr",
+        "amount-stray-cr", "commodity-alias-units-cost",
     ]
 
     /// The corpus, read from the repository rather than bundled, so that

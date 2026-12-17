@@ -14,6 +14,8 @@ struct JournalStyleCollector {
     /// The `alias` and `apply account` lines in force, which decide the
     /// account a posting written here is booked under.
     var accountNames = AccountNameRewrites()
+    /// The commodity aliases the whole file tree declares (`CommodityAliases`).
+    var commodityAliases = CommodityAliases()
     /// The number of fraction digits seen for a commodity, and how often.
     private var fractionDigitCounts: [String: [Int: Int]] = [:]
     /// The same count over posting amounts alone, leaving out prices and
@@ -175,6 +177,7 @@ struct JournalStyleCollector {
     var declarations: JournalStyleCollector {
         var copy = JournalStyleCollector()
         copy.accountNames = accountNames
+        copy.commodityAliases = commodityAliases
         copy.declared = declared
         copy.defaultCommodity = defaultCommodity
         copy.decimalMarkDirective = decimalMarkDirective

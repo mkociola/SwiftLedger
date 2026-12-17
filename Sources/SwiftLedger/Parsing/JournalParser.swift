@@ -162,7 +162,7 @@ public struct JournalParser {
     /// Parses `text` and returns a `Journal`, an `include` line kept verbatim
     /// as a `.directive` (`parse(fileAt:)` follows one).
     public func parse(_ text: String) throws -> Journal {
-        try finish(parse(text, in: ParseContext()))
+        try withCommodityAliases(ParseContext()) { try parse(text, in: $0) }
     }
 
     /// Parses `text` as the file `context` names, under the declarations in
@@ -231,6 +231,7 @@ public struct JournalParser {
             // Transaction header: a date at the margin. Indented, a dated line
             // is a subdirective or an orphan, like an `account` line.
             if startsWithDate(line) {
+                guard !context.findingAliases else { index += Self.entryLength(at: index, in: lines); continue }
                 let (entry, consumed) = try located(line: index + 1, entry: Self.entryHeader(line)) {
                     try parseTransaction(lines: lines, from: index, year: year.current, into: &style)
                 }
@@ -259,6 +260,13 @@ public struct JournalParser {
         }
 
         return ParsedFile(items: items, style: style, lineEnding: lineEnding, file: context.file)
+    }
+
+    /// How many lines the entry whose header is at `index` spans: the header
+    /// and the indented lines under it, up to a blank line or one of nothing
+    /// but spaces.
+    private static func entryLength(at index: Int, in lines: [String]) -> Int {
+        1 + lines[(index + 1)...].prefix { $0.isIndentedLine && !$0.allSatisfy(\.isWhitespace) }.count
     }
 
     // MARK: - account directives
@@ -344,7 +352,9 @@ public struct JournalParser {
                 }
             } else {
                 let posting = try located(line: index + 1, entry: entry) {
-                    try parsePosting(currentLine, lineNumber: index + 1, into: &style).booked(by: style.accountNames)
+                    try style.commodityAliases.converted(
+                        parsePosting(currentLine, lineNumber: index + 1, into: &style).booked(by: style.accountNames),
+                    )
                 }
                 rawPostings.append(posting)
             }
