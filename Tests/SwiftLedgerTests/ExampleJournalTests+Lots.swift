@@ -82,4 +82,23 @@ extension ExampleJournalTests {
         #expect(replaced)
         #expect(JournalSerializer().serialize(journal).contains("3 VTI {{$100.00}}\n"))
     }
+
+    /// A sale that leaves its gain unwritten takes the oldest lot, and the
+    /// ledger counts the gain hledger generates for it, which the journal's
+    /// entry does not hold.
+    @Test
+    func `the example's unwritten gain is generated`() throws {
+        let journal = try JournalParser().parse(Self.exampleText)
+        let ledger = Ledger(journal: journal)
+        let sold = try #require(
+            ledger.transactions().first { $0.description == "Sold a share, the gain left to the ledger" },
+        )
+        #expect(sold.postings.map(\.lotType) == [.dispose, nil, .gain])
+        #expect(sold.postings.first?.costBasis?.label == "first")
+        #expect(sold.postings.last?.isGenerated == true)
+        #expect(sold.postings.last?.accountName == "revenues:gain")
+        #expect(ledger.balance(for: "revenues:gain") == [Self.dollars(-12)])
+        let written = try #require(journal.transactions.first { $0 == sold })
+        #expect(written.postings.count == 2)
+    }
 }
