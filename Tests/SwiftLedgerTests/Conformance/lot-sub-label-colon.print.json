@@ -1,0 +1,41 @@
+[
+  {
+    "date": "2026-01-15",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "a lot subaccount whose label holds a colon",
+    "postings": [
+      {
+        "account": "assets:stocks:{2026-01-15, \"12:05\", $50}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ABC",
+            "mantissa": 10,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ABC",
+            "mantissa": -10,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  }
+]

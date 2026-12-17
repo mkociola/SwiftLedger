@@ -1,0 +1,10 @@
+hledger: Error: lot-sub-invalid-name.journal:2:
+  | 2026-01-15 a final account part in braces that is not a lot name
+2 |     assets:{foo}                                  10 ABC
+  |     ^^^^^^^^^^^^
+  |     assets:cash                                  -10 ABC
+
+invalid lot name: foo
+
+A final account name part enclosed in { } must be a valid lot subaccount name.
+Please adjust the account name, or use --ignore-lots/-I.

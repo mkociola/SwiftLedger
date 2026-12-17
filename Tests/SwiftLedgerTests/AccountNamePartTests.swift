@@ -97,8 +97,7 @@ import Testing
         #expect(Ledger(journal: Journal(items: [.transaction(built)])).checkLotNames().count == 1)
     }
 
-    /// A complete lot name keeps its plain reading here until lots are
-    /// modelled; what counts as complete is hledger 2.0's.
+    /// What counts as a lot name is hledger 2.0's.
     @Test(arguments: [
         ("2026-01-15, $50", true), ("2026-01-15,$50", true), (" 2026-01-15, \"lbl\", $50 ", true),
         ("2026-01-15, \"x\" $50", true), ("2026-01-15, 50", true), ("2026-01-15, $50,", true),
@@ -108,6 +107,6 @@ import Testing
         ("2026-01-15, $50, \"lbl\"", false), ("2026-01-15,, $50", false), ("2026-01-15, lbl, $50", false),
     ])
     func `a lot name is a date, an optional label and a cost`(text: String, isLotName: Bool) {
-        #expect(Transaction.isLotName(text[...]) == isLotName)
+        #expect((Transaction.lotSubaccount(of: "Assets:{\(text)}") != nil) == isLotName)
     }
 }

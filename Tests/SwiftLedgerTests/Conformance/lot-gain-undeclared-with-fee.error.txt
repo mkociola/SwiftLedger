@@ -1,0 +1,10 @@
+hledger: Error: lot-gain-undeclared-with-fee.journal:5-9:
+5 | 2026-02-01 dispose: an undeclared gain account plus a fee breaks the heuristic
+  |     assets:stocks                                 -5 ABC {} @ $70
+  |     assets:cash                                 $345
+  |     expenses:fees                                 $5
+  |     income:trading                             $-100
+
+This multi-commodity transaction is unbalanced.
+The real postings' sum should be 0 but is $-100
+  $-350  +  $345  +  $5  +  $-100  =  $-100

@@ -180,6 +180,7 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
         leadingComments: [String] = [],
         written: [WrittenDigits]?,
         checkingSyntax: Bool = true,
+        lots: LotContext = LotContext(),
     ) throws {
         self.id = id
         self.date = date
@@ -195,7 +196,7 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
         self.leadingComments = leadingComments
         if checkingSyntax { try requireWritable() }
         try Self.validateAccountNameParts(postings)
-        try Self.requireBalanced(postings, written: written)
+        try Self.requireBalanced(postings, written: written, lots: lots)
     }
 
     // MARK: - Equality
@@ -373,8 +374,9 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
         _ postings: [Posting],
         written: [WrittenDigits]? = nil,
         formats: [String: CommodityFormat]? = nil,
+        lots: LotContext = LotContext(),
     ) throws {
-        let verdicts = TransactionBalancing.verdicts(of: postings, written: written, formats: formats)
+        let verdicts = TransactionBalancing.verdicts(of: postings, written: written, formats: formats, lots: lots)
         if case let .unbalanced(residuals) = verdicts.real, let first = residuals.first {
             throw LedgerError.unbalancedTransaction(commodity: first.commodity, imbalance: first.quantity)
         }

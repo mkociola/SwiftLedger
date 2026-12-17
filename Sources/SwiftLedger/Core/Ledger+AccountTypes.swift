@@ -39,9 +39,18 @@ struct AccountDeclarations {
         }
     }
 
+    /// No declarations: every account is typed by its name.
+    init() {}
+
     init(journal: Journal) {
         read(journal)
         declaredSubtypes = declared.filter { $0.parent != $0 && !declared.contains($0.parent) }
+    }
+
+    /// Whether some account line declares a type or a `lots:` tag, which
+    /// is what an entry holding a lot is balanced by (`LotContext`).
+    var declaresAnything: Bool {
+        !declared.isEmpty || tags.values.contains { $0.contains { $0.name == "lots" } }
     }
 
     private mutating func read(_ journal: Journal) {

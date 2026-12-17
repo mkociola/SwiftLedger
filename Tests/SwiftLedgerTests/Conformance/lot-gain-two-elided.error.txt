@@ -1,0 +1,11 @@
+hledger: Error: lot-gain-two-elided.journal:8:
+8 | 2026-02-01 dispose: two amountless gain postings
+  |     assets:stocks                                 -5 ABC {} @ $70
+  |     assets:cash                                 $350
+  |     revenues:gain
+  |     revenues:gain2
+
+This disposal has more than one amountless gain posting.
+At most one gain posting can have its amount inferred.
+
+Postings were read as: dispose, unclassified, gain, gain.

@@ -99,6 +99,22 @@ struct CommodityAliases {
         }
     }
 
+    /// Every `commodity` line of `journal`'s file tree in the order hledger
+    /// reads them, with the tags its comment and the indented comment lines
+    /// straight under it write.
+    static func commodityLines(of journal: Journal) -> [(line: String, tags: [Tag])] {
+        journal.items.indices.flatMap { offset -> [(line: String, tags: [Tag])] in
+            switch journal.items[offset] {
+            case let .include(included):
+                included.journals.flatMap(commodityLines)
+            case let .directive(line) where line.hasPrefix("commodity "):
+                [(line, tags(declaredAt: offset, in: journal))]
+            default:
+                []
+            }
+        }
+    }
+
     /// The tags the `commodity` line at `offset` in `journal` writes in its
     /// comment and the indented comment lines straight under it.
     private static func tags(declaredAt offset: Int, in journal: Journal) -> [Tag] {
@@ -201,7 +217,8 @@ struct CommodityAliases {
     /// $10`. An amount whose quantity changed balances at the places its
     /// commodity's style shows, as hledger 2.0 balances it, since the digits
     /// the line wrote were the alias's: `10 min` pays for `-0.17 hrs` under
-    /// `commodity 1.00 hrs`.
+    /// `commodity 1.00 hrs`. A lot's cost is per unit, and is scaled the same
+    /// way.
     func converted(_ posting: JournalParser.RawPosting) -> JournalParser.RawPosting {
         guard !aliases.isEmpty else { return posting }
         var result = posting
@@ -214,6 +231,13 @@ struct CommodityAliases {
         // that no rounding to whole minutes takes away.
         if let price = posting.price?.amount, (aliases[price.commodity]?.quantity ?? 1) != 1 {
             result.written.price = nil
+        }
+        let units = posting.amount.map { $0.quantity / converted($0).quantity } ?? 1
+        result.costBasis = posting.costBasis.map { basis in
+            let cost = basis.cost.map { converted($0) * (units.isFinite ? units : 1) }
+            var scaled = CostBasis(date: basis.date, label: basis.label, cost: cost, isTotal: basis.isTotal)
+            scaled.written = basis.written
+            return scaled
         }
         guard let amount = posting.amount else { return result }
         let canonical = converted(amount)

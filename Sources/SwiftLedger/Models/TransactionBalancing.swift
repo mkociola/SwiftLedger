@@ -51,15 +51,32 @@ enum TransactionBalancing {
     ///   - formats: The styles a serializer would write a number with. `nil`
     ///     measures each number at the digits it needs, the loosest a
     ///     code-built entry can be held to.
+    ///   - lots: What the journal declares about lots and accounts, which
+    ///     decides what an entry holding a lot balances at (`LotContext`).
     static func verdicts(
         of postings: [Posting],
         written: [WrittenDigits]? = nil,
         formats: [String: CommodityFormat]? = nil,
+        lots: LotContext = LotContext(),
     ) -> (real: BalanceVerdict, bracketed: BalanceVerdict) {
-        let places = places(of: postings, written: written, formats: formats)
+        var lots = lots
+        let priced = lots.balancing(postings)
+        return groupVerdicts(of: priced, places: places(of: priced, written: written, formats: formats), lots: &lots)
+    }
+
+    /// The verdict for each group of `priced`, every posting already priced
+    /// at what it balances at (`LotContext.balancing`), with the real
+    /// group's gain postings left out (`LotContext.gains(in:balances:)`).
+    private static func groupVerdicts(
+        of priced: [Posting], places: [String: Int], lots: inout LotContext,
+    ) -> (real: BalanceVerdict, bracketed: BalanceVerdict) {
+        let real = priced.filter { $0.kind == .real }
+        let gains = lots.gains(in: real) { group in
+            if case .unbalanced = verdict(of: group, places: places) { false } else { true }
+        }
         return (
-            verdict(of: postings.filter { $0.kind == .real }, places: places),
-            verdict(of: postings.filter { $0.kind == .balancedVirtual }, places: places),
+            verdict(of: real.indices.filter { !gains.contains($0) }.map { real[$0] }, places: places),
+            verdict(of: priced.filter { $0.kind == .balancedVirtual }, places: places),
         )
     }
 
@@ -83,7 +100,7 @@ enum TransactionBalancing {
             amounts[amount.commodity] = max(
                 amounts[amount.commodity] ?? 0, digits(amount, written: written?[index].amount),
             )
-            if let price = posting.balancingPrice?.amount {
+            if let price = posting.price?.amount {
                 prices[price.commodity] = max(
                     prices[price.commodity] ?? 0, digits(price, written: written?[index].price),
                 )
@@ -94,7 +111,7 @@ enum TransactionBalancing {
 
     private static func verdict(of group: [Posting], places: [String: Int]) -> BalanceVerdict {
         // Step 1: what each posting contributes, a priced one at its cost.
-        let residuals = sums(group.map { ($0.balancingAmount.commodity, $0.balancingAmount) })
+        let residuals = sums(group.map { ($0.atCost.commodity, $0.atCost) })
             .map(\.amount)
             .filter { !isZero($0, places: places) }
         guard !residuals.isEmpty else { return .balanced }
@@ -118,7 +135,7 @@ enum TransactionBalancing {
         // carries it, so `4 AAPL @@ 1500 USD`, `6 AAPL @@ 1500 USD` and
         // `-10 AAPL @@ 1500 USD` move nothing and still cost 1500.
         let costs = sums(
-            group.filter { $0.balancingPrice != nil }.map { ($0.balancingAmount.commodity, $0.balancingAmount) },
+            group.filter { $0.price != nil }.map { ($0.atCost.commodity, $0.atCost) },
         )
         guard costs.allSatisfy({ isZero($0.amount, places: places) }) else { return .unbalanced(residuals) }
 
@@ -140,7 +157,7 @@ enum TransactionBalancing {
         /// they do in hledger 1.52.4.
         init(_ posting: Posting) {
             commodity = posting.amount.commodity
-            price = posting.balancingPrice.map { price in
+            price = posting.price.map { price in
                 let amount = Amount(quantity: price.amount.quantity, commodity: price.amount.commodity)
                 return switch price {
                 case .perUnit: .perUnit(amount)
@@ -207,5 +224,14 @@ public extension Transaction {
         formats: [String: CommodityFormat]? = nil,
     ) -> (real: BalanceVerdict, bracketed: BalanceVerdict) {
         TransactionBalancing.verdicts(of: postings, formats: formats)
+    }
+}
+
+extension Transaction {
+    /// As `balance(of:formats:)`, by what `lots` says of the journal.
+    static func balance(
+        of postings: [Posting], formats: [String: CommodityFormat]?, lots: LotContext,
+    ) -> (real: BalanceVerdict, bracketed: BalanceVerdict) {
+        TransactionBalancing.verdicts(of: postings, formats: formats, lots: lots)
     }
 }

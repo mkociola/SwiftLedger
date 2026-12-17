@@ -91,10 +91,17 @@ struct AccountNameRewrites {
     /// `Personal:Personal:Expenses:Food`. An alias cannot be undone in
     /// general, so a name no spelling books here is written as `written`, or
     /// as booked, and reads back as whatever the directives make of it.
+    ///
+    /// A lot subaccount books its parent, so a written
+    /// `Assets:{2026-01-15, $50}` still spells `Assets`; which lot it names
+    /// is for `JournalSerializer` to weigh against the posting's own.
     func spelling(of name: String, written: String?) -> String {
         let prefix = parents.map { $0 + ":" }.joined()
         let unprefixed = name.hasPrefix(prefix) ? String(name.dropFirst(prefix.count)) : nil
-        return [written, unprefixed, name].compactMap(\.self).first { booked($0) == name } ?? written ?? name
+        return [written, unprefixed, name].compactMap(\.self).first { spelled in
+            let account = booked(spelled)
+            return (Transaction.lotSubaccount(of: account)?.parent ?? account) == name
+        } ?? written ?? name
     }
 }
 

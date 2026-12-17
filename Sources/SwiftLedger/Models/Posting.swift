@@ -144,7 +144,24 @@ public struct Posting: Sendable, Codable, Hashable {
     /// A price changes what the posting contributes to its transaction's
     /// balance — see `balancingAmount`. It does not change `amount`, which
     /// stays the quantity of the commodity that actually moved.
-    public let price: PostingPrice?
+    public internal(set) var price: PostingPrice?
+    /// The lot `amount` belongs to, as the file writes it after the amount,
+    /// `{2026-01-15, $50}`, or in a lot subaccount's name, or `nil` for a
+    /// posting that names none. It holds only what the file wrote (`CostBasis`).
+    ///
+    /// A posting that adds to a lot and writes no price balances at the cost
+    /// the lot names (`balancingAmount`).
+    public let costBasis: CostBasis?
+    /// Whether this is a gain posting the file wrote with no amount, in an
+    /// entry that disposes of a lot.
+    ///
+    /// hledger 2.0 gives such a posting the gain the disposal realises, which
+    /// takes tracking every lot from the start of the journal to work out.
+    /// Until that is done its `amount` is zero in no commodity, the amount
+    /// `hledger -I` gives it, and an entry SwiftLedger rebuilds writes it
+    /// with no amount, as the file did: a written `0` would claim the gain is
+    /// nothing, which hledger checks and refuses.
+    public internal(set) var isElidedGain = false
     /// A balance assertion from a trailing `= <amount>`: what the journal
     /// claims the account's balance is *after* this posting.
     ///
@@ -202,19 +219,15 @@ public struct Posting: Sendable, Codable, Hashable {
     /// and nets to zero against a plain `$-1,500.00` cash leg, even though no
     /// two postings share a commodity.
     ///
-    /// A posting booked to a lot subaccount with no price of its own is
-    /// balanced at the cost the lot names (`balancingPrice`).
+    /// A posting that adds to a lot and writes no price is valued at the
+    /// cost its lot names, `10 AAPL {$50}` at `$500.00`, as hledger 2.0
+    /// balances it, since that is what the lot cost (`basisPrice(isLiability:)`).
+    /// An account whose name makes it a liability holds a short lot, which a
+    /// negative amount adds to. One taking from a lot has no cost of its own
+    /// and counts as its amount.
     public var balancingAmount: Amount {
-        balancingPrice?.cost(of: amount.quantity) ?? amount
-    }
-
-    /// The price this posting is balanced at: the one it writes, or else,
-    /// for one adding to a lot subaccount, `Assets:{2026-01-15, $50}`, the
-    /// lot's cost per unit, as hledger 2.0 infers it with lots ignored. One
-    /// taking from a lot is balanced like any other posting. The inferred
-    /// price is never stored or written.
-    var balancingPrice: PostingPrice? {
-        price ?? Transaction.lotPrice(of: accountName, for: amount)
+        let isLiability = DetailedAccountType.inferred(from: accountName)?.base == .liability
+        return (price ?? basisPrice(isLiability: isLiability))?.cost(of: amount.quantity) ?? amount
     }
 
     /// The account name written the way a journal writes it for this kind of
@@ -239,8 +252,14 @@ public struct Posting: Sendable, Codable, Hashable {
         status: ClearingStatus? = nil,
         comment: String? = nil,
         trailingComments: [String] = [],
+        costBasis: CostBasis? = nil,
     ) {
-        self.accountName = accountName
+        // A lot subaccount is booked under its parent, as hledger 2.0 books
+        // it, and keeps the name it was given, for the file to write.
+        let lot = Transaction.lotSubaccount(of: accountName)
+        self.accountName = lot?.parent ?? accountName
+        if lot != nil { writtenAccountName = accountName }
+        self.costBasis = costBasis ?? lot?.basis
         self.kind = kind
         self.amount = amount
         self.price = price
@@ -253,8 +272,8 @@ public struct Posting: Sendable, Codable, Hashable {
 
     /// Decodes a posting, treating a missing `kind`, `trailingComments`,
     /// `price`, `balanceAssertion`, `balanceAssertionOperator`, `date`,
-    /// `date2` or `writtenAccountName` key as absent so that JSON written before those keys existed
-    /// still decodes. A
+    /// `date2`, `writtenAccountName`, `costBasis` or `isElidedGain` key as
+    /// absent so that JSON written before those keys existed still decodes. A
     /// posting with no `kind` is real, which is what every posting written
     /// before virtual ones were modelled was, and one with no operator
     /// asserts a single commodity, which is how every assertion was read then.
@@ -265,6 +284,8 @@ public struct Posting: Sendable, Codable, Hashable {
         kind = try container.decodeIfPresent(Kind.self, forKey: .kind) ?? .real
         amount = try container.decode(Amount.self, forKey: .amount)
         price = try container.decodeIfPresent(PostingPrice.self, forKey: .price)
+        costBasis = try container.decodeIfPresent(CostBasis.self, forKey: .costBasis)
+        isElidedGain = try container.decodeIfPresent(Bool.self, forKey: .isElidedGain) ?? false
         balanceAssertion = try container.decodeIfPresent(Amount.self, forKey: .balanceAssertion)
         let written = try container.decodeIfPresent(BalanceAssertionOperator.self, forKey: .balanceAssertionOperator)
         balanceAssertionOperator = balanceAssertion == nil ? .single : written ?? .single

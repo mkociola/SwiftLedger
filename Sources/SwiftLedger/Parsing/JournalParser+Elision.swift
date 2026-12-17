@@ -31,26 +31,49 @@ extension JournalParser {
     /// A transaction with no postings has nothing to resolve and comes back
     /// empty.
     ///
+    /// In an entry where a lot posting takes from a lot, the postings to Gain
+    /// accounts take no part in the balance (`LotContext`), so they neither
+    /// pay for an elided amount nor count as one: a Gain posting that elides
+    /// its amount is left as `Posting.isElidedGain`, since what it holds is
+    /// the gain the disposal realises, and the cash leg may elide its own
+    /// beside it, as hledger 2.0 allows.
+    ///
     /// Returns, beside the postings and index for index with them, the digits
     /// each one's numbers were written with. `year` is the entry's, for the
     /// short dates a split elided line's comments write.
     func resolveElisions(
-        _ rawPostings: [RawPosting], year: Int,
+        _ rawPostings: [RawPosting], year: Int, lots: LotContext = LotContext(),
     ) throws -> (postings: [Posting], written: [WrittenDigits]) {
+        var lots = lots
+        let amounts = rawPostings.map { raw in raw.amount.map { Self.posting(from: raw, amount: $0) } }
+        let written = amounts.compactMap(\.self)
+        let gains = rawPostings.map { $0.kind == .real && lots.isGain($0.accountName, among: written) }
+        // hledger 2.0 infers one gain at most, the disposal's.
+        guard gains.indices.count(where: { gains[$0] && amounts[$0] == nil }) <= 1 else {
+            throw LedgerError.multipleElidedPostings
+        }
+        let priced = lots.balancing(amounts.compactMap(\.self))
         var fills: [Posting.Kind: [Amount]] = [:]
         for kind in [Posting.Kind.real, .balancedVirtual] {
-            let group = rawPostings.filter { $0.kind == kind }
-            let elided = group.count(where: { $0.amount == nil })
+            let group = rawPostings.indices.filter { rawPostings[$0].kind == kind && !gains[$0] }
+            let elided = group.count(where: { amounts[$0] == nil })
             guard elided <= 1 else { throw LedgerError.multipleElidedPostings }
-            if elided == 1 { fills[kind] = remainders(of: group) }
+            if elided == 1 {
+                // The index among the postings that write an amount.
+                let written = group.filter { amounts[$0] != nil }.map { index in amounts[..<index].count { $0 != nil } }
+                fills[kind] = remainders(of: written.map { priced[$0] })
+            }
         }
 
         // An amount the parser inferred was written by nobody, so it brings
         // no digits of its own and is measured at the digits it needs.
-        let resolved = try rawPostings.flatMap { raw -> [(Posting, WrittenDigits)] in
+        let resolved = try rawPostings.indices.flatMap { index -> [(Posting, WrittenDigits)] in
+            let raw = rawPostings[index]
             if let amount = raw.amount { return [(Self.posting(from: raw, amount: amount), raw.written)] }
-            if raw.kind == .virtual {
-                return [(Self.posting(from: raw, amount: Self.zero), WrittenDigits())]
+            if raw.kind == .virtual || gains[index] {
+                var posting = Self.posting(from: raw, amount: Self.zero)
+                posting.isElidedGain = gains[index]
+                return [(posting, WrittenDigits())]
             }
             guard let fill = fills[raw.kind], !fill.isEmpty else {
                 throw LedgerError.cannotResolveElision
@@ -76,13 +99,8 @@ extension JournalParser {
     /// writes the `$0` and `0 EUR` lines `hledger print -x` writes. Only when
     /// some commodity leaves something over are the ones that net out
     /// dropped, which hledger does too.
-    func remainders(of group: [RawPosting]) -> [Amount] {
-        let written = group.compactMap { raw in
-            raw.amount.map { amount in
-                let price = raw.price ?? Transaction.lotPrice(of: raw.accountName, for: amount)
-                return price?.cost(of: amount.quantity) ?? amount
-            }
-        }
+    func remainders(of group: [Posting]) -> [Amount] {
+        let written = group.map(\.atCost)
         guard !written.isEmpty else { return [Self.zero] }
 
         var sums: [String: (quantity: Decimal, isPrefix: Bool)] = [:]
@@ -116,6 +134,7 @@ extension JournalParser {
             status: raw.status,
             comment: raw.comment,
             trailingComments: raw.trailingComments,
+            costBasis: raw.costBasis,
         )
         posting.writtenAccountName = raw.writtenAccountName
         posting.date2 = raw.date2
