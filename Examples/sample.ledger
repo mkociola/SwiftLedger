@@ -525,6 +525,24 @@ end comment
 
 commodity "BRK.B"
 
+; ── The lot a purchase adds to ──────────────────────────────────────────────
+; A purchase may name the lot its units join after the amount, in hledger
+; 2.0's spelling, {DATE, "LABEL", COST}, or in Ledger's, {COST} [DATE]
+; (LABEL), every part optional. With no @ price the units are paid for at
+; the lot's cost, so the first entry takes $302.00 from checking. The second
+; names its lot in the account instead, a lot subaccount, and is booked under
+; Assets:Funds, as hledger books it. An entry SwiftLedger rebuilds writes
+; each lot the way the file wrote it, and nothing it was not given.
+
+2024-03-21 Bought fund shares by the lot
+    Assets:Funds           2 VTI {2024-03-21, "first", $100.00}
+    Assets:Funds           1 VTI {$102.00} [2024-03-21] (second)
+    Assets:Checking
+
+2024-03-22 Bought into a lot by its name
+    Assets:Funds:{2024-03-22, $101.00}  1 VTI
+    Assets:Checking
+
 ; ── Another name for a commodity ────────────────────────────────────────────
 ; An alias: tag on a commodity line names another symbol for the commodity,
 ; and hledger 2.0 converts every amount written with it, in every file of the
