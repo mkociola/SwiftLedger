@@ -83,6 +83,38 @@ import Testing
         #expect(manager.currentJournal.transactions.map(\.description) == ["Opening", "Bakery"])
     }
 
+    /// A comment field holding a line break, and an account written with a
+    /// leading `*`, are kept as hledger keeps them; neither can be written
+    /// on a journal line.
+    static let unwritable = [
+        "bank.csv": "2024-01-02,Bakery,-4.50,\"two\nlines\",expenses:food\n2024-01-03,Mill,-1,,* expenses:x\n",
+        "bank.csv.rules": "fields date, description, amount, comment, account2\naccount1 assets:bank\n",
+    ]
+
+    @Test
+    func `a generated entry no journal line can write is refused where a manager would write it`() throws {
+        let files = try Self.files(Self.unwritable.merging(["other.journal": ""]) { _, new in new })
+        defer { files.remove() }
+        let generated = try files.parse("top.journal").transactions.filter { $0.description != "Opening" }
+        #expect(generated.count == 2)
+        let manager = try LedgerManager(store: PlainTextJournalStore(url: files.url("other.journal")))
+        for entry in generated {
+            #expect(throws: LedgerError.self) { try manager.add(.transaction(entry)) }
+        }
+        #expect(try files.read("other.journal") == "")
+    }
+
+    @Test
+    func `a journal holding such an entry decodes as it encoded`() throws {
+        let files = try Self.files(Self.unwritable)
+        defer { files.remove() }
+        let journal = try files.parse("top.journal")
+        let decoded = try JSONDecoder().decode(Journal.self, from: JSONEncoder().encode(journal))
+        #expect(decoded.transactions == journal.transactions)
+        let plain = try JSONSerialization.jsonObject(with: JSONEncoder().encode(journal.transactions[0]))
+        #expect((plain as? [String: Any])?["unwritable"] == nil)
+    }
+
     @Test(arguments: [
         "source | cat bank.csv", "source ./bank.csv | sort", "archive | rm bank.csv", "archive ./old | gzip",
     ])
