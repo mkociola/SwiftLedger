@@ -1,0 +1,10 @@
+; An alias: tag on an account line books the alias, and names under it, there.
+account Assets:Checking  ; alias: checking
+
+2024-01-01 Groceries
+    Expenses:Food  $5
+    checking
+
+2024-01-02 Pending
+    checking:pending  $1
+    Expenses:Food

@@ -357,7 +357,7 @@ public struct Journal: Sendable, Codable, Hashable {
     }
 }
 
-private extension JournalItem {
+extension JournalItem {
     /// The text of a line kept as it came, a directive or a full-line
     /// comment, or `nil` for an item the parser modelled.
     var verbatimLine: String? {

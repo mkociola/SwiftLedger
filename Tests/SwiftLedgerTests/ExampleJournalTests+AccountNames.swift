@@ -19,6 +19,16 @@ extension ExampleJournalTests {
         #expect(taxi.postings.map(\.writtenAccountName) == ["Transport", "Food:Restaurants"])
     }
 
+    /// The alias tag books the bakery run under the wallet's full name, and
+    /// the entry keeps the name the file wrote.
+    @Test
+    func `the example's alias tag books the full account`() throws {
+        let journal = try JournalParser().parse(Self.exampleText)
+        let bakery = try #require(journal.transactions.first { $0.description.hasPrefix("Bakery") })
+        #expect(bakery.postings.map(\.accountName) == ["Expenses:Food:Groceries", "Assets:Wallet"])
+        #expect(bakery.postings.map(\.writtenAccountName) == [nil, "wallet"])
+    }
+
     /// Rebuilt, both entries are written with the names the file wrote, at
     /// the file's margin: the whole lines, not a search of the file, since
     /// the section's comment names the full accounts.

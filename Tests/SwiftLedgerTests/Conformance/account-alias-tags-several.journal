@@ -1,0 +1,9 @@
+account Assets:Checking  ; alias: chk, note: x, alias: ck
+
+2024-01-01 Groceries
+    Expenses:Food  $5
+    chk
+
+2024-01-02 Snack
+    Expenses:Food  $1
+    ck

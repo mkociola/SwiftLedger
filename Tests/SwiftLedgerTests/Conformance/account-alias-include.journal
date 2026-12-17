@@ -1,0 +1,5 @@
+include _account-alias-include-part.journal
+
+2024-01-02 Snack
+    Expenses:Food  $1
+    checking
