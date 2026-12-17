@@ -132,7 +132,7 @@ struct CSVSign {
 
     init(_ text: String) {
         written = text.trimmingCharacters(in: .whitespaces)
-        var value = Self.strip(Substring(written), signs: &outer)
+        var value = Self.strip(Substring(written), signs: &outer, keepingExpressions: true)
         let number = value.firstIndex { $0.isASCIIDigit || "-+(.,".contains($0) } ?? value.startIndex
         if number > value.startIndex {
             let symbol = value[..<number]
@@ -161,7 +161,11 @@ struct CSVSign {
         return negative ? "-" + unsigned : unsigned
     }
 
-    private static func strip(_ text: Substring, signs: inout Signs) -> Substring {
+    /// `text` with the signs in front of it taken off and noted in `signs`.
+    /// With `keepingExpressions`, parentheses around an amount expression,
+    /// `(5 + 1)`, are kept: hledger 2.0 negates only an amount written in
+    /// them, and reads `(5 + 1)` as 6 and `(5) - (1)` as 4.
+    private static func strip(_ text: Substring, signs: inout Signs, keepingExpressions: Bool = false) -> Substring {
         var value = text
         while true {
             if value.first == "+" {
@@ -169,7 +173,7 @@ struct CSVSign {
             } else if value.first == "-" {
                 signs.minus.toggle()
                 value = value.dropFirst()
-            } else if value.first == "(", value.last == ")" {
+            } else if value.first == "(", value.last == ")", !keepingExpressions || !isExpression(value) {
                 signs.parentheses.toggle()
                 value = value.dropFirst().dropLast()
             } else {
@@ -178,5 +182,30 @@ struct CSVSign {
             signs.any = true
             value = value.drop { $0 == " " }
         }
+    }
+
+    /// Whether `wrapped`, which opens with `(` and closes with `)`, holds an
+    /// operator between two operands or is no single group: a `*` or `/`, a
+    /// `+` or `-` after a number, a symbol or a `)` (but for an exponent's,
+    /// `5E-1`), or a `)` that closes before the end, `(5) - (1)`.
+    private static func isExpression(_ wrapped: Substring) -> Bool {
+        var depth = 0
+        var previous: Character?
+        var beforePrevious: Character?
+        for character in wrapped.dropFirst().dropLast() {
+            switch character {
+            case "(": depth += 1
+            case ")" where depth == 0: return true
+            case ")": depth -= 1
+            case "*", "/": return true
+            case "+", "-":
+                guard let operand = previous, !"(+-*/".contains(operand) else { break }
+                let isExponent = "Ee".contains(operand) && beforePrevious?.isASCIIDigit == true
+                if !isExponent { return true }
+            default: break
+            }
+            if character != " " { (beforePrevious, previous) = (previous, character) }
+        }
+        return false
     }
 }

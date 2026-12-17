@@ -1,0 +1,5 @@
+date,value,description
+2026-01-12,($5 + $1),parentheses around an expression do not negate it
+2026-01-13,($5) - ($1),two groups are no parentheses around the amount
+2026-01-14,-($5 + $1),a sign before the parentheses
+2026-01-15,($5),parentheses around an amount negate it
