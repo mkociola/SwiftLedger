@@ -1,0 +1,6 @@
+hledger: Error: directive-prefix-space-under-tag.journal:2:2:
+  |
+2 | @ apply tag t
+  |  ^^^^^^^^^^^^^
+unexpected " apply tag t<newline><newline>2"
+expecting "--", "A ", "account", "alias", "apply fixed", "apply tag", "bucket ", "capture", "check", "commodity", or other valid values (23 more)

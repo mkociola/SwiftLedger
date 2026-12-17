@@ -33,7 +33,10 @@ extension JournalParser {
         at index: Int, in lines: [String], into style: inout JournalStyleCollector, year: inout YearScope,
     ) throws {
         let line = Self.directive(lines[index])
-        guard let first = line.unicodeScalars.first, first == " " || first == "\t" else {
+        // A `!` or `@` at the margin keeps the line at the margin, so `! Y
+        // 2021` under an `account` line is refused, as hledger refuses it,
+        // rather than read as a subdirective.
+        guard let first = lines[index].unicodeScalars.first, first == " " || first == "\t" else {
             try declare(from: line, into: &style, year: &year)
             if AssertRule.isRule(line) { _ = try AssertRule(line: line) }
             try requirePriceDirective(line, year: year.current, lineNumber: index + 1)

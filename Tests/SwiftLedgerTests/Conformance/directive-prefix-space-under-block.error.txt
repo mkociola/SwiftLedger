@@ -1,0 +1,6 @@
+hledger: Error: directive-prefix-space-under-block.journal:2:2:
+  |
+2 | ! Y 2021
+  |  ^^^^^^^^
+unexpected " Y 2021<newline><newline>2024-0"
+expecting "--", "A ", "account", "alias", "apply fixed", "apply tag", "bucket ", "capture", "check", "commodity", or other valid values (23 more)
