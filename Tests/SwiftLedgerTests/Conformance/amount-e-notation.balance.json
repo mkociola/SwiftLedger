@@ -1,0 +1,92 @@
+[
+  {
+    "account": "a",
+    "amounts": [
+      {
+        "commodity": "EUR",
+        "mantissa": 1000,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "b",
+    "amounts": [
+      {
+        "commodity": "EUR",
+        "mantissa": -1000,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "c",
+    "amounts": [
+      {
+        "commodity": "X",
+        "mantissa": 123,
+        "places": 1
+      }
+    ]
+  },
+  {
+    "account": "d",
+    "amounts": [
+      {
+        "commodity": "X",
+        "mantissa": -123,
+        "places": 1
+      }
+    ]
+  },
+  {
+    "account": "e",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 1,
+        "places": 6
+      }
+    ]
+  },
+  {
+    "account": "f",
+    "amounts": [
+      {
+        "commodity": "Y",
+        "mantissa": 150,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "g",
+    "amounts": [
+      {
+        "commodity": "Z",
+        "mantissa": -5,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "h",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -1,
+        "places": 6
+      },
+      {
+        "commodity": "Y",
+        "mantissa": -150,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": 5,
+        "places": 0
+      }
+    ]
+  }
+]

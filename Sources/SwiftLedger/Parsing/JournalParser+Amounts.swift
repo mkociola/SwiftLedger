@@ -35,9 +35,10 @@ extension JournalParser {
     ///
     /// Validating the number rather than trusting `Decimal(string:)` is the
     /// point of this path. That initialiser keeps the longest prefix that
-    /// parses and drops the rest in silence, so `$1e5` used to load as 100000
-    /// and `$1x2y` as 1, and a journal of such amounts balanced and reported
-    /// figures nobody had written (issue #18).
+    /// parses and drops the rest in silence, so `$1x2y` used to load as 1,
+    /// and a journal of such amounts balanced and reported figures nobody
+    /// had written (issue #18). Scientific E notation, `$1E3`, is read on
+    /// purpose, as hledger 2.0 reads it (`scanNumber`).
     ///
     /// `style` is what the file has declared above this amount, which is what
     /// a lone mark is read by (see `scanNumber`). An amount read on its own,
@@ -181,8 +182,8 @@ extension JournalParser {
     /// commodity called `-2`; with one space, `1 000 EUR` is a thousand,
     /// grouped (`onlyGroups`). A remainder a bare symbol could not be is
     /// refused as well (`isBareSymbol`): neither ledger-cli nor hledger lets
-    /// an unquoted symbol hold a digit, so `1e5` and `1x2y` are a number
-    /// someone mistyped rather than one unit of `e5` and one of `x2y`, and
+    /// an unquoted symbol hold a digit, so `1x2y` is a number someone
+    /// mistyped rather than one unit of `x2y` (`1e5` is E notation), and
     /// hledger lets it hold no space, `*`, `-` or `.` either, so `100 E R`
     /// and `100 E-R` are no amount (issue #112). A remainder that is
     /// empty is a bare number, which is in the commodity the latest `D` line

@@ -353,6 +353,14 @@ end apply year
     Expenses:Transport     CHF 1'250.00
     Assets:SwissAccount
 
+; The space that groups may be a no-break space, as in -1 500 PTS below,
+; and a number may be written in scientific E notation, 1.5E3 being fifteen
+; hundred: hledger 2.0 reads both.
+
+2024-03-14 Loyalty points from the bicycle shop
+    Assets:Points          1.5E3 PTS
+    Income:Rewards         -1 500 PTS
+
 ; ── A directive settles the one shape a number cannot ───────────────────────
 ; €1.000 is a thousand grouped or one euro to three places, and nothing in the
 ; number says which. Without a directive it is one euro, as hledger reads it.
