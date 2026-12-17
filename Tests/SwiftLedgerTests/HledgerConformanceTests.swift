@@ -33,13 +33,11 @@ import Testing
     /// `elided-virtual-commodity` is a gap: hledger reads an elided
     /// parenthesised posting as a zero in no commodity, where SwiftLedger
     /// gives it the entry's first commodity (`zeroAmount(matching:)`).
-    /// `balance-assignment-operators` and the `decimal-mark-` and
-    /// `directive-assert-` journals are what hledger 2.0 changed and
-    /// SwiftLedger still reads as hledger 1 did (issue #151).
+    /// The `decimal-mark-` and `directive-assert-` journals are what hledger
+    /// 2.0 changed and SwiftLedger still reads as hledger 1 did (issue #151).
     static let knownDivergences: Set<String> = [
         "account-directive-stray-cr",
         "amount-stray-cr",
-        "balance-assignment-operators",
         "decimal-mark-leading-mark",
         "decimal-mark-trailing-mark",
         "directive-assert-ledger",
