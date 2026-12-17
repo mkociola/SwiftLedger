@@ -84,7 +84,11 @@ extension Transaction {
     /// status, and a `;` line into the comments.
     static func validatePostingSyntax(_ postings: [Posting]) throws {
         for (index, posting) in postings.enumerated() {
-            try validatePostingName(posting.accountName, of: posting, at: "postings[\(index)].accountName")
+            // An `alias` may book a name to nothing, as hledger 2.0 books it;
+            // the line still writes the name it wrote.
+            if !posting.accountName.isEmpty || posting.writtenAccountName?.isEmpty != false {
+                try validatePostingName(posting.accountName, of: posting, at: "postings[\(index)].accountName")
+            }
             if let written = posting.writtenAccountName {
                 try validatePostingName(written, of: posting, at: "postings[\(index)].writtenAccountName")
             }

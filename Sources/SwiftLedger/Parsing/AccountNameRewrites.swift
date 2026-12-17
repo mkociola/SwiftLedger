@@ -51,9 +51,13 @@ struct AccountNameRewrites {
     /// the reference (issue #151). This runs on every posting a file parses,
     /// and most files hold neither directive, so a name with nothing in force
     /// is handed back untouched rather than joined into a copy of itself.
+    /// An alias that rewrites the name to nothing leaves the blocks' names
+    /// alone, with no `:` after them, and no name at all outside a block,
+    /// as hledger 2.0 books both.
     func booked(_ name: String) -> String {
         guard !aliases.isEmpty || !parents.isEmpty else { return name }
-        return (parents + [aliases.reversed().reduce(name) { $1.rewrite($0) }]).joined(separator: ":")
+        let aliased = aliases.reversed().reduce(name) { $1.rewrite($0) }
+        return (parents + (aliased.isEmpty ? [] : [aliased])).joined(separator: ":")
     }
 
     /// What to write here for an account booked as `name`: the name the file
