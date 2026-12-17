@@ -1,0 +1,5 @@
+commodity XYZ  ; lots:
+
+2026-01-02 sell short from an asset account is an error
+    assets:broker    -10 XYZ @ $100
+    assets:broker:cash

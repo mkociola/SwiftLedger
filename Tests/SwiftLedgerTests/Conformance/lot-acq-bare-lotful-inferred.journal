@@ -1,0 +1,5 @@
+commodity ABC  ; lots:
+
+2026-01-15 acquire: a bare positive lotful posting takes its basis from the other postings
+    assets:stocks      10 ABC
+    assets:cash     -$500

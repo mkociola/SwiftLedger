@@ -1,0 +1,9 @@
+hledger: Error: lot-gain-written-wrong-balanced.journal:7-10:
+7 | 2026-02-01 dispose: a wrong gain $-90 with cash $340 so that the entry balances at the basis
+  |     assets:stocks                                 -5 ABC {} @ $70
+  |     assets:cash                                 $340
+  |     revenues:gain                               $-90
+
+This multi-commodity transaction is unbalanced.
+The real postings' sum should be 0 but is $-10
+  $-350  +  $340  =  $-10  (excluding gain postings)

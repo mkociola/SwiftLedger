@@ -1,0 +1,5 @@
+include _lot-date-include-first-ok-buys.journal
+
+2026-01-10 dispose in the parent file after an include that buys on the same date
+    assets:stocks      -5 ABC {} @ $70
+    assets:cash

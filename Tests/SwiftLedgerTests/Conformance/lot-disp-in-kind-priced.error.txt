@@ -1,0 +1,8 @@
+hledger: Error: lot-disp-in-kind-priced.journal:5-7:
+5 | 2026-02-01 dispose: in kind donation with a price on the receiving posting
+  |     assets:stocks                                 -2 ABC {}
+  |     expenses:donations                             2 ABC @ $70
+
+This transaction is unbalanced.
+The real postings' sum should be 0 but is $140, -2 ABC
+  -2 ABC  +  $140  =  $140, -2 ABC

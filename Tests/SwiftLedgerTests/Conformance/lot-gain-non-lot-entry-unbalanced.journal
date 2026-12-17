@@ -1,0 +1,6 @@
+account revenues:gain  ; type: G
+
+2026-02-01 a gain posting in an entry with no lots is not excluded from balancing
+    assets:cash       $100
+    assets:other      $-100
+    revenues:gain     $-5

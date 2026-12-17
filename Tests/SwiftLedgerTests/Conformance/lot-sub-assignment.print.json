@@ -7,7 +7,7 @@
     "description": "assigned, the rest elided",
     "postings": [
       {
-        "account": "assets:stocks",
+        "account": "assets:stocks:{2026-01-10, $50}",
         "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
@@ -19,7 +19,13 @@
             "cost": null
           }
         ],
-        "assertion": null
+        "assertion": {
+          "commodity": "ABC",
+          "mantissa": 10,
+          "places": 0,
+          "total": false,
+          "inclusive": false
+        }
       },
       {
         "account": "equity:other",
@@ -46,7 +52,7 @@
     "description": "assigned against cash, an exchange with no lot",
     "postings": [
       {
-        "account": "assets:shares",
+        "account": "assets:shares:{2026-01-11, $50}",
         "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
@@ -63,7 +69,13 @@
             }
           }
         ],
-        "assertion": null
+        "assertion": {
+          "commodity": "ABC",
+          "mantissa": 10,
+          "places": 0,
+          "total": false,
+          "inclusive": false
+        }
       },
       {
         "account": "assets:cash",
@@ -90,7 +102,7 @@
     "description": "bracketed, at a cost the cash does not match",
     "postings": [
       {
-        "account": "assets:funds",
+        "account": "assets:funds:{2026-01-12, $50.5}",
         "kind": "BalancedVirtualPosting",
         "status": "Unmarked",
         "date": null,
@@ -107,7 +119,13 @@
             }
           }
         ],
-        "assertion": null
+        "assertion": {
+          "commodity": "ABC",
+          "mantissa": 10,
+          "places": 0,
+          "total": false,
+          "inclusive": false
+        }
       },
       {
         "account": "assets:cash",

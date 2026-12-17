@@ -1,0 +1,5 @@
+include _lot-date-include-order-sells.journal
+
+2026-01-10 buy in the parent file, after the include on the same date
+    assets:stocks      10 ABC {$50}
+    assets:cash

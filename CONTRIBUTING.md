@@ -71,9 +71,13 @@ refusing the load. Its `assert` rules have to hold for the same reason, as
 hledger is the reference for how a journal is read. The journals under
 `Tests/SwiftLedgerTests/Conformance/` are each kept beside what hledger made
 of them, and `HledgerConformanceTests` reads every journal with
-`JournalParser` and compares the two: every transaction, posting, amount,
-cost and assertion, then the flat balance report. A journal hledger refuses
-has to be refused too.
+`JournalParser` and compares the two: every transaction as `Ledger` gives it
+and hledger's `print --lots -x` shows it, each posting, amount, cost, lot and
+assertion with the lot reading hledger tags it with, then the flat balance
+report and the lots it holds. A journal hledger refuses even with its checks
+off has to be refused too, and one only its checks refuse has to load and
+report a failure from `checkBalanceAssertions()`, `checkAssertRules(today:)`
+or `checkLots()`.
 
 The tests never run hledger. The fixtures are generated once and committed:
 
@@ -83,7 +87,9 @@ Scripts/hledger-fixtures.sh
 ```
 
 The script writes `NAME.print.json` and `NAME.balance.json` for a journal
-hledger reads, or `NAME.error.txt` for one it refuses, and records the hledger
+hledger reads, with `NAME.lots.json` where showing lots changes the balance
+report, `NAME.check.txt` for one only its checks refuse, or `NAME.error.txt`
+for one it refuses either way, and records the hledger
 version in `hledger-version.txt`. CI regenerates them and fails if a fixture
 differs, so a fixture cannot be edited by hand and a new hledger release that
 reads a journal differently shows up as a diff. The version file itself is not

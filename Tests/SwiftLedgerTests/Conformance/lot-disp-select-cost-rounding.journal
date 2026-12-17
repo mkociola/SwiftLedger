@@ -1,0 +1,7 @@
+2026-01-10 buy at a three decimal basis
+    assets:stocks      10 ABC {$50.006}
+    assets:cash
+
+2026-02-01 dispose: a cost selector $50.01 matches $50.006 rounded to the selector's two decimals
+    assets:stocks      -1 ABC {$50.01} @ $60
+    assets:cash

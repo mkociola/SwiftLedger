@@ -1,0 +1,8 @@
+hledger: Error: lot-gain-cash-differs.journal:5-7:
+5 | 2026-02-01 dispose: proceeds $300 differ from 5 at $70
+  |     assets:stocks                                 -5 ABC {} @ $70
+  |     assets:cash                                 $300
+
+This multi-commodity transaction is unbalanced.
+The real postings' sum should be 0 but is $-50
+  $-350  +  $300  =  $-50

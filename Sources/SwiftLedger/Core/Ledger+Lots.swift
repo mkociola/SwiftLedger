@@ -1,0 +1,183 @@
+import Foundation
+
+/// A lot error hledger 2.0 reports, which its `-I` flag skips.
+///
+/// hledger refuses such a file. The parser loads it, as `hledger -I` does and
+/// as it loads a failing balance assertion, so that an editor can still open
+/// the file and fix the line; `Ledger.checkLots()` is how the app finds out.
+public struct LotFailure: Sendable, Hashable {
+    /// What is wrong, one case per kind of error hledger 2.0 reports.
+    public enum Kind: Sendable, Hashable {
+        /// A posting's account ends in a part in braces that is no lot name,
+        /// `Assets:{foo}`, or names no date and cost, `Assets:{2026-01-15}`.
+        case invalidLotName
+        /// A lot subaccount and the lot written after the amount give one
+        /// part differently.
+        case conflictingLotName
+        /// A `lots:` tag names no method hledger knows.
+        case unknownMethod
+        /// An account's `lots:` tag names no method at all.
+        case methodWithoutValue
+        /// A commodity line says `lots: NONE`, which only an account may.
+        case noneOnCommodity
+        /// An acquisition writes a lot cost and an `@` cost that disagree at
+        /// the places the lot cost is written with.
+        case basisDiffersFromCost
+        /// An acquisition of a commodity tracked by lots has no cost to give
+        /// its lot.
+        case noAcquisitionCost
+        /// A posting of a commodity tracked by lots is no acquisition,
+        /// disposal or transfer.
+        case unclassified
+        /// A disposal takes from an account that holds no lot of the
+        /// commodity.
+        case noLotsAvailable
+        /// A disposal's lot selector matches none of the account's lots.
+        case noLotsMatching
+        /// A disposal takes more units than the lots it may take from hold.
+        case insufficientLots
+        /// A selector matches more than one lot where the method is SPECID.
+        case ambiguousSelector
+        /// A disposal names no lot where the method is SPECID.
+        case selectorRequired
+        /// A disposal has no price and no posting takes its units in kind.
+        case noSellingPrice
+        /// The gain postings an entry writes do not add up to the gain its
+        /// disposals realise.
+        case wrongGain
+        /// The entry needs a reading of hledger 2.0's lot tracking that
+        /// SwiftLedger does not have yet, and is not tracked as hledger
+        /// tracks it: `message` says which.
+        case notYetSupported
+    }
+
+    /// The entry the failure is in, as the journal holds it, or `nil` for a
+    /// declaration.
+    public let transaction: Transaction?
+    /// Which of `transaction.postings` it is in, where it is one posting's.
+    public let postingIndex: Int?
+    public let kind: Kind
+    /// What hledger 2.0 says, in its words, the place in the file left out.
+    public let message: String
+}
+
+/// The units of one lot an account holds, as `hledger balance --lots` shows
+/// them under the account's lot subaccount.
+public struct LotBalance: Sendable, Hashable {
+    /// The account holding the lot, the lot subaccount's parent.
+    public let account: String
+    /// The lot: the date it was acquired on, its label, and what one unit of
+    /// it cost.
+    public let basis: CostBasis
+    /// The units held.
+    public let amount: Amount
+}
+
+public extension Ledger {
+    /// Every lot error in the journal, declarations first and then in the
+    /// order hledger 2.0 tracks lots in: entries by date, and entries of one
+    /// date in the order they are read, an included file's at its `include`
+    /// line.
+    ///
+    /// hledger stops at the first. This goes on, so one failure can hide
+    /// another only where it has to: an entry that fails leaves the lots as
+    /// they were for the posting that failed, and keeps whatever else it
+    /// does. A disposal that cannot take its lots takes none, and its
+    /// entry's gain goes unchecked, since there is no gain to check it
+    /// against. An acquisition whose two costs disagree adds its lot at the
+    /// cost the lot names, which is the one a later selector names it by.
+    /// An unknown method is read as FIFO, the default.
+    func checkLots() -> [LotFailure] {
+        lotProcessing.failures
+    }
+
+    /// The lots every account holds, as `hledger balance --lots` shows them,
+    /// on `asOf` or else after every entry: by account, and each account's
+    /// in the order the journal writes them, none that is empty.
+    ///
+    /// An account's `balance(for:)` holds its lots' units too, as hledger's
+    /// balance report does; what it holds outside them is the difference.
+    func lots(asOf: JournalDate? = nil) -> [LotBalance] {
+        var order: [LotBalance] = []
+        var held: [LotBalance: Decimal] = [:]
+        for transaction in entries {
+            for posting in transaction.postings where asOf.map({ (posting.date ?? transaction.date) <= $0 }) ?? true {
+                guard let basis = Self.lot(of: posting) else { continue }
+                let lot = LotBalance(
+                    account: posting.accountName, basis: basis.identity,
+                    amount: Amount(
+                        quantity: 0, commodity: posting.amount.commodity,
+                        commodityIsPrefix: posting.amount.commodityIsPrefix,
+                    ),
+                )
+                if held[lot] == nil { order.append(lot) }
+                held[lot, default: .zero] += posting.amount.quantity
+            }
+        }
+        return order.enumerated().sorted { lhs, rhs in
+            let (left, right) = (lhs.element.account, rhs.element.account)
+            return left == right ? lhs.offset < rhs.offset : left < right
+        }
+        .compactMap { _, lot in
+            guard let quantity = held[lot], quantity != .zero else { return nil }
+            let amount = Amount(
+                quantity: quantity, commodity: lot.amount.commodity, commodityIsPrefix: lot.amount.commodityIsPrefix,
+            )
+            return LotBalance(account: lot.account, basis: lot.basis, amount: amount)
+        }
+    }
+}
+
+extension Ledger {
+    /// The lot `posting` holds units of: the one the lot engine read it as
+    /// acquiring or taking from, or else the one its lot subaccount names,
+    /// which holds what is posted to it whether or not a lot was read from
+    /// the posting, as hledger's balance report shows it.
+    static func lot(of posting: Posting) -> CostBasis? {
+        if let type = posting.lotType { return type == .gain ? nil : posting.costBasis }
+        return posting.writtenAccountName.flatMap(Transaction.lotSubaccount(of:))?.basis
+    }
+
+    /// The journal's entries as hledger 2.0 reads them with lots tracked,
+    /// in file order (`LotEngine`): what every balance, statement and report
+    /// of `Ledger` is made of.
+    var entries: [Transaction] {
+        lotProcessing.transactions
+    }
+
+    var lotProcessing: LotProcessing {
+        lotCache.value { LotEngine.process(journal) }
+    }
+}
+
+extension CostBasis {
+    /// The lot this names, without the spelling or the places it was written
+    /// with, so that two spellings of one lot are one key.
+    var identity: CostBasis {
+        CostBasis(date: date, label: label, cost: cost.map { Amount(quantity: $0.quantity, commodity: $0.commodity) })
+    }
+}
+
+/// What `LotEngine` makes of a journal.
+struct LotProcessing {
+    var transactions: [Transaction]
+    var failures: [LotFailure]
+}
+
+/// Holds what `Ledger` derives from its journal by tracking lots, worked out
+/// the first time it is asked for and kept, so that a ledger nobody asks
+/// about lots pays nothing and one that is asked pays once. A new journal
+/// gets a new cache (`Ledger.journal`).
+final class LotCache: @unchecked Sendable {
+    private let lock = NSLock()
+    private var processing: LotProcessing?
+
+    func value(_ make: () -> LotProcessing) -> LotProcessing {
+        lock.lock()
+        defer { lock.unlock() }
+        if let processing { return processing }
+        let made = make()
+        processing = made
+        return made
+    }
+}

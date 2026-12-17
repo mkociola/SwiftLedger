@@ -10,6 +10,8 @@ extension JournalParser {
         var date: JournalDate?
         var label: String?
         var cost: Amount?
+        /// The decimal places the cost was written with.
+        var places: Int?
         var isTotal = false
         var written: String
 
@@ -26,6 +28,7 @@ extension JournalParser {
             }
             var basis = CostBasis(date: date, label: label, cost: unit, isTotal: isTotal)
             basis.written = written
+            basis.places = isTotal ? nil : places
             if isTotal, units != 0 { (basis.total, basis.units) = (cost, units) }
             return basis
         }
@@ -99,6 +102,7 @@ extension JournalParser {
                 let parsed = try parseShapedAmount(cost, lineNumber: lineNumber, in: style)
                 style.observe(cost, shape: parsed.shape, as: parsed.amount, posted: false)
                 annotation.cost = parsed.amount
+                annotation.places = parsed.shape.fractionDigits
             }
         }
         if let date = found[.date] {

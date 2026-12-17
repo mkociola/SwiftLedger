@@ -1,0 +1,11 @@
+commodity ABC  ; lots:
+commodity DEF  ; lots:
+
+2026-01-10 buy
+    assets:stocks      10 ABC @ $50
+    assets:cash
+
+2026-02-01 dispose ABC and acquire DEF in one entry: only the disposal makes gain
+    assets:stocks      -5 ABC @ $70
+    assets:stocks       7 DEF @ $50
+    assets:cash

@@ -1,0 +1,11 @@
+hledger: Error: lot-gain-written-at-precision-wrong.journal:7:
+7 | 2026-02-01 dispose: a written gain of $-6.66 against $-6.666 at entry precision 2
+  |     assets:stocks                                 -1 ABC {} @ $40.00
+  |     assets:cash                                  $40.00
+  |     revenues:gain                                $-6.66
+
+This disposal's realised gain amount is wrong.
+  written:    $-6.66
+  calculated: $-6.66666667
+
+Postings were read as: dispose, unclassified, gain.

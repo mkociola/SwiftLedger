@@ -1,0 +1,85 @@
+import Foundation
+@testable import SwiftLedger
+import Testing
+
+/// `Ledger` reads a journal's lots as hledger 2.0 does and reports on the
+/// entries that makes of it, while the journal keeps the entries as written.
+/// The conformance corpus pins what the entries hold; this pins how they
+/// relate to the journal's and how a failure is reported.
+@Suite("tracking lots") struct LotTrackingTests {
+    static let text = """
+    commodity ABC  ; lots:
+
+    2026-01-10 Bought
+        assets:stocks  10 ABC @ $50
+        assets:cash
+
+    2026-02-01 Sold
+        assets:stocks  -4 ABC @ $70
+        assets:cash
+
+    """
+
+    /// A sale's entry as `Ledger` gives it holds the gain hledger generates,
+    /// and is still the journal's entry: removing or replacing it finds that
+    /// one, and nothing generated reaches the file.
+    @Test
+    func `a derived entry finds the entry it was derived from`() throws {
+        let ledger = try Ledger(journal: JournalParser().parse(Self.text))
+        let sold = try #require(ledger.transactions().last)
+        #expect(sold.postings.map(\.lotType) == [.dispose, nil, .gain])
+        #expect(sold.postings.last?.isGenerated == true)
+        let written = try #require(ledger.journal.transactions.last)
+        #expect(sold == written)
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
+        #expect(try encoder.encode(sold) == (encoder.encode(written)))
+
+        let manager = try LedgerManager(store: InMemoryLedgerStore(ledger: ledger))
+        #expect(try manager.replace(.transaction(sold), with: .transaction(sold)))
+        let serialized = JournalSerializer().serialize(manager.currentJournal)
+        #expect(!serialized.contains("revenues:gain"))
+        #expect(serialized.contains("    assets:stocks  -4 ABC @ $70\n"))
+        #expect(try manager.remove(.transaction(sold)))
+        #expect(manager.currentJournal.transactions.count == 1)
+    }
+
+    /// A disposal that cannot take its units takes none, so the next one
+    /// takes from the lots as they were, and only the first is reported.
+    @Test
+    func `a failed disposal leaves the lots for the next one`() throws {
+        let text = Self.text + """
+
+        2026-02-02 Sold too many
+            assets:stocks  -7 ABC @ $70
+            assets:cash
+
+        2026-02-03 Sold the rest
+            assets:stocks  -6 ABC @ $70
+            assets:cash
+
+        """
+        let ledger = try Ledger(journal: JournalParser().parse(text))
+        let failures = ledger.checkLots()
+        #expect(failures.map(\.kind) == [.insufficientLots])
+        #expect(failures.first?.transaction?.description == "Sold too many")
+        #expect(failures.first?.postingIndex == 0)
+        #expect(failures.first?.message
+            == "Insufficient lots for commodity ABC in account assets:stocks: need 7 but only 6 available")
+        #expect(ledger.lots().isEmpty)
+        let gain = Amount(quantity: -200, commodity: "$", commodityIsPrefix: true)
+        #expect(ledger.balance(for: "revenues:gain") == [gain])
+    }
+
+    /// The lots held on a date leave out what later entries do to them.
+    @Test
+    func `lots are held as of a date`() throws {
+        let ledger = try Ledger(journal: JournalParser().parse(Self.text))
+        let date = try JournalDate(year: 2026, month: 1, day: 31)
+        let held = ledger.lots(asOf: date)
+        #expect(held.map(\.account) == ["assets:stocks"])
+        #expect(held.first?.amount.quantity == 10)
+        #expect(try held.first?.basis.date == JournalDate(year: 2026, month: 1, day: 10))
+        #expect(ledger.lots().first?.amount.quantity == 6)
+    }
+}

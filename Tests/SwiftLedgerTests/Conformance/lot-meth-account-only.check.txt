@@ -1,0 +1,9 @@
+hledger: Error: lot-meth-account-only.journal:16:
+   | 2026-02-01 dispose: an account method on an undeclared commodity
+16 |     assets:stocks                                -15 ABC {} @ $80
+   |     assets:cash
+
+no ABC lots available for disposal from account assets:stocks on 2026-02-01
+(To record a short position, use a liability account.)
+
+Postings were read as: dispose, unclassified.

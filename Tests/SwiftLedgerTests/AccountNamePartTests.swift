@@ -8,7 +8,7 @@ import Testing
 /// refused before it is written on a line the next parse would refuse
 /// (issue #151). A posting's account whose final part is in braces and is not
 /// a lot name is a lot error hledger skips under `-I`, so it loads and
-/// `Ledger.checkLotNames()` reports it.
+/// `Ledger.checkLots()` reports it.
 @Suite("account names hledger 2.0 refuses") struct AccountNamePartTests {
     private static func dollars(_ quantity: Decimal) -> Amount {
         Amount(quantity: quantity, commodity: "$", commodityIsPrefix: true)
@@ -82,9 +82,11 @@ import Testing
             Assets:{foo}:Cash  1 AAPL
             Assets:Cash
         """)
-        let failures = Ledger(journal: journal).checkLotNames()
+        let failures = Ledger(journal: journal).checkLots().filter { $0.kind == .invalidLotName }
         #expect(failures.map(\.postingIndex) == [0, 1, 2])
-        #expect(failures.map { $0.transaction.postings[$0.postingIndex].accountName } == [
+        #expect(failures.compactMap { failure in
+            failure.postingIndex.flatMap { failure.transaction?.postings[$0].accountName }
+        } == [
             "Assets:{2024-01-01}", "Assets:{bar}", "Broker:{foo}",
         ])
         let built = try Transaction(
@@ -94,7 +96,7 @@ import Testing
                 Posting(accountName: "b", amount: Self.dollars(-1)),
             ],
         )
-        #expect(Ledger(journal: Journal(items: [.transaction(built)])).checkLotNames().count == 1)
+        #expect(Ledger(journal: Journal(items: [.transaction(built)])).checkLots().count == 1)
     }
 
     /// What counts as a lot name is hledger 2.0's.

@@ -7,7 +7,7 @@
     "description": "Bought into a lot",
     "postings": [
       {
-        "account": "assets:stocks",
+        "account": "assets:stocks:{2026-01-10, \"0001\", $50}",
         "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
@@ -31,7 +31,14 @@
             }
           }
         ],
-        "assertion": null
+        "assertion": {
+          "commodity": "ABC",
+          "mantissa": 10,
+          "places": 0,
+          "total": false,
+          "inclusive": false
+        },
+        "ptype": "acquire"
       },
       {
         "account": "assets:cash",
@@ -58,7 +65,7 @@
     "description": "Bought more of the same lot under the parent",
     "postings": [
       {
-        "account": "assets:stocks",
+        "account": "assets:stocks:{2026-01-10, \"0002\", $50}",
         "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
@@ -82,7 +89,8 @@
             }
           }
         ],
-        "assertion": null
+        "assertion": null,
+        "ptype": "acquire"
       },
       {
         "account": "assets:cash",
@@ -109,7 +117,7 @@
     "description": "Bought into the lot again",
     "postings": [
       {
-        "account": "assets:stocks",
+        "account": "assets:stocks:{2026-01-10, \"0003\", $50}",
         "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
@@ -133,7 +141,14 @@
             }
           }
         ],
-        "assertion": null
+        "assertion": {
+          "commodity": "ABC",
+          "mantissa": 12,
+          "places": 0,
+          "total": false,
+          "inclusive": false
+        },
+        "ptype": "acquire"
       },
       {
         "account": "assets:cash",
@@ -160,7 +175,7 @@
     "description": "Bought into the lot spelled another way",
     "postings": [
       {
-        "account": "assets:stocks",
+        "account": "assets:stocks:{2026-01-10, \"0004\", $50}",
         "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
@@ -184,7 +199,14 @@
             }
           }
         ],
-        "assertion": null
+        "assertion": {
+          "commodity": "ABC",
+          "mantissa": 1,
+          "places": 0,
+          "total": false,
+          "inclusive": false
+        },
+        "ptype": "acquire"
       },
       {
         "account": "assets:cash",

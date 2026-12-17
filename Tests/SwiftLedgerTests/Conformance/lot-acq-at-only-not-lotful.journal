@@ -1,0 +1,3 @@
+2026-01-15 acquire: @ alone on an undeclared commodity is a conversion, no lot
+    assets:stocks      10 ABC @ $50
+    assets:cash

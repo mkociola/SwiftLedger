@@ -1,0 +1,7 @@
+hledger: Error: lot-meth-account-empty-value.journal:2:
+2 | account assets:stocks    ; lots:
+
+An account lots: tag sets the disposal order for lot-tracked commodities there,
+so it needs a value, one of FIFO, LIFO, HIFO, AVERAGE, SPECID, FIFOALL, LIFOALL, HIFOALL, AVERAGEALL;
+or NONE, to disable lot tracking in this account.
+(A commodity lots: tag enables lot tracking, and can also set the disposal order.)

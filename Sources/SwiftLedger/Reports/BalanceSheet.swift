@@ -47,7 +47,7 @@ public struct BalanceSheet: Sendable {
         // outside the double-entry books by design, so counting them would make
         // this false for every envelope-style journal. Bracketed postings net
         // to zero per transaction, so including them costs nothing.
-        let allAmounts = ledger.journal.transactions
+        let allAmounts = ledger.entries
             .flatMap(\.postings)
             .filter { $0.kind != .virtual }
             .map(\.amount)

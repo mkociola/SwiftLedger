@@ -1,0 +1,7 @@
+2026-01-10 buy with a basis in EUR paid in dollars converted at a rate
+    assets:stocks      10 ABC {40 EUR}
+    assets:cash       -$500 @@ 400 EUR
+
+2026-02-01 dispose for EUR
+    assets:stocks      -5 ABC {} @ 50 EUR
+    assets:eur        250 EUR

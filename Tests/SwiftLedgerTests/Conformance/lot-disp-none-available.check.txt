@@ -1,0 +1,9 @@
+hledger: Error: lot-disp-none-available.journal:3:
+3 | 2026-02-01 dispose: from an account that never held the commodity
+  |     assets:stocks                                 -5 ABC @ $70
+  |     assets:cash                                 $350
+
+no ABC lots available for disposal from account assets:stocks on 2026-02-01
+(To record a short position, use a liability account.)
+
+Postings were read as: dispose, unclassified.

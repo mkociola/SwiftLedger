@@ -193,7 +193,7 @@ public extension Ledger {
         var sums: [String: (opening: CommoditySums, changes: [CommoditySums])] = [:]
         let emptyBuckets = [CommoditySums](repeating: [:], count: bucketStarts.count)
 
-        for transaction in journal.transactions {
+        for transaction in entries {
             // Dates first: the caller's predicate never runs on transactions
             // the window excludes anyway.
             guard transaction.postings.contains(where: { ($0.date ?? transaction.date) <= to }) else { continue }

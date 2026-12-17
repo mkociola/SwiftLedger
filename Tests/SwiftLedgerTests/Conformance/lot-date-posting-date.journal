@@ -1,0 +1,3 @@
+2026-01-20 buy with a posting date tag: which date names the lot
+    assets:stocks      10 ABC {$50}  ; date: 2026-01-12
+    assets:cash

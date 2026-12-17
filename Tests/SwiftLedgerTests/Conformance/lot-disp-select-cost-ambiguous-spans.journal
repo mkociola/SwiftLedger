@@ -1,0 +1,11 @@
+2026-01-10 buy
+    assets:stocks      10 ABC {$50}
+    assets:cash
+
+2026-01-20 buy again at the same cost
+    assets:stocks      10 ABC {$50}
+    assets:cash
+
+2026-02-01 dispose: cost selector matching two lots, more than one lot holds
+    assets:stocks      -15 ABC {$50} @ $70
+    assets:cash      $1050

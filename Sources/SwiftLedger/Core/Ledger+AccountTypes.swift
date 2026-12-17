@@ -119,6 +119,16 @@ struct AccountDeclarations {
         type(of: name)?.base ?? .unclassified
     }
 
+    /// The type an `account` line declares for `name` itself, if one does.
+    func declaredType(of name: String) -> DetailedAccountType? {
+        types[name]
+    }
+
+    /// The tags the `account` lines of `name` itself declare.
+    func declaredTags(of name: String) -> [Tag] {
+        tags[name] ?? []
+    }
+
     /// The tags the `commodity` lines of `commodity` declare.
     func tags(ofCommodity commodity: String) -> [Tag] {
         commodityTags[commodity] ?? []

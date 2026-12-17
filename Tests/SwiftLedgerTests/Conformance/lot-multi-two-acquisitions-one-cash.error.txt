@@ -1,0 +1,9 @@
+hledger: Error: lot-multi-two-acquisitions-one-cash.journal:4-7:
+4 | 2026-01-10 buy two bare lotful commodities from one cash posting
+  |     assets:stocks                                 10 ABC
+  |     assets:stocks                                 10 DEF
+  |     assets:cash                               $-1000
+
+This multi-commodity transaction is unbalanced.
+The real postings' sum should be 0 but is $-1000, 10 ABC, 10 DEF
+  10 ABC  +  10 DEF  +  $-1000  =  $-1000, 10 ABC, 10 DEF

@@ -1,0 +1,5 @@
+account revenues:gain  ; type: G
+
+2026-02-01 a gain account in an entry with no lots balances normally
+    assets:cash       $100
+    revenues:gain    $-100

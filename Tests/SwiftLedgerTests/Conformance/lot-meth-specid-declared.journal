@@ -1,0 +1,17 @@
+commodity ABC  ; lots: SPECID
+
+2026-01-10 buy low
+    assets:stocks      10 ABC @ $50
+    assets:cash
+
+2026-01-20 buy high
+    assets:stocks      10 ABC @ $70
+    assets:cash
+
+2026-01-25 buy middle
+    assets:stocks      10 ABC @ $60
+    assets:cash
+
+2026-02-01 dispose: SPECID declared and a disposal without a selector
+    assets:stocks      -15 ABC @ $80
+    assets:cash
