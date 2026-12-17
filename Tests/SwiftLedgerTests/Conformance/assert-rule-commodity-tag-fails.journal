@@ -1,0 +1,7 @@
+; A posting inherits the tags of its commodity's commodity line, as it does
+; its account's: the euros spent abroad carry it.
+commodity €  ; abroad:
+
+assert none  tag:abroad
+
+include _assert-rules-data.journal

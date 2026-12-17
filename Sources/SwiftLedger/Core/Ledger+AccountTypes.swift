@@ -13,6 +13,9 @@ import Foundation
 struct AccountDeclarations {
     private var types: [String: DetailedAccountType] = [:]
     private var tags: [String: [Tag]] = [:]
+    /// The tags each commodity's `commodity` lines declare, which a posting
+    /// in the commodity inherits as it inherits its account's.
+    private var commodityTags: [String: [Tag]] = [:]
     /// Every type some line declares, a type a later line outranks included.
     private var declared: Set<DetailedAccountType> = []
     /// The subtypes hledger no longer infers from names
@@ -42,6 +45,10 @@ struct AccountDeclarations {
                 guard let type = coded ?? tagged ?? nil else { continue }
                 declared.insert(type)
                 types[directive.name] = types[directive.name].map { Self.higherRanked($0, type) } ?? type
+            case let .directive(line) where line.hasPrefix("commodity "):
+                let (main, comment) = JournalParser().splitInlineComment(line)
+                let lines = [comment ?? ""] + Self.indentedComments(after: offset, in: journal.items)
+                commodityTags[CommodityAliases.commodity(declaredBy: main).name, default: []] += lines.flatMap(Tag.all(in:))
             default: continue
             }
         }
@@ -85,6 +92,11 @@ struct AccountDeclarations {
     /// The account's base type, `.unclassified` when it has none.
     mutating func baseType(of name: String) -> AccountType {
         type(of: name)?.base ?? .unclassified
+    }
+
+    /// The tags the `commodity` lines of `commodity` declare.
+    func tags(ofCommodity commodity: String) -> [Tag] {
+        commodityTags[commodity] ?? []
     }
 
     /// The tags the account and every parent above it declare, parents
