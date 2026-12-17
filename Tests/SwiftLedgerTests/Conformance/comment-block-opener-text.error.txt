@@ -1,0 +1,6 @@
+hledger: Error: comment-block-opener-text.journal:1:9:
+  |
+1 | comment ; draft entries
+  |         ^
+unexpected ';'
+expecting newline

@@ -7,7 +7,7 @@ extension JournalParser {
     /// hledger reads: its own directives, the ledger-cli directives it
     /// accepts and passes over (`apply fixed`, `bucket`, `capture`,
     /// `check`, `define`, `eval`, `expr`, `python`, `value`), and the `end`
-    /// that closes the block forms. A `comment` or `test` block is read by
+    /// that closes the block forms. A `comment` block is read by
     /// `parse` before this is asked, and so is an `account` line that names
     /// an account; `account` stands here for the nameless line
     /// `parseAccountDirective` leaves alone. Each word is followed by the end

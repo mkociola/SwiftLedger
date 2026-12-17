@@ -86,9 +86,8 @@ public enum JournalItem: Sendable, Codable, Hashable {
     /// text rather than from a file, an indented
     /// sub-directive, or any other content outside the supported grammar.
     ///
-    /// Every line of a block comment lands here too, the `comment` or `test`
-    /// line that opens it and the `end comment` or `end test` line that closes
-    /// it included (an empty line inside one is `.blank`).
+    /// Every line of a block comment lands here too, the `comment` line that
+    /// opens it and the `end comment` line that closes it included (an empty line inside one is `.blank`).
     /// The block's contents are text the file tells the reader to skip, so a
     /// transaction written there arrives as directive lines rather than as a
     /// `.transaction`.
@@ -225,7 +224,7 @@ public struct Journal: Sendable, Codable, Hashable {
     /// Appends an item to the journal: at the end, unless the journal ends
     /// inside a block comment and the item is of a kind a block cannot hold.
     ///
-    /// A `comment` or `test` block that nothing closes runs to the end of the
+    /// A `comment` block that nothing closes runs to the end of the
     /// file, so an entry written after its last line would be written into it.
     /// It would be counted until the next load and read as text from then on,
     /// with nothing thrown to say so. A transaction, an `account` directive or

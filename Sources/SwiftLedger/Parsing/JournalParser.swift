@@ -73,9 +73,10 @@ import Foundation
 ///   amount has no field for that to apply to, so its `;` still needs the
 ///   two spaces. Comment lines directly above an entry belong to it, as
 ///   hledger 2.0 attaches them (`Transaction.precedingComments`).
-/// - A `comment` or `test` line at column 0 opens a block comment, anything
-///   after the keyword being ignored, and the block runs to the next
-///   `end comment` or `end test` line at column 0, or to the end of the file.
+/// - A `comment` line at column 0 opens a block comment, and the block runs
+///   to the next `end comment` line at column 0, or to the end of the file.
+///   As in hledger 2.0, either keyword with anything but spaces after it is
+///   refused, and so is ledger's `test` block.
 ///   Everything between the two, the keyword lines included, is kept verbatim
 ///   and none of it is interpreted: a transaction written there is text, not
 ///   data.
