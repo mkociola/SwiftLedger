@@ -36,4 +36,14 @@ extension ExampleJournalTests {
         #expect(replaced)
         #expect(JournalSerializer().serialize(journal).contains("\n2024-03-08 Parking at the station\n"))
     }
+
+    /// A `!apply year` line opens the same block, and the line is written
+    /// back with its `!`.
+    @Test
+    func `the example's prefixed apply year line dates the entry inside it`() throws {
+        let journal = try JournalParser().parse(Self.exampleText)
+        let toll = try #require(journal.transactions.first { $0.description == "Toll on the bridge" })
+        #expect(try toll.date == JournalDate(year: 2024, month: 3, day: 9))
+        #expect(try JournalSerializer().serialize(journal) == Self.exampleText)
+    }
 }

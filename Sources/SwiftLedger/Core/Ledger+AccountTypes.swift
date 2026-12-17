@@ -60,8 +60,8 @@ struct AccountDeclarations {
                 guard let type = coded ?? tagged ?? nil else { continue }
                 declared.insert(type)
                 types[directive.name] = types[directive.name].map { Self.higherRanked($0, type) } ?? type
-            case let .directive(line) where line.hasPrefix("commodity "):
-                let (main, comment) = JournalParser().splitInlineComment(line)
+            case let .directive(line) where JournalParser.directive(line).hasPrefix("commodity "):
+                let (main, comment) = JournalParser().splitInlineComment(JournalParser.directive(line))
                 let lines = [comment ?? ""] + Self.indentedComments(after: offset, in: journal.items)
                 let commodity = CommodityAliases.commodity(declaredBy: main).name
                 commodityTags[commodity, default: []] += lines.flatMap(Tag.all(in:))

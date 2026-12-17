@@ -242,6 +242,18 @@ apply year 2024
 
 end apply year
 
+; hledger 2.0 reads a directive with a ! or @ in front of its keyword, as
+; ledger-cli writes some of them, as the directive, so this block dates the
+; bridge toll 2024-03-09, and a plain end apply year line closes it.
+
+!apply year 2024
+
+3/9 Toll on the bridge
+    Expenses:Transport         $2.00
+    Assets:Checking
+
+end apply year
+
 ; ── A posting with a date of its own ────────────────────────────────────────
 ; A date: tag in a posting's comment dates that posting on its own, as hledger
 ; reads it, and so does a date in square brackets. The water bill is written

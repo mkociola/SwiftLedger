@@ -117,7 +117,8 @@ public extension Ledger {
                 inBlockComment = !parser.isCommentBlockEnd(line)
                 continue
             }
-            guard AssertRule.isRule(line), var rule = try? AssertRule(line: line) else { continue }
+            let read = JournalParser.directive(line)
+            guard AssertRule.isRule(read), var rule = try? AssertRule(line: read) else { continue }
             for case let .directive(indented) in journal.items.dropFirst(offset + 1).prefix(while: isIndented) {
                 try? rule.read(indented: indented)
             }

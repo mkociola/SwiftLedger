@@ -21,6 +21,8 @@ extension ExampleJournalTests {
             "assert some every 15th day to 2024-03-15  Income:Salary",
             "apply year 2024",
             "end apply year",
+            "!apply year 2024",
+            "end apply year",
             "commodity €1.000,00",
             // The line of four spaces under the car wash is kept as it came.
             "    ",

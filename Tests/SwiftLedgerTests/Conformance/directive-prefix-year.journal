@@ -1,0 +1,16 @@
+; hledger 2.0 reads a directive with a ! or @ in front of its keyword as the
+; directive: this year block puts the first entry in 2020, and the plain end
+; line closes it.
+!apply year 2020
+
+01-15 Groceries
+    expenses:food  10
+    assets:cash
+
+end apply year
+
+@Y 2019
+
+03-01 Rent
+    expenses:rent  500
+    assets:bank

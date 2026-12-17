@@ -26,15 +26,32 @@ extension JournalParser {
     /// `declare`, and a `P`, `N` or `C` line is kept as it came.
     private static let letterDirectives: Set<Character> = ["D", "Y", "P", "N", "C"]
 
+    /// A line at the margin with the `!` or `@` in front of it taken off,
+    /// or the line as it is.
+    ///
+    /// hledger 2.0 reads a directive with one `!` or `@` straight in front
+    /// of its keyword as the directive, the way ledger-cli writes some of
+    /// them: `!apply year 2020` opens a year block that `end apply year`
+    /// closes, and `@account Assets:Cash  ; type: C` declares the account.
+    /// Every reader of a directive asks for the line through this, and the
+    /// item keeps the line as written. hledger refuses the prefix in front
+    /// of a `P` line, of a `comment` block and of anything that is no
+    /// directive, and so does `requireKnownDirective(_:lineNumber:)`.
+    static func directive(_ line: String) -> String {
+        guard let first = line.first, first == "!" || first == "@" else { return line }
+        return String(line.dropFirst())
+    }
+
     /// Refuses a line at the margin that opens with no word hledger reads, at
     /// its line, as hledger refuses it (issue #104).
     ///
     /// Only a line the earlier branches of `parse` left alone gets here: not
     /// blank, not a comment, not a block, not an `account` line and not a
     /// dated entry. Of those, hledger reads a periodic (`~`) or automated
-    /// (`=`) entry, a directive opening with one of the words above or with a
-    /// `!` straight in front of one, a `D`, `Y`, `P`, `N` or `C` line, and a
-    /// line opening `--`, which it passes over as a comment. Anything else is
+    /// (`=`) entry, a directive opening with one of the words above, a `D`,
+    /// `Y`, `P`, `N` or `C` line, and a line opening `--`, which it passes
+    /// over as a comment, each but `P` with a `!` or `@` in front of it or
+    /// without (`directive(_:)`). Anything else is
     /// a typo it stops at, and kept, the typo changed what the file says
     /// without a word: `decimal-markx ,` declared no comma, and every `€1.000`
     /// below it was a euro rather than a thousand. `declare(at:in:into:year:)`
@@ -45,9 +62,12 @@ extension JournalParser {
     /// asked.
     func requireKnownDirective(_ line: String, lineNumber: Int) throws {
         guard let first = line.first else { return }
-        if first == "~" || first == "=" || line.hasPrefix("--") { return }
-        let body = first == "!" ? line.dropFirst() : line[...]
-        if let opener = body.first, Self.letterDirectives.contains(opener) || body.hasPrefix("year") { return }
+        if first == "~" || first == "=" { return }
+        let body = Self.directive(line)[...]
+        let isPrefixed = body.count < line.count
+        if body.hasPrefix("--") { return }
+        if let opener = body.first, Self.letterDirectives.contains(opener) && !(isPrefixed && opener == "P")
+            || body.hasPrefix("year") { return }
         let word = body.prefix { $0 != " " && $0 != "\t" }
         guard Self.keywords.contains(String(word)) else {
             throw LedgerError.parseError(
