@@ -1,0 +1,32 @@
+[
+  {
+    "account": "assets:time",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 12,
+        "places": 0
+      },
+      {
+        "commodity": "hrs",
+        "mantissa": 1666666667,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "income:work",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": -12,
+        "places": 0
+      },
+      {
+        "commodity": "hrs",
+        "mantissa": -1666666667,
+        "places": 10
+      }
+    ]
+  }
+]
