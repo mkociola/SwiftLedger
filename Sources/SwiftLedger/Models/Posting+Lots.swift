@@ -21,6 +21,10 @@ struct LotReading: Codable, Hashable {
     var type: LotPostingType?
     var isGenerated = false
     var isSplit = false
+    /// Whether the lot the posting adds units to or takes them from is in
+    /// an AVERAGE pool, which `hledger balance --lots` names without the
+    /// cost every lot of the pool shares.
+    var isPooled = false
 }
 
 public extension Posting {

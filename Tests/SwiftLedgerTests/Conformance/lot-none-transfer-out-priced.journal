@@ -1,0 +1,10 @@
+commodity ABC  ; lots:
+account assets:ira  ; lots: NONE
+
+2026-01-10 buy in the opted out account
+    assets:ira      10 ABC @ $50
+    assets:cash
+
+2026-02-01 move out to a tracked account with a basis on the receiving posting
+    assets:ira        -10 ABC
+    assets:broker      10 ABC {$60}

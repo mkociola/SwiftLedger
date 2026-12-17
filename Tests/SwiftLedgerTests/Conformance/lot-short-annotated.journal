@@ -1,0 +1,7 @@
+2026-01-02 sell short with an explicit basis in a liability account
+    liabilities:broker    -10 XYZ {$100}
+    assets:broker:cash
+
+2026-02-02 cover with an empty selector
+    liabilities:broker     10 XYZ {} @ $90
+    assets:broker:cash

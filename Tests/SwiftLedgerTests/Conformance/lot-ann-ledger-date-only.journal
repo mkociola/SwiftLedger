@@ -1,0 +1,3 @@
+2026-01-15 annotation: a Ledger date alone
+    assets:stocks      10 ABC [2026-01-10] @ $50
+    assets:cash     -$500

@@ -1,0 +1,8 @@
+2026-01-10 buy twice on one date in one account
+    assets:stocks      10 ABC {$50}
+    assets:stocks      10 ABC {$60}
+    assets:cash
+
+2026-01-10 buy again on the same date in a later entry: labels count on
+    assets:stocks      10 ABC {$70}
+    assets:cash

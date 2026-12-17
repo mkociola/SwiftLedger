@@ -193,7 +193,7 @@ extension HledgerConformanceTests {
     private static func render(_ posting: HledgerPosting) -> [String] {
         let nothing = HledgerAmount(commodity: "", mantissa: 0, places: 0)
         let amounts = posting.amounts.isEmpty ? [nothing] : posting.amounts
-        let named = Transaction.lotSubaccount(of: posting.account)
+        let named = lotName(posting.account)
         let account = named.map { posting.delimitedAccount.replacingOccurrences(of: posting.account, with: $0.parent) }
             ?? posting.delimitedAccount
         return amounts.enumerated().map { index, amount in
@@ -234,13 +234,25 @@ extension HledgerConformanceTests {
                 if totals[amount.commodity] == nil { order.append(amount.commodity) }
                 totals[amount.commodity, default: .zero] += amount.quantity
             }
-            let account = Transaction.lotSubaccount(of: row.account).map { $0.parent + renderLotName($0.basis) }
+            let account = lotName(row.account).map { $0.parent + renderLotName($0.basis) }
                 ?? row.account
             return order.compactMap { commodity -> String? in
                 guard let total = totals[commodity], total != .zero else { return nil }
                 return "\(account)  \(render(total, commodity))"
             }
         }.sorted()
+    }
+
+    /// The lot an account of hledger's names, as `Transaction.lotSubaccount`
+    /// reads it, or else as hledger names a lot of an AVERAGE pool, by its
+    /// date and label alone, `assets:stocks:{2026-01-10}`, since the pool
+    /// sets its cost.
+    private static func lotName(_ account: String) -> (parent: String, basis: CostBasis)? {
+        if let named = Transaction.lotSubaccount(of: account) { return named }
+        guard account.hasSuffix("}"), let open = account.range(of: ":{", options: .backwards),
+              let parts = try? JournalParser.basisParts(account[open.upperBound...].dropLast(), in: account),
+              let date = parts.date, parts.cost == nil else { return nil }
+        return (String(account[..<open.lowerBound]), CostBasis(date: date, label: parts.label))
     }
 
     private static func marker(_ status: String) -> String? {

@@ -1,0 +1,9 @@
+commodity XYZ  ; lots:
+
+2026-01-02 buy long
+    assets:broker    10 XYZ @ $100
+    assets:broker:cash
+
+2026-01-03 sell short in a liability while long in an asset
+    liabilities:broker    -10 XYZ @ $105
+    assets:broker:cash

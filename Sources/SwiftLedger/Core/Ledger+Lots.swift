@@ -45,10 +45,22 @@ public struct LotFailure: Sendable, Hashable {
         /// The gain postings an entry writes do not add up to the gain its
         /// disposals realise.
         case wrongGain
-        /// The entry needs a reading of hledger 2.0's lot tracking that
-        /// SwiftLedger does not have yet, and is not tracked as hledger
-        /// tracks it: `message` says which.
-        case notYetSupported
+        /// A lot is made with the date and label of one made before, of the
+        /// same commodity in any account.
+        case duplicateLot
+        /// A transfer's destinations receive more units than its sources
+        /// send, or none of them, where no equity posting takes them.
+        case mismatchedTransfer
+        /// A transfer's destination writes a lot other than the one its
+        /// units come from.
+        case transferChangesLot
+        /// A disposal by FIFOALL, LIFOALL or HIFOALL takes lots of its own
+        /// account where another account holds lots the method takes first.
+        case globalMethodOrder
+        /// One account takes a commodity by a global method, FIFOALL,
+        /// LIFOALL, HIFOALL or AVERAGEALL, and another account holding it by
+        /// another method.
+        case mixedGlobalMethod
     }
 
     /// The entry the failure is in, as the journal holds it, or `nil` for a
@@ -84,9 +96,11 @@ public extension Ledger {
     /// they were for the posting that failed, and keeps whatever else it
     /// does. A disposal that cannot take its lots takes none, and its
     /// entry's gain goes unchecked, since there is no gain to check it
-    /// against. An acquisition whose two costs disagree adds its lot at the
-    /// cost the lot names, which is the one a later selector names it by.
-    /// An unknown method is read as FIFO, the default.
+    /// against; a transfer whose source fails delivers nothing, so that its
+    /// destination is not reported over the same units again. An
+    /// acquisition whose two costs disagree adds its lot at the cost the lot
+    /// names, which is the one a later selector names it by. An unknown
+    /// method is read as FIFO, the default.
     func checkLots() -> [LotFailure] {
         lotProcessing.failures
     }
@@ -134,7 +148,10 @@ extension Ledger {
     /// which holds what is posted to it whether or not a lot was read from
     /// the posting, as hledger's balance report shows it.
     static func lot(of posting: Posting) -> CostBasis? {
-        if let type = posting.lotType { return type == .gain ? nil : posting.costBasis }
+        if let reading = posting.lotReading, let type = reading.type {
+            guard type != .gain, let basis = posting.costBasis else { return nil }
+            return reading.isPooled ? CostBasis(date: basis.date, label: basis.label) : basis
+        }
         return posting.writtenAccountName.flatMap(Transaction.lotSubaccount(of:))?.basis
     }
 

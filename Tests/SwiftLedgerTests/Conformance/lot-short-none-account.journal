@@ -1,0 +1,11 @@
+; A liability lots: NONE excludes takes no short lot, and needs none to cover.
+commodity XYZ  ; lots:
+account liabilities:broker  ; lots: NONE
+
+2026-01-10 short sale on an untracked liability
+    liabilities:broker   -10 XYZ @ $50
+    assets:cash
+
+2026-02-01 cover
+    liabilities:broker    10 XYZ @ $40
+    assets:cash

@@ -1,0 +1,8 @@
+hledger: Error: lot-acq-liability-is-not-acquire.journal:3:
+3 | 2026-01-15 acquire: a positive lotful posting in a liability account with no short lots
+  |     liabilities:broker                            10 ABC @ $50
+  |     assets:cash                                $-500
+
+no ABC lots available for disposal from account liabilities:broker on 2026-01-15
+
+Postings were read as: dispose, unclassified.

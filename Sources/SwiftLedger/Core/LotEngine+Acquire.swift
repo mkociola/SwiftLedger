@@ -1,0 +1,93 @@
+import Foundation
+
+extension LotEngine {
+    /// The posting at `index`, which adds to a lot, as hledger 2.0 reads
+    /// it: its lot dated by the lot it writes or by the entry, and costed by
+    /// the lot it writes, by its price, or by what the other postings pay.
+    mutating func acquire(_ index: Int, of postings: [Posting], in entry: Transaction, gains: [Int]) -> Posting {
+        var posting = postings[index]
+        let (commodity, quantity) = (posting.amount.commodity, abs(posting.amount.quantity))
+        let written = posting.costBasis
+        let cost: Amount
+        var total: Amount
+        if let price = posting.price {
+            let paid = price.cost(of: posting.amount.quantity)
+            cost = checkedCost(written, paid / posting.amount.quantity, entry, index)
+            total = cost.commodity == paid.commodity && cost == paid / posting.amount.quantity ? paid : cost * quantity
+        } else if let basisCost = written?.cost {
+            (cost, total) = (basisCost, written?.total(of: quantity) ?? basisCost * quantity)
+            // An entry that moves the units it acquires, rather than paying
+            // for them, shows no price, as hledger 2.0 prints it.
+            if context.balancing(postings)[index].price != nil { posting.price = .perUnit(basisCost) }
+        } else if let paid = inferredTotal(for: index, in: postings, gains: gains) {
+            (cost, total) = (paid / posting.amount.quantity, paid)
+            posting.price = .total(paid)
+        } else {
+            fail(.noAcquisitionCost, "\(commodity) is lotful but this acquire posting has no cost basis or price.",
+                 in: entry, at: index)
+            return posting
+        }
+        if total.quantity < 0 { total = total.negated }
+        let basis = CostBasis(date: written?.date ?? entry.date, label: written?.label, cost: cost)
+        let lot = newLot(basis, costing: total, for: posting, entry, index)
+        posting.costBasis = lot.basis
+        posting.lotReading = LotReading(type: .acquire, isPooled: lot.isPooled)
+        return posting
+    }
+
+    /// The cost of a lot `written` with a price costing `unit` apiece: the
+    /// price's exact cost, when it rounds to the cost the lot writes at the
+    /// places that writes it with, or else the lot's own, reported.
+    private mutating func checkedCost(
+        _ written: CostBasis?, _ unit: Amount, _ entry: Transaction, _ index: Int,
+    ) -> Amount {
+        guard let basisCost = written?.cost, basisCost.commodity == unit.commodity else { return written?.cost ?? unit }
+        let places = written?.isTotal == true ? 38 : written?.places ?? Self.places(of: basisCost.quantity)
+        guard Self.rounded(unit.quantity, places) != basisCost.quantity else { return unit }
+        fail(.basisDiffersFromCost, "This acquire posting's cost basis (\(basisCost)) differs from its "
+            + "transacted cost (\(unit)).", in: entry, at: index)
+        return basisCost
+    }
+
+    /// Adds the units `posting` brings in, costing `cost` in all, to its
+    /// account, as a new lot: `basis`, numbered where hledger 2.0 numbers it
+    /// (`LotEngine.numbered`), and reported where its date and label are a
+    /// lot's already, which hledger 2.0 keeps unique across accounts. In an
+    /// AVERAGE pool the lot re-averages the pool's cost, and its name leaves
+    /// the cost out.
+    mutating func newLot(
+        _ basis: CostBasis, costing cost: Amount?, for posting: Posting, _ entry: Transaction, _ index: Int,
+    ) -> (basis: CostBasis, isPooled: Bool) {
+        var basis = basis
+        let holding = Holding(account: posting.accountName, commodity: posting.amount.commodity)
+        let quantity = abs(posting.amount.quantity)
+        let (commodity, date) = (holding.commodity, basis.date?.description ?? "")
+        let day = "\(commodity) \(date)"
+        var isNumbered = false
+        if basis.label == nil {
+            unlabelled[day, default: 0] += 1
+            if numbered.contains(day) {
+                var number = 1
+                while made["\(day) \(String(format: "%04d", number))"] != nil {
+                    number += 1
+                }
+                basis = CostBasis(date: basis.date, label: String(format: "%04d", number), cost: basis.cost)
+                isNumbered = true
+            }
+        }
+        let identity = "\(day) \(basis.label ?? "")"
+        if let wasNumbered = made[identity] {
+            fail(.duplicateLot, wasNumbered && !isNumbered
+                ? "duplicate lot id: \(Self.text(basis)) for commodity \(commodity)"
+                : "lot id is not unique: commodity \(commodity), date \(date), label \"\(basis.label ?? "")\"",
+                in: entry, at: wasNumbered && !isNumbered ? index : nil)
+        } else {
+            made[identity] = isNumbered
+        }
+        held[holding, default: []].append(HeldLot(basis: basis, quantity: quantity, cost: cost))
+        guard let key = poolKey(of: holding), let cost else { return (basis, false) }
+        pools[key] = pools[key].map { Pool(quantity: $0.quantity + quantity, cost: $0.cost + cost) }
+            ?? Pool(quantity: quantity, cost: cost)
+        return (basis, true)
+    }
+}

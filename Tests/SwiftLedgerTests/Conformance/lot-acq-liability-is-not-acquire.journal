@@ -1,0 +1,5 @@
+commodity ABC  ; lots:
+
+2026-01-15 acquire: a positive lotful posting in a liability account with no short lots
+    liabilities:broker      10 ABC @ $50
+    assets:cash     -$500

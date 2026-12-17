@@ -1,0 +1,13 @@
+hledger: Error: lot-meth-hifoall-violation.journal:11:
+11 | 2026-02-01 dispose: HIFOALL from broker B while broker A holds a costlier lot
+   |     assets:brokerB                                -5 ABC @ $80
+   |     assets:cash
+
+HIFOALL: lot(s) on other account(s) have higher priority than the lots in assets:brokerB:
+  assets:brokerA: {2026-01-10, $70}  10
+Selected from assets:brokerB:
+  {2026-01-20, $60}  5
+Consider disposing from the account(s) listed above first, or use HIFO for per-account scope.
+Using HIFOALL (from commodity tag on ABC).
+
+Postings were read as: dispose, unclassified.

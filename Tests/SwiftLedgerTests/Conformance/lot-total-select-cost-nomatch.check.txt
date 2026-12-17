@@ -1,0 +1,11 @@
+hledger: Error: lot-total-select-cost-nomatch.journal:6:
+  | 2026-02-01 dispose with a cost selector $33.34 that does not match $33.333...
+6 |     assets:stocks                                 -1 ABC {$33.34} @ $40
+  |     assets:cash
+
+no lots matching {$33.34} for commodity ABC in account assets:stocks on 2026-02-01
+Available lots in this account:
+  {2026-01-10, $33.33333333}  3
+  Total: 3 ABC
+
+Postings were read as: dispose, unclassified.

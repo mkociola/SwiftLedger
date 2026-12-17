@@ -1,0 +1,10 @@
+commodity XYZ  ; lots:
+
+2026-01-02 sell short: a negative lotful posting in a liability opens a short lot
+    liabilities:broker:XYZ    -10 XYZ @ $100
+    assets:broker:cash
+
+2026-02-02 cover: buying back closes the short lot with a gain when the price fell
+    liabilities:broker:XYZ     10 XYZ @ $90
+    assets:broker:cash
+    revenues:gain

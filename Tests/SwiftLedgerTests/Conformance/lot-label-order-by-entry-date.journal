@@ -1,0 +1,7 @@
+2026-01-20 buy dated later but written first, nominal date 2026-01-10
+    assets:stocks      10 ABC {2026-01-10, $60}
+    assets:cash
+
+2026-01-10 buy dated earlier but written second: which lot gets 0001
+    assets:stocks      10 ABC {$50}
+    assets:cash

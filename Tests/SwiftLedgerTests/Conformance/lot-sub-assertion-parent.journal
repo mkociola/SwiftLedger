@@ -1,0 +1,9 @@
+commodity ABC  ; lots:
+
+2026-01-10 buy
+    assets:stocks      10 ABC @ $50 = 10 ABC
+    assets:cash
+
+2026-03-01 dispose: an assertion on a disposal posting checks the parent account
+    assets:stocks      -5 ABC @ $70 = 5 ABC
+    assets:cash

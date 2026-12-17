@@ -1,0 +1,226 @@
+[
+  {
+    "date": "2026-01-10",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "buy",
+    "postings": [
+      {
+        "account": "assets:wallet1:{2026-01-10, $3000}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ETH",
+            "mantissa": 5,
+            "places": 3,
+            "cost": {
+              "total": false,
+              "commodity": "$",
+              "mantissa": 3000,
+              "places": 0
+            },
+            "basis": {
+              "date": null,
+              "label": null,
+              "commodity": "$",
+              "mantissa": 3000,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "acquire"
+      },
+      {
+        "account": "assets:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -15,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2026-01-20",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "buy",
+    "postings": [
+      {
+        "account": "assets:wallet1:{2026-01-20, $3200}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ETH",
+            "mantissa": 10,
+            "places": 0,
+            "cost": {
+              "total": false,
+              "commodity": "$",
+              "mantissa": 3200,
+              "places": 0
+            },
+            "basis": {
+              "date": null,
+              "label": null,
+              "commodity": "$",
+              "mantissa": 3200,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "acquire"
+      },
+      {
+        "account": "assets:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -32000,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2026-02-01",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "transfer: the fee consumes lots first in FIFO order, before the transfer",
+    "postings": [
+      {
+        "account": "assets:wallet1:{2026-01-10, $3000}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ETH",
+            "mantissa": -5,
+            "places": 3,
+            "cost": null,
+            "basis": {
+              "date": "2026-01-10",
+              "label": null,
+              "commodity": "$",
+              "mantissa": 3000,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "generated": true,
+        "ptype": "dispose",
+        "split": true
+      },
+      {
+        "account": "assets:wallet1:{2026-01-20, $3200}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ETH",
+            "mantissa": -5,
+            "places": 3,
+            "cost": null,
+            "basis": {
+              "date": "2026-01-20",
+              "label": null,
+              "commodity": "$",
+              "mantissa": 3200,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "generated": true,
+        "ptype": "dispose",
+        "split": true
+      },
+      {
+        "account": "assets:wallet1:{2026-01-20, $3200}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ETH",
+            "mantissa": -9995,
+            "places": 3,
+            "cost": null,
+            "basis": {
+              "date": "2026-01-20",
+              "label": null,
+              "commodity": "$",
+              "mantissa": 3200,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "transfer-from"
+      },
+      {
+        "account": "assets:wallet2:{2026-01-20, $3200}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ETH",
+            "mantissa": 9995,
+            "places": 3,
+            "cost": null,
+            "basis": {
+              "date": "2026-01-20",
+              "label": null,
+              "commodity": "$",
+              "mantissa": 3200,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "transfer-to"
+      },
+      {
+        "account": "expenses:fees",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ETH",
+            "mantissa": 1,
+            "places": 2,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  }
+]

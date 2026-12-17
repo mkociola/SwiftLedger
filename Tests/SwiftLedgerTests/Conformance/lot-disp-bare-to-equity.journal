@@ -1,0 +1,10 @@
+; A bare move to equity gives the units away in kind: a disposal with no gain.
+commodity ABC  ; lots:
+
+2026-01-10 buy
+    assets:a      10 ABC @ $50
+    assets:cash
+
+2026-02-01 move bare units to equity
+    assets:a      -2 ABC
+    equity:withdrawn  2 ABC

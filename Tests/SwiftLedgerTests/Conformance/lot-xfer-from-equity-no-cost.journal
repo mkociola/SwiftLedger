@@ -1,0 +1,5 @@
+; An opening entry from equity with no cost to the lot and no price fails.
+
+2026-01-01 opening lots from equity, no basis cost
+    assets:a      10 ABC {2025-06-01}
+    equity:opening  -10 ABC

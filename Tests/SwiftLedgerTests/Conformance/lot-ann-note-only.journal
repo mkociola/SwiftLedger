@@ -1,0 +1,3 @@
+2026-01-15 annotation: a Ledger note alone becomes a label
+    assets:stocks      10 ABC (note) @ $50
+    assets:cash     -$500

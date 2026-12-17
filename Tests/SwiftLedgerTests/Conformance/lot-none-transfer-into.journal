@@ -1,0 +1,10 @@
+commodity ABC  ; lots:
+account assets:ira  ; lots: NONE
+
+2026-01-10 buy
+    assets:broker      10 ABC @ $50
+    assets:cash
+
+2026-02-01 move into the opted out account: a disposal
+    assets:broker     -10 ABC
+    assets:ira         10 ABC

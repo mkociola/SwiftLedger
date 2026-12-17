@@ -1,0 +1,3 @@
+2026-01-15 annotation: a Ledger valuation expression is dropped
+    assets:stocks      10 ABC {$50} (($60))
+    assets:cash     -$500

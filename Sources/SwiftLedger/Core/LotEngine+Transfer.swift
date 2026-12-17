@@ -1,0 +1,180 @@
+import Foundation
+
+extension LotEngine {
+    /// The fees taken out of each transfer, by the index of the posting
+    /// they are taken from.
+    ///
+    /// hledger 2.0 reads a transfer whose accounts receive less than its
+    /// source sends, the rest going to postings of the commodity in no
+    /// asset or liability account, an expense say, as paying those units
+    /// away: they are disposed of first, out of the source, each fee at its
+    /// own price, and only the rest is transferred.
+    mutating func fees(of types: [Int: LotPostingType], in postings: [Posting]) -> [Int: [Int]] {
+        var fees: [Int: [Int]] = [:]
+        let sources = types.keys.sorted().filter { types[$0] == .transferFrom && postings[$0].price == nil }
+        for commodity in Set(sources.map { postings[$0].amount.commodity }) {
+            let from = sources.filter { postings[$0].amount.commodity == commodity }
+            let sent = from.reduce(Decimal.zero) { $0 - postings[$1].amount.quantity }
+            let received = types.keys.filter { types[$0] == .transferTo && postings[$0].amount.commodity == commodity }
+                .reduce(Decimal.zero) { $0 + postings[$1].amount.quantity }
+            let paid = postings.indices.filter { index in
+                let posting = postings[index]
+                return posting.kind == .real && posting.amount.commodity == commodity && posting.amount.quantity > 0
+                    && !isTracked(posting) && ![.asset, .liability].contains(context.type(of: posting)?.base)
+            }
+            let fee = paid.reduce(Decimal.zero) { $0 + postings[$1].amount.quantity }
+            guard received > 0, fee > 0, sent - received == fee,
+                  let source = from.first(where: { -postings[$0].amount.quantity >= fee }) else { continue }
+            fees[source] = paid
+        }
+        return fees
+    }
+
+    /// The posting at `index`, which sends units to other accounts, as
+    /// hledger 2.0 reads it: the fees at `fees` disposed of first, out of
+    /// its lots, each a posting of its own, and then the rest, one posting
+    /// per lot it takes from. What it takes is kept in `moves` for the
+    /// postings receiving it (`deliver`).
+    mutating func transferFrom(
+        _ index: Int, fees: [Int], of postings: [Posting], in entry: Transaction, into moves: inout Moves,
+    ) -> [Posting] {
+        var source = postings[index]
+        var out: [Posting] = []
+        for fee in fees {
+            let units = postings[fee].amount.quantity
+            var portion = source
+            let written = source.amount
+            portion.amount = Amount(
+                quantity: -units, commodity: written.commodity, commodityIsPrefix: written.commodityIsPrefix,
+            )
+            portion.price = postings[fee].price.map { .perUnit($0.cost(of: units) / units) }
+            portion.balanceAssertion = nil
+            guard let parts = take(portion, for: "disposal", entry, index) else { return [postings[index]] }
+            let disposal = Disposal(posting: portion, index: index, parts: parts, isInKind: portion.price == nil)
+            moves.disposals.append(disposal)
+            out += split(portion, into: parts, as: .dispose, generated: true)
+            source.amount += Amount(quantity: units, commodity: source.amount.commodity)
+        }
+        guard let parts = take(source, for: "transfer", entry, index) else { return [postings[index]] }
+        moves.moved[source.amount.commodity, default: []] += parts
+        moves.sources[source.amount.commodity, default: []].append(index)
+        return out + split(source, into: parts, as: .transferFrom)
+    }
+
+    /// Hands the lots the entry's transfers took (`transferFrom`) to the
+    /// postings at `destinations`, which receive them: in the order they
+    /// were taken, to each destination in posting order, split per lot.
+    /// The lots keep their date, label and cost; a destination may write
+    /// them, and has to write them as they are.
+    mutating func deliver(
+        _ moves: Moves, to destinations: [Int], of postings: [Posting], in entry: Transaction,
+        into out: inout [[Posting]],
+    ) {
+        var commodities = moves.sources.keys.sorted()
+        commodities += destinations.map { postings[$0].amount.commodity }.filter { !commodities.contains($0) }
+        for commodity in commodities {
+            let into = destinations.filter { postings[$0].amount.commodity == commodity }
+            let sent = (moves.moved[commodity] ?? []).reduce(Decimal.zero) { $0 + $1.quantity }
+            let received = into.reduce(Decimal.zero) { $0 + postings[$1].amount.quantity }
+            if moves.sources[commodity] == nil {
+                for index in into {
+                    out[index] = [open(index, of: postings, in: entry)]
+                }
+            } else if into.isEmpty {
+                guard let source = moves.sources[commodity]?.first,
+                      !equityTakes(commodity, from: postings[source], in: postings) else { continue }
+                fail(.mismatchedTransfer, "transfer-from posting for \(commodity) has no matching transfer-to posting",
+                     in: entry, at: source)
+            } else if sent != received {
+                fail(.mismatchedTransfer, "Mismatched transfer quantities for lot-tracked commodity \(commodity): "
+                    + "\(sent) transferred out but \(received) received.", in: entry)
+            } else {
+                var queue = moves.moved[commodity] ?? []
+                for index in into {
+                    out[index] = receive(index, from: &queue, of: postings, in: entry)
+                }
+            }
+        }
+    }
+
+    /// The destination at `index`, taking its units off the front of
+    /// `queue`, the lots its transfer sends.
+    private mutating func receive(
+        _ index: Int, from queue: inout [Part], of postings: [Posting], in entry: Transaction,
+    ) -> [Posting] {
+        let posting = postings[index]
+        let holding = Holding(account: posting.accountName, commodity: posting.amount.commodity)
+        var (remaining, pieces) = (posting.amount.quantity, [Part]())
+        while remaining > 0, var part = queue.first {
+            var piece = part
+            if part.quantity > remaining {
+                piece.quantity = remaining
+                piece.cost = part.cost.map { $0 * remaining / part.quantity }
+                part.quantity -= remaining
+                if let cost = part.cost, let taken = piece.cost { part.cost = cost - taken }
+                queue[0] = part
+            } else {
+                queue.removeFirst()
+            }
+            remaining -= piece.quantity
+            pieces.append(piece)
+        }
+        if let written = posting.costBasis, let piece = pieces.first(where: { !keeps(written, $0, holding) }) {
+            fail(.transferChangesLot, "Destination lot info \(Self.text(written)) does not match the source lot "
+                + "\(Self.text(piece.basis)).", in: entry, at: index)
+            return [posting]
+        }
+        for piece in pieces {
+            held[holding, default: []].append(HeldLot(basis: piece.basis, quantity: piece.quantity, cost: piece.cost))
+            if let key = poolKey(of: holding), let cost = piece.cost {
+                pools[key] = pools[key].map { Pool(quantity: $0.quantity + piece.quantity, cost: $0.cost + cost) }
+                    ?? Pool(quantity: piece.quantity, cost: cost)
+            }
+        }
+        return split(posting, into: pieces, as: .transferTo)
+    }
+
+    /// Whether the lot `written` on a destination is the lot `part` came
+    /// from: the same date and label where it writes them, and the same
+    /// cost, unless the destination pools its cost, which it then sets.
+    private mutating func keeps(_ written: CostBasis, _ part: Part, _ holding: Holding) -> Bool {
+        let pooled = poolKey(of: holding) != nil
+        let selector = CostBasis(date: written.date, label: written.label, cost: pooled ? nil : written.cost)
+        var named = selector
+        named.places = written.places
+        return Self.matches(named, part.basis)
+    }
+
+    /// Whether equity takes the units the transfer at `source` sends, as a
+    /// closing entry hands lots to equity, so that they are received by no
+    /// account of the entry.
+    private mutating func equityTakes(_ commodity: String, from source: Posting, in postings: [Posting]) -> Bool {
+        source.costBasis != nil && postings.contains { other in
+            other.kind == .real && other.amount.commodity == commodity && other.amount.quantity > 0
+                && context.type(of: other)?.base == .equity
+        }
+    }
+
+    /// The destination at `index`, receiving units no posting of the entry
+    /// sends, from equity, as an opening entry does: a new lot, of the lot
+    /// it writes, which has to say what the units cost.
+    private mutating func open(_ index: Int, of postings: [Posting], in entry: Transaction) -> Posting {
+        var posting = postings[index]
+        let commodity = posting.amount.commodity
+        guard let written = posting.costBasis,
+              let cost = written.cost
+              ?? posting.price.map({ $0.cost(of: posting.amount.quantity) / posting.amount.quantity })
+        else {
+            fail(.noAcquisitionCost, "This posting creates a new \(commodity) lot, but its lot annotation "
+                + "\(posting.costBasis.map(Self.text) ?? "{}") has no cost, and there is no price (@ or @@) to infer "
+                + "one from.", in: entry, at: index)
+            return posting
+        }
+        let quantity = abs(posting.amount.quantity)
+        let basis = CostBasis(date: written.date ?? entry.date, label: written.label, cost: cost)
+        let lot = newLot(basis, costing: written.total(of: quantity) ?? cost * quantity, for: posting, entry, index)
+        posting.costBasis = lot.basis
+        posting.lotReading = LotReading(type: .transferTo, isPooled: lot.isPooled)
+        return posting
+    }
+}

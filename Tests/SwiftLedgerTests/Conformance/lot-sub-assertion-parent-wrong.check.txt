@@ -1,0 +1,13 @@
+hledger: Error: lot-sub-assertion-parent-wrong.journal:8:37:
+  | 2026-03-01 dispose: a failing assertion on the parent account
+8 |     assets:stocks                                 -5 ABC @ $70 = 4 ABC
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |     assets:cash                                 $350
+
+Balance assertion failed in assets:stocks
+In commodity ABC at this point, excluding subaccounts, ignoring costs,
+the asserted balance is:        4 ABC
+but the calculated balance is:  5 ABC
+(difference: -1 ABC)
+To troubleshoot, check this account's running balance with assertions disabled, eg:
+hledger reg -E --ignore-assertions 'assets:stocks$' cur:ABC -e 2026-03-02

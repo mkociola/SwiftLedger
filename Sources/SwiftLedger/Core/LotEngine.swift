@@ -8,17 +8,13 @@ import Foundation
 /// and then in the order the entries are read, an included file's at its
 /// `include` line, which is the order `Journal.transactions` lists them in.
 /// Each entry holding a lot posting comes out as hledger's `print -x` shows
-/// it: an acquisition with its lot dated and costed, a disposal with the lot
-/// it took from, split per lot where it took from several, its price where
-/// the other postings imply one, and the gain it realises, filled in or
-/// generated. The entry keeps the postings its file writes
-/// (`Transaction.writtenPostings`), so nothing inferred is ever written.
-///
-/// Some of hledger's lot tracking is not built yet: transfers between
-/// accounts, short lots in a liability, the AVERAGE and `*ALL` methods and
-/// automatic labels. An entry that needs one is left as its file writes it
-/// and reported as `LotFailure.Kind.notYetSupported`, so that it shows up
-/// rather than reading differently in silence.
+/// it: an acquisition with its lot dated, labelled and costed, a disposal or
+/// a transfer with the lot it took from, split per lot where it took from
+/// several, a fee taken out of a transfer split off as a disposal of its
+/// own, its price where the other postings imply one, and the gain it
+/// realises, filled in or generated. The entry keeps the postings its file
+/// writes (`Transaction.writtenPostings`), so nothing inferred is ever
+/// written.
 struct LotEngine {
     /// Where lots are held: one account's units of one commodity.
     struct Holding: Hashable {
@@ -26,10 +22,24 @@ struct LotEngine {
         var commodity: String
     }
 
-    /// One lot an account holds: the lot, dated and costed, and its units.
+    /// One lot an account holds: the lot, dated and costed, its units, and
+    /// what those units cost in all.
+    ///
+    /// The total is kept apart from the cost per unit, as hledger 2.0 keeps
+    /// it: `3 ABC {{$100}}` costs $100/3 apiece, which repeats past the
+    /// digits a `Decimal` holds, and the last units sold still cost exactly
+    /// what is left of the $100.
     struct HeldLot {
         var basis: CostBasis
         var quantity: Decimal
+        var cost: Amount?
+    }
+
+    /// The units an AVERAGE or AVERAGEALL pool holds and what they cost in
+    /// all, which every lot in it shares per unit.
+    struct Pool {
+        var quantity: Decimal
+        var cost: Amount
     }
 
     /// The methods hledger 2.0 knows, as a `lots:` tag names them.
@@ -40,9 +50,16 @@ struct LotEngine {
     let journal: Journal
     var context: LotContext
     var held: [Holding: [HeldLot]] = [:]
+    var pools: [Holding: Pool] = [:]
     /// Every lot made so far, by commodity, date and label, which hledger
-    /// 2.0 keeps unique across accounts.
-    var made: Set<String> = []
+    /// 2.0 keeps unique across accounts, and whether its label is one the
+    /// engine gave it.
+    var made: [String: Bool] = [:]
+    /// How many lots were made with no label, by commodity and date.
+    var unlabelled: [String: Int] = [:]
+    /// The commodities and dates whose unlabelled lots are numbered,
+    /// `"0001"`, `"0002"`: those with more than one (`process(_:)`).
+    var numbered: Set<String> = []
     var failures: [LotFailure] = []
     private var gainAccountName: String?
 
@@ -51,26 +68,42 @@ struct LotEngine {
         context = LotContext(journal: journal)
     }
 
+    /// The journal's entries with lots tracked, and what is wrong with them.
+    ///
+    /// hledger 2.0 numbers a lot by the whole journal: the first lot of a
+    /// date is labelled `"0001"` once a later one, in another entry or
+    /// account, shares its commodity and date. So a journal that makes two
+    /// such lots is tracked twice, the second time with their labels known.
     static func process(_ journal: Journal) -> LotProcessing {
+        var first = LotEngine(journal: journal)
+        let processing = first.run()
+        let numbered = Set(first.unlabelled.filter { $0.value > 1 }.keys)
+        guard !numbered.isEmpty else { return processing }
+        var second = LotEngine(journal: journal)
+        second.numbered = numbered
+        return second.run()
+    }
+
+    private mutating func run() -> LotProcessing {
         var entries = journal.transactions
-        var engine = LotEngine(journal: journal)
-        engine.checkDeclarations()
-        let tracksLots = !engine.context.lotCommodities.isEmpty
+        checkDeclarations()
+        let tracksLots = !context.lotCommodities.isEmpty
             || entries.contains { $0.postings.contains { $0.costBasis != nil } }
         // A journal that writes no lot and tracks no commodity in lots has
         // nothing to process, and is put in order only to report a lot name
         // it gets wrong.
         guard tracksLots || entries.contains(where: { $0.postings.contains { $0.accountName.last == "}" } }) else {
-            return LotProcessing(transactions: entries, failures: engine.failures)
+            return LotProcessing(transactions: entries, failures: failures)
         }
+        if tracksLots { checkGlobalMethods(entries) }
         let order = entries.indices.sorted { lhs, rhs in
             entries[lhs].date == entries[rhs].date ? lhs < rhs : entries[lhs].date < entries[rhs].date
         }
         for index in order {
-            engine.checkLotNames(of: entries[index])
-            if tracksLots, let processed = engine.process(entries[index]) { entries[index] = processed }
+            checkLotNames(of: entries[index])
+            if tracksLots, let processed = process(entries[index]) { entries[index] = processed }
         }
-        return LotProcessing(transactions: entries, failures: engine.failures)
+        return LotProcessing(transactions: entries, failures: failures)
     }
 
     mutating func fail(
@@ -114,10 +147,46 @@ struct LotEngine {
     /// A value hledger does not know is reported once, by
     /// `checkDeclarations()`, and read as FIFO here.
     mutating func method(of holding: Holding) -> String {
-        let account = context.accounts.tags(of: holding.account).last { $0.name == "lots" && !$0.value.isEmpty }
-        let commodity = context.accounts.tags(ofCommodity: holding.commodity).last { $0.name == "lots" }
-        let value = (account ?? commodity)?.value.uppercased() ?? ""
+        let value = methodTag(of: holding)?.value.uppercased() ?? ""
         return Self.methods.contains(value) ? value : "FIFO"
+    }
+
+    /// The `lots:` tag naming the method of `holding`, and where hledger 2.0
+    /// says it comes from.
+    private func methodTag(of holding: Holding) -> (value: String, source: String)? {
+        var parts = holding.account.split(separator: ":", omittingEmptySubsequences: false)
+        while !parts.isEmpty {
+            let name = parts.joined(separator: ":")
+            let tags = context.accounts.declaredTags(of: name)
+            if let tag = tags.last(where: { $0.name == "lots" && !$0.value.isEmpty }) {
+                return (tag.value, "from account tag on \(name)")
+            }
+            parts.removeLast()
+        }
+        let tag = context.accounts.tags(ofCommodity: holding.commodity).last { $0.name == "lots" }
+        return tag.map { ($0.value, "from commodity tag on \(holding.commodity)") }
+    }
+
+    /// Reports each commodity one account takes by a global method,
+    /// FIFOALL, LIFOALL, HIFOALL or AVERAGEALL, while another account
+    /// holding it takes it by another method, which hledger 2.0 refuses:
+    /// a global method orders the lots of every account as one.
+    private mutating func checkGlobalMethods(_ entries: [Transaction]) {
+        var accounts: [String: Set<String>] = [:]
+        for entry in entries {
+            for posting in entry.postings where isTracked(posting) {
+                accounts[posting.amount.commodity, default: []].insert(posting.accountName)
+            }
+        }
+        for (commodity, names) in accounts.sorted(by: { $0.key < $1.key }) {
+            let holdings = names.sorted().map { Holding(account: $0, commodity: commodity) }
+            let methods = holdings.map { method(of: $0) }
+            guard let global = methods.firstIndex(where: { $0.hasSuffix("ALL") }),
+                  methods.contains(where: { $0 != methods[global] }) else { continue }
+            let source = methodTag(of: holdings[global])?.source ?? ""
+            fail(.mixedGlobalMethod, "\(commodity) uses the global method \(methods[global]) (\(source)) in "
+                + "\(holdings[global].account), but a different method elsewhere:")
+        }
     }
 
     // MARK: - Lot names

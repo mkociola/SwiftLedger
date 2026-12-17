@@ -1,0 +1,9 @@
+commodity XYZ  ; lots:
+
+2026-01-02 sell short
+    liabilities:broker:XYZ    -10 XYZ @ $100
+    assets:broker:cash
+
+2026-02-02 cover half at a higher price, a loss
+    liabilities:broker:XYZ      5 XYZ @ $110
+    assets:broker:cash

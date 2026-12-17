@@ -1,0 +1,4 @@
+2026-01-15 annotation: Ledger fixed price forms read like plain basis
+    assets:stocks      10 ABC {=$50}
+    assets:stocks      10 ABC {{=$500}}
+    assets:cash     -$1000

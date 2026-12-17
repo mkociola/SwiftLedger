@@ -1,0 +1,3 @@
+2026-01-15 annotation: empty braces plus a unit price make an acquisition
+    assets:stocks      10 ABC {} @ $50
+    assets:cash

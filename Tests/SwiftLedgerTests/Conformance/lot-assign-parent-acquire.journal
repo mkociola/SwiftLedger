@@ -1,0 +1,5 @@
+commodity ABC  ; lots:
+
+2026-01-10 balance assignment that acquires a lotful commodity
+    assets:stocks      = 10 ABC
+    assets:cash       -$500

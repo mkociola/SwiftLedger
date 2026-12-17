@@ -4,51 +4,34 @@ extension LotEngine {
     /// The posting at `index`, which takes units from lots, as hledger 2.0
     /// reads it: one posting per lot it takes from, each naming its lot. A
     /// disposal that cannot take its units takes none and stays as written.
+    /// Whether it has the price it needs is asked with its gain
+    /// (`realise`), after every posting of the entry took its lots, as
+    /// hledger 2.0 asks it.
     mutating func dispose(
-        _ index: Int, of postings: [Posting], in entry: Transaction, into disposals: inout [Disposal],
+        _ index: Int, of postings: [Posting], in entry: Transaction, into moves: inout Moves,
     ) -> [Posting] {
         let posting = postings[index]
-        let commodity = posting.amount.commodity
-        guard posting.price != nil || isInKind(index, in: postings) else {
-            fail(.noSellingPrice, "dispose posting has no transacted price (selling price) for \(commodity)",
-                 in: entry, at: index)
-            return [posting]
-        }
-        let holding = Holding(account: posting.accountName, commodity: commodity)
-        guard let parts = take(-posting.amount.quantity, from: holding, selector: posting.costBasis, entry, index)
-        else { return [posting] }
-        disposals.append(Disposal(posting: posting, parts: parts))
-        return parts.enumerated().map { offset, part in
-            var split = posting
-            split.costBasis = part.basis
-            split.lotReading = LotReading(type: .dispose, isSplit: parts.count > 1)
-            guard parts.count > 1 else { return split }
-            split.amount = Amount(
-                quantity: -part.quantity, commodity: commodity, commodityIsPrefix: posting.amount.commodityIsPrefix,
-            )
-            if case let .total(total)? = posting.price {
-                split.price = .perUnit(total / abs(posting.amount.quantity))
-            }
-            if offset < parts.count - 1 { split.balanceAssertion = nil }
-            return split
-        }
+        guard let parts = take(posting, for: "disposal", entry, index) else { return [posting] }
+        let isInKind = isInKind(index, in: postings)
+        moves.disposals.append(Disposal(posting: posting, index: index, parts: parts, isInKind: isInKind))
+        return split(posting, into: parts, as: .dispose)
     }
 
-    /// Takes `quantity` units from the lots of `holding` that `selector`
-    /// names, in the order its method takes them, or reports why it cannot
-    /// and takes none.
-    private mutating func take(
-        _ quantity: Decimal, from holding: Holding, selector: CostBasis?, _ entry: Transaction, _ index: Int,
-    ) -> [(basis: CostBasis, quantity: Decimal)]? {
+    /// Takes the units `posting` moves out of the lots of its account that
+    /// its lot names, in the order its method takes them, or reports why it
+    /// cannot and takes none. `purpose` is hledger's word for the move.
+    mutating func take(_ posting: Posting, for purpose: String, _ entry: Transaction, _ index: Int) -> [Part]? {
+        let holding = Holding(account: posting.accountName, commodity: posting.amount.commodity)
+        let quantity = abs(posting.amount.quantity)
         let (commodity, account) = (holding.commodity, holding.account)
-        let lots = (held[holding] ?? []).enumerated().filter { $0.element.quantity > 0 }
+        let lots = held[holding] ?? []
         guard !lots.isEmpty else {
-            fail(.noLotsAvailable, "no \(commodity) lots available for disposal from account \(account) on "
+            fail(.noLotsAvailable, "no \(commodity) lots available for \(purpose) from account \(account) on "
                 + "\(entry.date)", in: entry, at: index)
             return nil
         }
-        let selector = selector.flatMap { $0.date == nil && $0.label == nil && $0.cost == nil ? nil : $0 }
-        let matches = lots.filter { lot in selector.map { Self.matches($0, lot.element.basis) } ?? true }
+        let selector = posting.costBasis.flatMap { $0.date == nil && $0.label == nil && $0.cost == nil ? nil : $0 }
+        let matches = lots.indices.filter { lot in selector.map { Self.matches($0, lots[lot].basis) } ?? true }
         guard !matches.isEmpty, let ordered = ordered(matches, of: holding, selector: selector, entry, index) else {
             if matches.isEmpty, let selector {
                 fail(.noLotsMatching, "no lots matching \(Self.text(selector)) for commodity \(commodity) in "
@@ -56,28 +39,61 @@ extension LotEngine {
             }
             return nil
         }
-        let available = ordered.reduce(Decimal.zero) { $0 + $1.element.quantity }
+        let available = ordered.reduce(Decimal.zero) { $0 + lots[$1].quantity }
         guard available >= quantity else {
             fail(.insufficientLots, "Insufficient lots for commodity \(commodity) in account \(account): need "
                 + "\(quantity) but only \(available) available", in: entry, at: index)
             return nil
         }
-        var (remaining, parts) = (quantity, [(basis: CostBasis, quantity: Decimal)]())
-        for (offset, lot) in ordered where remaining > 0 {
-            let taken = min(remaining, lot.quantity)
-            held[holding]?[offset].quantity -= taken
-            parts.append((lot.basis, taken))
-            remaining -= taken
+        var (remaining, taking) = (quantity, [Int]())
+        for lot in ordered where remaining > 0 {
+            taking.append(lot)
+            remaining -= lots[lot].quantity
         }
+        guard selector != nil || isFirstEverywhere(taking.map { lots[$0] }, of: holding, entry, index) else {
+            return nil
+        }
+        remaining = quantity
+        let parts = taking.map { lot in
+            let taken = min(remaining, lots[lot].quantity)
+            remaining -= taken
+            return takeUnits(taken, at: lot, of: holding)
+        }
+        // A lot taken whole is gone, and is no longer looked through.
+        held[holding]?.removeAll { $0.quantity == 0 }
         return parts
     }
 
-    /// `matches` in the order the method of `holding` takes them, or `nil`
-    /// where SPECID wants a selector naming one lot and has none.
+    /// Takes `quantity` units of the lot at `offset` of `holding`: what they
+    /// cost, out of what the lot, or the AVERAGE pool it is in, has left.
+    private mutating func takeUnits(_ quantity: Decimal, at offset: Int, of holding: Holding) -> Part {
+        guard var lot = held[holding]?[offset] else { preconditionFailure("a lot taken is held") }
+        var part = Part(basis: lot.basis, quantity: quantity, cost: nil, isPooled: false)
+        if let key = poolKey(of: holding), var pool = pools[key] {
+            let cost = quantity == pool.quantity ? pool.cost : pool.cost * quantity / pool.quantity
+            part.basis = CostBasis(date: lot.basis.date, label: lot.basis.label, cost: pool.cost / pool.quantity)
+            part.isPooled = true
+            part.cost = cost
+            pool.quantity -= quantity
+            pool.cost -= cost
+            pools[key] = pool
+        } else if let total = lot.cost {
+            part.cost = quantity == lot.quantity ? total : total * quantity / lot.quantity
+            lot.cost = total - (part.cost ?? total)
+        }
+        lot.quantity -= quantity
+        held[holding]?[offset] = lot
+        return part
+    }
+
+    /// `matches`, indices into the lots of `holding`, in the order its
+    /// method takes them, or `nil` where SPECID wants a selector naming one
+    /// lot and has none. Lots are mostly held in the order they were made,
+    /// which is FIFO's, or LIFO's backwards, so they are sorted only when
+    /// they are not in order already.
     private mutating func ordered(
-        _ matches: [(offset: Int, element: HeldLot)], of holding: Holding, selector: CostBasis?,
-        _ entry: Transaction, _ index: Int,
-    ) -> [(offset: Int, element: HeldLot)]? {
+        _ matches: [Int], of holding: Holding, selector: CostBasis?, _ entry: Transaction, _ index: Int,
+    ) -> [Int]? {
         let method = method(of: holding)
         if method == "SPECID", selector == nil {
             fail(.selectorRequired, "SPECID requires a lot selector on dispose postings", in: entry, at: index)
@@ -88,25 +104,54 @@ extension LotEngine {
                 + "\(holding.account)", in: entry, at: index)
             return nil
         }
-        let fifo = matches.sorted { lhs, rhs in
-            let (left, right) = (lhs.element.basis, rhs.element.basis)
-            if left.date != right.date { return (left.date ?? entry.date) < (right.date ?? entry.date) }
-            if left.label != right.label { return (left.label ?? "") < (right.label ?? "") }
-            return lhs.offset < rhs.offset
-        }
+        let lots = held[holding] ?? []
+        let first = { (lhs: Int, rhs: Int) in Self.precedes(lots[lhs].basis, lots[rhs].basis, by: method, entry.date) }
+        if zip(matches, matches.dropFirst()).allSatisfy({ !first($1, $0) }) { return matches }
+        let backwards = Array(matches.reversed())
+        if zip(backwards, backwards.dropFirst()).allSatisfy({ first($0, $1) }) { return backwards }
+        return matches.sorted { lhs, rhs in first(lhs, rhs) || !first(rhs, lhs) && lhs < rhs }
+    }
+
+    /// Whether `method` takes lot `lhs` before lot `rhs`: FIFO the older,
+    /// lots of one date in label order, LIFO the newer, HIFO the costlier,
+    /// the older among equals. The AVERAGE methods take the oldest, at the
+    /// pool's cost.
+    static func precedes(_ lhs: CostBasis, _ rhs: CostBasis, by method: String, _ date: JournalDate) -> Bool {
+        let older = (lhs.date ?? date, lhs.label ?? "") < (rhs.date ?? date, rhs.label ?? "")
         switch method {
-        case "LIFO": return fifo.reversed()
-        case "HIFO":
-            let costs = fifo.map { $0.element.basis.cost?.quantity ?? .zero }
-            return fifo.indices.sorted { costs[$0] == costs[$1] ? $0 < $1 : costs[$0] > costs[$1] }.map { fifo[$0] }
-        default: return fifo
+        case "LIFO", "LIFOALL": return (rhs.date ?? date, rhs.label ?? "") < (lhs.date ?? date, lhs.label ?? "")
+        case "HIFO", "HIFOALL":
+            let (left, right) = (lhs.cost?.quantity ?? .zero, rhs.cost?.quantity ?? .zero)
+            return left == right ? older : left > right
+        default: return older
         }
+    }
+
+    /// Whether `taking`, the lots a posting takes from `holding` by a global
+    /// method, FIFOALL, LIFOALL or HIFOALL, are the ones that method would
+    /// take from every account's lots of the commodity together, or else
+    /// reports the account holding lots it would take first.
+    private mutating func isFirstEverywhere(
+        _ taking: [HeldLot], of holding: Holding, _ entry: Transaction, _ index: Int,
+    ) -> Bool {
+        let method = method(of: holding)
+        guard ["FIFOALL", "LIFOALL", "HIFOALL"].contains(method), let last = taking.last else { return true }
+        let isShort = context.isLiability(holding.account)
+        let ahead = held.contains { other, lots in
+            other.commodity == holding.commodity && other.account != holding.account
+                && context.isLiability(other.account) == isShort
+                && lots.contains { $0.quantity > 0 && Self.precedes($0.basis, last.basis, by: method, entry.date) }
+        }
+        guard ahead else { return true }
+        fail(.globalMethodOrder, "\(method): lot(s) on other account(s) have higher priority than the lots in "
+            + "\(holding.account)", in: entry, at: index)
+        return false
     }
 
     /// Whether `selector` names `lot`: the same date and label where it
     /// writes them, and a cost that the lot's rounds to, half to even, at
     /// the places the selector writes it with.
-    private static func matches(_ selector: CostBasis, _ lot: CostBasis) -> Bool {
+    static func matches(_ selector: CostBasis, _ lot: CostBasis) -> Bool {
         if let date = selector.date, date != lot.date { return false }
         if let label = selector.label, label != lot.label { return false }
         guard let cost = selector.cost else { return true }
@@ -114,11 +159,35 @@ extension LotEngine {
         return rounded(lotCost.quantity, selector.places ?? places(of: cost.quantity)) == cost.quantity
     }
 
-    /// A selector as hledger 2.0 quotes it: as written, or, for one a lot
-    /// subaccount's name gives, in its parts.
-    private static func text(_ selector: CostBasis) -> String {
+    /// A lot as hledger 2.0 quotes it: as written, or, for one a lot
+    /// subaccount's name gives or one the engine made, in its parts.
+    static func text(_ selector: CostBasis) -> String {
         if let written = selector.written, written.hasPrefix("{") { return written }
         let parts = [selector.date?.description, selector.label.map { "\"\($0)\"" }, selector.cost?.description]
         return "{" + parts.compactMap(\.self).joined(separator: ", ") + "}"
+    }
+
+    /// The pool the lots of `holding` share a cost in, when its method is
+    /// AVERAGE, one pool per account, or AVERAGEALL, one per commodity, the
+    /// short lots of liabilities apart from the long ones.
+    mutating func poolKey(of holding: Holding) -> Holding? {
+        switch method(of: holding) {
+        case "AVERAGE": holding
+        case "AVERAGEALL":
+            Holding(account: context.isLiability(holding.account) ? "-" : "", commodity: holding.commodity)
+        default: nil
+        }
+    }
+
+    /// `value` rounded half to even to `places` decimal places.
+    static func rounded(_ value: Decimal, _ places: Int, _ mode: NSDecimalNumber.RoundingMode = .bankers) -> Decimal {
+        var (input, output) = (value, Decimal())
+        NSDecimalRound(&output, &input, places, mode)
+        return output
+    }
+
+    /// The decimal places `value` needs.
+    static func places(of value: Decimal) -> Int {
+        max(0, -value.exponent)
     }
 }

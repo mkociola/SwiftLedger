@@ -1,0 +1,8 @@
+hledger: Error: lot-disp-bare-to-liability.journal:9:
+9 | 2026-02-01 move to a liability, bare
+  |     assets:a                                      -5 ABC
+  |     liabilities:loan                               5 ABC
+
+no ABC lots available for disposal from account liabilities:loan on 2026-02-01
+
+Postings were read as: dispose, dispose.

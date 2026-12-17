@@ -1,0 +1,5 @@
+2026-01-15 annotation: a negative basis and a basis without commodity
+    assets:stocks      10 ABC {-$50}
+    assets:stocks      10 DEF {50}
+    assets:cash         $500
+    assets:cash         -500

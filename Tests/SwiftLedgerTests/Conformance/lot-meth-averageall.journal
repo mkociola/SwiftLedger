@@ -1,0 +1,13 @@
+commodity ABC  ; lots: AVERAGEALL
+
+2026-01-10 buy at broker A
+    assets:brokerA      10 ABC @ $50
+    assets:cash
+
+2026-01-20 buy at broker B
+    assets:brokerB      10 ABC @ $70
+    assets:cash
+
+2026-02-01 dispose: AVERAGEALL keeps one average $60 across accounts
+    assets:brokerA      -5 ABC @ $80
+    assets:cash
