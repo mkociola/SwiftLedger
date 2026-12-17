@@ -30,6 +30,8 @@ import Testing
             "; the entry's", "  ; the entry's too",
         ]),
         ("commodity $1.00\n  ; the commodity's\n", []),
+        ("assert none  Expenses:Rent\n  ; the rule's\n", []),
+        ("assert none monthly  Expenses:Rent\n    skip 2024-02\n  ; the rule's\n", []),
         ("~ monthly\n    Expenses:Food  $5\n    Assets:Cash\n  ; the periodic entry's\n", []),
         ("; the comment's\n   \n  ; the entry's\n", ["  ; the entry's"]),
         ("2024-01-01 Coffee\n    Expenses:Food  $2\n    Assets:Cash\n; between\n", ["; between"]),
