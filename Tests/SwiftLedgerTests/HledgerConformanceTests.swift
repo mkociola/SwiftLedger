@@ -190,12 +190,14 @@ import Testing
         if let mark = marker(posting.status ?? .unmarked) { line += "\(mark) " }
         line += posting.delimitedAccountName
         line += "  " + render(posting.amount)
-        // A total cost is rendered unsigned on both sides: hledger stores it
-        // with the sign of the quantity and prints it without, and which sign
-        // a store carries is representation, not reading.
-        switch posting.price ?? inferred {
+        // A total cost is rendered as what it costs, signed: hledger stores
+        // the sign written on the total times the sign of the quantity, so
+        // `100 EUR @@ -110 USD` holds -110 and `-100 EUR @@ -110 USD` holds
+        // 110, which is what `cost(of:)` weighs it at.
+        let price = posting.price ?? inferred
+        switch price {
         case let .perUnit(price): line += " @ " + render(price)
-        case let .total(price): line += " @@ " + render(abs(price.quantity), price.commodity)
+        case .total: line += " @@ " + render(price?.cost(of: posting.amount.quantity) ?? posting.amount)
         case nil: break
         }
         if let assertion = posting.balanceAssertion {
@@ -264,9 +266,7 @@ import Testing
             line += posting.delimitedAccount
             line += "  " + render(amount.quantity, amount.commodity)
             if let cost = amount.cost {
-                line += cost.total
-                    ? " @@ " + render(abs(cost.quantity), cost.commodity)
-                    : " @ " + render(cost.quantity, cost.commodity)
+                line += (cost.total ? " @@ " : " @ ") + render(cost.quantity, cost.commodity)
             }
             if let assertion = posting.assertion, index == amounts.count - 1 {
                 let written = (assertion.total ? "==" : "=") + (assertion.inclusive ? "*" : "")
