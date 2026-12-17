@@ -18,4 +18,18 @@ extension ExampleJournalTests {
         #expect(topUp.postings.first?.balanceAssertionOperator == .single)
         #expect(Ledger(journal: journal).checkBalanceAssertions().isEmpty)
     }
+
+    /// `=*` measures the wallet with its coin pocket and moves dollars
+    /// alone, as hledger 2.0 reads it: the pound coin stays put.
+    @Test
+    func `the example's inclusive assignment moves only the commodity it names`() throws {
+        let journal = try JournalParser().parse(Self.exampleText)
+        let fill = try #require(journal.transactions.first { $0.description == "Fill the wallet" })
+        #expect(fill.postings.map(\.accountName) == ["Assets:Wallet", "Assets:Checking"])
+        #expect(fill.postings.map(\.amount.quantity) == [40, -40])
+        #expect(fill.postings.first?.balanceAssertionOperator == .singleInclusive)
+        let ledger = Ledger(journal: journal)
+        #expect(ledger.balance(for: "Assets:Wallet:Coins").map(\.quantity) == [1])
+        #expect(ledger.checkBalanceAssertions().isEmpty)
+    }
 }

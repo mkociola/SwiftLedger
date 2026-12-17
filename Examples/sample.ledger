@@ -145,6 +145,16 @@ account Expenses:Utilities
     Assets:PettyCash       = $50.00
     Assets:Checking
 
+; =* counts the subaccounts too, and moves only the commodity it names, as
+; hledger 2.0 reads it: the wallet's coin pocket holds a pound coin, and
+; filling the wallet to $40.00 moves $40.00 and leaves the coin where it is.
+2024-03-03 A pound coin found in the wallet's coin pocket
+    Assets:Wallet:Coins    £1.00
+    Income:Gifts
+
+2024-03-03 Fill the wallet
+    Assets:Wallet          =* $40.00
+    Assets:Checking
 
 ; ── Dates written other ways ────────────────────────────────────────────────
 ; hledger writes a date with '-', '/' or '.' between its parts, the month and

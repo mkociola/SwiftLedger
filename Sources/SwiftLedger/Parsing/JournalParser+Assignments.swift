@@ -227,29 +227,27 @@ extension JournalParser {
     }
 
     /// What an assignment of `asserted` to `account` posts, given the
-    /// running balances, as hledger 1.52.4 computes it.
+    /// running balances, as hledger 2.0 computes it.
     ///
     /// hledger works out the balance the account is to have and posts the
-    /// difference from the balance it measures. The balance to have is the
-    /// asserted amount, and for `=` and `=*` also whatever else the account
-    /// itself holds, since a single-commodity assertion speaks of one
-    /// commodity; for `==` and `==*` it is the asserted amount alone, since
-    /// the assertion says the account holds nothing else. The balance
-    /// measured is the account's own for `=` and `==`, and the account's and
-    /// its subaccounts' for `=*` and `==*`. So `=` posts the difference in
-    /// one commodity, `==` also clears the others the account holds, `==*`
-    /// clears the others the subtree holds, and `=*`, where the two balances
-    /// differ, clears what only the subaccounts hold in another commodity,
-    /// which is hledger's reading and is pinned by the conformance corpus.
-    /// Costs play no part, and every kind of posting counts, as in
-    /// `Ledger.checkBalanceAssertions()`. An amount of zero is dropped, as
+    /// difference from the balance it measures. The balance measured is the
+    /// account's own for `=` and `==`, and the account's and its
+    /// subaccounts' for `=*` and `==*`. The balance to have is the asserted
+    /// amount, and for `=` and `=*` also whatever else the measured balance
+    /// holds, since a single-commodity assertion speaks of one commodity; for
+    /// `==` and `==*` it is the asserted amount alone, since the assertion
+    /// says the account holds nothing else. So `=` and `=*` post the
+    /// difference in the one commodity, `==` also clears the others the
+    /// account holds, and `==*` the others the subtree holds. hledger 1 let
+    /// `=*` clear a commodity only the subaccounts held, which 2.0 fixed as a
+    /// bug (hledgerorg/hledger#2772). Costs play no part, and every kind of
+    /// posting counts, as in `Ledger.checkBalanceAssertions()`. An amount of zero is dropped, as
     /// hledger drops it, and an assignment that moves nothing at all posts a
     /// single zero in no commodity, which is the `0` hledger prints for it.
     private static func assigned(
         _ asserted: Amount, operator kind: BalanceAssertionOperator, to account: String,
         in running: [String: Ledger.CommoditySums],
     ) -> [Amount] {
-        var own: Ledger.CommoditySums = running[account] ?? [:]
         var measured: Ledger.CommoditySums = [:]
         let counts = { (name: String) in
             kind.isInclusive ? Ledger.isInSubtree(name, prefix: account) : name == account
@@ -259,8 +257,7 @@ extension JournalParser {
                 measured[commodity, default: (.zero, sum.isPrefix)].quantity += sum.quantity
             }
         }
-        own[asserted.commodity] = nil
-        var toHave: Ledger.CommoditySums = kind.isTotal ? [:] : own
+        var toHave: Ledger.CommoditySums = kind.isTotal ? [:] : measured
         toHave[asserted.commodity] = (asserted.quantity, asserted.commodityIsPrefix)
         var posted: Ledger.CommoditySums = measured.mapValues { (-$0.quantity, $0.isPrefix) }
         for (commodity, sum) in toHave {

@@ -30,7 +30,6 @@ import Testing
         "account-directive-stray-cr",
         "account-name-lot-booked",
         "amount-stray-cr",
-        "balance-assignment-operators",
         "directive-assert-ledger",
         "elided-virtual-commodity",
     ]
