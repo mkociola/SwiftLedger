@@ -1,0 +1,47 @@
+import Foundation
+@testable import SwiftLedger
+import Testing
+
+/// The tests for the example's lots, written after an amount and as a lot
+/// subaccount.
+extension ExampleJournalTests {
+    private static func dollars(_ quantity: Decimal) -> Amount {
+        Amount(quantity: quantity, commodity: "$", commodityIsPrefix: true)
+    }
+
+    /// Both spellings after the amount name their lot, the units are paid
+    /// for at its cost, and an entry rebuilt from them writes each lot as it
+    /// was written.
+    @Test
+    func `the example's purchase by the lot is paid for at the lots' cost`() throws {
+        var journal = try JournalParser().parse(Self.exampleText)
+        let bought = try #require(journal.transactions.first { $0.description == "Bought fund shares by the lot" })
+        #expect(bought.postings.map(\.costBasis?.label) == ["first", "second", nil])
+        #expect(bought.postings.map(\.costBasis?.cost) == [Self.dollars(100), Self.dollars(102), nil])
+        #expect(bought.postings.last?.amount == Self.dollars(-302))
+
+        let revised = try Transaction(
+            date: bought.date, description: "Bought fund shares (revised)", postings: bought.postings,
+        )
+        let replaced = journal.replace(.transaction(bought), with: .transaction(revised))
+        #expect(replaced)
+        let written = JournalSerializer().serialize(journal)
+        #expect(written.contains("\n    Assets:Funds           2 VTI {2024-03-21, \"first\", $100.00}\n"))
+        #expect(written.contains("\n    Assets:Funds           1 VTI {$102.00} [2024-03-21] (second)\n"))
+    }
+
+    /// The lot subaccount is booked under its parent with the lot its name
+    /// gives, and its name is what a rebuilt entry writes.
+    @Test
+    func `the example's lot subaccount is booked under its parent`() throws {
+        let journal = try JournalParser().parse(Self.exampleText)
+        let bought = try #require(journal.transactions.first { $0.description == "Bought into a lot by its name" })
+        let lot = try #require(bought.postings.first)
+        #expect(lot.accountName == "Assets:Funds")
+        #expect(lot.writtenAccountName == "Assets:Funds:{2024-03-22, $101.00}")
+        let date = try JournalDate(year: 2024, month: 3, day: 22)
+        #expect(lot.costBasis == CostBasis(date: date, cost: Self.dollars(101)))
+        #expect(bought.postings.last?.amount == Self.dollars(-101))
+        #expect(Ledger(journal: journal).checkLotNames().isEmpty)
+    }
+}
