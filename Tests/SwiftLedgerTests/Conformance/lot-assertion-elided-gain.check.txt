@@ -1,0 +1,13 @@
+hledger: Error: lot-assertion-elided-gain.journal:16:26:
+   | 2026-02-02 assert cash and gain
+   |     assets:cash                                   $0 = $-150
+16 |     revenues:gain                                 $0 = $-100
+   |                                                      ^^^^^^^
+
+Balance assertion failed in revenues:gain
+In commodity $ at this point, excluding subaccounts, ignoring costs,
+the asserted balance is:        $-100
+but the calculated balance is:     $0
+(difference: $-100)
+To troubleshoot, check this account's running balance with assertions disabled, eg:
+hledger reg -E --ignore-assertions 'revenues:gain$' cur:'\$' -e 2026-02-03

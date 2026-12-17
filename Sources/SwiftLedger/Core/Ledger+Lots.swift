@@ -156,8 +156,10 @@ extension Ledger {
     }
 
     /// The journal's entries as hledger 2.0 reads them with lots tracked,
-    /// in file order (`LotEngine`): what every balance, statement and report
-    /// of `Ledger` is made of.
+    /// in file order (`LotEngine`): what every balance, statement, report
+    /// and assert rule of `Ledger` is made of. Balance assertions are the
+    /// exception, checked against the journal's own entries as hledger 2.0
+    /// checks them, before it tracks lots.
     var entries: [Transaction] {
         lotProcessing.transactions
     }

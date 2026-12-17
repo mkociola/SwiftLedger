@@ -22,8 +22,9 @@
 # or, when hledger refuses the file:
 #
 #   NAME.check.txt     hledger's message, when it loads the file with
-#                      assertions and lots ignored (-I) and only a check
-#                      fails, which SwiftLedger reports from Ledger's checks
+#                      assertions and lots ignored (-I), or with assertions
+#                      alone ignored, and only a check fails, which
+#                      SwiftLedger reports from Ledger's checks
 #   NAME.error.txt     hledger's message, when it refuses the file either way
 #
 # with this checkout's path removed. A file that only `-I` refuses is read
@@ -110,7 +111,8 @@ for journal in *.journal; do
     hledger -f "$journal" balance --lots --flat -N -O json | jq --indent 2 "$BALANCE_FILTER" > "$name.lots.json"
     if cmp -s "$name.balance.json" "$name.lots.json"; then rm "$name.lots.json"; fi
     echo "ok     $name"
-  elif hledger -f "$journal" print -I >/dev/null 2>&1; then
+  elif hledger -f "$journal" print -I >/dev/null 2>&1 \
+    || hledger -f "$journal" print --ignore-assertions >/dev/null 2>&1; then
     printf '%s\n' "$error" | sed "s|$PWD/||g" > "$name.check.txt"
     echo "check  $name"
   else
