@@ -563,6 +563,16 @@ commodity "BRK.B"
     Income:Trading         -$8.00
     Income:Bonus           -$2.00
 
+; A sale may leave its gain unwritten: hledger 2.0 takes the units from the
+; oldest lot, works the gain out from what that lot cost, and generates a
+; posting for it to a gain account, revenues:gain where no line declares one.
+; Ledger's balances count the generated posting, and the file keeps the
+; entry as written here.
+
+2024-03-24 Sold a share, the gain left to the ledger
+    Assets:Funds           -1 VTI {} @ $112.00
+    Assets:Checking        $112.00
+
 ; ── Another name for a commodity ────────────────────────────────────────────
 ; An alias: tag on a commodity line names another symbol for the commodity,
 ; and hledger 2.0 converts every amount written with it, in every file of the
