@@ -293,10 +293,9 @@ public struct JournalParser {
     /// in a CRLF file, the `\r` would land in the name, or in the comment when
     /// there is one, and `Ledger.accounts` would list the declared account
     /// twice, the second time with nothing posted to it. A `\r` anywhere else
-    /// on the line is not a line ending, and the name or comment it lands in
-    /// is one no journal can write, so `AccountDirective.init` refuses it and
-    /// the file does not load, as it does not for a transaction's field. A
-    /// tab inside the name is read as a space, as hledger reads it.
+    /// on the line is not a line ending, and hledger reads it as a space, so
+    /// the parser does too, and the same for a tab inside the name. The line itself is kept as it came
+    /// (`AccountDirective.sourceText`), so the `\r` goes back into the file.
     ///
     /// The account is declared under the name the `alias` and `apply
     /// account` lines in force give it, as hledger declares it, and the name
@@ -308,7 +307,7 @@ public struct JournalParser {
         // hledger 2.0 reads the keyword in lower case alone, as every other
         // one, and a tab after it as it reads a space.
         guard line.hasPrefix("account"), [" ", "\t"].contains(line.dropFirst(7).first) else { return nil }
-        let (mainPart, comment) = splitInlineComment(line)
+        let (mainPart, comment) = splitInlineComment(line.replacingOccurrences(of: "\r", with: " "))
         let name = String(mainPart.dropFirst("account ".count)).trimmingCharacters(in: .whitespaces)
             .replacingOccurrences(of: "\t", with: " ")
         guard !name.isEmpty else { return nil }
