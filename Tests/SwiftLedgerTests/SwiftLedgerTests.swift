@@ -923,12 +923,10 @@ private func reread(_ transaction: Transaction) throws -> Transaction {
     @Test
     func `removing a transaction leaves all other items untouched`() throws {
         let transaction = try makeTx(date: makeDate(2024, 1, 1))
-        var journal = Journal(items: [.comment("keep"), .transaction(transaction), .blank])
+        var journal = Journal(items: [.comment("keep"), .blank, .transaction(transaction), .blank])
         let removed = journal.remove(.transaction(transaction))
         #expect(removed)
-        #expect(journal.items.count == 2)
-        #expect(journal.items[0] == .comment("keep"))
-        #expect(journal.items[1] == .blank)
+        #expect(journal.items == [.comment("keep"), .blank, .blank])
     }
 }
 

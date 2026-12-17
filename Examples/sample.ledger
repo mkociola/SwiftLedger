@@ -371,6 +371,17 @@ end comment
 * with *, the org-mode heading, as in hledger 2.0. ledger also reads % and |
 # lines as comments; hledger 2.0 refuses them, and so does SwiftLedger.
 
+; ── Comment lines above an entry ────────────────────────────────────────────
+; Comment lines with no blank line between them and an entry belong to the
+; entry, as hledger 2.0 reads them: removing the entry removes them too, an
+; edit keeps them above it, and putting the entry back puts them back. The
+; paragraph above ends in a blank line, so it belongs to no entry.
+
+# Paid at the barrier, receipt in the glovebox.
+2024-03-19 Parking at the station
+    Expenses:Car            $6.00
+    Liabilities:CreditCard
+
 ; ── A comment after one space on the entry line ─────────────────────────────
 ; On the line that opens an entry, the description ends at the first `;`,
 ; however few spaces come before it, and the rest of the line is the entry's
