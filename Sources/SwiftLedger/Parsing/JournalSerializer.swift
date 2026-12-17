@@ -83,7 +83,7 @@ public struct JournalSerializer {
     /// the store to tell which included files to write.
     func serializedFiles(_ journal: Journal) -> [SerializedFile] {
         var files: [SerializedFile] = []
-        write(journal, from: FileWalk(), into: &files)
+        write(journal, from: FileWalk(lots: LotContext(journal: journal)), into: &files)
         return files
     }
 
@@ -159,7 +159,7 @@ public struct JournalSerializer {
             walk.lines.append(contentsOf: serializeTransaction(
                 transaction,
                 formats: journal.commodityFormats,
-                declared: walk.declared,
+                walk: &walk,
                 alignment: journal.amountAlignment ?? Self.defaultAlignment,
                 indent: journal.postingIndent ?? Self.defaultIndent,
             ))
@@ -238,10 +238,11 @@ public struct JournalSerializer {
     private func serializeTransaction(
         _ transaction: Transaction,
         formats: [String: CommodityFormat],
-        declared: JournalStyleCollector,
+        walk: inout FileWalk,
         alignment: AmountAlignment,
         indent: String,
     ) -> [String] {
+        let declared = walk.declared
         // Parsed and untouched: hand back the user's own lines. Formatting them
         // would rewrite the whole file on any edit, which is exactly what a
         // plain-text journal kept in version control cannot afford.
@@ -275,9 +276,9 @@ public struct JournalSerializer {
 
         // Posting lines, each followed by the comment lines written below it
         for posting in transaction.postings {
-            var line = serializePosting(
-                posting, formats: formats, declared: declared, alignment: alignment, indent: indent,
-            )
+            var line = walk.lots.writesElided(posting, among: transaction.postings)
+                ? Self.elidedLine(posting, declared: declared, indent: indent)
+                : serializePosting(posting, formats: formats, declared: declared, alignment: alignment, indent: indent)
             // A leg of a split elided line may hold a date its own comments
             // do not write, and the next parse reads dates from comments alone.
             if let tags = posting.unwrittenDateTags(year: transaction.date.year) {

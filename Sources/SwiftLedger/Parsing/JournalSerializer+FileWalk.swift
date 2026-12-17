@@ -20,6 +20,9 @@ extension JournalSerializer {
         var declared = JournalStyleCollector()
         var year = JournalParser.YearScope()
         var inBlockComment = false
+        /// What the whole journal declares about lots, for a rebuilt entry
+        /// that disposes of one (`LotContext.writesElided(_:among:)`).
+        var lots = LotContext()
     }
 
     /// Reads the aliases the `account` line just written declares, with
