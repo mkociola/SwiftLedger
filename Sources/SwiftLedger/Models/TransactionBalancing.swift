@@ -40,16 +40,51 @@ enum TransactionBalancing {
     ///     the digits they are written with count.
     ///   - written: The digits the file wrote, index for index with
     ///     `postings`, when the entry came out of the parser.
-    ///   - formats: The styles a serializer would write a number with. `nil`
-    ///     measures each number at the digits it needs, the loosest a
-    ///     code-built entry can be held to.
+    ///   - formats: The styles a serializer would write a number with, as
+    ///     `formats(_:writing:)` settles them. `nil` measures each number at
+    ///     the digits it needs, the loosest a code-built entry can be held
+    ///     to.
     static func verdicts(
         of postings: [Posting],
         written: [WrittenDigits]? = nil,
         formats: [String: CommodityFormat]? = nil,
     ) -> (real: BalanceVerdict, bracketed: BalanceVerdict) {
-        let places = places(of: postings, written: written, formats: formats)
-        return (
+        let formats = written == nil ? formats.map { Self.formats($0, writing: postings) } : formats
+        return groupVerdicts(of: postings, places: places(of: postings, written: written, formats: formats))
+    }
+
+    /// The styles `JournalSerializer` writes an entry's numbers with:
+    /// `formats`, unless the entry balances only at fewer digits than they
+    /// write, and then the same styles at the digits each number needs.
+    ///
+    /// hledger 2.0 balances an entry at the digits it writes, so `-1 USD`
+    /// pays for `1 EUR @ 1.5 USD` in a file that writes dollars to the cent.
+    /// Written at two places, the entry would be off by fifty cents and the
+    /// file would not load back, so it is written as `hledger print` writes
+    /// it, at the digits it needs.
+    static func formats(
+        _ formats: [String: CommodityFormat], writing postings: [Posting],
+    ) -> [String: CommodityFormat] {
+        func balances(_ formats: [String: CommodityFormat]) -> Bool {
+            let verdicts = groupVerdicts(of: postings, places: places(of: postings, written: nil, formats: formats))
+            return [verdicts.real, verdicts.bracketed].allSatisfy {
+                if case .unbalanced = $0 { false } else { true }
+            }
+        }
+        guard !balances(formats) else { return formats }
+        var needed = formats
+        for amount in postings.flatMap({ [$0.amount, $0.price?.amount] }).compactMap(\.self) {
+            var format = formats[amount.commodity] ?? .default(for: amount.commodity)
+            format.fractionDigits = 0
+            needed[amount.commodity] = format
+        }
+        return balances(needed) ? needed : formats
+    }
+
+    private static func groupVerdicts(
+        of postings: [Posting], places: [String: Int],
+    ) -> (real: BalanceVerdict, bracketed: BalanceVerdict) {
+        (
             verdict(of: postings.filter { $0.kind == .real }, places: places),
             verdict(of: postings.filter { $0.kind == .balancedVirtual }, places: places),
         )
@@ -169,6 +204,16 @@ enum TransactionBalancing {
         guard !amount.quantity.isNaN else { return false }
         guard let place = places[amount.commodity] else { return amount.quantity == .zero }
         return abs(amount.quantity) * 2 <= Decimal(sign: .plus, exponent: -place, significand: 1)
+    }
+}
+
+extension Transaction {
+    /// The styles `JournalSerializer` writes this entry's numbers with
+    /// (`TransactionBalancing.formats(_:writing:)`). An entry that still
+    /// carries its source lines is replayed from them and needs none worked
+    /// out.
+    func writingFormats(_ formats: [String: CommodityFormat]) -> [String: CommodityFormat] {
+        sourceText == nil ? TransactionBalancing.formats(formats, writing: postings) : formats
     }
 }
 

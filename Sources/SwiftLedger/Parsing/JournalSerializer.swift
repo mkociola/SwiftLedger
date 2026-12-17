@@ -173,7 +173,7 @@ public struct JournalSerializer {
         case let .transaction(transaction):
             walk.lines.append(contentsOf: serializeTransaction(
                 transaction,
-                formats: journal.commodityFormats,
+                formats: transaction.writingFormats(journal.commodityFormats),
                 declared: walk.declared,
                 alignment: journal.amountAlignment ?? Self.defaultAlignment,
                 indent: journal.postingIndent ?? Self.defaultIndent,

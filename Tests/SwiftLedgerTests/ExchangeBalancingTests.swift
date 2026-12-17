@@ -141,15 +141,22 @@ private func posting(
         #expect(over.real == .unbalanced([amount("0.6", "USD")]))
     }
 
+    /// An entry the journal's digits would put off balance is written at
+    /// the digits it needs, as `hledger print` writes it, so it balances
+    /// there; one off at those digits too is off by what the journal writes.
     @Test
     func `formats measure an amount at the digits it will be written with`() {
         let postings = [
             posting("1", "EUR", price: .perUnit(amount("1.4", "USD"))), posting("-1", "USD"),
         ]
+        let over = [posting("1", "EUR", price: .perUnit(amount("1.6", "USD"))), posting("-1", "USD")]
         let cents = ["USD": CommodityFormat(fractionDigits: 2)]
         #expect(Transaction.balance(of: postings).real == .balanced)
         #expect(Transaction.balance(of: postings, formats: [:]).real == .balanced)
-        #expect(Transaction.balance(of: postings, formats: cents).real == .unbalanced([amount("0.4", "USD")]))
+        #expect(Transaction.balance(of: postings, formats: cents).real == .balanced)
+        #expect(TransactionBalancing.formats(cents, writing: postings)["USD"]?.fractionDigits == 0)
+        #expect(Transaction.balance(of: over, formats: cents).real == .unbalanced([amount("0.6", "USD")]))
+        #expect(TransactionBalancing.formats(cents, writing: over)["USD"]?.fractionDigits == 2)
     }
 
     @Test
@@ -357,14 +364,16 @@ struct Probe: CustomTestStringConvertible {
         #expect(try JournalParser().parse(text).transactions.count == 2)
     }
 
+    /// hledger 2.0 balances an entry at the digits it writes, so one that
+    /// balances only short of the cent is written short of it.
     @Test
-    func `add refuses an entry the journal would write unbalanced`() throws {
+    func `add writes an entry the journal's digits would unbalance at the digits it needs`() throws {
         let manager = try manager(holding: Self.cents)
-        let transaction = try entry(roughlyBalanced)
-        #expect(throws: LedgerError.unbalancedTransaction(commodity: "USD", imbalance: dec("0.4"))) {
-            try manager.add(.transaction(transaction))
-        }
-        #expect(manager.transactions().count == 1)
+        try manager.add(.transaction(entry(roughlyBalanced)))
+        let text = JournalSerializer().serialize(manager.currentJournal)
+        #expect(text.contains("1 EUR @ 1.4 USD\n"))
+        #expect(text.hasSuffix(" -1 USD"))
+        #expect(try JournalParser().parse(text).transactions.count == 2)
     }
 
     @Test
@@ -531,22 +540,23 @@ struct Probe: CustomTestStringConvertible {
     }
 
     @Test
-    func `replace refuses likewise and leaves the journal as it was`() throws {
+    func `replace writes it likewise`() throws {
         let manager = try manager(holding: Self.cents)
         let opening = try #require(manager.transactions().first)
-        let replacement = try entry(roughlyBalanced)
-        #expect(throws: LedgerError.self) {
-            try manager.replace(.transaction(opening), with: .transaction(replacement))
-        }
-        #expect(JournalSerializer().serialize(manager.currentJournal) == Self.cents)
+        try manager.replace(.transaction(opening), with: .transaction(entry(roughlyBalanced)))
+        let text = JournalSerializer().serialize(manager.currentJournal)
+        #expect(text.contains("1 EUR @ 1.4 USD\n"))
+        #expect(try JournalParser().parse(text).transactions.count == 1)
     }
 
     @Test
     func `the manager's verdict is the one its save gives`() throws {
         let cents = try manager(holding: Self.cents)
         let whole = try manager(holding: Self.whole)
-        #expect(cents.balance(of: roughlyBalanced).real == .unbalanced([amount("0.4", "USD")]))
+        #expect(cents.balance(of: roughlyBalanced).real == .balanced)
         #expect(whole.balance(of: roughlyBalanced).real == .balanced)
+        let over = [posting("1", "EUR", price: .perUnit(amount("1.6", "USD"))), posting("-1", "USD")]
+        #expect(cents.balance(of: over).real == .unbalanced([amount("0.6", "USD")]))
     }
 
     @Test(arguments: [
