@@ -1,0 +1,108 @@
+[
+  {
+    "date": "2024-01-01",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "Assertions with costs",
+    "postings": [
+      {
+        "account": "a",
+        "kind": "VirtualPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": 1,
+            "places": 0,
+            "cost": {
+              "total": false,
+              "commodity": "EUR",
+              "mantissa": 1,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": {
+          "commodity": "$",
+          "mantissa": 1,
+          "places": 0,
+          "total": false,
+          "inclusive": false
+        }
+      },
+      {
+        "account": "b",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "X",
+            "mantissa": 1,
+            "places": 0,
+            "cost": {
+              "total": false,
+              "commodity": "$",
+              "mantissa": 1,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": {
+          "commodity": "X",
+          "mantissa": 1,
+          "places": 0,
+          "total": false,
+          "inclusive": false
+        }
+      },
+      {
+        "account": "c",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2024-01-02",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "Assertion with a cost after an elided amount",
+    "postings": [
+      {
+        "account": "d",
+        "kind": "VirtualPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": {
+          "commodity": "$",
+          "mantissa": 1,
+          "places": 0,
+          "total": true,
+          "inclusive": false
+        }
+      }
+    ]
+  }
+]

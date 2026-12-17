@@ -156,6 +156,13 @@ account Expenses:Utilities
     Assets:Wallet          =* $40.00
     Assets:Checking
 
+; A cost written after the assigned amount goes with the amount the
+; assignment posts, as hledger 2.0 reads it, so the checking account pays
+; $25.00 for the twenty pounds.
+2024-03-03 Pounds for the trip
+    Assets:Travel:Pounds   = £20.00 @ $1.25
+    Assets:Checking
+
 ; ── Dates written other ways ────────────────────────────────────────────────
 ; hledger writes a date with '-', '/' or '.' between its parts, the month and
 ; the day with one digit or two, and a secondary date may leave out its year,

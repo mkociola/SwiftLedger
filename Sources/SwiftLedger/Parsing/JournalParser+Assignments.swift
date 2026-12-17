@@ -196,9 +196,17 @@ extension JournalParser {
                 postings.append(raw)
                 continue
             }
-            let amounts = Self.assigned(
-                asserted, operator: raw.balanceAssertionOperator, to: raw.accountName, in: running,
+            // With a cost, hledger 2.0 keeps the costed amount whole and posts
+            // it beside whatever clears the measured balance, since an amount
+            // with a cost does not net against one without.
+            let cost = raw.assertionCost
+            var amounts = Self.assigned(
+                cost == nil ? asserted : Amount(
+                    quantity: .zero, commodity: asserted.commodity, commodityIsPrefix: asserted.commodityIsPrefix,
+                ),
+                operator: raw.balanceAssertionOperator, to: raw.accountName, in: running,
             )
+            if cost != nil { amounts = amounts.filter { $0.quantity != .zero } + [asserted] }
             // The line's own fields go where `postings(from:amounts:year:)`
             // puts them. The assertion goes on the last leg, where hledger
             // prints it and where `Ledger.checkBalanceAssertions()` checks it
@@ -209,7 +217,7 @@ extension JournalParser {
                 var leg = raw
                 leg.amount = amount
                 leg.balanceAssertion = index == amounts.count - 1 ? asserted : nil
-                leg.price = index == 0 ? raw.price : nil
+                leg.price = cost.map { index == amounts.count - 1 ? $0 : nil } ?? (index == 0 ? raw.price : nil)
                 leg.comment = index == 0 ? raw.comment : nil
                 leg.trailingComments = index == amounts.count - 1 ? raw.trailingComments : []
                 postings.append(leg)
@@ -240,7 +248,8 @@ extension JournalParser {
     /// difference in the one commodity, `==` also clears the others the
     /// account holds, and `==*` the others the subtree holds. hledger 1 let
     /// `=*` clear a commodity only the subaccounts held, which 2.0 fixed as a
-    /// bug (hledgerorg/hledger#2772). Costs play no part, and every kind of
+    /// bug (hledgerorg/hledger#2772). Costs play no part here (`assign` adds
+    /// an assignment's own cost), and every kind of
     /// posting counts, as in `Ledger.checkBalanceAssertions()`. An amount of zero is dropped, as
     /// hledger drops it, and an assignment that moves nothing at all posts a
     /// single zero in no commodity, which is the `0` hledger prints for it.

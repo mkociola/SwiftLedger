@@ -1,0 +1,14 @@
+2024-01-01 Seed
+    a  1 X
+    b
+
+2024-01-02 Assign with a unit cost
+    a  = 3 X @ $2
+    b
+
+2024-01-03 Assign with a total cost
+    c  = 5 X @@ $8
+    d
+
+2024-01-04 Assign a virtual amount with a cost
+    (e)  = $1 @ EUR2
