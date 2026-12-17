@@ -787,10 +787,13 @@ private func reread(_ transaction: Transaction) throws -> Transaction {
     }
 
     @Test(arguments: ["*", "!"])
-    func `a posting line holding its marker alone refuses to load by name`(line: String) throws {
+    func `a posting line holding its marker alone refuses its empty account name`(line: String) throws {
         let text = "2024-01-01 Lunch\n    \(line)\n    Assets:Cash  $-5"
         let error = try #require(throws: LedgerError.self) { try JournalParser().parse(text) }
-        #expect(syntaxField(of: error.withoutLocation) == "postings[0].accountName")
+        guard case .invalidAccountName("", _) = error.withoutLocation else {
+            Issue.record("expected an empty account name, got \(error)")
+            return
+        }
     }
 
     /// Every string of up to three of these characters, the ones the two
