@@ -212,6 +212,13 @@ end apply year
     Expenses:Transport     £9.00
     Liabilities:TravelCard  ; date:2024-04-03
 
+; A date: tag with nothing after it sets no date, as in hledger 2.0, so the
+; checking leg below is dated by its entry.
+
+2024-03-31 Bus fare, the day it cleared not yet known
+    Expenses:Transport         $3.00
+    Assets:Checking  ; date:
+
 ; ── Virtual postings ────────────────────────────────────────────────────────
 ; Parentheses make a posting virtual: it moves money in a tracking account
 ; outside the double-entry books and takes no part in balancing. Square

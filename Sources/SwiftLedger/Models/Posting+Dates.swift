@@ -40,14 +40,15 @@ extension Posting {
     }
 
     /// The first `date` and the first `date2` the comment lines write, in
-    /// text order, the way hledger 1.52.4 reads a posting's comment.
+    /// text order, the way hledger 2.0 reads a posting's comment.
     ///
     /// A tag is a name and a colon, the name being the last word before the
     /// colon, and its value runs to the next comma or the end of the line. So
     /// `date:2024-02-02` and `note, date:02-02` date a posting, while
     /// `other:1 date:2024-02-02` does not: that is `other`'s value. A
     /// `date:` or `date2:` value has to open with a date, after any spaces,
-    /// and whatever follows the date is not read. A bracket anywhere in the
+    /// and whatever follows the date is not read; an empty one sets no date,
+    /// and a later tag of the same name still can. A bracket anywhere in the
     /// text, made of digits, `-`, `/`, `.` and `=` with at least one digit
     /// and one separator, is ledger's form, `[date]`, `[=date2]` or
     /// `[date=date2]`, and has to be read whole. Anything else in brackets,
@@ -73,8 +74,8 @@ extension Posting {
                 guard !name.isEmpty else { continue }
                 let end = rest.firstIndex(of: ",") ?? rest.endIndex
                 let value = rest[..<end]
-                if name == "date" || name == "date2" {
-                    var text = value.drop { $0 == " " || $0 == "\t" }
+                var text = value.drop { $0 == " " || $0 == "\t" }
+                if name == "date" || name == "date2", !text.isEmpty {
                     try found.append((name, readDate(&text, year: year, written: value)))
                 }
                 try found += bracketedDates(in: value, year: year)
