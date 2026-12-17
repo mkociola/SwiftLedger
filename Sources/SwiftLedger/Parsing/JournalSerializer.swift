@@ -336,7 +336,7 @@ public struct JournalSerializer {
     ) -> String {
         guard !posting.isElidedGain else { return "" }
         let format = { formatAmount($0, formats: formats, declared: declared) }
-        var field = format(posting.amount)
+        var field = format(posting.writtenAmount ?? posting.amount)
         let account = declared.accountNames.booked(name)
         let lot = lotAnnotation(of: posting, booking: account, format: format)
         // A Ledger label `(@)` in front of a cost is read as its virtual
@@ -345,7 +345,7 @@ public struct JournalSerializer {
         if let lot, !lotAfterCost { field += " \(lot)" }
         switch posting.price {
         case nil: break
-        case let .perUnit(price): field += " @ \(format(price))"
+        case let .perUnit(price): field += " @ \(format(perWrittenUnit(price, of: posting)))"
         case let .total(price): field += " @@ \(format(price))"
         }
         if let lot, lotAfterCost { field += " \(lot)" }

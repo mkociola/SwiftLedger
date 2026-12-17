@@ -137,6 +137,7 @@ extension JournalParser {
             costBasis: raw.costBasis,
         )
         posting.writtenAccountName = raw.writtenAccountName
+        posting.writtenAmount = raw.writtenAmount
         return posting
     }
 

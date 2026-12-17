@@ -10,6 +10,8 @@ extension JournalParser {
         var writtenAccountName: String?
         var kind: Posting.Kind
         var amount: Amount?
+        /// The amount as the line wrote it, when a unit alias converted it.
+        var writtenAmount: Amount?
         var price: PostingPrice?
         /// The lot the line writes after its amount, or in its account's
         /// name once `booked(by:)` has read it there.

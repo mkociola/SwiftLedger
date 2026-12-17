@@ -24,8 +24,8 @@ extension ExampleJournalTests {
         #expect(!text.contains("Jar             C$"))
     }
 
-    /// Ten minutes are booked in hours, a sixth of one, and balance at the
-    /// two places the commodity line shows.
+    /// Ten minutes are booked in hours, a sixth of one, balance at the two
+    /// places the commodity line shows, and are written back in minutes.
     @Test
     func `the example converts a smaller unit and balances it at the commodity's places`() throws {
         let journal = try JournalParser().parse(Self.exampleText)
@@ -34,5 +34,12 @@ extension ExampleJournalTests {
             Amount(quantity: Decimal(10) / 60, commodity: "hrs"),
             Amount(quantity: #require(Decimal(string: "-0.17")), commodity: "hrs"),
         ])
+        var edited = journal
+        let rebuilt = try Transaction(
+            date: entry.date, description: "Tidied the shed again", postings: entry.postings, balancedIn: journal,
+        )
+        let replaced = edited.replace(.transaction(entry), with: .transaction(rebuilt))
+        #expect(replaced)
+        #expect(JournalSerializer().serialize(edited).contains("\n    Time:Chores            10 min\n"))
     }
 }

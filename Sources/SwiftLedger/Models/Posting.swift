@@ -138,6 +138,17 @@ public struct Posting: Sendable, Codable, Hashable {
     /// The signed amount. Always present in the stored model; elision is
     /// resolved during parsing before `Posting` objects are created.
     public let amount: Amount
+    /// The amount as the journal wrote it when a unit alias converted it,
+    /// `10 min` under `commodity 1.00 hrs  ; alias: 60 min`, where `amount`
+    /// is the sixth of an hour it is booked as, or `nil` for an amount
+    /// written in its own commodity or in an alias of one unit.
+    ///
+    /// A sixth of an hour repeats past any digits a file can write, so a
+    /// rebuilt entry writes the minutes, as the file did, and balances them
+    /// at the places the hour shows, as the parser did. Set by the parser
+    /// alone; it takes part in `Posting ==` and is encoded, as
+    /// `writtenAccountName` is.
+    public internal(set) var writtenAmount: Amount?
     /// The price `amount` was exchanged at, from a trailing `@` or `@@`, or
     /// `nil` for the ordinary single-commodity posting.
     ///
@@ -272,7 +283,8 @@ public struct Posting: Sendable, Codable, Hashable {
 
     /// Decodes a posting, treating a missing `kind`, `trailingComments`,
     /// `price`, `balanceAssertion`, `balanceAssertionOperator`, `date`,
-    /// `date2`, `writtenAccountName`, `costBasis` or `isElidedGain` key as
+    /// `date2`, `writtenAccountName`, `writtenAmount`, `costBasis` or
+    /// `isElidedGain` key as
     /// absent so that JSON written before those keys existed still decodes. A
     /// posting with no `kind` is real, which is what every posting written
     /// before virtual ones were modelled was, and one with no operator
@@ -283,6 +295,7 @@ public struct Posting: Sendable, Codable, Hashable {
         writtenAccountName = try container.decodeIfPresent(String.self, forKey: .writtenAccountName)
         kind = try container.decodeIfPresent(Kind.self, forKey: .kind) ?? .real
         amount = try container.decode(Amount.self, forKey: .amount)
+        writtenAmount = try container.decodeIfPresent(Amount.self, forKey: .writtenAmount)
         price = try container.decodeIfPresent(PostingPrice.self, forKey: .price)
         costBasis = try container.decodeIfPresent(CostBasis.self, forKey: .costBasis)
         isElidedGain = try container.decodeIfPresent(Bool.self, forKey: .isElidedGain) ?? false
