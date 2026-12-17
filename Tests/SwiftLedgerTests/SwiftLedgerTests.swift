@@ -666,6 +666,7 @@ private func reread(_ transaction: Transaction) throws -> Transaction {
         (Posting(accountName: ";Expenses:Food", amount: usd(5), status: .unmarked), "postings[0].accountName"),
         (Posting(accountName: "Expenses:Food  Drinks", amount: usd(5)), "postings[0].accountName"),
         (Posting(accountName: "Expenses:Food\t\tDrinks", amount: usd(5)), "postings[0].accountName"),
+        (Posting(accountName: "Expenses:Food\tDrinks", amount: usd(5)), "postings[0].accountName"),
         (Posting(accountName: "Reserve  capital", kind: .virtual, amount: usd(5)), "postings[0].accountName"),
         (Posting(accountName: "Expenses:Food ", amount: usd(5)), "postings[0].accountName"),
         (Posting(accountName: " Expenses:Food", amount: usd(5)), "postings[0].accountName"),
@@ -713,8 +714,8 @@ private func reread(_ transaction: Transaction) throws -> Transaction {
 
     /// A posting's status is written before its name, and a virtual name goes
     /// inside its delimiters, so each of these reads back as the posting that
-    /// was built. A single tab inside a name is content: only a run of two
-    /// ends the name. A `#`, `%` or `|` is content anywhere, as hledger 2.0
+    /// was built. A virtual name keeps spaces at either end inside its
+    /// delimiters. A `#`, `%` or `|` is content anywhere, as hledger 2.0
     /// reads it inside an entry.
     @Test(arguments: [
         Posting(accountName: "* Expenses:Food", amount: usd(5), status: .cleared),
@@ -724,7 +725,7 @@ private func reread(_ transaction: Transaction) throws -> Transaction {
         Posting(accountName: ";Expenses:Food", amount: usd(5), status: .cleared),
         Posting(accountName: "#Expenses:Food", amount: usd(5), status: .pending),
         Posting(accountName: ";Reserve", kind: .virtual, amount: usd(5)),
-        Posting(accountName: "Expenses:Food\tDrinks", amount: usd(5)),
+        Posting(accountName: " Reserve ", kind: .virtual, amount: usd(5)),
         Posting(accountName: "#Expenses:Food", amount: usd(5)),
         Posting(accountName: "% Expenses", amount: usd(5)),
         Posting(accountName: "| Expenses", amount: usd(5)),
@@ -5964,15 +5965,18 @@ private let mixedMarginRows = [
         #expect(transaction.postings[0].accountName == "()")
     }
 
+    /// hledger 2.0 keeps the spaces just inside the delimiters in the name,
+    /// so a rebuilt entry writes them back rather than post to another
+    /// account.
     @Test
-    func `space inside the delimiters is padding, not part of the name`() throws {
+    func `space inside the delimiters is part of the name`() throws {
         var journal = try JournalParser().parse("2026-01-01 padded\n    ( Reserve:capital )  $5.00")
         let transaction = try #require(journal.transactions.first)
         #expect(transaction.postings[0].kind == .virtual)
-        #expect(transaction.postings[0].accountName == "Reserve:capital")
+        #expect(transaction.postings[0].accountName == " Reserve:capital ")
 
         try renaming(transaction, to: "padded, then rebuilt", in: &journal)
-        #expect(JournalSerializer().serialize(journal).contains("(Reserve:capital)"))
+        #expect(JournalSerializer().serialize(journal).contains("( Reserve:capital )"))
     }
 
     @Test

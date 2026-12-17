@@ -78,7 +78,7 @@ extension Transaction {
     /// each marker is content, and so is a `#`, `%` or `|` anywhere, as
     /// hledger 2.0 reads them. An empty name leaves the amount to be read as
     /// the name. A run of two spaces or tabs ends a name of any kind, and a
-    /// single tab is content, as it is to the parser.
+    /// single tab is read as a space, so neither may stand in one.
     ///
     /// A file hands the parser none of these: a marker it read went into the
     /// status, and a `;` line into the comments.
@@ -96,7 +96,7 @@ extension Transaction {
     /// booked one and the written one alike, since either may be the one
     /// written on the line.
     private static func validatePostingName(_ name: String, of posting: Posting, at field: String) throws {
-        try validateAccountName(name, at: field)
+        try validateAccountName(name, at: field, trimmed: posting.kind == .real)
         if posting.kind == .real, (posting.status ?? .unmarked) == .unmarked {
             try require(
                 !name.hasPrefix("*") && !name.hasPrefix("!"), at: field,
@@ -178,11 +178,14 @@ extension Transaction {
     }
 
     /// What every account name is held to, a posting's or a directive's: it
-    /// is trimmed, not empty, and holds no run of two spaces or tabs, which
-    /// would end it on the line.
-    static func validateAccountName(_ name: String, at field: String) throws {
-        try requireTrimmed(name, at: field)
+    /// is trimmed, not empty, holds no tab, which the parser reads as a
+    /// space, and holds no run of two spaces, which would end it on the line.
+    /// A virtual posting's name may have spaces at either end, since its
+    /// delimiters keep them (`validatePostingName`).
+    static func validateAccountName(_ name: String, at field: String, trimmed: Bool = true) throws {
+        if trimmed { try requireTrimmed(name, at: field) }
         try require(!name.isEmpty, at: field, rule: "an account name may not be empty")
+        try require(!name.contains("\t"), at: field, rule: "the parser reads a tab in an account name as a space")
         try require(
             !containsWhitespaceRun(name), at: field,
             rule: "two spaces or tabs in a row end an account name",

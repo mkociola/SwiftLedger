@@ -274,7 +274,8 @@ public struct JournalParser {
     /// twice, the second time with nothing posted to it. A `\r` anywhere else
     /// on the line is not a line ending, and the name or comment it lands in
     /// is one no journal can write, so `AccountDirective.init` refuses it and
-    /// the file does not load, as it does not for a transaction's field.
+    /// the file does not load, as it does not for a transaction's field. A
+    /// tab inside the name is read as a space, as hledger reads it.
     ///
     /// The account is declared under the name the `alias` and `apply
     /// account` lines in force give it, as hledger declares it, and the name
@@ -283,6 +284,7 @@ public struct JournalParser {
         guard line.lowercased().hasPrefix("account ") else { return nil }
         let (mainPart, comment) = splitInlineComment(line)
         let name = String(mainPart.dropFirst("account ".count)).trimmingCharacters(in: .whitespaces)
+            .replacingOccurrences(of: "\t", with: " ")
         guard !name.isEmpty else { return nil }
         let booked = style.accountNames.booked(name)
         return try AccountDirective(

@@ -286,9 +286,9 @@ extension Posting.Kind {
     /// unmatched bracket (`[Reserve:capital`) is part of the name, as are
     /// parentheses in the middle of one (`Assets:Car (old)`) and an empty pair
     /// (`()`). Only the outermost pair is stripped: `((A))` is the virtual
-    /// account named `(A)`. Space just inside the delimiters is padding rather
-    /// than name, so `( Reserve:capital )` is the same account as
-    /// `(Reserve:capital)` and is written back without the padding.
+    /// account named `(A)`. Space just inside the delimiters is part of the
+    /// name, as hledger 2.0 reads it, so `( Reserve:capital )` is another
+    /// account than `(Reserve:capital)`, and is written back with its spaces.
     ///
     /// The parser reads every posting line through this, on the token past the
     /// status marker and the two-space gap. `Transaction` refuses a real
@@ -298,7 +298,7 @@ extension Posting.Kind {
         guard token.count >= 3,
               let open = token.first, let close = token.last,
               let kind = Posting.Kind(open: open, close: close) else { return (token, .real) }
-        let inner = token.dropFirst().dropLast().trimmingCharacters(in: .whitespaces)
+        let inner = String(token.dropFirst().dropLast())
         guard !inner.isEmpty else { return (token, .real) }
         return (inner, kind)
     }
