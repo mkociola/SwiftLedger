@@ -275,12 +275,12 @@ public struct JournalParser {
         let (mainPart, comment) = splitInlineComment(line)
         let name = String(mainPart.dropFirst("account ".count)).trimmingCharacters(in: .whitespaces)
         guard !name.isEmpty else { return nil }
-        var directive = try AccountDirective(
-            name: style.accountNames.booked(name),
+        let booked = style.accountNames.booked(name)
+        return try AccountDirective(
+            name: booked,
             comment: comment?.trimmingCharacters(in: .whitespaces),
+            writtenName: booked == name ? nil : name,
         )
-        directive.writtenName = directive.name == name ? nil : name
-        return directive
     }
 
     // MARK: - Transaction parsing
@@ -328,9 +328,9 @@ public struct JournalParser {
                 }
             } else {
                 let posting = try located(line: index + 1, entry: entry) {
-                    try parsePosting(currentLine, lineNumber: index + 1, into: &style)
+                    try parsePosting(currentLine, lineNumber: index + 1, into: &style).booked(by: style.accountNames)
                 }
-                rawPostings.append(posting.booked(by: style.accountNames))
+                rawPostings.append(posting)
             }
             index += 1
         }

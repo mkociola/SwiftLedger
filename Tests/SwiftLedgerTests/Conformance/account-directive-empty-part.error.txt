@@ -1,0 +1,7 @@
+hledger: Error: account-directive-empty-part.journal:1:9:
+  |
+1 | account :Assets
+  |         ^^^^^^^
+
+account name ":Assets" has an empty part.
+Account names can't begin or end with :, or contain ::.

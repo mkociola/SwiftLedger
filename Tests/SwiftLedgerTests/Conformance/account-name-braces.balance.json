@@ -1,0 +1,62 @@
+[
+  {
+    "account": "Assets:{foo}:Bar",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 100,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:Cash",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -500,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:x{foo}",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 100,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:{foo",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 100,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:{foo:bar}",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 100,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "{foo}",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 100,
+        "places": 2
+      }
+    ]
+  }
+]

@@ -120,7 +120,10 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
     ///   `LedgerError.unbalancedBracketedPostings` if the balanced virtual ones
     ///   do not sum to zero among themselves,
     ///   `LedgerError.unwritableAccountName` if a real posting is named a
-    ///   matched pair of parentheses or brackets, or
+    ///   matched pair of parentheses or brackets,
+    ///   `LedgerError.invalidAccountName` if a posting's name has an empty
+    ///   part or a final part in braces that is no lot name, by the rules
+    ///   `validateAccountNameParts` states, or
     ///   `LedgerError.invalidDate` if a posting's comment writes a date that
     ///   is no date, as `Posting.writtenDates` reads it.
     public init(
@@ -175,6 +178,7 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
             status: status, code: code, description: description, comment: comment,
         )
         try Self.validatePostingSyntax(postings)
+        try Self.validateAccountNameParts(postings)
         try Self.validateCommoditySyntax(postings)
         try Self.validateAccountNames(postings)
         try Self.requireBalanced(postings, written: written)

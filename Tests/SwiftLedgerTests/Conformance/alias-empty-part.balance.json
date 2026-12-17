@@ -1,0 +1,22 @@
+[
+  {
+    "account": "Assets::Bank",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 100,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Equity:Opening",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -100,
+        "places": 2
+      }
+    ]
+  }
+]

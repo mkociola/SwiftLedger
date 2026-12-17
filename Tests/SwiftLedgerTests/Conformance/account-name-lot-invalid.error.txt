@@ -1,0 +1,10 @@
+hledger: Error: account-name-lot-invalid.journal:2:
+  | 2024-01-01 Bought
+2 |     Assets:Broker:{foo}                           10 AAPL
+  |     ^^^^^^^^^^^^^^^^^^^
+  |     Assets:Cash
+
+invalid lot name: foo
+
+A final account name part enclosed in { } must be a valid lot subaccount name.
+Please adjust the account name, or use --ignore-lots/-I.

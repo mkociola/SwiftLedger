@@ -77,12 +77,12 @@ extension JournalParser {
     /// line at the margin into `names`, and leaves any other line alone.
     ///
     /// hledger refuses an alias with no `=`, one whose pattern does not
-    /// compile, an `apply account` line with no name or with two spaces in
-    /// it, and an `end apply account` with no block open, and so does this,
-    /// with `LedgerError.unreadableDirective`: kept as a line nobody reads,
-    /// each would leave every posting below it booked under a name hledger
-    /// does not book it under. The line itself is kept verbatim like any
-    /// other directive.
+    /// compile, an `apply account` line with no name, with two spaces in it
+    /// or whose name has an empty part, and an `end apply account` with no
+    /// block open, and so does this, with `LedgerError.unreadableDirective`:
+    /// kept as a line nobody reads, each would leave every posting below it
+    /// booked under a name hledger does not book it under. The line itself
+    /// is kept verbatim like any other directive.
     func declareAccountNames(from line: String, into names: inout AccountNameRewrites) throws {
         let words = line.split(whereSeparator: \.isWhitespace)
         switch (words.first ?? "", words.dropFirst().first ?? "") {
@@ -95,6 +95,9 @@ extension JournalParser {
                 .dropFirst("account".count).trimmingCharacters(in: .whitespaces)
             guard !parent.isEmpty, !parent.contains("  "), !parent.contains("\t") else {
                 throw LedgerError.unreadableDirective(line, reason: "it takes one account name")
+            }
+            guard !Transaction.hasEmptyPart(parent) else {
+                throw LedgerError.unreadableDirective(line, reason: Transaction.emptyPartRule)
             }
             names.parents.append(parent)
         case ("end", "apply") where words.dropFirst(2).first == "account":

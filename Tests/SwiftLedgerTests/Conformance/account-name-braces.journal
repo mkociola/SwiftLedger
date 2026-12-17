@@ -1,0 +1,11 @@
+; Only a final part after a colon is reserved for a lot name: braces
+; elsewhere, or on a name of one part, are a plain account name.
+account Assets:{foo}
+
+2024-01-01 Braces that are not a final part
+    Assets:{foo}:Bar    $1.00
+    {foo}               $1.00
+    Assets:x{foo}       $1.00
+    Assets:{foo         $1.00
+    Assets:{foo:bar}    $1.00
+    Assets:Cash
