@@ -36,6 +36,7 @@ extension ExampleJournalTests {
             "D $1000.00",
             "commodity 1000,",
             "include sample-include.ledger",
+            "include sample-card.csv",
             "alias checking = Assets:Checking",
             "end aliases",
             "apply account Expenses",

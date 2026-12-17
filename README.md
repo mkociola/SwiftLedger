@@ -258,8 +258,12 @@ a blank line cut off from its entry, refuses the file at its line with
 > cannot be opened, throws `LedgerError.unreadableInclude` (on iOS, ask for
 > access to the folder holding it), and an error inside an included file is
 > thrown as `LedgerError.inIncludedFile`, naming that file and its line. An
-> include hledger would read as CSV, timeclock or timedot is refused, since
-> SwiftLedger reads only journal files. `JournalParser.parse(_:)` has no
+> include of CSV, SSV or TSV data, or of a rules file, reads the entries its
+> rules generate, as hledger does; they are read only, and
+> `LedgerManager` refuses to change one with `LedgerError.generatedEntry`. A
+> rules file naming a command is refused, and nothing is ever run. An include
+> hledger would read as timeclock or timedot is refused, since SwiftLedger
+> does not read those formats. `JournalParser.parse(_:)` has no
 > directory to look in, so it keeps an `include` line verbatim, as
 > `journal.directives` shows above.
 

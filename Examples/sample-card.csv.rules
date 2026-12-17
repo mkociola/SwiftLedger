@@ -1,0 +1,10 @@
+# Read by the include line in sample.ledger. The export has a header row,
+# then one row per card payment.
+skip 1
+fields date, description, amount
+currency $
+account1 Liabilities:CreditCard
+account2 Expenses:Transport
+
+if bakery
+  account2 Expenses:Food:Groceries
