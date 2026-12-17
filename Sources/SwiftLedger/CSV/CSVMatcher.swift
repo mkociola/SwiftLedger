@@ -59,12 +59,10 @@ struct CSVMatcher {
         return (true, groups)
     }
 
-    /// `pattern`, a POSIX extended regular expression with GNU word
-    /// boundaries as hledger reads it, in the dialect `NSRegularExpression`
-    /// reads: `\<` and `\>` become the word boundaries they stand for.
+    /// `pattern`, a POSIX extended regular expression as hledger reads it,
+    /// in the dialect `NSRegularExpression` reads (`Pattern.icu(posix:)`).
     static func posixPattern(_ pattern: String) -> String {
-        pattern.replacingOccurrences(of: #"\<"#, with: #"\b(?=\w)"#)
-            .replacingOccurrences(of: #"\>"#, with: #"\b(?<=\w)"#)
+        Pattern.icu(posix: pattern)
     }
 
     /// A replacement as hledger writes one, `\1` for a group, in the form

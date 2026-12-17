@@ -1,0 +1,42 @@
+[
+  {
+    "account": "assets:back\\slash",
+    "amounts": [
+      {
+        "commodity": "",
+        "mantissa": 1,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:d1",
+    "amounts": [
+      {
+        "commodity": "",
+        "mantissa": 1,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:x9",
+    "amounts": [
+      {
+        "commodity": "",
+        "mantissa": 1,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "equity",
+    "amounts": [
+      {
+        "commodity": "",
+        "mantissa": -3,
+        "places": 0
+      }
+    ]
+  }
+]
