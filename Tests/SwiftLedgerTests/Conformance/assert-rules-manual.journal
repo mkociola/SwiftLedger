@@ -1,0 +1,22 @@
+; The example rules of hledger's manual ("assert directive") that hold for
+; the entries included below, their relative dates written out as fixed ones
+; so that the verdict does not depend on the day. Each runs like
+; hledger bal -E QUERY, and hledger 2.0 loads the file, so every one passes.
+assert none  expenses:nothing                                    ; no postings exist here
+assert some                                                      ; some postings exist
+assert some                         desc:'opening balances'      ; an opening balances entry
+assert none                         assets:oldbank date:2026-02- ; nothing posted to a closed account
+assert some                         assets:checking date:2026-04-25..
+assert none monthly to 2026-03      income:salary change:>-2000
+assert some monthly to 2026-03      desc:salary any:'checking amt:>0'
+assert none                         assets:receivable balance:>15000
+assert none daily                   assets:savings balance:<+10000
+assert some                         assets:savings balance:>=+20000
+assert some monthly from 2026-04 to 2026-05  not:tag:clopen assets:investments depth:2 change:>300
+assert some                         taxes type:AL depth:0 balance:>0
+assert some monthly to 2026-02      liabilities:card amt:>0 any:'assets amt:<0'
+assert none                         liabilities:card balance:<-500
+assert none monthly                 expenses:dining change:>+$300
+assert none daily                   acct:'^(assets:savings|liabilities:card)' depth:0 balance:<0
+
+include _assert-rules-data.journal

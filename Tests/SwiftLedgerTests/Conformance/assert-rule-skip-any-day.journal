@@ -1,0 +1,8 @@
+; A rule testing changes examines every day of each period, so skipping one
+; day of February skips the whole month's check.
+assert none monthly  expenses change:>+300
+  ; the dinner was a one-off
+  skip 2026-02-14
+  skip 2026-03
+
+include _assert-rules-data.journal

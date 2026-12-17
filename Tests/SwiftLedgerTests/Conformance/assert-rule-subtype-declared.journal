@@ -1,0 +1,7 @@
+; Once an account is declared cash, hledger 2.0 infers cash from no name:
+; assets:savings is a plain asset, so no cash account holds more than
+; $10000.
+account assets:wallet  ; type: C
+assert none  type:C balance:>10000
+
+include _assert-rules-data.journal

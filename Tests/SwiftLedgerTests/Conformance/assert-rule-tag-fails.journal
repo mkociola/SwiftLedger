@@ -1,0 +1,5 @@
+; A posting carries the tags of its account's declarations, parents
+; included: checking inherits type: A from assets.
+assert none  checking tag:type=^a$
+
+include _assert-rules-data.journal

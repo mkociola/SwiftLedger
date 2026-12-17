@@ -79,9 +79,15 @@ A balance assertion the journal's own postings contradict does not stop the
 file loading, where hledger refuses it, so that an editor can still open the
 file and fix the line. `Ledger(journal:).checkBalanceAssertions()` replays the
 journal the way hledger checks it and returns every failure with its entry,
-the posting's index, and the asserted and the actual amount; an empty list is
-a file hledger loads. `=`, `==`, `=*` and `==*` are each read and written back
-as written.
+the posting's index, and the asserted and the actual amount. `=`, `==`, `=*`
+and `==*` are each read and written back as written.
+
+hledger 2.0's `assert` rules, such as `assert none daily  type:A balance:<0`
+and the `skip` lines under one, are kept as written and checked the same way:
+one hledger refuses to read refuses the file at its line, and one that fails
+is reported by `checkAssertRules(today:)`, with every period it fails in and
+the rows that matched. The day relative dates count from is the caller's to
+pass. A file hledger loads is one with no failure from either check.
 
 ### Build a ledger programmatically
 

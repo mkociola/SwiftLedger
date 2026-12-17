@@ -1,0 +1,5 @@
+; all: matches the postings of an entry all of whose postings it matches,
+; the card payment here.
+assert none  all:'checking or card'
+
+include _assert-rules-data.journal

@@ -1,0 +1,7 @@
+hledger: Error: assert-rule-zero-row-fails.journal:3:
+3 | assert none  assets:receivable balance:0
+
+This assert directive failed (checked over the whole journal).
+These balances matched:
+  assets:receivable  0
+To see the report: hledger bal -I -E -H assets:receivable balance:0

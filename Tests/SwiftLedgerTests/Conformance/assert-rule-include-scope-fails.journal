@@ -1,0 +1,7 @@
+; A rule sees every entry of the file tree, before and after it: the rule
+; is in the included part, the entry it fails over below.
+include _assert-rules-part.journal
+
+2026-01-02 Taxi
+    expenses:taxi       $30.00
+    assets:cash

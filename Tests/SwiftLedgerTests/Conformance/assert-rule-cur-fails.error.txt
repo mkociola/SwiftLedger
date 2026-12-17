@@ -1,0 +1,7 @@
+hledger: Error: assert-rule-cur-fails.journal:2:
+2 | assert none  cur:€ expenses
+
+This assert directive failed (checked over the whole journal).
+These postings matched:
+  2026-03-20  Travel  expenses:misc  €40.00
+To see the report: hledger reg -I 'cur:€' expenses
