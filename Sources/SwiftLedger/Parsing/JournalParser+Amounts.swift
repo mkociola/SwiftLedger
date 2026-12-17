@@ -43,10 +43,17 @@ extension JournalParser {
     /// a lone mark is read by (see `scanNumber`). An amount read on its own,
     /// as `parseAmount` reads one, has no file above it, and a lone mark in
     /// it divides.
+    ///
+    /// `isSample` is true for the sample amount of a `D`, `commodity` or
+    /// `format` line, which hledger 2.0 reads by the older, looser rules:
+    /// whatever `decimal-mark` says above it, and with a symbol in front
+    /// opening `(` or one behind opening `/` (`commodity (A)1.00`). A
+    /// posting's amount, price and assertion are held to both.
     func parseShapedAmount(
         _ raw: String,
         lineNumber _: Int,
         in style: JournalStyleCollector = JournalStyleCollector(),
+        isSample: Bool = false,
     ) throws -> ShapedAmount {
         let trimmed = raw.trimmingCharacters(in: .whitespaces)
         guard !trimmed.isEmpty else { throw LedgerError.invalidAmount(raw) }
@@ -67,19 +74,39 @@ extension JournalParser {
         if str.hasPrefix("\"\"") { str = str.dropFirst(2).trimmingCharacters(in: .whitespaces) }
 
         guard let first = str.first else { throw LedgerError.invalidAmount(raw) }
+        let reading = Reading(raw: raw, style: style, isStrict: !isSample)
         if Self.opensNumber(first) {
-            return try parseSuffixCommodityAmount(str, sign: sign, raw: raw, in: style)
+            return try parseSuffixCommodityAmount(str, sign: sign, reading: reading)
         }
-        return try parsePrefixCommodityAmount(str, sign: sign, raw: raw, in: style)
+        return try parsePrefixCommodityAmount(str, sign: sign, reading: reading)
+    }
+
+    /// What reading one amount needs besides its text: the text as the file
+    /// wrote it, which every refusal names, the declarations above it, and
+    /// whether it is held to hledger 2.0's stricter rules (see `isSample`).
+    private struct Reading {
+        var raw: String
+        var style: JournalStyleCollector
+        var isStrict: Bool
+
+        /// The decimal mark declared for `commodity`, strict only below a
+        /// `decimal-mark` line, the one directive hledger 2.0 holds numbers to.
+        func declared(for commodity: String?) -> DeclaredMark? {
+            style.declaredDecimalMark(for: commodity).map {
+                DeclaredMark(mark: $0, isStrict: isStrict && style.decimalMarkDirective != nil)
+            }
+        }
     }
 
     /// `$100`, `$-50`, `€1.000,00`: the commodity runs up to the first
-    /// character that could open a number, and everything after it is the
-    /// number, its own sign included.
+    /// space or character that could open a number, and everything after it
+    /// is the number, its own sign included.
     ///
-    /// Everything, which is what makes `$100 USD` and `$1 000` invalid rather
-    /// than 100 and 1. A prefixed amount names its commodity once, so text
-    /// left over after the digits is not a second commodity, it is a typo.
+    /// Everything, which is what makes `$100 USD` invalid rather than 100. A
+    /// prefixed amount names its commodity once, so text left over after
+    /// the digits is not a second commodity, it is a typo. A space between
+    /// digits is a group mark, so `$1 000` is a thousand, as hledger 2.0
+    /// reads it (`onlyGroups`).
     ///
     /// A space between the two is layout and no part of the name, the same as
     /// behind the number: `USD 100` is a hundred `USD`, as hledger reads it.
@@ -98,21 +125,25 @@ extension JournalParser {
     /// so in `--5` or `+-5` the second stands where the commodity would, and
     /// read on it made five of a commodity called nothing. hledger refuses
     /// these and still reads a sign on each side of a commodity, `-$-5`.
-    private func parsePrefixCommodityAmount(
-        _ str: String,
-        sign: Decimal,
-        raw: String,
-        in style: JournalStyleCollector,
-    ) throws -> ShapedAmount {
+    ///
+    /// Nor can a bare name open with `(`, which hledger 2.0 reads as opening
+    /// an amount expression: `(A) 10` is refused there and here, and `"(A)"
+    /// 10` is ten of `(A)` in both.
+    private func parsePrefixCommodityAmount(_ str: String, sign: Decimal, reading: Reading) throws -> ShapedAmount {
+        let raw = reading.raw
         let commodity: String
         var numberText: String
         if let quoted = try Self.quotedSymbol(opening: str[...], raw: raw) {
             (commodity, numberText) = (quoted.symbol, quoted.rest.trimmingCharacters(in: .whitespaces))
         } else {
-            let commodityEnd = str.firstIndex(where: Self.opensSignedNumber) ?? str.endIndex
-            commodity = str[..<commodityEnd].trimmingCharacters(in: .whitespaces)
-            numberText = String(str[commodityEnd...])
+            let commodityEnd = str.firstIndex(where: Self.endsPrefixSymbol) ?? str.endIndex
+            commodity = String(str[..<commodityEnd])
+            numberText = str[commodityEnd...].trimmingCharacters(in: .whitespaces)
             guard Self.isBareSymbol(commodity) else { throw LedgerError.invalidAmount(raw) }
+            if reading.isStrict, commodity.hasPrefix("(") {
+                throw LedgerError.unreadableAmount(raw, reason: "a commodity symbol written before the number "
+                    + "cannot begin with '(' unless it is in double quotes, as in '\"(A)\" 10'")
+            }
         }
         guard !commodity.isEmpty else { throw LedgerError.invalidAmount(raw) }
         var adjustedSign = sign
@@ -123,12 +154,11 @@ extension JournalParser {
             numberText = String(numberText.dropFirst())
         }
 
-        guard let number = Self.scanNumber(
+        let number = try Self.scanNumber(
             numberText.trimmingCharacters(in: .whitespaces),
-            declaredMark: style.declaredDecimalMark(for: commodity),
-        ) else {
-            throw LedgerError.invalidAmount(raw)
-        }
+            declared: reading.declared(for: commodity),
+            raw: raw,
+        )
         return ShapedAmount(
             amount: Amount(
                 quantity: adjustedSign * number.magnitude,
@@ -144,9 +174,10 @@ extension JournalParser {
     /// commodity.
     ///
     /// A remainder beginning where the number could have carried on means the
-    /// run stopped short rather than the commodity starting, so `1 000 EUR`
+    /// run stopped short rather than the commodity starting, so `1  000 EUR`
     /// and `1-2` are invalid instead of a thousandth of what was meant and a
-    /// commodity called `-2`. A remainder a bare symbol could not be is
+    /// commodity called `-2`; with one space, `1 000 EUR` is a thousand,
+    /// grouped (`onlyGroups`). A remainder a bare symbol could not be is
     /// refused as well (`isBareSymbol`): neither ledger-cli nor hledger lets
     /// an unquoted symbol hold a digit, so `1e5` and `1x2y` are a number
     /// someone mistyped rather than one unit of `e5` and one of `x2y`, and
@@ -159,27 +190,28 @@ extension JournalParser {
     /// `USD` either way (issue #39). A remainder in double quotes is the symbol
     /// between them, whatever it holds, and nothing may follow the closing
     /// quote: `10 "A"B` is refused, as hledger refuses it (`quotedSymbol`).
-    private func parseSuffixCommodityAmount(
-        _ str: String,
-        sign: Decimal,
-        raw: String,
-        in style: JournalStyleCollector,
-    ) throws -> ShapedAmount {
-        let end = str.firstIndex { !Self.opensNumber($0) } ?? str.endIndex
+    /// Nor may a bare one open with `/`, which hledger 2.0 reads as dividing
+    /// the number: `10 /kg` is refused there and here, `10 "/kg"` is ten of
+    /// `/kg` in both, and so is `10 km/`.
+    private func parseSuffixCommodityAmount(_ str: String, sign: Decimal, reading: Reading) throws -> ShapedAmount {
+        let raw = reading.raw
+        let end = Self.endOfNumber(in: str)
         var remainder = String(str[end...]).trimmingCharacters(in: .whitespaces)
         if let quoted = try Self.quotedSymbol(opening: remainder[...], raw: raw) {
             guard quoted.rest.isEmpty else { throw LedgerError.invalidAmount(raw) }
             remainder = quoted.symbol
         } else if Self.cutsNumberShort(remainder) || !Self.isBareSymbol(remainder) {
             throw LedgerError.invalidAmount(raw)
+        } else if reading.isStrict, remainder.hasPrefix("/") {
+            throw LedgerError.unreadableAmount(raw, reason: "a commodity symbol written after the number "
+                + "cannot begin with '/' unless it is in double quotes, as in '10 \"/kg\"'")
         }
-        guard let number = Self.scanNumber(
+        let number = try Self.scanNumber(
             String(str[..<end]),
-            declaredMark: style.declaredDecimalMark(for: remainder.isEmpty ? nil : remainder),
-        ) else {
-            throw LedgerError.invalidAmount(raw)
-        }
-        let named = remainder.isEmpty ? style.defaultCommodity : nil
+            declared: reading.declared(for: remainder.isEmpty ? nil : remainder),
+            raw: raw,
+        )
+        let named = remainder.isEmpty ? reading.style.defaultCommodity : nil
         return ShapedAmount(
             amount: Amount(
                 quantity: sign * number.magnitude,
@@ -190,144 +222,25 @@ extension JournalParser {
         )
     }
 
-    // MARK: - Reading a written number
-
-    /// A number as the file wrote it: the unsigned value, and its shape.
-    private struct ScannedNumber {
-        var magnitude: Decimal
-        var shape: NumberShape
-    }
-
-    /// Whether `character` can open the number part of an amount: an ASCII
-    /// digit, or one of the two marks. See `Character.isASCIIDigit` for why
-    /// the digits are counted the narrow way.
-    static func opensNumber(_ character: Character) -> Bool {
-        character.isASCIIDigit || character == "." || character == ","
-    }
-
-    /// The same, plus the sign that may sit between a prefix commodity and its
-    /// digits: `$-50`.
-    private static func opensSignedNumber(_ character: Character) -> Bool {
-        opensNumber(character) || character == "-" || character == "+"
+    /// Whether `character` ends a bare symbol written in front of the
+    /// number: one that can open the number, its sign, or a space, which is
+    /// layout. A comma does not, as hledger reads it (`opensNumber`). A stray
+    /// `\r` does not either, and is left in the name for `Transaction.init`
+    /// to refuse by name. A digit carrying a combining mark does: hledger
+    /// reads code points and ends the symbol at the digit, and the number
+    /// then refuses the mark, where kept in the symbol `$1\u{0301},000` was
+    /// a thousand of a commodity holding a digit.
+    private static func endsPrefixSymbol(_ character: Character) -> Bool {
+        let opensWithDigit = character.unicodeScalars.first.map { ("0" ... "9").contains($0) } ?? false
+        return opensNumber(character) || opensWithDigit || character == "-" || character == "+"
+            || character != "\r" && character.isWhitespace
     }
 
     /// Whether what follows a number could have been part of it, which means
     /// the digits stopped short rather than the commodity starting.
     private static func cutsNumberShort(_ remainder: String) -> Bool {
         guard let first = remainder.first else { return false }
-        return opensSignedNumber(first)
-    }
-
-    /// Reads a written number: ASCII digits, at most one decimal mark, and
-    /// group marks sitting between digits. Both marks are written `.` or `,`
-    /// depending on where the file comes from, so which is which is read out
-    /// of the number rather than assumed.
-    ///
-    /// The rules are hledger's:
-    ///
-    /// - two different marks: the last one divides the fraction and the other
-    ///   groups, so `1,000.00` and `1.000,00` are both one thousand and
-    ///   `12.345,678` is twelve thousand odd;
-    /// - one mark written more than once: all of them group and there is no
-    ///   fraction, so `1.000.000` is a million and `1,00,000` is a hundred
-    ///   thousand;
-    /// - one mark, and a directive above the number: `declaredMark` is what
-    ///   the file's `commodity`, `D` or `decimal-mark` directives say the
-    ///   decimal mark is (`JournalStyleCollector.declaredDecimalMark(for:)`).
-    ///   The mark divides when it is that one and groups otherwise, whatever
-    ///   follows it, so `€1.000` under `commodity €1.000,00` is a thousand
-    ///   and `€12.50` under `decimal-mark ,` is twelve hundred and fifty. A
-    ///   mark with nothing on one side of it divides either way, since there
-    ///   is nothing there to group;
-    /// - one mark and no directive: it divides, whatever follows it, so
-    ///   `12,50` is 12.5, `1,000` and `1.000` are both one, `0,500` is half a
-    ///   unit and `5,` is 5. A mark with exactly three digits after it used
-    ///   to get ledger-cli's tie-break instead, `,` grouping and `.`
-    ///   dividing, so `1,000` was a thousand (issue #83); a file written for
-    ///   ledger-cli says so with a `commodity` or `decimal-mark` line.
-    ///
-    /// Group widths are not policed beyond being non-empty, which is hledger's
-    /// reading: Indian grouping (`1,00,000`) is a hundred thousand there and
-    /// here, while ledger-cli insists on groups of three and refuses it.
-    private static func scanNumber(_ text: String, declaredMark: Character?) -> ScannedNumber? {
-        let characters = Array(text)
-        guard !characters.isEmpty,
-              characters.allSatisfy(opensNumber),
-              characters.contains(where: \.isASCIIDigit) else { return nil }
-
-        let marks = characters.indices.filter { !characters[$0].isASCIIDigit }
-        let decimal = decimalMark(in: characters, marks: marks, declaredMark: declaredMark)
-        let groups = marks.filter { $0 != decimal }
-        guard groupsAreWellPlaced(groups, in: characters) else { return nil }
-        return number(from: characters, decimal: decimal, groups: groups)
-    }
-
-    /// Which mark divides the fraction, as an index into the number, or `nil`
-    /// when every mark groups and the number has no fraction at all.
-    private static func decimalMark(in characters: [Character], marks: [Int], declaredMark: Character?) -> Int? {
-        guard let last = marks.last else { return nil }
-        if Set(marks.map { characters[$0] }).count > 1 { return last }
-        if marks.count > 1 { return nil }
-        // A lone mark divides, as hledger reads it, unless a directive says
-        // otherwise: the declared mark divides, and any other mark groups
-        // whatever follows it, so `€12.50` under `decimal-mark ,` is twelve
-        // hundred and fifty. A mark with nothing on one side of it divides
-        // under either directive, since there is nothing there to group:
-        // `€.500` under `decimal-mark ,` is half a euro and `€5.` is five,
-        // here and in hledger, where read as a group mark either was no
-        // number at all and the file stopped loading.
-        // One undeclared shape stays refused: a leading comma with three
-        // digits after it is a group mark with nothing on its left, and so
-        // no number at all. hledger reads `€,500` as five hundred of a
-        // commodity called `€,`, and refusing the amount is the lesser error.
-        // A leading comma before another count of digits divides, as it did
-        // before, though hledger opens a symbol with it there too.
-        guard let declaredMark else {
-            return last == 0 && characters[last] == "," && characters.count == 4 ? nil : last
-        }
-        let divides = last == 0 || last == characters.count - 1 || characters[last] == declaredMark
-        return divides ? last : nil
-    }
-
-    /// Whether every group mark is the same character, written between two
-    /// digits.
-    ///
-    /// `,000`, `1,,000`, `1,000,` and `1,.5` fail on the digits, and
-    /// `1.000,000.00` fails on the character: its last mark divides, which
-    /// leaves a `.` and a `,` both claiming to group, and a number cannot
-    /// group two ways at once.
-    private static func groupsAreWellPlaced(_ groups: [Int], in characters: [Character]) -> Bool {
-        guard let mark = groups.first.map({ characters[$0] }) else { return true }
-        return groups.allSatisfy { index in
-            characters[index] == mark
-                && index > 0 && characters[index - 1].isASCIIDigit
-                && index < characters.count - 1 && characters[index + 1].isASCIIDigit
-        }
-    }
-
-    /// The value and the shape, once the marks have been told apart. The
-    /// fraction needs no filtering: the decimal mark is the last mark there
-    /// is, so nothing but digits follows it.
-    ///
-    /// The marks go into the shape as the characters the number actually
-    /// wrote, read the way they were read.
-    private static func number(from characters: [Character], decimal: Int?, groups: [Int]) -> ScannedNumber? {
-        let integerDigits = characters[..<(decimal ?? characters.count)].filter(\.isASCIIDigit)
-        let fractionDigits = decimal.map { Array(characters[($0 + 1)...]) } ?? []
-        var text = integerDigits.isEmpty ? "0" : String(integerDigits)
-        if !fractionDigits.isEmpty { text += "." + String(fractionDigits) }
-
-        guard let magnitude = Decimal(string: text) else { return nil }
-        return ScannedNumber(
-            magnitude: magnitude,
-            shape: NumberShape(
-                fractionDigits: fractionDigits.count,
-                usesSeparator: !groups.isEmpty,
-                canShowGrouping: integerDigits.count > 3,
-                decimalMark: decimal.map { characters[$0] },
-                groupMark: groups.first.map { characters[$0] },
-            ),
-        )
+        return opensNumber(first) || first == "-" || first == "+"
     }
 }
 

@@ -33,12 +33,15 @@ struct JournalStyleCollector {
     private var prefixed: [String: Int] = [:]
     private var spacedPrefix: [String: Int] = [:]
     private var suffixed: [String: Int] = [:]
-    /// Per commodity: how many of its amounts wrote each decimal mark.
+    /// Per commodity: how many of its amounts wrote each decimal mark, and
+    /// how many of its grouped amounts grouped with each group mark.
     private var decimalMarks: [String: [Character: Int]] = [:]
+    private var groupMarks: [String: [Character: Int]] = [:]
     /// What a `D` or `commodity` directive states for a commodity outright.
     private struct DeclaredStyle {
         var fractionDigits: Int
         var groupsThousands: Bool
+        var groupMark: Character?
     }
 
     /// Styles a `D` or `commodity` directive states outright.
@@ -52,7 +55,7 @@ struct JournalStyleCollector {
     /// The decimal mark each kind of directive has declared for reading, as of
     /// the line the parser is on. See `declaredDecimalMark(for:)` for how the
     /// three rank.
-    private var decimalMarkDirective: Character?
+    private(set) var decimalMarkDirective: Character?
     private var commodityDirectiveMarks: [String: Character] = [:]
     private var defaultCommodityMark: Character?
     /// The column each posting's amount field began at, and each one ended at,
@@ -90,6 +93,9 @@ struct JournalStyleCollector {
         // `1.000,00` shows both and still counts once.
         if let mark = Self.decimalMark(of: shape) {
             decimalMarks[commodity, default: [:]][mark, default: 0] += 1
+        }
+        if let mark = shape.groupMark {
+            groupMarks[commodity, default: [:]][mark, default: 0] += 1
         }
         if amount.commodityIsPrefix {
             prefixed[commodity, default: 0] += 1
@@ -137,6 +143,7 @@ struct JournalStyleCollector {
         declared[commodity] = DeclaredStyle(
             fractionDigits: shape.fractionDigits,
             groupsThousands: shape.usesSeparator,
+            groupMark: shape.groupMark,
         )
         if isDefault {
             defaultCommodity = commodity.isEmpty ? nil : amount
@@ -311,6 +318,10 @@ struct JournalStyleCollector {
                 // in a file that switches marks part way through.
                 decimalMark: decimalMarks[commodity].map(Self.mostCommonMark)
                     ?? declaredDecimalMark(for: commodity) ?? ".",
+                // `CommodityFormat` keeps only a mark that never divides,
+                // `CHF 1'000.00`, and writes the counterpart of the decimal
+                // mark for any other.
+                groupMark: groupMarks[commodity].flatMap(Self.mostCommonGroupMark),
                 // A tie goes behind the number, where `Amount.init` puts a
                 // commodity it is told nothing about, and a commodity written
                 // on neither side has shown none. The space has to win
@@ -336,60 +347,9 @@ struct JournalStyleCollector {
             // never lower it.
             merged.maxFractionDigits = max(merged.maxFractionDigits, stated.fractionDigits)
             merged.groupsThousands = stated.groupsThousands
+            if let mark = stated.groupMark { merged.groupMark = mark }
             result[commodity] = merged
         }
         return result
-    }
-
-    // MARK: - Private
-
-    /// The most frequent fraction-digit count, ties going to the longer one.
-    ///
-    /// Paired with `CommodityFormat.maxFractionDigits`, which takes the largest
-    /// count instead — the two answer different questions for different
-    /// callers, so both are recorded.
-    ///
-    /// The mode rather than the maximum, because one `$0.333` in a file of
-    /// `$1,234.50` is an odd amount, not a house style, and taking the maximum
-    /// would write every other amount as `$1,234.500`. The odd amount is still
-    /// written in full: `CommodityFormat.fractionDigits` is a floor.
-    private static func mostCommon(_ counts: [Int: Int]) -> Int {
-        counts.max { lhs, rhs in
-            lhs.value != rhs.value ? lhs.value < rhs.value : lhs.key < rhs.key
-        }?.key ?? 0
-    }
-
-    /// Whether to write separators, counting only amounts big enough to carry
-    /// one: `$150.00` is not evidence either way, and in a file of `$1,234.50`
-    /// there are far more of those than there are four-digit amounts.
-    ///
-    /// Ties go to grouping. Typing a separator is a deliberate act and leaving
-    /// one out is what a hurried entry looks like, so a file that does both is
-    /// likelier to mean the former.
-    private static func groups(separated: Int, unseparated: Int) -> Bool {
-        separated > 0 && separated >= unseparated
-    }
-
-    /// The decimal mark one written number was read with: the mark that
-    /// divided its own fraction, or failing that the counterpart of the mark
-    /// it grouped with, since a number grouping with `.` divides with `,`.
-    /// `nil` for a number that wrote no mark at all.
-    private static func decimalMark(of shape: NumberShape) -> Character? {
-        shape.decimalMark ?? shape.groupMark.map(counterpart)
-    }
-
-    /// The other of the two characters a number's marks are written with.
-    /// `CommodityFormat.groupMark` states the same rule from the other end.
-    private static func counterpart(of mark: Character) -> Character {
-        mark == "," ? "." : ","
-    }
-
-    /// The mark the most amounts wrote. There are two to choose between, so
-    /// the count is between two numbers: `,` has to win outright, and a tie
-    /// leaves `.`, which is the default and what SwiftLedger has always
-    /// written. A commodity whose every amount abstained has no votes to
-    /// count and is not asked.
-    private static func mostCommonMark(_ votes: [Character: Int]) -> Character {
-        (votes[","] ?? 0) > (votes["."] ?? 0) ? "," : "."
     }
 }

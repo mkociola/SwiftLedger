@@ -311,6 +311,17 @@ end apply year
     Expenses:Car           38,250 L @ €1,80
     Assets:EuroAccount
 
+; ── Digit group marks ───────────────────────────────────────────────────────
+; Besides the point and the comma, hledger 2.0 groups digits with an
+; apostrophe, an underscore or one space, none of which ever divides the
+; fraction: CHF 1'250.00 below is twelve hundred and fifty francs, written the
+; way a Swiss statement writes it. An entry SwiftLedger rebuilds in francs
+; keeps the apostrophe, since that is how this file groups them.
+
+2024-03-14 Bicycle from a shop in Zurich
+    Expenses:Transport     CHF 1'250.00
+    Assets:SwissAccount
+
 ; ── A directive settles the one shape a number cannot ───────────────────────
 ; €1.000 is a thousand grouped or one euro to three places, and nothing in the
 ; number says which. Without a directive it is one euro, as hledger reads it.
