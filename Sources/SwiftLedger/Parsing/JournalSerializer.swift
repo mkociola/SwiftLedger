@@ -221,15 +221,16 @@ public struct JournalSerializer {
 
     /// Renders one full-line comment belonging to a transaction body.
     ///
-    /// A line that already reads as an in-transaction comment — indented, and
-    /// marked with `;` or `#` — is written back untouched. Anything else is
-    /// indented and given a `; ` marker, so serialising never emits a line the
-    /// parser would read back as a posting, a status-marked line, or a
-    /// top-level comment outside the transaction.
+    /// A line that already reads as an in-transaction comment, indented and
+    /// marked with `;`, is written back untouched. Anything else is indented
+    /// and given a `; ` marker, a `# note` included, which hledger 2.0 reads
+    /// as a posting there, so serialising never emits a line the parser would
+    /// read back as a posting, a status-marked line, or a top-level comment
+    /// outside the transaction.
     private func transactionCommentLine(_ text: String) -> String {
         let isIndented = text.first == " " || text.first == "\t"
         let trimmed = text.trimmingCharacters(in: .whitespaces)
-        let isMarked = trimmed.hasPrefix(";") || trimmed.hasPrefix("#")
+        let isMarked = trimmed.hasPrefix(";")
         if isIndented, isMarked {
             return text
         }

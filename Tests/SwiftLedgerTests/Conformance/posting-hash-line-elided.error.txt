@@ -1,0 +1,9 @@
+hledger: Error: posting-hash-line-elided.journal:1-4:
+1 | 2024-01-31 Rent
+  |     Expenses:Rent                                $10.00
+  |     Assets:Checking
+  |     # a note
+
+This multi-commodity transaction is unbalanced.
+There can't be more than one real posting with no amount.
+(Remember to put two or more spaces between account and amount.)

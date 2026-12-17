@@ -53,18 +53,20 @@ import Foundation
 ///   counted the way the assertion would be checked, over every entry dated
 ///   before it in every file (`finish(_:)`); what each operator clears
 ///   besides is described on `assigned(_:operator:to:in:)`.
-/// - Status: `*` = cleared, `!` = pending
+/// - Status: `*` = cleared, `!` = pending, on a posting with or without a
+///   space after it
 /// - Code: `(CODE)` after the status, running to the first `)` wherever on
 ///   the line that is, as hledger reads it. A `(` there with no `)` after it
 ///   on the line refuses the file, as hledger refuses it: `(CHQ1 Rent` is a
 ///   typo, not a payee.
-/// - Comments: `;`, `#`, `*`, `%` or `|` at line start; inline `  ;` after
-///   2+ spaces. On a posting line the two-space rule ends the account name
-///   rather than the amount, so once a name has ended, a `;` opens the
-///   posting's comment however few spaces come before it: `$66.00 ; an
-///   expense` is an amount and a comment, as it is in ledger and hledger. A
-///   posting that writes no amount has no field for that to apply to, so its
-///   `;` still needs the two spaces.
+/// - Comments: `;`, `#` or `*` at line start between entries, `;` alone
+///   inside one, as hledger 2.0 reads them; inline `  ;` after 2+ spaces. On
+///   a posting line the two-space rule ends the account name rather than the
+///   amount, so once a name has ended, a `;` opens the posting's comment
+///   however few spaces come before it: `$66.00 ; an expense` is an amount
+///   and a comment, as it is in ledger and hledger. A posting that writes no
+///   amount has no field for that to apply to, so its `;` still needs the
+///   two spaces.
 /// - A `comment` or `test` line at column 0 opens a block comment, anything
 ///   after the keyword being ignored, and the block runs to the next
 ///   `end comment` or `end test` line at column 0, or to the end of the file.

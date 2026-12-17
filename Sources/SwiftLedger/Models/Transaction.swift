@@ -65,7 +65,7 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
     /// Full-line comments written between the header line and the first
     /// posting.
     ///
-    /// Each element is the source line **verbatim**, indentation and `;`/`#`
+    /// Each element is the source line **verbatim**, indentation and `;`
     /// marker included, so the original layout survives a serialisation
     /// round-trip. Comments appearing lower down are attached to the posting
     /// above them as `Posting.trailingComments`.

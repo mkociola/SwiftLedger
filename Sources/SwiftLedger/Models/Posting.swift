@@ -165,7 +165,7 @@ public struct Posting: Sendable, Codable, Hashable {
     /// Full-line comments written underneath this posting, before the next
     /// posting or the end of the transaction.
     ///
-    /// Each element is the source line **verbatim**, indentation and `;`/`#`
+    /// Each element is the source line **verbatim**, indentation and `;`
     /// marker included, so the original layout survives a serialisation
     /// round-trip. These lines are commentary only: they are not postings and
     /// take no part in balancing.

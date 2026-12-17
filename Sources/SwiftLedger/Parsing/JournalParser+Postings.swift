@@ -43,8 +43,9 @@ extension JournalParser {
     ) throws -> RawPosting {
         var rest = line.trimmingCharacters(in: .whitespaces)
 
-        // Optional status (* or !)
-        let postingStatus: ClearingStatus? = rest.hasPrefix("* ") ? .cleared : rest.hasPrefix("! ") ? .pending : nil
+        // Optional status: a leading `*` or `!`, whatever follows it, as
+        // hledger reads it, so `*Expenses` is a cleared posting on `Expenses`.
+        let postingStatus = rest.first.flatMap { ClearingStatus(rawValue: String($0)) }
         if postingStatus != nil { rest = String(rest.dropFirst()).trimmingCharacters(in: .whitespaces) }
 
         // Account name ends at 2+ spaces, or at end of line. The token is kept

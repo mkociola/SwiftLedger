@@ -97,6 +97,15 @@ account Expenses:Utilities
     Liabilities:CreditCard     $112.60
     Assets:Checking
 
+; ── A posting with a status of its own ──────────────────────────────────────
+; A * or ! in front of a posting marks that posting cleared or pending, with
+; or without a space after it, as hledger reads it: the card has been paid,
+; and the money has not yet left checking.
+
+2024-02-29 Paid the card early
+    *Liabilities:CreditCard    $20.00
+    !Assets:Checking
+
 ; ── Entries with fewer than two postings ────────────────────────────────────
 ; The rule is that every commodity nets to zero, not that there are two
 ; postings, so these are valid in ledger, in hledger and here.
@@ -351,8 +360,9 @@ Draft of the March rent, not yet due. Everything in here is text.
     Assets:Checking
 end comment
 
-% Lines starting with % or | are full-line comments too, as in ledger
-| and hledger. So is a line starting with *, the org-mode heading.
+# A line starting with # is a full-line comment too, and so is one starting
+* with *, the org-mode heading, as in hledger 2.0. ledger also reads % and |
+# lines as comments; hledger 2.0 refuses them, and so does SwiftLedger.
 
 ; ── A comment after one space on the entry line ─────────────────────────────
 ; On the line that opens an entry, the description ends at the first `;`,
