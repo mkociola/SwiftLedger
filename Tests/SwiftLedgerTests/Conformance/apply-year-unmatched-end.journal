@@ -1,0 +1,8 @@
+apply year 2010
+
+1/31 Rent
+    Expenses:Rent       $1.00
+    Assets:Checking
+
+end apply year
+end apply year

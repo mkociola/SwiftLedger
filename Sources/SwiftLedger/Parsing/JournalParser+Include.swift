@@ -16,7 +16,7 @@ extension JournalParser {
         /// to refuse a file that includes one of its own includers.
         var chain: [URL] = []
         var style = JournalStyleCollector()
-        var year: Int?
+        var year = YearScope()
     }
 
     /// The reader formats hledger reads through `include` besides the
@@ -65,7 +65,7 @@ extension JournalParser {
         at index: Int,
         in lines: [String],
         style: inout JournalStyleCollector,
-        year: inout Int?,
+        year: inout YearScope,
         context: ParseContext,
     ) throws -> ParsedItem {
         try declare(at: index, in: lines, into: &style, year: &year)

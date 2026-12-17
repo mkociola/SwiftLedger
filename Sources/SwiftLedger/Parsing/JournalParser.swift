@@ -170,7 +170,8 @@ public struct JournalParser {
         // Watches how the file writes each commodity, so that a transaction
         // the caller later rebuilds is written the same way.
         var style = context.style
-        // The year the last `Y` or `year` line set, for a date that leaves it out.
+        // The year a date that leaves it out is read in, and the years the
+        // `apply year` blocks open here put aside.
         var year = context.year
         var index = 0
 
@@ -218,7 +219,7 @@ public struct JournalParser {
             // is a subdirective or an orphan, like an `account` line.
             if startsWithDate(line) {
                 let (entry, consumed) = try located(line: index + 1, entry: Self.entryHeader(line)) {
-                    try parseTransaction(lines: lines, from: index, year: year, into: &style)
+                    try parseTransaction(lines: lines, from: index, year: year.current, into: &style)
                 }
                 items.append(entry)
                 index += consumed

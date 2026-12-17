@@ -17,6 +17,8 @@ extension ExampleJournalTests {
         #expect(journal.directives == [
             "    decimal-mark ,",
             "    format $1.000,00",
+            "apply year 2024",
+            "end apply year",
             "commodity €1.000,00",
             // The line of four spaces under the car wash is kept as it came.
             "    ",

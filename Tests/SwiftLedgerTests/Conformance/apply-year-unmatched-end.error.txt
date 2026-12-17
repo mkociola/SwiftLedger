@@ -1,0 +1,5 @@
+hledger: Error: apply-year-unmatched-end.journal:8:1:
+  |
+8 | end apply year
+  | ^
+end apply year has no matching apply year
