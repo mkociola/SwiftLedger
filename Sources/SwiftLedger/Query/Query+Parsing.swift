@@ -17,7 +17,7 @@ extension Query {
 
     /// The terms of `text`, as hledger 2.0 splits a query. A quote opens a
     /// quoted term only at the start of a term or straight after a query
-    /// prefix, `not:` or not, and only where it is closed; anywhere else it
+    /// prefix, `::` included, `not:` or not, and only where it is closed; anywhere else it
     /// is a character of the term, so `desc:a' 'b` is the two terms `desc:a'`
     /// and `'b`. Text written straight after a closing quote ends the query:
     /// hledger reads nothing from there on.
@@ -31,6 +31,8 @@ extension Query {
             let name = rest.dropFirst(prefix.count).prefix { $0 != ":" && $0 != " " && $0 != "\t" }
             if prefixed[String(name)] != nil, rest.dropFirst(prefix.count + name.count).first == ":" {
                 prefix += String(name) + ":"
+            } else if rest.dropFirst(prefix.count).hasPrefix("::") {
+                prefix += "::"
             }
             let quoted = rest.dropFirst(prefix.count)
             let close = quoted.first.flatMap { "'\"".contains($0) ? quoted.dropFirst().firstIndex(of: $0) : nil }
