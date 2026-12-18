@@ -1,0 +1,8 @@
+; Units taken out of an untyped account make a Gain posting beside them a
+; gain, left out of the balance.
+commodity AAPL  ; lots:
+
+2024-01-12 e
+    x  5 AAPL
+    y  -5 AAPL
+    revenues:gain  -5 AAPL

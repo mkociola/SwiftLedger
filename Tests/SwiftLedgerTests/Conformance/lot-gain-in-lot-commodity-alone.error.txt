@@ -1,0 +1,8 @@
+hledger: Error: lot-gain-in-lot-commodity-alone.journal:5-7:
+5 | 2024-01-12 e
+  |     assets:broker                                  5 AAPL
+  |     revenues:gain                                 -5 AAPL
+
+This transaction is unbalanced.
+The real postings' sum should be 0 but is 5 AAPL
+  5 AAPL  =  5 AAPL  (excluding gain postings)

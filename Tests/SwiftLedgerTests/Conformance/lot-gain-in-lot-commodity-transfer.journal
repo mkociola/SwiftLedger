@@ -1,0 +1,12 @@
+; A posting to a Gain account in the lot commodity itself is a gain, left
+; out of the balance, beside a posting that takes lot units.
+commodity AAPL  ; lots:
+
+2024-01-01 buy
+    assets:broker  5 AAPL @ $1
+    assets:cash
+
+2024-01-12 move
+    assets:other  5 AAPL
+    assets:broker  -5 AAPL
+    revenues:gain  -5 AAPL

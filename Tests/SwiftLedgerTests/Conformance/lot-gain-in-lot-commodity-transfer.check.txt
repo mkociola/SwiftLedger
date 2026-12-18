@@ -1,0 +1,11 @@
+hledger: Error: lot-gain-in-lot-commodity-transfer.journal:9:
+9 | 2024-01-12 move
+  |     assets:other                                   5 AAPL
+  |     assets:broker                                 -5 AAPL
+  |     revenues:gain                                 -5 AAPL
+
+This disposal's realised gain amount is wrong.
+  written:    -5 AAPL
+  calculated: 0
+
+Postings were read as: transfer-to, transfer-from, gain.

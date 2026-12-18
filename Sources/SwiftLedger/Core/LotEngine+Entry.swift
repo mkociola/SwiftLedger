@@ -43,9 +43,14 @@ extension LotEngine {
         var postings = withElidedBases(entry)
         let tracked = trackedPostings(postings)
         pricingBases(&postings, except: Set(tracked))
-        guard !tracked.isEmpty else { return postings == entry.postings ? nil : derived(entry, postings.map { [$0] }) }
-        let before = failures.count
+        // An entry whose lot postings are all untracked, in an expense or
+        // an untyped account, still has its gain postings checked, against
+        // the gain of nothing, as hledger 2.0 checks them.
         let gains = gainPostings(of: entry, tracked: tracked, in: postings)
+        guard !tracked.isEmpty || !gains.isEmpty else {
+            return postings == entry.postings ? nil : derived(entry, postings.map { [$0] })
+        }
+        let before = failures.count
         // Disposals are priced first, so that an acquisition beside them is
         // paid for by what they fetch.
         for index in tracked where context.reduces(postings[index]) && !isInKind(index, in: postings) {
