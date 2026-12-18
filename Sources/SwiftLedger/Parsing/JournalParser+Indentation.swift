@@ -45,6 +45,16 @@ extension JournalParser {
         if owner == "commodity" { try declareFormat(from: line, into: &style) }
     }
 
+    /// Refuses a file whose last line holds nothing but spaces and has no
+    /// newline after it, as hledger 2.0 refuses it, unless the line is under
+    /// an `account`, `commodity`, `payee` or `tag` block, whose reading of
+    /// subdirectives takes it.
+    func requireNewline(afterWhitespaceLineOf lines: [String], endsInNewline: Bool) throws {
+        guard !endsInNewline, let last = lines.last, !last.isEmpty, last.allSatisfy(\.isWhitespace) else { return }
+        if let owner = indentedLineOwner(at: lines.count - 1, in: lines), !["~", "="].contains(owner) { return }
+        throw LedgerError.parseError(line: lines.count, message: "unexpected end of input, expecting newline")
+    }
+
     /// The keyword of the block that owns the indented line at `index`, read
     /// upwards from the line above it, or `nil` when no block above it takes
     /// indented lines.

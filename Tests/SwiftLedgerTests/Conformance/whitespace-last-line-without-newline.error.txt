@@ -1,0 +1,6 @@
+hledger: Error: whitespace-last-line-without-newline.journal:4:9:
+  |
+4 |         
+  |         ^
+unexpected end of input
+expecting newline
