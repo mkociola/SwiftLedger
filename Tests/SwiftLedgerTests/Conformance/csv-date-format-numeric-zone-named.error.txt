@@ -1,0 +1,13 @@
+hledger: Error: _csv-date-format-numeric-zone-named.csv:1:
+1 | 2019-01-02 12:00 GMT,x,1
+
+While converting this record with rules file _csv-date-format-numeric-zone-named.csv.rules:
+could not parse "2019-01-02 12:00 GMT" as a date using date format "%Y-%m-%d %H:%M %z"
+record: 2019-01-02 12:00 GMT,x,1
+  %1 date         2019-01-02 12:00 GMT
+  %2 description  x
+  %3 amount       1
+the date rule is:   %1                       (_csv-date-format-numeric-zone-named.csv.rules:2)
+the date-format is: %Y-%m-%d %H:%M %z
+you may need to change your date rule, change your date-format rule, or add a skip rule
+for m/d/y or d/m/y dates, use date-format %-m/%-d/%Y or date-format %-d/%-m/%Y

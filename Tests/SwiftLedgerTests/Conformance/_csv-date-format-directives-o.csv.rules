@@ -1,0 +1,3 @@
+date-format %c
+fields date, description, amount
+account1 assets:bank
