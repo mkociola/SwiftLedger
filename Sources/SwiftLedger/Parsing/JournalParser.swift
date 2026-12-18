@@ -302,6 +302,11 @@ public struct JournalParser {
         let name = String(mainPart.dropFirst("account ".count)).trimmingCharacters(in: .whitespaces)
             .replacingOccurrences(of: "\t", with: " ")
         guard !name.isEmpty else { return nil }
+        // A bracket or a parenthesis opening the name marks a posting's
+        // kind, which hledger 2.0 refuses on an `account` line.
+        if let first = name.first, "([".contains(first) {
+            throw LedgerError.unreadableDirective(line, reason: "it takes an account name without brackets")
+        }
         let booked = style.accountNames.booked(name)
         guard !booked.isEmpty else { return nil }
         return try AccountDirective(
