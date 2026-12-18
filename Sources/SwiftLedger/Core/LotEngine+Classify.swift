@@ -118,9 +118,11 @@ extension LotEngine {
     }
 
     /// Whether the posting at `index` writes its lot cost and no price, in
-    /// an entry with a posting to equity naming no lot.
+    /// an entry with a posting to equity naming no lot. A lot that writes
+    /// no cost, `2 AAPL {}`, is bought with what the equity posting writes
+    /// in another commodity, as hledger 2.0 reads it, and is no transfer.
     private mutating func isFromEquity(_ index: Int, in postings: [Posting]) -> Bool {
-        postings[index].costBasis != nil && postings[index].price == nil && postings.contains { other in
+        postings[index].costBasis?.cost != nil && postings[index].price == nil && postings.contains { other in
             other.costBasis == nil && other.amount.quantity != 0 && context.type(of: other)?.base == .equity
         }
     }
