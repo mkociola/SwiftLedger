@@ -84,13 +84,17 @@ struct PeriodExpression: Hashable {
                 _ = scanner.word("from", "since")
                 scanner.skipSpaces()
                 guard let start = scanner.smartDate() else { return nil }
+                let before = scanner.rest.count
                 let separator = scanner.separator()
-                // `2026-13` is more likely a mistyped date than the 13th of
-                // this month, so hledger refuses a day number right after a
-                // dash.
-                guard let end = scanner.smartDate(), !(separator == "-" && end.isDayOfMonth) else {
+                let isTight = separator == "-" && before - scanner.rest.count == 1
+                guard let end = scanner.smartDate() else {
                     return separator == "-" || separator == ".." ? (Bound(date: start), nil) : nil
                 }
+                // `2026-13` is more likely a mistyped date than the 13th of
+                // this month, so hledger refuses a day number right after a
+                // dash with no space on either side of it, and reads one
+                // after `2026 - 13` as the end.
+                guard !(isTight && end.isDayOfMonth) else { return nil }
                 return (Bound(date: start), Bound(date: end))
             },
             { scanner in
