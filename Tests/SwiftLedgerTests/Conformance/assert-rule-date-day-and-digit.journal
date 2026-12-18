@@ -1,0 +1,6 @@
+; Eight digits that make a day, followed by one more, are no date.
+2024-01-01 x
+    a  1
+    b
+
+assert none  date:201801012

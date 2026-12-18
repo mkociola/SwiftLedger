@@ -80,6 +80,7 @@ extension JournalDate {
     /// to add, but returns the date unchanged for a count near `Int.max`, so
     /// a count an `assert` rule writes is capped well inside that range
     /// first, where a week's or a quarter's multiple cannot overflow either.
+    /// A date past that year, which a query may name, stays where it is too.
     func adding(_ unit: CalendarUnit, _ count: Int) -> JournalDate {
         let limit = 1_000_000_000
         let count = min(max(count, -limit), limit)
@@ -90,8 +91,9 @@ extension JournalDate {
         case .quarter: DateComponents(month: 3 * count)
         case .year: DateComponents(year: count)
         }
-        let date = Self.calendar.date(byAdding: components, to: date(timeZone: Self.calendar.timeZone))
-        return JournalDate(date ?? self.date(), calendar: Self.calendar)
+        guard let base = Self.calendar.date(from: DateComponents(year: year, month: month, day: day)),
+              let date = Self.calendar.date(byAdding: components, to: base) else { return self }
+        return JournalDate(date, calendar: Self.calendar)
     }
 
     /// The first day of the unit holding this date.
@@ -106,7 +108,17 @@ extension JournalDate {
     }
 
     /// The day of the week, Monday 1 to Sunday 7.
+    ///
+    /// Counted in whole days from 1970-01-01, a Thursday, with the civil
+    /// calendar's 400-year cycle rather than through Foundation, which has
+    /// no date for a year as far off as a query may name.
     var weekday: Int {
-        (Self.calendar.component(.weekday, from: date(timeZone: Self.calendar.timeZone)) + 5) % 7 + 1
+        let shifted = month <= 2 ? year - 1 : year
+        let era = (shifted >= 0 ? shifted : shifted - 399) / 400
+        let yearOfEra = shifted - era * 400
+        let dayOfYear = (153 * (month + (month > 2 ? -3 : 9)) + 2) / 5 + day - 1
+        let dayOfEra = yearOfEra * 365 + yearOfEra / 4 - yearOfEra / 100 + dayOfYear
+        let days = era * 146_097 + dayOfEra - 719_468
+        return ((days + 3) % 7 + 7) % 7 + 1
     }
 }

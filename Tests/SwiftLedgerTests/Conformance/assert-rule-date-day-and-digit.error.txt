@@ -1,0 +1,11 @@
+hledger: Error: assert-rule-date-day-and-digit.journal:6:14:
+  |
+6 | assert none  date:201801012
+  |              ^^^^^^^^^^^^^^
+
+could not parse "date:201801012": 1:9:
+  |
+1 | 201801012
+  |         ^
+unexpected '2'
+expecting end of input
