@@ -25,10 +25,11 @@ extension LotEngine {
     /// with. A bare posting with none of these is not classified.
     ///
     /// A posting writing its lot cost and no price, in an entry with a
-    /// posting to equity naming no lot, in any commodity, brings the lot in
-    /// from equity: it is the other side of a transfer with no source, in a
-    /// liability too, and opens the lot from the cost it writes, as the
-    /// usual opening entry does (`LotContext.balancing(_:elided:)`).
+    /// posting to equity naming no lot, in any commodity, and whose units
+    /// the entry takes from somewhere, brings the lot in from equity: it
+    /// is the other side of a transfer with no source, in a liability too,
+    /// and opens the lot from the cost it writes, as the usual opening
+    /// entry does (`LotContext.balancing(_:elided:)`).
     mutating func classify(_ tracked: [Int], in postings: [Posting]) -> [Int: LotPostingType] {
         var types: [Int: LotPostingType] = [:]
         var assets: [Int] = []
@@ -118,11 +119,17 @@ extension LotEngine {
     }
 
     /// Whether the posting at `index` writes its lot cost and no price, in
-    /// an entry with a posting to equity naming no lot. A lot that writes
-    /// no cost, `2 AAPL {}`, is bought with what the equity posting writes
-    /// in another commodity, as hledger 2.0 reads it, and is no transfer.
+    /// an entry with a posting to equity naming no lot, where the entry's
+    /// postings in its commodity net to nothing: the units come from
+    /// somewhere, equity or an elided line. Where they do not, an equity
+    /// posting in another commodity pays for the lot, `-$100` for `10 XYZ
+    /// {$10}`, which hledger 2.0 reads as bought, and so is a lot that
+    /// writes no cost, `2 AAPL {}`.
     private mutating func isFromEquity(_ index: Int, in postings: [Posting]) -> Bool {
-        postings[index].costBasis?.cost != nil && postings[index].price == nil && postings.contains { other in
+        let posting = postings[index]
+        let units = postings.filter { $0.kind == .real && $0.amount.commodity == posting.amount.commodity }
+            .reduce(Decimal.zero) { $0 + $1.amount.quantity }
+        return posting.costBasis?.cost != nil && posting.price == nil && units == .zero && postings.contains { other in
             other.costBasis == nil && other.amount.quantity != 0 && context.type(of: other)?.base == .equity
         }
     }

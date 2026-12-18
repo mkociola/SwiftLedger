@@ -1,0 +1,7 @@
+; A lot bought from an account a directive types as equity costs what that
+; posting pays, as it does from one typed by its name.
+account opening  ; type: E
+
+2024-01-04 e
+    assets:broker  10 XYZ {$10}
+    opening  -$100
