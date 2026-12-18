@@ -19,6 +19,10 @@ struct JournalStyleCollector {
     /// What the whole file tree declares about lots and accounts, which an
     /// entry holding a lot is balanced by (`LotContext`).
     var lots = LotContext()
+    /// The accounts the file's automated (`=`) rules post to, booked as an
+    /// entry's posting there would be, which no balance assignment may name
+    /// (`JournalParser.requireNoAssignmentToRuleAccount`).
+    var ruleAccounts: Set<String> = []
     /// The number of fraction digits seen for a commodity, and how often.
     private var fractionDigitCounts: [String: [Int: Int]] = [:]
     /// The same count over posting amounts alone, leaving out prices and

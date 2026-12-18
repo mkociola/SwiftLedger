@@ -54,7 +54,9 @@ extension JournalParser {
             try requireFormatSymbol(line, under: owner.line, style: style)
         }
         if owner.keyword == "~" || owner.keyword == "=" {
-            try requireRulePosting(line, lineNumber: index + 1, isAutomated: owner.keyword == "=", style: style)
+            let isAutomated = owner.keyword == "="
+            let account = try requireRulePosting(line, lineNumber: index + 1, isAutomated: isAutomated, style: style)
+            if isAutomated, let account { style.ruleAccounts.insert(account) }
         }
         if owner.keyword == "assert" {
             var rule = try AssertRule(line: owner.line)

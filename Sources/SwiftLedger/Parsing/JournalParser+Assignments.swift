@@ -118,6 +118,14 @@ extension JournalParser {
         // hledger 2.0 counts a balance without its costs throughout once the
         // file tree declares a commodity alias.
         let keepsCosts = file.style.commodityAliases.isEmpty
+        let ruleAccounts = Self.ruleAccounts(file)
+        for entry in entries {
+            do {
+                try Self.requireNoAssignmentToRuleAccount(entry.entry, ruleAccounts: ruleAccounts)
+            } catch let error as LedgerError {
+                throw entry.locate(error)
+            }
+        }
 
         // By ordinal, which is document order, since the replay below meets
         // the entries in date order and `journal(of:taking:next:)` takes
@@ -140,6 +148,14 @@ extension JournalParser {
             }
         }
         return journal(of: file, taking: resolved.compactMap(\.self), next: &next)
+    }
+
+    /// The accounts the automated rules of `file` and the files it includes
+    /// post to.
+    private static func ruleAccounts(_ file: ParsedFile) -> Set<String> {
+        file.items.reduce(into: file.style.ruleAccounts) { accounts, item in
+            if case let .include(_, _, files) = item { files.forEach { accounts.formUnion(ruleAccounts($0)) } }
+        }
     }
 
     /// Whether `file` or a file it includes holds an entry still to finish.

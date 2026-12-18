@@ -1,0 +1,9 @@
+hledger: Error: Balance assignments and auto postings may not be combined.
+
+2024-01-31 budget top-up
+    budget                                           = $100
+    equity:budget
+
+Balance assignments may not be used on accounts affected by auto posting rules
+(it makes balancing the journal impossible).
+Please write the posting amount explicitly (or remove the auto posting rule(s)).
