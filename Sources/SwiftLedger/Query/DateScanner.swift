@@ -108,18 +108,23 @@ struct DateScanner {
     /// The forms written in digits: `2009-01-01`, `2009/1`, `2009`,
     /// `20090101`, `200901`, `2009q1`, `q1`, `10/1` and `21`.
     private mutating func numeric() -> SmartDate? {
-        if word("q") != nil {
-            guard let quarter = digits().flatMap({ Int($0) }), (1 ... 4).contains(quarter) else { return nil }
-            return .quarter(year: nil, quarter)
-        }
-        guard let first = digits(), let number = Int(first) else { return nil }
+        if word("q") != nil { return quarter(of: nil) }
+        guard let first = digits() else { return nil }
+        // A year too long for an `Int` is as far from any entry as the
+        // largest one.
+        let number = Int(first) ?? .max
         if first.count >= 4 {
-            if word("q") != nil {
-                guard let quarter = digits().flatMap({ Int($0) }), (1 ... 4).contains(quarter) else { return nil }
-                return .quarter(year: number, quarter)
+            if word("q") != nil { return quarter(of: number) }
+            // Eight digits are a day and six a month only when they make
+            // one; any other run is a year, as hledger reads `20181301`. A
+            // day followed by more digits is refused.
+            if first.count >= 8, let compact = Int(first.prefix(8)) {
+                let day = SmartDate.exact(year: compact / 10000, month: compact / 100 % 100, day: compact % 100)
+                if (try? day.span(today: .epoch)) != nil { return first.count == 8 ? day : nil }
             }
-            if first.count == 8 { return .exact(year: number / 10000, month: number / 100 % 100, day: number % 100) }
-            if first.count == 6 { return .exact(year: number / 100, month: number % 100, day: nil) }
+            if first.count == 6, (1 ... 12).contains(number % 100) {
+                return .exact(year: number / 100, month: number % 100, day: nil)
+            }
             let parts = attempt { $0.separatedNumbers(max: 2) } ?? []
             return .exact(year: number, month: parts.first, day: parts.dropFirst().first)
         }
@@ -128,6 +133,12 @@ struct DateScanner {
             return .monthDay(month: number, day: day)
         }
         return .dayOfMonth(number)
+    }
+
+    /// The quarter number after a `q`.
+    private mutating func quarter(of year: Int?) -> SmartDate? {
+        guard let quarter = digits().flatMap({ Int($0) }), (1 ... 4).contains(quarter) else { return nil }
+        return .quarter(year: year, quarter)
     }
 
     /// Up to `max` numbers of one or two digits, each behind the same

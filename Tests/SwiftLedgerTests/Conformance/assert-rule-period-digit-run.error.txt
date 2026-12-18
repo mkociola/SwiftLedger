@@ -1,0 +1,8 @@
+hledger: Error: assert-rule-period-digit-run.journal:6:21:
+  |
+6 | assert none 201801012  a
+  |                     ^
+
+remainder of period expression cannot be parsed
+perhaps you need to terminate the period expression with a double space?
+a double space separates the period expression from the query

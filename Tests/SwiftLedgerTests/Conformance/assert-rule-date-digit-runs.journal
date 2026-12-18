@@ -1,0 +1,13 @@
+; A run of digits that is no day or month is a year: these name years no
+; entry falls in, so every rule holds.
+2024-01-01 x
+    a  1
+    b
+
+assert none  date:1234567
+assert none  date:2018123
+assert none  date:123456789
+assert none  date:20181301
+assert none  date:201813
+assert none  date:100000
+assert none  ::201801012
