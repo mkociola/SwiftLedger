@@ -15,10 +15,8 @@ extension LotEngine {
     ) -> [Posting] {
         guard let calculated = calculatedGains(disposals, entry) else { return [] }
         for index in gains {
-            out[index] = out[index].map { posting in
-                var gain = posting
-                gain.lotReading = LotReading(type: .gain)
-                return gain
+            for piece in out[index].indices {
+                out[index][piece].lotReading = LotReading(type: .gain)
             }
         }
         guard !gains.isEmpty else {
@@ -114,10 +112,9 @@ extension LotEngine {
     /// The most decimal places `entry` writes an amount in `commodity` with,
     /// costs left out.
     private func places(of commodity: String, in entry: Transaction) -> Int {
-        let digits = entry.writtenDigits?.count == entry.postings.count ? entry.writtenDigits : nil
-        return entry.postings.indices
+        entry.postings.indices
             .filter { entry.postings[$0].amount.commodity == commodity }
-            .map { digits?[$0].amount ?? Self.places(of: entry.postings[$0].amount.quantity) }
+            .map { entry.writtenDigits?[$0].amount ?? Self.places(of: entry.postings[$0].amount.quantity) }
             .max() ?? 0
     }
 }

@@ -93,7 +93,7 @@ public extension Ledger {
                     : conversion.cost == index ? Self.hiddenTag("cost-posting") : []
                 let ownTags = Tag.all(in: ([posting.comment ?? ""] + posting.trailingComments).joined(separator: "\n"))
                 let tags: [Tag] = declarations.tags(of: posting.accountName)
-                    + declarations.tags(ofCommodity: posting.amount.commodity) + entryTags + ownTags
+                    + (declarations.commodityTags[posting.amount.commodity] ?? []) + entryTags + ownTags
                     + Self.lotTags(of: posting) + hidden
                 return QueryPosting(
                     transaction: transaction,

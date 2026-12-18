@@ -11,11 +11,11 @@ import Foundation
 /// type that comes later in `DetailedAccountType.allCases`, whichever line
 /// comes first, and the tags of both count.
 struct AccountDeclarations {
-    private var types: [String: DetailedAccountType] = [:]
-    private var tags: [String: [Tag]] = [:]
+    private(set) var types: [String: DetailedAccountType] = [:]
+    private(set) var tags: [String: [Tag]] = [:]
     /// The tags each commodity's `commodity` lines declare, which a posting
     /// in the commodity inherits as it inherits its account's.
-    private var commodityTags: [String: [Tag]] = [:]
+    private(set) var commodityTags: [String: [Tag]] = [:]
     /// The `lots:` tag deciding how each commodity is tracked: the first
     /// one of the last `commodity` line writing one, as hledger 2.0 reads
     /// them, a later line replacing what an earlier one said.
@@ -121,21 +121,6 @@ struct AccountDeclarations {
     /// The account's base type, `.unclassified` when it has none.
     mutating func baseType(of name: String) -> AccountType {
         type(of: name)?.base ?? .unclassified
-    }
-
-    /// The type an `account` line declares for `name` itself, if one does.
-    func declaredType(of name: String) -> DetailedAccountType? {
-        types[name]
-    }
-
-    /// The tags the `account` lines of `name` itself declare.
-    func declaredTags(of name: String) -> [Tag] {
-        tags[name] ?? []
-    }
-
-    /// The tags the `commodity` lines of `commodity` declare.
-    func tags(ofCommodity commodity: String) -> [Tag] {
-        commodityTags[commodity] ?? []
     }
 
     /// The `lots:` tag deciding how `account` tracks lots, and the account

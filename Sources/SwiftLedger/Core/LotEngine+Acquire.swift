@@ -17,15 +17,11 @@ extension LotEngine {
         if let price = posting.price {
             let paid = price.cost(of: posting.amount.quantity)
             let unit = paid / posting.amount.quantity
-            let digits = entry.writtenDigits?.count == entry.postings.count ? entry.writtenDigits?[index] : nil
+            let digits = entry.writtenDigits?[index]
             let unitPlaces = if case .perUnit = price { digits?.price } else { Int?.none }
             cost = checkedCost(written, unit, unitPlaces, entry, index)
             total = cost.commodity == paid.commodity && cost == unit ? paid : cost * quantity
-            if cost != unit {
-                places = written?.places
-            } else if case .perUnit = price {
-                places = digits?.price
-            }
+            places = cost != unit ? written?.places : unitPlaces
         } else if let basisCost = written?.cost {
             (cost, total) = (basisCost, written?.total(of: quantity) ?? basisCost * quantity)
             places = written?.places
