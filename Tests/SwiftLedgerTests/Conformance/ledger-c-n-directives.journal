@@ -1,0 +1,12 @@
+; The C and N lines hledger reads, and A and bucket with an argument.
+C 1 a = 2 b
+C $1 = 2 b x
+C 1 a {=2 b} = 3 c @@ 4 d
+N $
+N "a b"
+A x
+bucket ;x
+
+2026-01-01 d
+    assets   $1
+    expenses
