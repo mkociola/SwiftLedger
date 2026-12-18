@@ -1,0 +1,22 @@
+[
+  {
+    "account": "personal spending:assets",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 1,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "personal spending:expenses",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -1,
+        "places": 0
+      }
+    ]
+  }
+]
