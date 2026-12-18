@@ -98,7 +98,7 @@ extension ExampleJournalTests {
         #expect(sold.postings.last?.isGenerated == true)
         #expect(sold.postings.last?.accountName == "revenues:gain")
         #expect(ledger.balance(for: "revenues:gain") == [Self.dollars(-12)])
-        let written = try #require(journal.transactions.first { $0 == sold })
+        let written = try #require(journal.transactions.first { $0 == sold.asWritten })
         #expect(written.postings.count == 2)
     }
 
@@ -126,7 +126,7 @@ extension ExampleJournalTests {
         let moved = try #require(
             journal.transactions.first { $0.description == "Moved the oldest share to retirement" },
         )
-        let reading = try #require(Ledger(journal: journal).transactions().first { $0 == moved })
+        let reading = try #require(Ledger(journal: journal).transactions().first { $0.id == moved.id })
         #expect(reading.postings.map(\.lotType) == [.transferTo, .transferFrom])
         #expect(reading.postings.map(\.costBasis?.label) == ["0001", "0001"])
         let revised = try Transaction(

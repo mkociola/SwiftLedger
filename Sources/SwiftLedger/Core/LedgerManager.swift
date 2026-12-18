@@ -52,6 +52,7 @@ public final class LedgerManager {
     ///   raised by the parser for a directive line the file needs.
     @discardableResult
     public func remove(_ item: JournalItem) throws -> Bool {
+        let item = item.asWritten
         try requireEditable(item)
         var updated = ledger
         guard updated.remove(item) else { return false }

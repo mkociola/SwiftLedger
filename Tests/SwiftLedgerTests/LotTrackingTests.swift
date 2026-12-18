@@ -30,7 +30,7 @@ import Testing
         #expect(sold.postings.map(\.lotType) == [.dispose, nil, .gain])
         #expect(sold.postings.last?.isGenerated == true)
         let written = try #require(ledger.journal.transactions.last)
-        #expect(sold == written)
+        #expect(sold != written && sold.asWritten == written)
         let encoder = JSONEncoder()
         encoder.outputFormatting = .sortedKeys
         #expect(try encoder.encode(sold) == (encoder.encode(written)))
@@ -42,6 +42,35 @@ import Testing
         #expect(serialized.contains("    assets:stocks  -4 ABC @ $70\n"))
         #expect(try manager.remove(.transaction(sold)))
         #expect(manager.currentJournal.transactions.count == 1)
+    }
+
+    /// A sale whose gain an edit to its purchase changed is a new value, so
+    /// a list fed `Ledger.transactions()` redraws it, and is still found by
+    /// the entry its file writes.
+    @Test
+    func `a derived entry whose gain changed is not equal to the old one`() throws {
+        var journal = try JournalParser().parse(Self.text)
+        let before = try #require(Ledger(journal: journal).transactions().last)
+        let bought = try #require(journal.transactions.first)
+        let dearer = try Transaction(
+            id: bought.id, date: bought.date, description: bought.description,
+            postings: [
+                Posting(
+                    accountName: "assets:stocks", amount: bought.postings[0].amount,
+                    price: .perUnit(Amount(quantity: 60, commodity: "$", commodityIsPrefix: true)),
+                ),
+                Posting(
+                    accountName: "assets:cash", amount: Amount(quantity: -600, commodity: "$", commodityIsPrefix: true),
+                ),
+            ],
+        )
+        let replaced = journal.replace(.transaction(bought), with: .transaction(dearer))
+        #expect(replaced)
+        let after = try #require(Ledger(journal: journal).transactions().last)
+        #expect(before.asWritten == after.asWritten)
+        #expect(before != after)
+        let removed = journal.remove(.transaction(after))
+        #expect(removed)
     }
 
     /// A disposal that cannot take its units takes none, so the next one
