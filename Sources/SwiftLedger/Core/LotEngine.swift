@@ -63,6 +63,10 @@ struct LotEngine {
     /// The commodities and dates whose unlabelled lots are numbered,
     /// `"0001"`, `"0002"`: those with more than one (`process(_:)`).
     var numbered: Set<String> = []
+    /// The number to try first for the next unlabelled lot of a commodity
+    /// and date, every lower one being taken, so that numbering a day's
+    /// lots does not count up from one for each.
+    var nextNumber: [String: Int] = [:]
     var failures: [LotFailure] = []
     private var gainAccountName: String?
 
