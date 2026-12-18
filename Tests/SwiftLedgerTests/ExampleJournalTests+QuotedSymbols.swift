@@ -53,4 +53,15 @@ extension ExampleJournalTests {
             return true
         }
     }
+
+    /// Empty quotes name no commodity, and the sign after them is the
+    /// number's.
+    @Test
+    func `the example reads a signed number after empty quotes`() throws {
+        let journal = try JournalParser().parse(Self.exampleText)
+        let tokens = try #require(journal.transactions.first { $0.description.hasPrefix("Tokens counted") })
+        #expect(tokens.postings.map(\.amount) == [
+            Amount(quantity: -3, commodity: ""), Amount(quantity: 3, commodity: ""),
+        ])
+    }
 }
