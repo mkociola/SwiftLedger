@@ -1,0 +1,7 @@
+; A quote in the middle of a query term is a character of it, so the
+; query is `desc:a'` and `'b`, and no entry matches.
+assert some  desc:a' 'b
+
+2026-01-01 a b
+    expenses   $1
+    assets
