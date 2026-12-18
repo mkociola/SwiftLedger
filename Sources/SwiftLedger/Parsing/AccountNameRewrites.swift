@@ -77,8 +77,8 @@ extension JournalParser {
     /// line at the margin into `names`, and leaves any other line alone.
     ///
     /// hledger refuses an alias with no `=`, one whose pattern does not
-    /// compile, an `apply account` line with no name, with two spaces or a
-    /// tab in it or a space after it, or whose name has an empty part, and
+    /// compile, an `apply account` line with no name, with two spaces or
+    /// tabs in a row in it or one after it, or whose name has an empty part, and
     /// an `end apply account` with no block open, and so does this, with
     /// `LedgerError.unreadableDirective`: kept as a line nobody reads, each
     /// would leave every posting below it booked under a name hledger does
@@ -93,11 +93,15 @@ extension JournalParser {
         case let ("end", kind) where kind.hasPrefix("aliases"):
             names.aliases = []
         case ("apply", "account"):
-            let parent = line.dropFirst("apply".count).drop(while: \.isWhitespace)
+            var parent = line.dropFirst("apply".count).drop(while: \.isWhitespace)
                 .dropFirst("account".count).drop(while: \.isWhitespace)
-            guard !parent.isEmpty, !parent.contains("  "), !parent.contains("\t"), parent.last != " " else {
+            // hledger 2.0 reads a lone tab in the name as a space.
+            guard !parent.isEmpty, parent.last?.isWhitespace == false,
+                  parent.range(of: #"\s\s"#, options: .regularExpression) == nil
+            else {
                 throw LedgerError.unreadableDirective(line, reason: "it takes one account name")
             }
+            parent = Substring(parent.replacingOccurrences(of: "\t", with: " "))
             guard !Transaction.hasEmptyPart(parent) else {
                 throw LedgerError.unreadableDirective(line, reason: Transaction.emptyPartRule)
             }
