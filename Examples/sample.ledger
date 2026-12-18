@@ -163,6 +163,18 @@ account Expenses:Utilities
     Assets:Travel:Pounds   = £20.00 @ $1.25
     Assets:Checking
 
+; Within one entry, hledger 2.0 keeps an amount taken at a cost apart from
+; the rest of its commodity, and an assignment that clears the commodity
+; posts it back at that cost. But not in a file that declares a commodity
+; alias, as this one does further down (hrs): there the balance is counted
+; without costs, so the == below takes the euros out at no cost, and the
+; travel cash gets them back beside paying $11.00 and the $11.00 the euros
+; cost.
+2024-03-03 Travel card loaded and settled in dollars
+    Assets:Travel:Card     €10.00 @ $1.10
+    Assets:Travel:Card     == $11.00
+    Assets:Travel:Cash
+
 ; ── Dates written other ways ────────────────────────────────────────────────
 ; hledger writes a date with '-', '/' or '.' between its parts, the month and
 ; the day with one digit or two, and a secondary date may leave out its year,
