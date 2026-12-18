@@ -7,9 +7,23 @@ extension Journal {
     /// `Transaction.precedingComments` is read off the items, as it is for a
     /// parsed journal, and an entry removed from a decoded journal can be put
     /// back with its comments.
+    ///
+    /// Each entry balances by what the journal's file tree declares about
+    /// lots, as it did when it was parsed: a gain posting a `commodity` line
+    /// tagged `lots:` leaves out of the balance would otherwise unbalance
+    /// it. So the items are read once with the balance unchecked, to learn
+    /// the declarations, and again by them (`Transaction.DecodingBalance`).
+    /// An included file's journal reads its items as the including one does.
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: DecodingKeys.self)
-        try self.init(items: container.decode([JournalItem].self, forKey: .items))
+        let items = { try container.decode([JournalItem].self, forKey: .items) }
+        guard case .alone = Transaction.decoding else {
+            try self.init(items: items())
+            return
+        }
+        let unchecked = try Transaction.$decoding.withValue(.unchecked) { try Journal(items: items()) }
+        let lots = LotContext(journal: unchecked)
+        try self.init(items: Transaction.$decoding.withValue(.declared(lots)) { try items() })
     }
 
     private enum DecodingKeys: String, CodingKey {

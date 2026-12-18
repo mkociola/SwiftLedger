@@ -203,6 +203,7 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
         checkingSyntax: Bool = true,
         formats: [String: CommodityFormat]? = nil,
         lots: LotContext = LotContext(),
+        checkingBalance: Bool = true,
     ) throws {
         self.id = id
         self.date = date
@@ -216,7 +217,7 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
         writtenDigits = written
         if checkingSyntax { try requireWritable() }
         try Self.validateAccountNameParts(postings)
-        try Self.requireBalanced(postings, written: written, formats: formats, lots: lots)
+        if checkingBalance { try Self.requireBalanced(postings, written: written, formats: formats, lots: lots) }
     }
 
     // MARK: - Equality
