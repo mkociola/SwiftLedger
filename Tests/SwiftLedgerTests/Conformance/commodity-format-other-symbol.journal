@@ -1,0 +1,8 @@
+; A format line states the style of the commodity its block names, and
+; is refused for another.
+commodity INR
+  format USD 1,00,00,000.00
+
+2024-01-01
+  b  INR 1,000
+  g
