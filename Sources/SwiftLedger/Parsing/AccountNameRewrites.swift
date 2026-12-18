@@ -49,20 +49,17 @@ struct AccountNameRewrites {
     /// names go in front, outermost first. hledger 1 put the names in front
     /// first and let the aliases see them, so an alias inside a block had to
     /// name the prefixed account; 2.0 reads such a file differently, and is
-    /// the reference (issue #151). This runs on every posting a file parses,
-    /// and most files hold neither directive, so a name with nothing in force
-    /// is handed back untouched rather than joined into a copy of itself.
-    /// An alias that rewrites the name to nothing leaves the blocks' names
-    /// alone, with no `:` after them, and no name at all outside a block,
-    /// as hledger 2.0 books both. A name an alias wraps in parentheses or
-    /// brackets, `alias a=(x)`, is the bare name inside them, as hledger 2.0
-    /// books it, the posting keeping the kind its line wrote.
+    /// the reference (issue #151). An alias that rewrites the name to nothing
+    /// leaves the blocks' names alone, with no `:` after them, and no name at
+    /// all outside a block, as hledger 2.0 books both. A name in parentheses
+    /// or brackets, whether the line wrote it inside a virtual posting's,
+    /// `((x))`, or an alias wrapped it, `alias a=(x)`, is the bare name inside
+    /// every pair, the aliases rewriting the bare one, as hledger 2.0 books
+    /// it, the posting keeping the kind its line wrote.
     func booked(_ name: String) -> String {
-        guard !aliases.isEmpty || !parents.isEmpty else { return name }
-        var aliased = aliases.reversed().reduce(name) { $1.rewrite($0) }
-        while aliased != name, aliased.count > 1, ["()", "[]"].contains(String(aliased.prefix(1) + aliased.suffix(1))) {
-            aliased = String(aliased.dropFirst().dropLast())
-        }
+        let bare = Transaction.unwrapped(name)
+        let aliased = aliases.isEmpty ? bare : Transaction.unwrapped(aliases.reversed().reduce(bare) { $1.rewrite($0) })
+        guard !parents.isEmpty else { return aliased }
         return (parents + (aliased.isEmpty ? [] : [aliased])).joined(separator: ":")
     }
 
@@ -70,7 +67,7 @@ struct AccountNameRewrites {
     /// pattern does not have, as hledger 2.0 refuses it once the alias
     /// applies, and not before: an alias that rewrites nothing does no harm.
     func requireGroups(booking name: String) throws {
-        var current = name
+        var current = Transaction.unwrapped(name)
         for alias in aliases.reversed() {
             let range = NSRange(current.startIndex..., in: current)
             if case let .pattern(regex, _, missing?) = alias, regex.firstMatch(in: current, range: range) != nil {

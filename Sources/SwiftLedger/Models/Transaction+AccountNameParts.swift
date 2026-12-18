@@ -9,12 +9,23 @@ extension Transaction {
 
     /// Whether `name` has an empty part, `a::b`, `:a`, `a:` or nothing at
     /// all, which hledger 2.0 refuses wherever a line writes one. It looks
-    /// inside a virtual posting's delimiters, so `()` and `[]` are refused
-    /// too, as hledger refuses them.
+    /// inside a virtual posting's delimiters, so `()` and `(([]))` are
+    /// refused too, as hledger refuses them.
     static func hasEmptyPart(_ name: some StringProtocol) -> Bool {
-        let isPair = name.first.flatMap { open in name.last.flatMap { Posting.Kind(open: open, close: $0) } } != nil
-        let name = isPair && name.count >= 2 ? name.dropFirst().dropLast() : name[...]
+        let name = unwrapped(String(name))
         return name.isEmpty || name.first == ":" || name.last == ":" || name.contains("::")
+    }
+
+    /// `name` with every pair of parentheses or brackets around it taken
+    /// off, `((a))` and `[(a)]` both `a`, which is the name hledger 2.0 books
+    /// such a line under. A pair that does not match, `(a]`, stays.
+    static func unwrapped(_ name: String) -> String {
+        var name = name[...]
+        while name.count > 1, let open = name.first, let close = name.last {
+            guard Posting.Kind(open: open, close: close) != nil else { break }
+            name = name.dropFirst().dropLast()
+        }
+        return String(name)
     }
 
     /// Refuses a posting's name hledger 2.0 refuses to read, one with an

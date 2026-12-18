@@ -427,8 +427,8 @@ enum OneLineField: CaseIterable {
     }
 
     /// Only a whole matched pair is refused. Delimiters anywhere else in a
-    /// name survive a round trip untouched, and a virtual posting may be named
-    /// anything at all: its own delimiters go on top.
+    /// name survive a round trip untouched, and a virtual posting's own
+    /// delimiters go on top of them.
     @Test
     func `delimiters that are not the whole name are still allowed`() throws {
         let date = try makeDate(2024, 1, 1)
@@ -437,10 +437,10 @@ enum OneLineField: CaseIterable {
             postings: [
                 Posting(accountName: "Assets:Car (old)", amount: usd(5)),
                 Posting(accountName: "Assets:Bank", amount: usd(-5)),
-                Posting(accountName: "(old)", kind: .virtual, amount: usd(1)),
+                Posting(accountName: "(old", kind: .virtual, amount: usd(1)),
             ],
         )
-        #expect(transaction.postings.map(\.accountName) == ["Assets:Car (old)", "Assets:Bank", "(old)"])
+        #expect(transaction.postings.map(\.accountName) == ["Assets:Car (old)", "Assets:Bank", "(old"])
     }
 
     /// A journal writes each of these fields on a line of its own and the
