@@ -4,6 +4,16 @@ import Foundation
 public final class LedgerManager {
     private var ledger: Ledger
     private let store: (any LedgerStore)?
+    /// Whether the journal is one an edit of plain entries need not be
+    /// read again for (`Journal.readsEntriesAlone`), or `nil` until an
+    /// edit asks, and again after any edit that did read it again. Kept so
+    /// that adding entries one after another walks the journal once, not
+    /// once per entry.
+    private var readsEntriesAlone: Bool?
+    /// What the journal declares for an entry that holds a lot
+    /// (`LotContext`), kept beside `readsEntriesAlone` and for as long: an
+    /// edit that is not read again changes no declaration.
+    private var declaredLots: LotContext?
 
     public init(store: (any LedgerStore)? = nil) throws {
         self.store = store
@@ -45,9 +55,41 @@ public final class LedgerManager {
         if let newline { journal.items.append(newline) }
         let updated = Ledger(journal: journal)
         try requireReloadable(item, formats: ledger.journal.commodityFormats)
-        let reloaded = try Self.reloaded(updated, after: [item], writing: [item])
+        try commit(updated, after: [item], writing: [item])
+    }
+
+    /// Saves `updated`, the ledger after an edit of `items` that writes
+    /// `written`, and takes it as the next load reads it
+    /// (`reloaded(_:after:writing:)`). Nothing is saved, and the ledger in
+    /// memory stays as it is, when that reading refuses the edit or the
+    /// store's `save` throws.
+    ///
+    /// The reading costs a parse of every file, which an importer adding
+    /// entries in a loop would pay once per entry. So it is left out where
+    /// it cannot differ from `updated`: in a journal that reads each entry
+    /// alone, edited only in entries that are read alone too and that are
+    /// written afresh. An entry that carries the lines it was parsed from
+    /// replays them, read under whatever was in force where they stood, so
+    /// it is always read where it lands, and so is one with a price built
+    /// in code, which the reading gives the places it is written with.
+    private func commit(_ updated: Ledger, after items: [JournalItem], writing written: [JournalItem] = []) throws {
+        let alone = readsEntriesAlone ?? ledger.journal.readsEntriesAlone
+        let skips = alone && items.allSatisfy(\.isEntryReadAlone) && written.allSatisfy { item in
+            guard let entry = item.transaction, entry.sourceText == nil else { return false }
+            return entry.postings.allSatisfy { $0.price == nil || $0.priceDigits != nil }
+        }
+        let reloaded = skips ? updated : try Self.reloaded(updated, after: items, writing: written)
         try store?.save(updated)
         ledger = reloaded
+        (readsEntriesAlone, declaredLots) = skips ? (true, declaredLots) : (nil, nil)
+    }
+
+    /// The journal's `LotContext`, read from it once per reading.
+    private func lots() -> LotContext {
+        if let declaredLots { return declaredLots }
+        let lots = LotContext(journal: ledger.journal)
+        declaredLots = lots
+        return lots
     }
 
     /// Removes the first occurrence of `item` from the journal.
@@ -71,9 +113,7 @@ public final class LedgerManager {
         try requireEditable(item)
         var updated = ledger
         guard updated.remove(item) else { return false }
-        let reloaded = try Self.reloaded(updated, after: [item], writing: [])
-        try store?.save(updated)
-        ledger = reloaded
+        try commit(updated, after: [item])
         return true
     }
 
@@ -107,9 +147,7 @@ public final class LedgerManager {
             try rebuilt.requireKeepsLots(of: original)
         }
         try requireReloadable(replacement, formats: formats(replacing: item))
-        let reloaded = try Self.reloaded(updated, after: [item, replacement], writing: [replacement])
-        try store?.save(updated)
-        ledger = reloaded
+        try commit(updated, after: [item, replacement], writing: [replacement])
         return true
     }
 
@@ -161,9 +199,7 @@ public final class LedgerManager {
             if included.line.unicodeScalars.contains("\n") { throw LedgerError.lineBreakInField("directive") }
         case let .transaction(transaction) where transaction.sourceText == nil:
             try transaction.requireWritable()
-            try Transaction.requireBalanced(
-                transaction.postings, formats: formats, lots: LotContext(journal: ledger.journal),
-            )
+            try Transaction.requireBalanced(transaction.postings, formats: formats, lots: lots())
         default:
             break
         }
@@ -186,8 +222,7 @@ public final class LedgerManager {
         of postings: [Posting],
         replacing original: JournalItem? = nil,
     ) -> (real: BalanceVerdict, bracketed: BalanceVerdict) {
-        let lots = LotContext(journal: ledger.journal)
-        return TransactionBalancing.verdicts(of: postings, formats: formats(replacing: original), lots: lots)
+        TransactionBalancing.verdicts(of: postings, formats: formats(replacing: original), lots: lots())
     }
 
     /// The styles of the file an item lands in: the one holding `original`,
@@ -214,9 +249,7 @@ public final class LedgerManager {
     public func removeAccountDirective(named name: String) throws -> AccountDirective? {
         var updated = ledger
         guard let removed = updated.removeAccountDirective(named: name) else { return nil }
-        let reloaded = try Self.reloaded(updated, after: [.accountDirective(removed)], writing: [])
-        try store?.save(updated)
-        ledger = reloaded
+        try commit(updated, after: [.accountDirective(removed)])
         return removed
     }
 
@@ -308,5 +341,6 @@ public final class LedgerManager {
     public func reload() throws {
         guard let activeStore = store else { return }
         ledger = try activeStore.load()
+        (readsEntriesAlone, declaredLots) = (nil, nil)
     }
 }
