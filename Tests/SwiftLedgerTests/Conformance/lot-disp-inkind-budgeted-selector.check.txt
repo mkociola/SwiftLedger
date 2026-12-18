@@ -1,0 +1,10 @@
+hledger: Error: lot-disp-inkind-budgeted-selector.journal:9:
+9 | 2026-01-08 sell with a selector, no price, a virtual lot posting beside it
+  |     assets:a                                      -2 ABC {$50}
+  |     income:other
+  |     assets:cash                                 $140
+  |     (budget:ABC)                                   1 ABC {$5}
+
+dispose posting has no transacted price (selling price) for ABC
+
+Postings were read as: dispose, unclassified, unclassified, unclassified.

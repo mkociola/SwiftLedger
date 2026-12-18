@@ -1,0 +1,13 @@
+; A fee paid in kind out of a transfer that names its lot wants a price
+; where a budget line receives units of the commodity.
+commodity ABC  ; lots:
+
+2026-01-10 buy
+    assets:a    5 ABC @ $50
+    assets:cash
+
+2026-01-29 transfer with an unpriced fee and a virtual lot posting beside it
+    assets:a    -2 ABC {2026-01-10}
+    assets:b    1.9 ABC
+    expenses:fees    0.1 ABC
+    (budget:ABC)    1 ABC {$5}
