@@ -80,8 +80,9 @@ extension JournalParser {
     /// The account name an `account` line writes, and its comment, or `nil`
     /// for a line that is no `account` line or names nothing.
     func accountName(in line: String) -> (name: String, comment: String?)? {
-        // hledger 2.0 reads a tab after the keyword as it reads a space.
-        guard line.lowercased().hasPrefix("account"), [" ", "\t"].contains(line.dropFirst(7).first) else { return nil }
+        // hledger 2.0 reads a tab after the keyword as it reads a space, and
+        // the keyword in lower case alone, as every other one.
+        guard line.hasPrefix("account"), [" ", "\t"].contains(line.dropFirst(7).first) else { return nil }
         let (mainPart, comment) = splitInlineComment(line.replacingOccurrences(of: "\r", with: " "))
         let name = String(mainPart.dropFirst("account ".count)).trimmingCharacters(in: .whitespaces)
             .replacingOccurrences(of: "\t", with: " ")
