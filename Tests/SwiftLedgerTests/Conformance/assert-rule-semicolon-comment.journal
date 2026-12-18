@@ -1,0 +1,7 @@
+; A ; opens an assert rule's comment with no space before it, inside
+; quotes too: the query is `expenses`, and the rule fails.
+assert none  expenses;x
+
+2026-01-01
+    expenses   $1
+    assets

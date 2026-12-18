@@ -1,0 +1,6 @@
+; A ; ends a period expression with no space before it.
+assert none daily;x
+
+2026-01-01
+    expenses   $1
+    assets

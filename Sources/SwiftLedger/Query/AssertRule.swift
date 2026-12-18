@@ -22,8 +22,8 @@ struct AssertRule {
     /// Reads an `assert` line at the margin.
     ///
     /// One space after `none` or `some` opens the period expression, and two
-    /// or more open the query, as hledger tells them apart; a `;` after a
-    /// space, outside quotes, opens the comment.
+    /// or more open the query, as hledger tells them apart; a `;` opens the
+    /// comment.
     ///
     /// - Throws: `LedgerError.unreadableDirective` for a line hledger
     ///   refuses: one not saying `none` or `some`, or with a period or a
@@ -82,23 +82,10 @@ struct AssertRule {
         skips.append(skip)
     }
 
-    /// The text before the comment, which a `;` opens at the start or after
-    /// a space or a tab, outside quotes.
+    /// The text before the comment, which hledger 2.0 opens at the first
+    /// `;`, with or without a space before it and inside quotes too.
     private static func withoutComment(_ text: Substring) -> Substring {
-        var quote: Character?
-        var previous: Character = " "
-        for index in text.indices {
-            let char = text[index]
-            if let open = quote {
-                if char == open { quote = nil }
-            } else if char == "'" || char == "\"" {
-                quote = char
-            } else if char == ";", previous == " " || previous == "\t" {
-                return text[..<index]
-            }
-            previous = char
-        }
-        return text
+        text.prefix { $0 != ";" }
     }
 
     private static func refusal(_ line: String, _ reason: String) -> LedgerError {
