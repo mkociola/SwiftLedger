@@ -1,0 +1,8 @@
+; An exchange from a commodity the assignment does not post is inferred.
+2024-01-01 x
+    (assets)  1 GBP
+
+2024-01-17 y
+    expenses  $-2
+    assets  == 3 EUR
+    income  1 GBP

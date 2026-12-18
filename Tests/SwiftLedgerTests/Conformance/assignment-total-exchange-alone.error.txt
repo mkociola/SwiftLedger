@@ -1,0 +1,8 @@
+hledger: Error: assignment-total-exchange-alone.journal:6-7:
+6 | 2024-01-17 y
+  |     assets                                       $-2
+  |     assets                                         3 EUR == 3 EUR
+
+This multi-commodity transaction is unbalanced.
+The real postings' sum should be 0 but is $-2, 3 EUR
+  $-2, 3 EUR  =  $-2, 3 EUR
