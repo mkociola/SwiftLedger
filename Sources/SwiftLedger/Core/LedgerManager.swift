@@ -32,11 +32,14 @@ public final class LedgerManager {
     /// file back byte for byte. The newline is taken out before the item is
     /// appended, so that `Journal.append(_:)` sees the line the item really
     /// lands under when it decides whether an indented comment line of an
-    /// entry would be taken by the posting above.
+    /// entry would be taken by the posting above. An entry stays below the
+    /// newline when the file ends in comment lines: directly under them it
+    /// would make them its own, and removing it would delete them.
     public func add(_ item: JournalItem) throws {
         let item = item.asWritten
         var journal = ledger.journal
-        let atEnd = journal.openBlockCommentIndex == nil && journal.items.last == .blank
+        var atEnd = journal.openBlockCommentIndex == nil && journal.items.last == .blank
+        if case .transaction = item, case .comment = journal.items.dropLast().last { atEnd = false }
         let newline = atEnd ? journal.items.removeLast() : nil
         journal.append(item)
         if let newline { journal.items.append(newline) }
