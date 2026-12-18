@@ -214,9 +214,9 @@ extension LotEngine {
     }
 
     /// `value` rounded half to even to `places` decimal places.
-    static func rounded(_ value: Decimal, _ places: Int, _ mode: NSDecimalNumber.RoundingMode = .bankers) -> Decimal {
+    static func rounded(_ value: Decimal, _ places: Int) -> Decimal {
         var (input, output) = (value, Decimal())
-        NSDecimalRound(&output, &input, places, mode)
+        NSDecimalRound(&output, &input, places, .bankers)
         return output
     }
 

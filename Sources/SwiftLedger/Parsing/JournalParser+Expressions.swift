@@ -128,21 +128,13 @@ extension JournalParser {
             var posting = raw
             let scale = places[amount.commodity] ?? 0
             posting.amount = Amount(
-                quantity: rounded(amount.quantity, scale: scale),
+                quantity: LotEngine.rounded(amount.quantity, scale),
                 commodity: amount.commodity,
                 commodityIsPrefix: amount.commodityIsPrefix,
             )
             posting.written.amount = scale
             return posting
         }
-    }
-
-    /// `quantity` rounded half to even at `scale` decimal places.
-    static func rounded(_ quantity: Decimal, scale: Int) -> Decimal {
-        var value = quantity
-        var result = Decimal()
-        NSDecimalRound(&result, &value, scale, .bankers)
-        return result
     }
 
     /// Whether `raw` is a number with no commodity symbol written beside it,
