@@ -1,0 +1,9 @@
+; With a default commodity declared first, a bare number is in that
+; commodity and is read by its mark, a comma.
+D $1,00
+commodity 1000.
+
+2024-01-01
+    d  1,000
+    e  -1.000
+    f
