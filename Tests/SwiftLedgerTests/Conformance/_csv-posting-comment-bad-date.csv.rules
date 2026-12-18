@@ -1,0 +1,14 @@
+fields date, description, amount, code
+account1 assets:bank
+
+if ^2026-01-01,a
+  comment1 date:2026-02-30
+
+if ^2026-01-02,b
+  comment2 date:junk
+
+if ^2026-01-03,c
+  comment1 date:%code
+
+if ^2026-01-04,d
+  comment1 date:2026-01-09
