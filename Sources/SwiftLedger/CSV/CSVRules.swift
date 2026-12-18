@@ -154,7 +154,9 @@ struct CSVRules {
             throw Self.unexpected(line, at: index + 1)
         } else if word == "if" {
             return try readIf(at: index, in: lines)
-        } else if word == "ifs" || word.hasPrefix("if") && word.dropFirst(2).first?.isPunctuationOrSymbol == true {
+        } else if word == "ifs" || ["if", "ifs"].contains(where: { opening in
+            word.hasPrefix(opening) && word.dropFirst(opening.count).first?.isPunctuationOrSymbol == true
+        }) {
             return try readTable(at: index, in: lines)
         } else if word == "fields" {
             try readFields(argument, line: index + 1)
