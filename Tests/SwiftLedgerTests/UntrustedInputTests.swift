@@ -73,4 +73,13 @@ import Testing
         #expect(throws: LedgerError.self) { try CSVTemplate(nested(101), line: 1) }
         #expect(throws: LedgerError.self) { try CSVTemplate(nested(20000), line: 1) }
     }
+
+    @Test(.timeLimit(.minutes(1)))
+    func `an amount field of nothing but signs is read in a loop`() {
+        #expect(CSVSign.reads(Self.repeated("+", 200_000) + "5"))
+        #expect(CSVSign.reads(Self.repeated("(", 100_000) + "5" + Self.repeated(")", 100_000)))
+        #expect(CSVSign.reads("((5))") && CSVSign.reads("(-(5))") && CSVSign.reads("-(5)") && CSVSign.reads("---5"))
+        #expect(!CSVSign.reads("--(5)") && !CSVSign.reads("----5") && !CSVSign.reads("- -5"))
+        #expect(CSVSign.reads("(--5)") && CSVSign.reads("-(-(+ 5))") && CSVSign.reads("(-(--(5)))"))
+    }
 }
