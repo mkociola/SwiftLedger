@@ -38,16 +38,25 @@ extension JournalSerializer {
         return indent + status + posting.kind.delimited(name) + (posting.comment.map { "  ; \($0)" } ?? "")
     }
 
-    /// The amount field of a posting to a lot subaccount that holds no lot
-    /// and asserts a balance: the assertion alone, which assigns the amount,
-    /// as the parser read it, or `nil` for any other posting.
+    /// The amount field of a posting a balance assignment computed, or of
+    /// one to a lot subaccount that holds no lot and asserts a balance: the
+    /// assertion alone, which assigns the amount, as the parser read it, or
+    /// `nil` for any other posting.
     ///
-    /// The name gives a lot to an amount written beside it, so an amount
+    /// An assignment written as the amount it came to is frozen there, and
+    /// no longer follows the entries above it, as hledger reads the line
+    /// the file wrote (`Posting.isAssigned`). The cost an assignment wrote
+    /// after its balance, `= 4 ABC @ $70`, is on the posting that holds the
+    /// balance as its amount, and is written back there. A lot subaccount's
+    /// name gives a lot to an amount written beside it, so an amount
     /// assigned to such an account is assigned again, the only way hledger
     /// 2.0 reads it with no lot.
     static func assignedField(_ posting: Posting, format: (Amount) -> String) -> String? {
-        guard isUnlotted(posting), let assertion = posting.balanceAssertion else { return nil }
-        return "\(posting.balanceAssertionOperator.rawValue) \(format(assertion))"
+        guard isUnlotted(posting) || posting.isAssigned, let assertion = posting.balanceAssertion else { return nil }
+        let field = "\(posting.balanceAssertionOperator.rawValue) \(format(assertion))"
+        guard posting.isAssigned, posting.amount == assertion, let price = posting.price else { return field }
+        if case .total = price { return field + " @@ \(format(price.amount))" }
+        return field + " @ \(format(price.amount))"
     }
 
     private static func isUnlotted(_ posting: Posting) -> Bool {

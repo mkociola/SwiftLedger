@@ -23,7 +23,7 @@ import Testing
         )
         #expect(try manager.replace(.transaction(entry), with: .transaction(renamed)))
         let written = JournalSerializer().serialize(manager.currentJournal)
-        #expect(written.contains("equity:conversion    $135\n    assets:dollars       $-135\n"))
+        #expect(written.contains("equity:conversion    $135\n    assets:dollars\n"))
         #expect(!written.contains("$135.00"))
     }
 }

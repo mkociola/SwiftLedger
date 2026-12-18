@@ -157,6 +157,8 @@ assert some every 15th day to 2024-03-15  Income:Salary
 ; balance, here $50.00 into a tin that held nothing, and the elided line pays
 ; for it. The balance is counted the way the assertion would be checked, over
 ; every entry dated before this one, in whichever order the file writes them.
+; An entry SwiftLedger rebuilds writes the assignment again, and not the
+; $50.00 it came to, so the line still follows the entries above it.
 2024-03-02 Top up the petty cash tin
     Assets:PettyCash       = $50.00
     Assets:Checking
@@ -267,8 +269,8 @@ end apply year
 
 ; An elided line that absorbs two commodities is read as a posting in each,
 ; and both take the line's date, though only one holds the comment. An entry
-; SwiftLedger rebuilds writes them on lines of their own, and the one without
-; the comment gets a date: tag, so the next load dates it the same.
+; SwiftLedger rebuilds writes the one line again, without an amount and with
+; its comment, so the next load reads the same two postings on the same date.
 
 2024-03-30 Ferry tickets on the card, cleared on the 3rd
     Expenses:Transport     €12,00
@@ -662,6 +664,15 @@ commodity 1.00 hrs  ; alias: 60 min
 2024-03-20 Tidied the shed
     Time:Chores            10 min
     Time:Budget            -0.17 hrs
+
+; The line that takes the minutes back may leave its amount out, as any line
+; may, and an entry SwiftLedger rebuilds leaves it out again: the third of an
+; hour it holds has no last digit, and written out it would be longer than
+; anything twenty minutes balance against.
+
+2024-03-20 Swept the yard
+    Time:Chores            20 min
+    Time:Budget
 
 ; ── A default commodity ─────────────────────────────────────────────────────
 ; A D line names the commodity a bare number is in, from the line it stands

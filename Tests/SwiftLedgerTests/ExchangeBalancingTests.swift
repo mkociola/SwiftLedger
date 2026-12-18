@@ -433,8 +433,9 @@ struct Probe: CustomTestStringConvertible {
     @Test
     func `one remainder written out in full does not become the commodity's digits`() throws {
         // A journal that elides its cash legs writes no USD amount at all, so
-        // the first rebuild leaves exactly one: the remainder, in full. That
-        // one amount must not outvote the rates and pad them to six digits.
+        // the first rebuild that writes its amounts out leaves exactly one:
+        // the remainder, in full. That one amount must not outvote the rates
+        // and pad them to six digits.
         let elided = """
         2026-01-01 Hotel
             Expenses:Travel    33.33 EUR @ 1.0837 USD
@@ -452,7 +453,7 @@ struct Probe: CustomTestStringConvertible {
         let first = try manager(holding: elided)
         let hotel = try #require(first.transactions().first)
         try first.replace(.transaction(hotel), with: .transaction(Transaction(
-            id: hotel.id, date: hotel.date, description: "Hotel, two nights", postings: hotel.postings,
+            id: hotel.id, date: hotel.date, description: "Hotel, two nights", postings: hotel.postings.writtenOut,
         )))
         let saved = JournalSerializer().serialize(first.currentJournal)
         #expect(saved.contains("-36.119721 USD\n"))
@@ -462,7 +463,7 @@ struct Probe: CustomTestStringConvertible {
         #expect(second.currentJournal.commodityFormats["USD"]?.fractionDigits == 4)
         let dinner = try #require(second.transactions().first { $0.description == "Dinner" })
         try second.replace(.transaction(dinner), with: .transaction(Transaction(
-            id: dinner.id, date: dinner.date, description: "Dinner for two", postings: dinner.postings,
+            id: dinner.id, date: dinner.date, description: "Dinner for two", postings: dinner.postings.writtenOut,
         )))
         let text = JournalSerializer().serialize(second.currentJournal)
         #expect(text.contains("20.00 EUR @ 1.0841 USD\n"))

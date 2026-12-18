@@ -59,10 +59,12 @@ import Testing
         #expect(absorbed.map(\.amount) == [Amount(quantity: 0, commodity: "$", commodityIsPrefix: true)])
     }
 
-    /// The entry nobody edited keeps its one elided line. Rebuilt, it writes
-    /// one zero line per commodity, the way `hledger print -x` does.
-    @Test
-    func `a rebuilt entry writes a zero line per commodity`() throws {
+    /// The entry nobody edited keeps its one elided line. Rebuilt from
+    /// postings built afresh, it writes one zero line per commodity, the way
+    /// `hledger print -x` does, and rebuilt from the postings as read, the
+    /// one line with no amount again.
+    @Test(arguments: [true, false])
+    func `a rebuilt entry writes a zero line per commodity`(afresh: Bool) throws {
         let text = """
         2024-01-01 Opening balances
             Assets:Checking     $10
@@ -76,7 +78,8 @@ import Testing
 
         let parsed = try #require(journal.transactions.first)
         let rebuilt = try Transaction(
-            date: parsed.date, description: parsed.description, postings: parsed.postings,
+            date: parsed.date, description: parsed.description,
+            postings: afresh ? parsed.postings.writtenOut : parsed.postings,
         )
         let removed = journal.remove(.transaction(parsed))
         #expect(removed)
@@ -85,6 +88,7 @@ import Testing
         let opening = JournalSerializer().serialize(journal)
             .components(separatedBy: "\n")
             .filter { $0.contains("Equity:Opening") }
-        #expect(opening == ["    Equity:Opening      $0", "    Equity:Opening      0 EUR"])
+        let zeros = ["    Equity:Opening      $0", "    Equity:Opening      0 EUR"]
+        #expect(opening == (afresh ? zeros : ["    Equity:Opening"]))
     }
 }

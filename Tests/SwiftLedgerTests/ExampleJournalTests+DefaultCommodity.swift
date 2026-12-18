@@ -27,7 +27,7 @@ extension ExampleJournalTests {
         let replaced = journal.replace(.transaction(lunch), with: .transaction(renamed))
         #expect(replaced)
         let written = JournalSerializer().serialize(journal)
-        #expect(written.contains("\n    Expenses:Food:Restaurants  $25.00\n    Assets:Checking        -$25.00\n"))
+        #expect(written.contains("\n    Expenses:Food:Restaurants  $25.00\n    Assets:Checking\n"))
     }
 
     /// The coffee's budget posting is a zero in no commodity, and rebuilt

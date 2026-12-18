@@ -261,7 +261,7 @@ extension JournalParser {
             // was cleared, and pass where hledger fails it.
             for (index, (amount, price)) in amounts.enumerated() {
                 var leg = raw
-                leg.amount = amount
+                (leg.amount, leg.isAssigned) = (amount, true)
                 // A lot subaccount's name gives no lot to an amount assigned
                 // to it, as hledger 2.0 reads it, any more than to an elided one.
                 leg.costBasis = nil
