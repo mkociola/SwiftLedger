@@ -147,14 +147,18 @@ struct LotContext {
         return balances(without) ? Set(candidates) : []
     }
 
-    /// Whether a posting to `account`, in an entry where `written` are the
-    /// postings that write an amount, is a gain posting that takes no part
-    /// in the balance: one to a Gain account where a lot posting takes from
-    /// a lot. An elided one is left as `Posting.isElidedGain`.
-    mutating func isGain(_ account: String, among written: [Posting]) -> Bool {
-        // The entry is asked first: most hold no lot, and typing an account
-        // by its name matches it against every declaration's pattern.
-        written.contains { takesLotUnits($0, in: written) } && accounts.type(of: account) == .gain
+    /// Whether each of `accounts`, in an entry where `written` are the
+    /// postings that write an amount, is one a gain posting is to, which
+    /// takes no part in the balance: a Gain account where a lot posting
+    /// takes from a lot. An elided one is left as `Posting.isElidedGain`.
+    mutating func gains(_ accounts: [String], among written: [Posting]) -> [Bool] {
+        // The entry is asked first, and once: most hold no lot, and typing
+        // an account by its name matches it against every declaration's
+        // pattern.
+        guard written.contains(where: { takesLotUnits($0, in: written) }) else {
+            return [Bool](repeating: false, count: accounts.count)
+        }
+        return accounts.map { self.accounts.type(of: $0) == .gain }
     }
 
     /// Whether `posting` of `group` takes units of a lot in a way that makes

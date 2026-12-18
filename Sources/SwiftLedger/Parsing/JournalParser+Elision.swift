@@ -47,7 +47,8 @@ extension JournalParser {
         var lots = lots
         let amounts = rawPostings.map { raw in raw.amount.map { Self.posting(from: raw, amount: $0) } }
         let written = amounts.compactMap(\.self)
-        let gains = rawPostings.map { $0.kind == .real && lots.isGain($0.accountName, among: written) }
+        let gainAccounts = lots.gains(rawPostings.map(\.accountName), among: written)
+        let gains = rawPostings.indices.map { rawPostings[$0].kind == .real && gainAccounts[$0] }
         // hledger 2.0 infers one gain at most, the disposal's.
         guard gains.indices.count(where: { gains[$0] && amounts[$0] == nil }) <= 1 else {
             throw LedgerError.multipleElidedPostings
@@ -63,14 +64,19 @@ extension JournalParser {
         let writesLot = written.contains { lots.isLotPosting($0) }
         let holdsLot = { (leg: Posting) in writesLot || lots.isLotPosting(leg) }
         var fills: [Posting.Kind: [Amount]] = [:]
+        // Each posting's index among the postings that write an amount,
+        // which `priced` holds, counted once for the whole entry.
+        var count = 0
+        let ordinals = amounts.map { amount in
+            defer { count += amount == nil ? 0 : 1 }
+            return count
+        }
         for kind in [Posting.Kind.real, .balancedVirtual] {
             let group = rawPostings.indices.filter { rawPostings[$0].kind == kind && !gains[$0] }
             let elided = group.count(where: { amounts[$0] == nil })
             guard elided <= 1 else { throw LedgerError.multipleElidedPostings }
             if elided == 1 {
-                // The index among the postings that write an amount.
-                let written = group.filter { amounts[$0] != nil }.map { index in amounts[..<index].count { $0 != nil } }
-                fills[kind] = remainders(of: written.map { priced[$0] })
+                fills[kind] = remainders(of: group.filter { amounts[$0] != nil }.map { priced[ordinals[$0]] })
             }
         }
 
