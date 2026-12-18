@@ -1,0 +1,9 @@
+commodity ABC ; lots:
+
+2024-01-03 open
+    assets:b  10 ABC {2024-01-01, $60}
+    equity:opening
+
+2024-01-04 buy
+    assets:a  10 ABC {2024-01-01} @ $50
+    assets:cash  $-500

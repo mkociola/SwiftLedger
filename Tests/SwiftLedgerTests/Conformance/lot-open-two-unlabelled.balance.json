@@ -1,0 +1,22 @@
+[
+  {
+    "account": "assets:b",
+    "amounts": [
+      {
+        "commodity": "ABC",
+        "mantissa": 20,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "equity:opening",
+    "amounts": [
+      {
+        "commodity": "ABC",
+        "mantissa": -20,
+        "places": 0
+      }
+    ]
+  }
+]
