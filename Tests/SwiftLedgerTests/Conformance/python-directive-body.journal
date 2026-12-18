@@ -1,0 +1,9 @@
+; Ledger's python directive takes the code indented under it, which
+; hledger reads past.
+python
+    import os
+    x = 1
+
+2024-01-01 x
+    a  1
+    b

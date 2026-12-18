@@ -120,6 +120,9 @@ extension JournalParser {
         let line = Self.directive(written)
         if line.hasPrefix("~") || line.hasPrefix("=") { return acrossWhitespaceLine ? nil : String(line.prefix(1)) }
         if AssertRule.isRule(line) { return acrossWhitespaceLine ? nil : "assert" }
+        // Ledger's `python` takes the code indented under it, which hledger
+        // reads past.
+        if line.hasPrefix("python"), line.dropFirst(6).first?.isWhitespace != false { return "python" }
         guard let keyword = ["account", "commodity", "payee", "tag"].first(where: {
             line.hasPrefix($0) && [" ", "\t"].contains(line.dropFirst($0.count).first)
         }) else { return nil }
