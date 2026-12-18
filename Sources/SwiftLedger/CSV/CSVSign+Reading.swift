@@ -59,7 +59,7 @@ extension CSVSign {
     /// Whether `amount` holds an operator after its first digit, as an
     /// amount expression does: a `*` or `/`, or a `+` or `-` that is not an
     /// exponent's sign, `5E-1`.
-    private static func holdsOperator(_ amount: Substring) -> Bool {
+    static func holdsOperator(_ amount: Substring) -> Bool {
         var previous: Character?
         var beforePrevious: Character?
         for character in amount.drop(while: { !$0.isASCIIDigit }) {
