@@ -224,11 +224,13 @@ struct JournalStyleCollector {
     /// commodity and reaches all of them, and so does `D`: hledger reads every
     /// commodity without a declaration of its own by the default commodity's
     /// marks. A bare number, `nil` here, is in no commodity of its own,
-    /// whatever `D` later puts it in, so no `commodity` directive reaches it,
-    /// not even one for the commodity `D` names; hledger reads it by the
-    /// other two alone.
+    /// whatever `D` later puts it in, so no `commodity` directive for a
+    /// symbol reaches it, not even one for the commodity `D` names; one that
+    /// declares a number with no symbol, `commodity 1,000.00`, does, below
+    /// the other two.
     func declaredDecimalMark(for commodity: String?) -> Character? {
         decimalMarkDirective ?? commodity.flatMap { commodityDirectiveMarks[$0] } ?? defaultCommodityMark
+            ?? (commodity == nil ? commodityDirectiveMarks[""] : nil)
     }
 
     /// Records where a posting line's amount field began and ended.

@@ -1,0 +1,7 @@
+; A commodity directive for numbers with no symbol declares the decimal mark
+; they are read by: here a period, so 1,000 is a thousand.
+commodity 1,000.00
+
+2024-01-01
+    d  1,000
+    e

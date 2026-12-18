@@ -1,0 +1,7 @@
+; The same with a decimal comma, so 1.000 is a thousand, in an included
+; file as well.
+include _commodity-no-symbol-decimal-comma.journal
+
+2024-01-01
+    d  1.000
+    e
