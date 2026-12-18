@@ -112,6 +112,16 @@ import Testing
         #expect(ledger.lots().first?.amount.quantity == 6)
     }
 
+    /// A lot balance's cost writes its symbol where the postings of the lot
+    /// write it.
+    @Test
+    func `a lot balance keeps the side of its cost's symbol`() throws {
+        let ledger = try Ledger(journal: JournalParser().parse(Self.text))
+        let cost = try #require(ledger.lots().first?.basis.cost)
+        #expect(cost.commodityIsPrefix)
+        #expect(cost.description == "$50")
+    }
+
     /// A transfer in an entry that fails over another commodity still
     /// delivers its units, so that a later sale finds them where they went.
     @Test

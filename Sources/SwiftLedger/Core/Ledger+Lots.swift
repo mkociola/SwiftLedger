@@ -195,9 +195,13 @@ extension Ledger {
 
 extension CostBasis {
     /// The lot this names, without the spelling or the places it was written
-    /// with, so that two spellings of one lot are one key.
+    /// with, so that two spellings of one lot are one key. The cost keeps the
+    /// side its symbol stands on, which every posting of one lot shares, so
+    /// that a `LotBalance` shows `$50` as its postings do.
     var identity: CostBasis {
-        CostBasis(date: date, label: label, cost: cost.map { Amount(quantity: $0.quantity, commodity: $0.commodity) })
+        CostBasis(date: date, label: label, cost: cost.map {
+            Amount(quantity: $0.quantity, commodity: $0.commodity, commodityIsPrefix: $0.commodityIsPrefix)
+        })
     }
 }
 
