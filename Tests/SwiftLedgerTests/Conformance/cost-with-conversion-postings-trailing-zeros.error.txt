@@ -1,0 +1,10 @@
+hledger: Error: cost-with-conversion-postings-trailing-zeros.journal:4-8:
+4 | 2026-01-01 x
+  |     assets:dollars                             $-135.00
+  |     equity:conversion                           $135.00
+  |     equity:conversion                          €-100
+  |     assets:euros                                €100 @ $1.3504
+
+This multi-commodity transaction is unbalanced.
+The real postings' sum should be 0 but is $135.0400, €-100
+  $-135.00  +  $135.00  +  €-100  +  $135.0400  =  $135.0400, €-100

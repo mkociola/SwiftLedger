@@ -62,7 +62,7 @@ enum TransactionBalancing {
     ) -> (real: BalanceVerdict, bracketed: BalanceVerdict) {
         var lots = lots
         let formats = written == nil ? formats.map { Self.formats($0, writing: postings, lots: lots) } : formats
-        let priced = lots.balancing(postings)
+        let priced = lots.balancing(postings, places: amountPlaces(of: postings, written: written, formats: formats))
         return groupVerdicts(of: priced, places: places(of: priced, written: written, formats: formats), lots: &lots)
     }
 
@@ -86,7 +86,7 @@ enum TransactionBalancing {
     /// balance leaves out as gains (`LotContext.gains(in:balances:)`), at the
     /// places `written` gives, as the parser balanced the entry.
     static func gains(in postings: [Posting], written: [WrittenDigits]?, lots: inout LotContext) -> [Int] {
-        let priced = lots.balancing(postings)
+        let priced = lots.balancing(postings, places: amountPlaces(of: postings, written: written, formats: nil))
         let places = places(of: priced, written: written, formats: nil)
         let real = priced.indices.filter { priced[$0].kind == .real }
         let gains = lots.gains(in: real.map { priced[$0] }) { group in
@@ -108,8 +108,11 @@ enum TransactionBalancing {
         _ formats: [String: CommodityFormat], writing postings: [Posting], lots: LotContext = LotContext(),
     ) -> [String: CommodityFormat] {
         var lots = lots
-        let postings = lots.balancing(postings)
+        let written = postings
         func balances(_ formats: [String: CommodityFormat]) -> Bool {
+            // A conversion posting matches a cost to the places it is
+            // written to, so the styles decide which costs it records.
+            let postings = lots.balancing(written, places: amountPlaces(of: written, written: nil, formats: formats))
             let verdicts = groupVerdicts(
                 of: postings, places: places(of: postings, written: nil, formats: formats), lots: &lots,
             )
@@ -119,7 +122,7 @@ enum TransactionBalancing {
         }
         guard !balances(formats) else { return formats }
         var needed = formats
-        for amount in postings.flatMap({ [$0.amount, $0.price?.amount] }).compactMap(\.self) {
+        for amount in written.flatMap({ [$0.amount, $0.price?.amount] }).compactMap(\.self) {
             var format = formats[amount.commodity] ?? .default(for: amount.commodity)
             format.fractionDigits = 0
             needed[amount.commodity] = format
@@ -135,28 +138,37 @@ enum TransactionBalancing {
         written: [WrittenDigits]?,
         formats: [String: CommodityFormat]?,
     ) -> [String: Int] {
-        func digits(_ amount: Amount, written: Int?) -> Int {
-            if let written { return written }
-            let format = formats.map { $0[amount.commodity] ?? .default(for: amount.commodity) }
-            return (format ?? CommodityFormat()).writtenFractionDigits(of: amount.quantity)
-        }
+        let places = amountPlaces(of: postings, written: written, formats: formats)
         var amounts: [String: Int] = [:]
         var prices: [String: Int] = [:]
         for (index, posting) in postings.enumerated() {
-            let amount = posting.amount
-            // An amount a unit alias converted is written in the alias, and
-            // counts at the places its commodity shows, as the parser counts it.
-            let aliased = posting.writtenAmount.map { _ in formats?[amount.commodity]?.fractionDigits ?? 0 }
-            amounts[amount.commodity] = max(
-                amounts[amount.commodity] ?? 0, digits(amount, written: written?[index].amount ?? aliased),
-            )
+            let commodity = posting.amount.commodity
+            amounts[commodity] = max(amounts[commodity] ?? 0, places[index])
             if let price = posting.price?.amount {
                 prices[price.commodity] = max(
-                    prices[price.commodity] ?? 0, digits(price, written: written?[index].price),
+                    prices[price.commodity] ?? 0, written?[index].price ?? digits(of: price, formats: formats),
                 )
             }
         }
         return prices.merging(amounts) { _, fromAmounts in fromAmounts }
+    }
+
+    /// The places each of `postings` writes its amount to: the digits the
+    /// file wrote, or those `formats` would write.
+    private static func amountPlaces(
+        of postings: [Posting], written: [WrittenDigits]?, formats: [String: CommodityFormat]?,
+    ) -> [Int] {
+        postings.enumerated().map { index, posting in
+            // An amount a unit alias converted is written in the alias, and
+            // counts at the places its commodity shows, as the parser counts it.
+            let aliased = posting.writtenAmount.map { _ in formats?[posting.amount.commodity]?.fractionDigits ?? 0 }
+            return written?[index].amount ?? aliased ?? digits(of: posting.amount, formats: formats)
+        }
+    }
+
+    private static func digits(of amount: Amount, formats: [String: CommodityFormat]?) -> Int {
+        let format = formats.map { $0[amount.commodity] ?? .default(for: amount.commodity) }
+        return (format ?? CommodityFormat()).writtenFractionDigits(of: amount.quantity)
     }
 
     private static func verdict(of group: [Posting], places: [String: Int]) -> BalanceVerdict {
