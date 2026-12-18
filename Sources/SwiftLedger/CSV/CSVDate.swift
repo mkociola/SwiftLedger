@@ -61,10 +61,15 @@ struct CSVDate {
     }
 
     /// The year the fields give: 1970 where none does, as hledger takes it,
-    /// and a year within the century alone, `%y`, in 1969 to 2068.
-    private var year: Int {
+    /// and a year within the century alone, `%y`, in 1969 to 2068. A year
+    /// past the largest `Int`, which `%C` can write in seventeen digits, is
+    /// no date here.
+    private func year() throws -> Int {
         let century = century ?? yearOfCentury.map { $0 < 69 ? 20 : 19 } ?? 19
-        return century * 100 + (yearOfCentury ?? 70)
+        let (hundreds, overflow) = century.multipliedReportingOverflow(by: 100)
+        let (year, past) = hundreds.addingReportingOverflow(yearOfCentury ?? 70)
+        guard !overflow, !past else { throw LedgerError.invalidDate("") }
+        return year
     }
 
     /// Whether a directive other than `%s` names part of the date, which
@@ -84,9 +89,9 @@ struct CSVDate {
             // clock reading they give was taken.
             let instant = Date(timeIntervalSince1970: TimeInterval(epoch))
             guard zoneOffset == nil, let rulesZone else {
-                return zoneOffset == nil ? JournalDate(instant, calendar: utc) : Self.local(instant)
+                return try zoneOffset == nil ? Self.day(of: instant, in: utc) : Self.local(instant)
             }
-            return Self.local(instant.addingTimeInterval(-TimeInterval(rulesZone.secondsFromGMT(for: instant))))
+            return try Self.local(instant.addingTimeInterval(-TimeInterval(rulesZone.secondsFromGMT(for: instant))))
         }
         let date = try calendarDate()
         let hour = try clockHour()
@@ -98,7 +103,7 @@ struct CSVDate {
         else { return date }
         let clock = midnight.addingTimeInterval(TimeInterval(hour * 3600 + (minute ?? 0) * 60 + (second ?? 0)))
         let offset = zoneOffset ?? rulesZone?.secondsFromGMT(for: clock) ?? 0
-        return Self.local(clock.addingTimeInterval(-TimeInterval(offset)))
+        return try Self.local(clock.addingTimeInterval(-TimeInterval(offset)))
     }
 
     /// The hour of the day, from `%H` or from `%I` and `%p`.
@@ -111,9 +116,21 @@ struct CSVDate {
         return hour ?? 0
     }
 
-    private static func local(_ instant: Date) -> JournalDate {
+    private static func local(_ instant: Date) throws -> JournalDate {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = .current
+        return try day(of: instant, in: calendar)
+    }
+
+    /// The day `instant` falls on, where the calendar has one to show for
+    /// it. Foundation counts the years before the year 1 back from it, so
+    /// that 250 BC would be kept as the year 250, and shows every instant
+    /// past the year 506712 as one same day. hledger shows the real year
+    /// for both, which `JournalDate` cannot hold or the calendar cannot
+    /// reach, so such an instant is refused rather than read as another day.
+    private static func day(of instant: Date, in calendar: Calendar) throws -> JournalDate {
+        let parts = calendar.dateComponents([.era, .year], from: instant)
+        guard parts.era == 1, let year = parts.year, year <= 506_712 else { throw LedgerError.invalidDate("") }
         return JournalDate(instant, calendar: calendar)
     }
 
@@ -122,10 +139,12 @@ struct CSVDate {
     /// the week is a Thursday where none is written, as hledger takes it.
     /// January the 1st where nothing names a day.
     private func calendarDate() throws -> JournalDate {
-        let year = year
+        let year = try year()
         let january = try JournalDate(year: year, month: 1, day: 1)
         if let dayOfYear {
-            guard dayOfYear >= 1, let date = Self.adding(dayOfYear - 1, to: january), date.year == year else {
+            guard (1 ... 366).contains(dayOfYear), let date = Self.adding(dayOfYear - 1, to: january),
+                  date.year == year
+            else {
                 throw LedgerError.invalidDate("")
             }
             return date

@@ -12,6 +12,26 @@ import Testing
         String(repeating: text, count: count)
     }
 
+    @Test(arguments: [("%Y", "-9223372036854775807"), ("%C", "92233720368547759"), ("%-y", "9223372036854775807")])
+    func `a year past the largest Int is no date`(format: String, field: String) {
+        #expect(throws: LedgerError.self) { try CSVDate.read(field, format: format, timeZone: nil) }
+    }
+
+    @Test
+    func `a negative year is split into its century as a positive one is`() throws {
+        var deadEnds: Set<CSVDate.DeadEnd> = []
+        let read = try #require(CSVDate().parses("%Y", "-1999", limit: 2, deadEnds: &deadEnds).first)
+        #expect(read.century == -20)
+        #expect(read.yearOfCentury == 1)
+    }
+
+    @Test
+    func `seconds from before the year 1 are no date`() throws {
+        #expect(throws: LedgerError.self) { try CSVDate.read("-70000000000", format: "%s", timeZone: nil) }
+        #expect(throws: LedgerError.self) { try CSVDate.read("9223372036854775807", format: "%s", timeZone: nil) }
+        #expect(try CSVDate.read("86400", format: "%s", timeZone: nil) == JournalDate(year: 1970, month: 1, day: 2))
+    }
+
     @Test(.timeLimit(.minutes(1)))
     func `a field that fails its format is refused without trying every split of its digits`() {
         let format = Self.repeated("%Y", 10) + "!"
