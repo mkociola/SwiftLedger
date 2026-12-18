@@ -1,0 +1,2 @@
+hledger: Error: in file included from csv-skip-negative-in-if.journal,
+_csv-skip-negative-in-if.csv.rules: could not parse skip value as a positive number: -1

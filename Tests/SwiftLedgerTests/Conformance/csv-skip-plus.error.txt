@@ -1,0 +1,6 @@
+hledger: Error: in file included from csv-skip-plus.journal,
+_csv-skip-plus.csv.rules:1:6:
+  |
+1 | skip +1
+  |      ^
+skip's argument should be a number of lines, or nothing (not "+1")
