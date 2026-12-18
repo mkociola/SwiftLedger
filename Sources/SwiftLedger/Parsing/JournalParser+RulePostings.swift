@@ -3,6 +3,24 @@
 import Foundation
 
 extension JournalParser {
+    /// Refuses a periodic rule's header, `~ PERIOD  DESCRIPTION`, whose
+    /// period expression hledger 2.0 cannot read. The expression runs to a
+    /// comment or to two spaces or tabs, which open the description, so
+    /// `~ every 5th day YouTube Premium` is refused as hledger refuses it:
+    /// the rule is kept as written and generates nothing, and a header
+    /// hledger stops at is a typo the file would otherwise carry unseen.
+    static func requirePeriodicHeader(_ line: String, lineNumber: Int) throws {
+        let header = line.dropFirst().prefix { $0 != ";" }
+        let gap = header.range(of: #"[ \t]{2,}"#, options: .regularExpression)
+        let period = (gap.map { header[..<$0.lowerBound] } ?? header).trimmingCharacters(in: .whitespaces)
+        guard period.isEmpty || PeriodExpression(period) == nil else { return }
+        throw LedgerError.parseError(
+            line: lineNumber,
+            message: "could not parse this as a period expression: \(period); the description, if any, "
+                + "must follow two or more spaces",
+        )
+    }
+
     /// Refuses a posting line under a periodic (`~`) or automated (`=`) rule
     /// that hledger 2.0 refuses: one whose amount, cost or balance assertion
     /// it cannot read, `5 X / 0` or `1..5` say, read as a dated entry's

@@ -1,0 +1,6 @@
+hledger: Error: periodic-header-misspelt.journal:2:3:
+  |
+2 | ~ monthy from 2024-01
+  |   ^^^^^^^^^^^
+unexpected "monthy from"
+expecting "..", "apr", "april", "aug", "august", "bimonthly", "biweekly", '+', '-', 'Q', or other valid values (41 more)

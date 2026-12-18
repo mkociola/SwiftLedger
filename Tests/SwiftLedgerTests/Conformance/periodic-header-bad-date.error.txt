@@ -1,0 +1,8 @@
+hledger: Error: periodic-header-bad-date.journal:2:20:
+  |
+2 | ~ monthly from 2023-13-01
+  |                    ^^^^^^
+
+remainder of period expression cannot be parsed
+perhaps you need to terminate the period expression with a double space?
+a double space is required between period expression and description/comment

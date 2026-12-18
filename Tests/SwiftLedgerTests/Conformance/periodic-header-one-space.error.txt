@@ -1,0 +1,8 @@
+hledger: Error: periodic-header-one-space.journal:3:25:
+  |
+3 | ~ every 2 months in 2023, we will review
+  |                         ^^^^^^^^^^^^^^^^
+
+remainder of period expression cannot be parsed
+perhaps you need to terminate the period expression with a double space?
+a double space is required between period expression and description/comment
