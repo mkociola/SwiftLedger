@@ -8,7 +8,9 @@ extension LotEngine {
     /// source sends, the rest going to postings of the commodity in no
     /// asset or liability account, an expense say, as paying those units
     /// away: they are disposed of first, out of the source, each fee at its
-    /// own price, and only the rest is transferred.
+    /// own price, and only the rest is transferred. A fee of as many units
+    /// as are received is no fee to hledger 2.0, which reports the transfer
+    /// mismatched instead.
     mutating func fees(of types: [Int: LotPostingType], in postings: [Posting]) -> [Int: [Int]] {
         var fees: [Int: [Int]] = [:]
         let sources = types.keys.sorted().filter { types[$0] == .transferFrom && postings[$0].price == nil }
@@ -23,7 +25,7 @@ extension LotEngine {
                     && !isTracked(posting) && ![.asset, .liability].contains(context.type(of: posting)?.base)
             }
             let fee = paid.reduce(Decimal.zero) { $0 + postings[$1].amount.quantity }
-            guard received > 0, fee > 0, sent - received == fee,
+            guard received > 0, fee > 0, sent - received == fee, fee != received,
                   let source = from.first(where: { -postings[$0].amount.quantity >= fee }) else { continue }
             fees[source] = paid
         }
