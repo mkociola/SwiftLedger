@@ -1,0 +1,22 @@
+[
+  {
+    "account": "assets:broker",
+    "amounts": [
+      {
+        "commodity": "AAPL",
+        "mantissa": 2,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "equity:conversion",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -15,
+        "places": 0
+      }
+    ]
+  }
+]

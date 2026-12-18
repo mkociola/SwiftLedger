@@ -1,0 +1,22 @@
+[
+  {
+    "account": "assets:broker:{2024-01-27, $7.5}",
+    "amounts": [
+      {
+        "commodity": "AAPL",
+        "mantissa": 2,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "equity:opening",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -15,
+        "places": 0
+      }
+    ]
+  }
+]
