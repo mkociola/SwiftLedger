@@ -41,7 +41,9 @@ extension JournalParser {
                 aliases.append(alias.trimmingCharacters(in: .whitespaces))
             }
         }
-        let tagged = tagLines.flatMap(Tag.all(in:)).filter { $0.name == "alias" }.map(\.value)
+        // hledger 2.0 reads the tag's name in any case, `Alias:` included,
+        // where the `alias` subdirective has to be written in lower case.
+        let tagged = tagLines.flatMap(Tag.all(in:)).filter { $0.name.lowercased() == "alias" }.map(\.value)
         if tagged.contains(where: \.isEmpty) {
             throw LedgerError.unreadableDirective(line, reason: "an alias: tag names the account's other name")
         }
