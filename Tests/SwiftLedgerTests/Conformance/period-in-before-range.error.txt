@@ -1,0 +1,11 @@
+hledger: Error: period-in-before-range.journal:6:14:
+  |
+6 | assert none  date:'monthly in 2024 to 2024-03'  zz
+  |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+could not parse "date:monthly in 2024 to 2024-03": 1:16:
+  |
+1 | monthly in 2024 to 2024-03
+  |                ^
+unexpected space
+expecting end of input or year
