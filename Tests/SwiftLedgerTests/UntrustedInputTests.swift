@@ -106,4 +106,24 @@ import Testing
         }
         #expect(throws: LedgerError.self) { try JournalParser().parse("assert none  " + parentheses(20000) + "\n") }
     }
+
+    static let entries = "2026-01-05 x\n    a  1\n    b\n\n2026-02-05 y\n    a  1\n    b\n\n"
+
+    /// hledger 2.0 passes each of these rules.
+    @Test(.timeLimit(.minutes(1)), arguments: [
+        "every 9223372036854775807th monday", "every 0th monday", "every tue from 99999999999999999",
+        "every 2nd day of week from 99999999999999999999",
+    ])
+    func `a rule on a day or a year past any calendar is checked`(period: String) throws {
+        let ledger = try Ledger(journal: JournalParser().parse(Self.entries + "assert none \(period)  acct:nomatch\n"))
+        #expect(try ledger.checkAssertRules(today: JournalDate(year: 2026, month: 12, day: 18)).isEmpty)
+    }
+
+    @Test
+    func `the day of the week is the calendar's, in any year`() throws {
+        #expect(try JournalDate(year: 2026, month: 12, day: 18).weekday == 5)
+        #expect(try JournalDate(year: 2000, month: 2, day: 29).weekday == 2)
+        #expect(try JournalDate(year: 1, month: 1, day: 1).weekday == 1)
+        #expect(try JournalDate(year: 99_999_999_999_999_999, month: 1, day: 1).weekday == 5)
+    }
 }

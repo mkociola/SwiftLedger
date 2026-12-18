@@ -106,9 +106,14 @@ extension PeriodExpression {
         }
 
         /// The `ordinal`th `weekday` counted from the first one on or after
-        /// `month`'s first day.
+        /// `month`'s first day. hledger reads an ordinal of any size, so the
+        /// weeks are counted without passing the largest `Int`, and
+        /// `adding(_:_:)` stops at the calendar's end from there.
         private static func weekday(_ weekday: Int, _ ordinal: Int, of month: JournalDate) -> JournalDate {
-            month.adding(.day, (weekday - month.weekday + 7) % 7 + 7 * (ordinal - 1))
+            let (weeks, overflow) = (ordinal - 1).multipliedReportingOverflow(by: 7)
+            let days = overflow ? Int.max : weeks.addingReportingOverflow((weekday - month.weekday + 7) % 7)
+                .partialValue
+            return month.adding(.day, days)
         }
     }
 }
