@@ -30,7 +30,7 @@ public final class LedgerManager {
         var updated = ledger
         updated.add(item)
         try requireReloadable(item, formats: ledger.journal.commodityFormats)
-        let reloaded = try Self.reloaded(updated, after: [item])
+        let reloaded = try Self.reloaded(updated, after: [item], writing: [item])
         try store?.save(updated)
         ledger = reloaded
     }
@@ -43,7 +43,7 @@ public final class LedgerManager {
     /// Removing a directive line rereads the journal, as adding one does, so
     /// the entries below it are booked as the saved file books them, and a
     /// removal that would leave the file unreadable is refused with the
-    /// parser's error (`reloaded(_:after:)`).
+    /// parser's error (`reloaded(_:after:writing:)`).
     ///
     /// - Returns: `true` if a matching item was found and removed;
     ///   `false` if no match exists.
@@ -56,7 +56,7 @@ public final class LedgerManager {
         try requireEditable(item)
         var updated = ledger
         guard updated.remove(item) else { return false }
-        let reloaded = try Self.reloaded(updated, after: [item])
+        let reloaded = try Self.reloaded(updated, after: [item], writing: [])
         try store?.save(updated)
         ledger = reloaded
         return true
@@ -92,7 +92,7 @@ public final class LedgerManager {
             try rebuilt.requireKeepsLots(of: original)
         }
         try requireReloadable(replacement, formats: formats(replacing: item))
-        let reloaded = try Self.reloaded(updated, after: [item, replacement])
+        let reloaded = try Self.reloaded(updated, after: [item, replacement], writing: [replacement])
         try store?.save(updated)
         ledger = reloaded
         return true
@@ -132,7 +132,7 @@ public final class LedgerManager {
     /// read, indented it may belong to no block above it, and inside an open
     /// `comment` block it is text that reads back as it came. Only a parse of
     /// the journal as it would be saved knows all of that, so
-    /// `reloaded(_:after:)` writes and reads `updated` once before the store
+    /// `reloaded(_:after:writing:)` writes and reads `updated` once before the store
     /// sees it (issue #130).
     ///
     /// An entry that holds a lot balances by what the journal declares, a
@@ -152,51 +152,6 @@ public final class LedgerManager {
         default:
             break
         }
-    }
-
-    /// `ledger` as the next load reads it from the text it saves as, each
-    /// entry under the id it has now, when one of `items` is a directive or
-    /// an `include` line, and `ledger` itself otherwise.
-    ///
-    /// A directive line can change what every entry below it means: an
-    /// `alias` or `apply account` line the account it is booked under, a `D`
-    /// or `decimal-mark` line what its amounts are worth. Kept as it was, the
-    /// ledger in memory went on reading those entries the old way while the
-    /// saved file read them the new one, until `reload()` (issue #145). The
-    /// parse keeps the entries in order and mints new ids, so the ids are
-    /// carried over by position, and an entry the edit did not reach is still
-    /// the value the caller holds. The parse also throws for a file that
-    /// would not load, which is what refuses a directive line where it
-    /// lands, and a removal that leaves the file unreadable, such as an
-    /// `end apply account` whose opening line went.
-    ///
-    /// A journal read from a file is re-read from it, every file it includes
-    /// with it, since a directive line above an `include` line changes what
-    /// the included entries mean. Each file is served the text it is about to
-    /// be saved as, and a file the journal does not hold yet, named by an
-    /// `include` line just added, is read from disk. The ids are carried over
-    /// file by file (`Journal.identified(like:)`), so adding or removing an
-    /// `include` line leaves the entries of every other file under theirs.
-    private static func reloaded(_ ledger: Ledger, after items: [JournalItem]) throws -> Ledger {
-        let rereads = items.contains {
-            switch $0 {
-            case .directive, .include: true
-            default: false
-            }
-        }
-        guard rereads else { return ledger }
-        let files = JournalSerializer().serializedFiles(ledger.journal)
-        guard let top = ledger.journal.file else {
-            return try Ledger(journal: JournalParser().parse(files[0].text).identified(like: ledger.journal))
-        }
-        let texts = Dictionary(
-            files.compactMap { entry in entry.file.map { ($0.standardizedFileURL.path, entry.text) } },
-            uniquingKeysWith: { first, _ in first },
-        )
-        let journal = try JournalParser().parse(fileAt: top) { file in
-            try texts[file.path].map { Data($0.utf8) } ?? Data(contentsOf: file)
-        }
-        return Ledger(journal: journal.identified(like: ledger.journal))
     }
 
     /// Whether `postings` balance as this journal would write them: the answer
