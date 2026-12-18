@@ -47,10 +47,13 @@ extension JournalParser {
         if isAutomated, let multiplier = multiplier(in: trimmed) {
             if !multiplier.isEmpty {
                 let (field, _) = try readAnnotation(multiplier, year: nil, lineNumber: lineNumber, in: &copy)
-                guard multiplier.first?.isWhitespace != true, !field.amount.isEmpty else {
+                // A bare `*` before a balance assertion, `*=1` or `* = 1`,
+                // is zero.
+                let isBare = field.amount.isEmpty && field.price == nil && field.assertion != nil
+                guard isBare || multiplier.first?.isWhitespace != true && !field.amount.isEmpty else {
                     throw LedgerError.unreadableAmount(multiplier, reason: "a multiplier is a number straight after *")
                 }
-                _ = try parseShapedAmount(field.amount, lineNumber: lineNumber, in: copy)
+                if !isBare { _ = try parseShapedAmount(field.amount, lineNumber: lineNumber, in: copy) }
             }
             posting = trimmed.replacingOccurrences(of: "*" + multiplier, with: multiplier)
         }
