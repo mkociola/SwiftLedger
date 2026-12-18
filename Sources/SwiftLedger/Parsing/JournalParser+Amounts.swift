@@ -63,18 +63,22 @@ extension JournalParser {
 
         var str = trimmed
         var sign = Decimal(1)
-        if str.hasPrefix("-") {
-            sign = -1
-            str = String(str.dropFirst())
-        } else if str.hasPrefix("+") {
-            str = String(str.dropFirst())
+        /// A space after the sign is layout too. Left on, it sent `- 100` down
+        /// the prefix path as a commodity made of that space, where `-100` is
+        /// a bare number.
+        func takeSign() {
+            if str.hasPrefix("-") { sign.negate() }
+            if str.hasPrefix("-") || str.hasPrefix("+") { str.removeFirst() }
+            str = str.trimmingCharacters(in: .whitespaces)
         }
-        // A space after the sign is layout too. Left on, it sent `- 100` down
-        // the prefix path as a commodity made of that space, where `-100` is
-        // a bare number. Empty quotes name no commodity, and hledger reads
-        // the number behind them as a bare one, so they come off here too.
-        str = str.trimmingCharacters(in: .whitespaces)
-        if str.hasPrefix("\"\"") { str = str.dropFirst(2).trimmingCharacters(in: .whitespaces) }
+        takeSign()
+        // Empty quotes name no commodity, and hledger reads the number behind
+        // them as a bare one, its own sign included, so they come off here
+        // too: `"" -5` is -5, as `$-5` is.
+        if str.hasPrefix("\"\"") {
+            str = str.dropFirst(2).trimmingCharacters(in: .whitespaces)
+            takeSign()
+        }
 
         guard let first = str.first else { throw LedgerError.invalidAmount(raw) }
         let reading = Reading(raw: raw, style: style, isStrict: !isSample)
