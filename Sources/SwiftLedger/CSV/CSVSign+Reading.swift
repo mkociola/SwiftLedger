@@ -28,10 +28,34 @@ extension CSVSign {
         return signed.first(where: { $0 != " " }).map { !"+-".contains($0) } ?? true
     }
 
-    private static func readsSteps(_ text: Substring) -> Bool {
-        if text.first == "+" { return readsSteps(text.dropFirst().drop { $0 == " " }) }
-        if text.first == "(", text.last == ")" { return readsSteps(Substring(negated(text.dropFirst().dropLast()))) }
-        if text.hasPrefix("-("), text.last == ")" { return readsSteps(text.dropFirst(2).dropLast().drop { $0 == " " }) }
+    /// The steps are taken in a loop over the one field, the minus that
+    /// parentheses put in front of what they hold kept as `minus` rather
+    /// than written into a copy: a call and a copy for each sign would let a
+    /// field of nothing but signs run the stack out. The closing parenthesis
+    /// is cut off at an index, since `dropLast()` counts the whole of a
+    /// `Substring` to take one character off it.
+    private static func readsSteps(_ field: Substring) -> Bool {
+        var rest = field
+        var minus = false
+        while let first = rest.first {
+            let closed = rest.last == ")"
+            let inner = closed ? rest[..<rest.index(before: rest.endIndex)] : rest
+            if !minus, first == "+" {
+                rest = rest.dropFirst().drop { $0 == " " }
+            } else if !minus, first == "(", closed {
+                rest = inner.dropFirst()
+                minus = rest.first != "-"
+                if !minus { rest = rest.dropFirst().drop { $0 == " " } }
+            } else if minus, first == "(", closed {
+                rest = inner.dropFirst().drop { $0 == " " }
+                minus = false
+            } else if !minus, first == "-", rest.dropFirst().first == "(", closed {
+                rest = inner.dropFirst(2).drop { $0 == " " }
+            } else {
+                break
+            }
+        }
+        let text = minus ? "-" + rest : rest
         if text.hasPrefix("--") { return isPlain(text.dropFirst(2), innerSigns: 0) }
         if text.hasPrefix("-+") { return isPlain(Substring(negated(text.dropFirst(2))), innerSigns: 0) }
         return isPlain(text, innerSigns: 1)
