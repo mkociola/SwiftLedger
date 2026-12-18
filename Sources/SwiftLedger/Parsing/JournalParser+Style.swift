@@ -143,7 +143,8 @@ extension JournalParser {
                 && numeric(sample[end...].first { !$0.isWhitespace })
             return runsOn || opensUnreadableAnnotation(sample, after: end, in: current) ? nil : parsed
         }
-        guard let parsed = read(sample[...]) ?? opening else {
+        guard let parsed = read(sample[...]) ?? opening ?? (keyword == "D" ? nil : read(Self.sampleAmount(sample)[...]))
+        else {
             try Self.refuseUnreadableSample(keyword, sample: sample, directive: trimmed, refuses: refuses)
             return
         }
@@ -157,6 +158,22 @@ extension JournalParser {
             throw LedgerError.unreadableDirective(trimmed, reason: "its sample shows no decimal mark, \(example)")
         }
         style.declare(shape, as: parsed.amount, isDefault: keyword == "D")
+    }
+
+    /// A `commodity` or `format` sample with the lot and the one cost hledger
+    /// 2.0 reads after its amount taken off, `1.00 EUR @ $2` being `1.00
+    /// EUR`, or else the sample as it is. hledger reads past them, and they
+    /// declare nothing.
+    static func sampleAmount(_ sample: String) -> String {
+        let parser = JournalParser()
+        var style = JournalStyleCollector()
+        let reads = { (amount: String) in
+            (try? parser.parseShapedAmount(amount.trimmingCharacters(in: .whitespaces), lineNumber: 0)) != nil
+        }
+        guard let (field, annotation) = try? parser.readAnnotation(sample, year: nil, lineNumber: 0, in: &style),
+              field.price != nil || annotation != nil, field.assertion == nil, field.price.map(reads) ?? true
+        else { return sample }
+        return field.amount
     }
 
     /// Whether what follows the amount a `D` sample opens with, up to `end`,
