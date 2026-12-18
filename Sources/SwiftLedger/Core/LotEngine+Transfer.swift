@@ -111,7 +111,7 @@ extension LotEngine {
             var piece = part
             if part.quantity > remaining {
                 piece.quantity = remaining
-                piece.cost = part.cost.map { $0 * remaining / part.quantity }
+                piece.cost = part.cost.map { Self.share(of: $0, remaining, of: part.quantity) }
                 part.quantity -= remaining
                 if let cost = part.cost, let taken = piece.cost { part.cost = cost - taken }
                 queue[0] = part

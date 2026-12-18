@@ -1,0 +1,19 @@
+; A lot of three costing $100 sold off a unit at a time: the gains add up
+; to what the sales fetched less the $100, exactly.
+commodity ABC  ; lots:
+
+2026-01-10 buy
+    assets:a    3 ABC {{$100}}
+    assets:cash
+
+2026-02-01 sell
+    assets:a    -1 ABC @ $40
+    assets:cash
+
+2026-02-02 sell
+    assets:a    -1 ABC @ $40
+    assets:cash
+
+2026-02-03 sell
+    assets:a    -1 ABC @ $40
+    assets:cash

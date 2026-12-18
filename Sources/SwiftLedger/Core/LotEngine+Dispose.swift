@@ -72,7 +72,7 @@ extension LotEngine {
         guard var lot = held[holding]?[offset] else { preconditionFailure("a lot taken is held") }
         var part = Part(basis: lot.basis, quantity: quantity, cost: nil, isPooled: false)
         if let key = poolKey(of: holding), var pool = pools[key] {
-            let cost = quantity == pool.quantity ? pool.cost : pool.cost * quantity / pool.quantity
+            let cost = quantity == pool.quantity ? pool.cost : Self.share(of: pool.cost, quantity, of: pool.quantity)
             part.basis = CostBasis(date: lot.basis.date, label: lot.basis.label, cost: pool.cost / pool.quantity)
             part.isPooled = true
             part.cost = cost
@@ -80,7 +80,7 @@ extension LotEngine {
             pool.cost -= cost
             pools[key] = pool.quantity == 0 ? nil : pool
         } else if let total = lot.cost {
-            part.cost = quantity == lot.quantity ? total : total * quantity / lot.quantity
+            part.cost = quantity == lot.quantity ? total : Self.share(of: total, quantity, of: lot.quantity)
             lot.cost = total - (part.cost ?? total)
         }
         lot.quantity -= quantity
@@ -205,6 +205,17 @@ extension LotEngine {
         var (input, output) = (value, Decimal())
         NSDecimalRound(&output, &input, places, mode)
         return output
+    }
+
+    /// What `quantity` of `whole` units costing `cost` in all cost, to 20
+    /// places. A third of $100 repeats past the 38 digits a `Decimal` holds,
+    /// and the rest of the lot, what is left once it is taken away, would
+    /// be rounded again, so the costs of a lot sold off in parts, and the
+    /// gains they realise, would not add up to its cost. Twenty places
+    /// leave every share and every rest exact, as hledger 2.0 keeps them.
+    static func share(of cost: Amount, _ quantity: Decimal, of whole: Decimal) -> Amount {
+        let share = rounded(cost.quantity * quantity / whole, 20)
+        return Amount(quantity: share, commodity: cost.commodity, commodityIsPrefix: cost.commodityIsPrefix)
     }
 
     /// The decimal places `value` needs.
