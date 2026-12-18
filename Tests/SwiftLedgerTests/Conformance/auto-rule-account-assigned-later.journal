@@ -1,0 +1,8 @@
+; An automated rule below the entry, and one in an included file, still
+; keep an assignment from its account.
+
+2024-01-31 budget top-up
+    budget  = $100
+    equity:budget
+
+include _auto-rule-budget.journal

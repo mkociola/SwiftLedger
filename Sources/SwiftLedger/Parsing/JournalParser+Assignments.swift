@@ -115,6 +115,14 @@ extension JournalParser {
         var entries: [(entry: RawEntry, locate: (LedgerError) -> LedgerError)] = []
         var steps: [(date: JournalDate, step: ReplayStep)] = []
         Self.collect(file, locate: { $0 }, into: &entries, steps: &steps)
+        let ruleAccounts = Self.ruleAccounts(file)
+        for entry in entries {
+            do {
+                try Self.requireNoAssignmentToRuleAccount(entry.entry, ruleAccounts: ruleAccounts)
+            } catch let error as LedgerError {
+                throw entry.locate(error)
+            }
+        }
 
         // By ordinal, which is document order, since the replay below meets
         // the entries in date order and `journal(of:taking:next:)` takes
@@ -137,6 +145,14 @@ extension JournalParser {
             }
         }
         return journal(of: file, taking: resolved.compactMap(\.self), next: &next)
+    }
+
+    /// The accounts the automated rules of `file` and the files it includes
+    /// post to.
+    private static func ruleAccounts(_ file: ParsedFile) -> Set<String> {
+        file.items.reduce(into: file.style.ruleAccounts) { accounts, item in
+            if case let .include(_, _, files) = item { files.forEach { accounts.formUnion(ruleAccounts($0)) } }
+        }
     }
 
     /// Whether `file` or a file it includes holds an entry still to finish.

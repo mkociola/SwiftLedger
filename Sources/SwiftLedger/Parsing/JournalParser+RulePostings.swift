@@ -33,11 +33,15 @@ extension JournalParser {
     /// the matched posting's amount by N, which hledger reads as an amount
     /// alone, never an expression, written straight after the `*`: `*2 + 3`,
     /// `*(2)` and `* 2` are refused, and a bare `*` is zero.
+    ///
+    /// Returns the account the line posts to, booked under the `alias` and
+    /// `apply account` lines in force, or `nil` for a blank or comment line.
+    @discardableResult
     func requireRulePosting(
         _ line: String, lineNumber: Int, isAutomated: Bool, style: JournalStyleCollector,
-    ) throws {
+    ) throws -> String? {
         let trimmed = line.trimmingCharacters(in: .whitespaces)
-        guard !trimmed.isEmpty, !isFullLineComment(trimmed) else { return }
+        guard !trimmed.isEmpty, !isFullLineComment(trimmed) else { return nil }
         var copy = style
         var posting = line
         if isAutomated, let multiplier = multiplier(in: trimmed) {
@@ -50,7 +54,21 @@ extension JournalParser {
             }
             posting = trimmed.replacingOccurrences(of: "*" + multiplier, with: multiplier)
         }
-        _ = try parsePosting(posting, lineNumber: lineNumber, into: &copy)
+        return try parsePosting(posting, lineNumber: lineNumber, into: &copy).booked(by: copy.accountNames).accountName
+    }
+
+    /// Refuses a balance assignment to an account an automated rule posts
+    /// to, anywhere in the file tree, as hledger 2.0 refuses one with or
+    /// without `--auto`: the rule's posting would change the balance the
+    /// assignment is computed from, so the entry could not be balanced.
+    static func requireNoAssignmentToRuleAccount(_ entry: RawEntry, ruleAccounts: Set<String>) throws {
+        let assigned = entry.rawPostings.filter(isAssignment)
+        guard let posting = assigned.first(where: { ruleAccounts.contains($0.accountName) }) else { return }
+        throw LedgerError.parseError(
+            line: posting.lineNumber,
+            message: "Balance assignments may not be used on accounts affected by auto posting rules: "
+                + posting.accountName,
+        )
     }
 
     /// What follows the `*` opening a posting's amount, its comment left
