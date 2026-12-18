@@ -84,10 +84,11 @@ extension LotEngine {
         if basis.label == nil {
             unlabelled[day, default: 0] += 1
             if numbered.contains(day) {
-                var number = 1
+                var number = nextNumber[day] ?? 1
                 while made["\(day) \(String(format: "%04d", number))"] != nil {
                     number += 1
                 }
+                nextNumber[day] = number + 1
                 let places = basis.places
                 basis = CostBasis(date: basis.date, label: String(format: "%04d", number), cost: basis.cost)
                 basis.places = places

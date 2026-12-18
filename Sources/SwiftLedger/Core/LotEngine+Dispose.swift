@@ -30,24 +30,24 @@ extension LotEngine {
                 + "\(entry.date)", in: entry, at: index)
             return nil
         }
-        let selector = posting.costBasis.flatMap { $0.date == nil && $0.label == nil && $0.cost == nil ? nil : $0 }
+        let selector = Self.selector(of: posting)
         let matches = lots.indices.filter { lot in
             selector.map { Self.matches($0, pooledBasis(of: lots[lot], in: holding)) } ?? true
         }
-        guard !matches.isEmpty, let ordered = ordered(matches, of: holding, selector: selector, entry, index) else {
+        guard !matches.isEmpty, let ordered = ordered(matches, of: holding, for: posting, entry, index) else {
             if matches.isEmpty, let selector {
                 fail(.noLotsMatching, "no lots matching \(text(selector)) for commodity \(commodity) in "
                     + "account \(account) on \(entry.date)", in: entry, at: index)
             }
             return nil
         }
-        let available = ordered.reduce(Decimal.zero) { $0 + lots[$1].quantity }
+        let available = matches.reduce(Decimal.zero) { $0 + lots[$1].quantity }
         guard available >= quantity else {
             // A fee split off a transfer is shown as the fee writes it.
             let isWritten = entry.postings[index].amount == posting.amount
             fail(.insufficientLots, "Insufficient lots for commodity \(commodity) in account \(account): need "
                 + "\(shown(quantity, places: isWritten ? writtenPlaces(of: [index], in: entry) : nil)) but only "
-                + "\(shown(available, places: ordered.map { lots[$0].places }.max())) available", in: entry, at: index)
+                + "\(shown(available, places: matches.map { lots[$0].places }.max())) available", in: entry, at: index)
             return nil
         }
         var (remaining, taking) = (quantity, [Int]())
@@ -92,16 +92,24 @@ extension LotEngine {
         return part
     }
 
-    /// `matches`, indices into the lots of `holding`, in the order its
-    /// method takes them, or `nil` where SPECID wants a selector naming one
-    /// lot and has none. Lots are mostly held in the order they were made,
-    /// which is FIFO's, or LIFO's backwards, so they are sorted only when
-    /// they are not in order already.
+    /// The lot `posting` names, unless it names none: `{}` takes any.
+    static func selector(of posting: Posting) -> CostBasis? {
+        posting.costBasis.flatMap { $0.date == nil && $0.label == nil && $0.cost == nil ? nil : $0 }
+    }
+
+    /// The first of `matches`, indices into the lots of `holding`, in the
+    /// order its method takes them, as many as hold the units `posting`
+    /// takes, or `nil` where SPECID wants a selector naming one lot and has
+    /// none.
+    /// Lots are mostly held in the order they were made, which is FIFO's,
+    /// or LIFO's backwards. Otherwise the first left is picked a lot at a
+    /// time: a disposal mostly takes one or two of many lots, and sorting
+    /// them all for each made HIFO slow in the lots an account holds.
     private mutating func ordered(
-        _ matches: [Int], of holding: Holding, selector: CostBasis?, _ entry: Transaction, _ index: Int,
+        _ matches: [Int], of holding: Holding, for posting: Posting, _ entry: Transaction, _ index: Int,
     ) -> [Int]? {
         let method = method(of: holding)
-        if method == "SPECID", selector == nil {
+        if method == "SPECID", Self.selector(of: posting) == nil {
             fail(.selectorRequired, "SPECID requires a lot selector on dispose postings", in: entry, at: index)
             return nil
         }
@@ -115,7 +123,16 @@ extension LotEngine {
         if zip(matches, matches.dropFirst()).allSatisfy({ !first($1, $0) }) { return matches }
         let backwards = Array(matches.reversed())
         if zip(backwards, backwards.dropFirst()).allSatisfy({ first($0, $1) }) { return backwards }
-        return matches.sorted { lhs, rhs in first(lhs, rhs) || !first(rhs, lhs) && lhs < rhs }
+        var (left, taken, remaining) = (matches, [Int](), abs(posting.amount.quantity))
+        while remaining > 0, let next = left.indices.min(by: { lhs, rhs in
+            first(left[lhs], left[rhs]) || !first(left[rhs], left[lhs]) && left[lhs] < left[rhs]
+        }) {
+            taken.append(left[next])
+            remaining -= lots[left[next]].quantity
+            left.swapAt(next, left.count - 1)
+            left.removeLast()
+        }
+        return taken
     }
 
     /// Whether `method` takes lot `lhs` before lot `rhs`: FIFO the older,
@@ -123,13 +140,13 @@ extension LotEngine {
     /// the older among equals. The AVERAGE methods take the oldest, at the
     /// pool's cost.
     static func precedes(_ lhs: CostBasis, _ rhs: CostBasis, by method: String, _ date: JournalDate) -> Bool {
-        let older = (lhs.date ?? date, lhs.label ?? "") < (rhs.date ?? date, rhs.label ?? "")
+        let older = { (lhs.date ?? date, lhs.label ?? "") < (rhs.date ?? date, rhs.label ?? "") }
         switch method {
         case "LIFO", "LIFOALL": return (rhs.date ?? date, rhs.label ?? "") < (lhs.date ?? date, lhs.label ?? "")
         case "HIFO", "HIFOALL":
             let (left, right) = (lhs.cost?.quantity ?? .zero, rhs.cost?.quantity ?? .zero)
-            return left == right ? older : left > right
-        default: return older
+            return left == right ? older() : left > right
+        default: return older()
         }
     }
 
