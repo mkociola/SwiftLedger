@@ -1,0 +1,10 @@
+hledger: Error: lot-acq-empty-braces-undeclared-source.journal:10:
+   | 2026-02-01 transfer
+   |     assets:brokerA                               -10 ABC
+10 |     assets:brokerB                                10 ABC {}
+
+This posting creates a new ABC lot, but its lot annotation {} has no cost,
+and there is no price (@ or @@) to infer one from.
+Please add a per-unit cost to the annotation, eg {$50}.
+
+Postings were read as: unclassified, acquire.

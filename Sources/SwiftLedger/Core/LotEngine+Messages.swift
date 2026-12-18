@@ -43,4 +43,16 @@ extension LotEngine {
         guard let digits = entry.writtenDigits, digits.count == entry.postings.count else { return nil }
         return indices.compactMap { digits[$0].amount }.max()
     }
+
+    /// Why `posting` makes no lot, having no cost and no price: hledger
+    /// 2.0 names the lot annotation it writes, or, where it writes none,
+    /// says only that the commodity is lotful.
+    func noCost(_ posting: Posting) -> String {
+        let commodity = posting.amount.commodity
+        guard let written = posting.costBasis else {
+            return "\(commodity) is lotful but this acquire posting has no cost basis or price."
+        }
+        return "This posting creates a new \(commodity) lot, but its lot annotation \(text(written)) has no cost, "
+            + "and there is no price (@ or @@) to infer one from."
+    }
 }
