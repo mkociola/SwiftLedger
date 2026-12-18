@@ -176,7 +176,8 @@ public struct Posting: Sendable, Codable, Hashable {
     public internal(set) var isElidedGain = false
     /// Whether the file wrote this posting's line with no amount, in an
     /// entry holding a lot posting, which the parser filled in, or one of
-    /// the postings such a line in two commodities is read as.
+    /// the postings such a line in two commodities is read as, which a
+    /// Conversion account's is in any entry.
     ///
     /// hledger 2.0 reads such an entry by what is elided: `-10 ABC` beside an
     /// elided `assets:cash` moves the lot to cash, and beside a written
