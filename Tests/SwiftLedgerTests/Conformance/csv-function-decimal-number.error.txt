@@ -1,0 +1,7 @@
+hledger: Error: in file included from csv-function-decimal-number.journal,
+_csv-function-decimal-number.csv.rules:3:30:
+  |
+3 | description %{concat(%desc, 2.5)}
+  |                              ^
+unexpected '.'
+expecting ')', ',', or digit

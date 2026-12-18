@@ -92,8 +92,11 @@ struct CSVTemplate {
 
 /// A reference interpolation fills in, or an expression inside `%{...}`.
 indirect enum CSVExpression {
-    /// Quoted text or a number, as written.
+    /// Quoted text.
     case literal(String)
+    /// A whole number, which hledger 2.0 reads as a 64-bit `Int`, wrapping
+    /// round past the largest, and shows without leading zeros.
+    case number(Int)
     /// A CSV field by position or name, `_N` naming a merged row.
     case csvField(String)
     /// A match group of the enclosing `if` rule, from 1.
@@ -107,7 +110,7 @@ indirect enum CSVExpression {
         switch self {
         case let .hledgerField(name): [name]
         case let .call(_, arguments): arguments.flatMap(\.hledgerFields)
-        case .literal, .csvField, .group: []
+        case .literal, .number, .csvField, .group: []
         }
     }
 
@@ -177,10 +180,11 @@ indirect enum CSVExpression {
                 return .group(group)
             }
             let sign = text.first == "-" ? "-" : ""
-            let digits = text.dropFirst(sign.count).prefix { $0.isASCIIDigit || $0 == "." }
+            let digits = text.dropFirst(sign.count).prefix(while: \.isASCIIDigit)
             guard !digits.isEmpty else { throw failure("a number is missing its digits") }
             text = text.dropFirst(sign.count + digits.count)
-            return .literal(sign + digits)
+            let value = digits.reduce(0) { $0 &* 10 &+ ($1.wholeNumberValue ?? 0) }
+            return .number(sign.isEmpty ? value : 0 &- value)
         }
 
         private mutating func quoted() throws -> String {

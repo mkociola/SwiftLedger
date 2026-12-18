@@ -76,6 +76,7 @@ struct CSVFieldValues {
         // `replace(%desc, " *ref#[0-9]+", "")` takes the space before `ref`.
         switch expression {
         case let .literal(text): text
+        case let .number(number): String(number)
         case let .csvField(name): record.field(name)
         case let .group(number): groups.indices.contains(number - 1) ? groups[number - 1] : ""
         case let .hledgerField(name):
