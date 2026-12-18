@@ -16,16 +16,18 @@ extension JournalSerializer {
         guard let basis = posting.costBasis else { return nil }
         // A `{{…}}` total holds for the units it was written against, and
         // one whose units changed is written afresh, at the cost per unit.
-        if let written = basis.written, !basis.isTotal || basis.total(of: posting.amount.quantity) != nil {
-            return written
-        }
+        // On no units a total is read as the cost of one, as hledger 2.0
+        // reads it, so it is kept as written, and written afresh per unit:
+        // as a total it would be the cost times nothing.
+        let units = abs(posting.amount.quantity)
+        let holds = !basis.isTotal || basis.total(of: units) != nil || units == 0 && basis.units == nil
+        if let written = basis.written, holds { return written }
         if let named = Transaction.lotSubaccount(of: account), named.basis.isSameLot(as: basis) { return nil }
-        let cost = basis.cost.map { unit in
-            basis.isTotal ? format(Self.total(unit, times: abs(posting.amount.quantity))) : format(unit)
-        }
+        let isTotal = basis.isTotal && units != 0
+        let cost = basis.cost.map { isTotal ? format(Self.total($0, times: units)) : format($0) }
         let parts = [basis.date.map(\.description), basis.label.map { "\"\($0)\"" }, cost].compactMap(\.self)
         let body = parts.joined(separator: ", ")
-        return basis.isTotal ? "{{\(body)}}" : "{\(body)}"
+        return isTotal ? "{{\(body)}}" : "{\(body)}"
     }
 
     /// `unit` times `units`, to 34 significant digits. A `{{…}}` total is

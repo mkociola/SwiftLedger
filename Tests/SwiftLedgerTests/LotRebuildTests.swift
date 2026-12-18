@@ -147,4 +147,25 @@ import Testing
             #expect(reading.checkLots().map(\.kind) == ledger.checkLots().map(\.kind), "\(name) \(when)")
         }
     }
+
+    /// A `{{TOTAL}}` lot on no units is read as the cost of one unit, as
+    /// hledger 2.0 reads it. Rebuilt, it is written as the file wrote it,
+    /// and per unit once its units are gone, never as the cost times zero.
+    @Test
+    func `a total cost on no units is not written as nothing`() throws {
+        let write = { (text: String, quantity: Decimal?) in
+            let entry = try #require(JournalParser().parse(text).transactions.first)
+            var postings = entry.postings
+            if let quantity {
+                postings[0].amount = Amount(quantity: quantity, commodity: "AAPL")
+                postings[1].amount = Amount(quantity: 0, commodity: "$", commodityIsPrefix: true)
+            }
+            let rebuilt = try Transaction(date: entry.date, description: "y", postings: postings)
+            return JournalSerializer().serialize(Journal(items: [.transaction(rebuilt)]))
+        }
+        let zero = try write("2024-01-01 x\n    a  0 AAPL {{$500}}\n    b\n", nil)
+        #expect(zero.contains("0 AAPL {{$500}}"))
+        let emptied = try write("2024-01-01 x\n    a  10 AAPL {{$500}}\n    b  $-500\n", 0)
+        #expect(emptied.contains("0 AAPL {$50.00}"))
+    }
 }
