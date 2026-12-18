@@ -26,7 +26,7 @@ import Testing
         try manager.add(.directive("include part.journal"))
         #expect(manager.currentJournal.transactions.map(\.description) == ["Rent", "Opening balance", "Salary"])
         #expect(manager.currentJournal.items.contains { if case .include = $0 { true } else { false } })
-        #expect(try files.read("top.journal").hasSuffix("\ninclude part.journal"))
+        #expect(try files.read("top.journal").hasSuffix("\ninclude part.journal\n"))
     }
 
     @Test
@@ -110,7 +110,7 @@ import Testing
         #expect(manager.balance(of: bought.postings).real == .balanced)
         #expect(try manager.replace(.transaction(opening), with: .transaction(bought)))
         try manager.add(.transaction(bought))
-        #expect(try files.read("top.journal").hasSuffix("  -€10"))
+        #expect(try files.read("top.journal").hasSuffix("  -€10\n"))
         #expect(throws: Never.self) { try files.parse("top.journal") }
     }
 

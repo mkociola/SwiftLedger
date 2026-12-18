@@ -372,7 +372,7 @@ struct Probe: CustomTestStringConvertible {
         try manager.add(.transaction(entry(roughlyBalanced)))
         let text = JournalSerializer().serialize(manager.currentJournal)
         #expect(text.contains("1 EUR @ 1.4 USD\n"))
-        #expect(text.hasSuffix(" -1 USD"))
+        #expect(text.hasSuffix(" -1 USD\n"))
         #expect(try JournalParser().parse(text).transactions.count == 2)
     }
 
