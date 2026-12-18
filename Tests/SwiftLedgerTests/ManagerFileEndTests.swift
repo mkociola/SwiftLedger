@@ -36,6 +36,23 @@ import Testing
         #expect(manager.currentJournal.transactions.first?.postings.allSatisfy { $0.date == nil } == true)
     }
 
+    /// A file that ends in comment lines keeps them when an entry added
+    /// after them is removed again, in the same session or after a reload:
+    /// the entry is written below the final newline, not directly under
+    /// them, where they would be read as its own.
+    @Test
+    func `an appended entry does not take the comment lines the file ends with`() throws {
+        let text = "2024-01-01 a\n    x  $1\n    y  $-1\n\n; TODO: reconcile March\n"
+        let manager = try ManagerRereadTests.manager(text)
+        try manager.add(.transaction(ManagerRereadTests.entry("assets:new", "equity:new")))
+        let saved = JournalSerializer().serialize(manager.currentJournal)
+        let reloaded = try ManagerRereadTests.manager(saved)
+        let entry = try #require(reloaded.currentJournal.transactions.last)
+        #expect(entry.precedingComments.isEmpty)
+        #expect(try reloaded.remove(.transaction(entry)))
+        #expect(JournalSerializer().serialize(reloaded.currentJournal) == text)
+    }
+
     /// Removing the declaration a lot sale is balanced by leaves a file
     /// hledger refuses, so the removal is refused and nothing changes.
     @Test
