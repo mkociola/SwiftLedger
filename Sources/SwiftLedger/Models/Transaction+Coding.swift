@@ -11,6 +11,11 @@ public extension Transaction {
         /// Present, and true, only for a transaction no journal line can
         /// write, which only CSV data generates (`requireWritable()`).
         case unwritable
+        /// Present, and true, only for a transaction whose postings are not
+        /// dated as their comments write, which only CSV data generates
+        /// (`datedAsCSVData`): hledger reads no date from a comment a rules
+        /// file writes, so the dates encoded are the ones to keep.
+        case ignoresCommentDates
     }
 
     /// Decodes a transaction through `init`, so that a document SwiftLedger
@@ -41,6 +46,11 @@ public extension Transaction {
             lots: Self.decoding.lots ?? LotContext(),
             checkingBalance: Self.decoding.lots != nil,
         )
+        if try container.decodeIfPresent(Bool.self, forKey: .ignoresCommentDates) == true {
+            for (index, posting) in postings.enumerated() {
+                (self.postings[index].date, self.postings[index].date2) = (posting.date, posting.date2)
+            }
+        }
     }
 
     func encode(to encoder: any Encoder) throws {
@@ -55,6 +65,11 @@ public extension Transaction {
         try container.encodeIfPresent(comment, forKey: .comment)
         try container.encode(leadingComments, forKey: .leadingComments)
         if (try? requireWritable()) == nil { try container.encode(true, forKey: .unwritable) }
+        let written = asWritten.postings
+        let dated = written.map { try? $0.datedByComments(year: date.year) }
+        if zip(written, dated).contains(where: { $0.date != $1?.date || $0.date2 != $1?.date2 }) {
+            try container.encode(true, forKey: .ignoresCommentDates)
+        }
     }
 }
 
