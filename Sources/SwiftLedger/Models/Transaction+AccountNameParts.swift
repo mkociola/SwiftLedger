@@ -13,13 +13,23 @@ extension Transaction {
     /// refused too, as hledger refuses them.
     static func hasEmptyPart(_ name: some StringProtocol) -> Bool {
         let name = unwrapped(String(name))
-        return name.isEmpty || name.first == ":" || name.last == ":" || name.contains("::")
+        return name.isEmpty || name.first == ":" || name.last == ":"
+            || hasAdjacentBytes(name) { $0 == 0x3A } && name.contains("::")
+    }
+
+    /// Whether `unwrapped(_:)` takes a pair off `name`. The ends are asked
+    /// before the length, which counts every character: nearly no name is
+    /// wrapped, and this runs on every posting a file parses.
+    static func isWrapped(_ name: String) -> Bool {
+        guard let open = name.first, let close = name.last else { return false }
+        return Posting.Kind(open: open, close: close) != nil && name.count > 1
     }
 
     /// `name` with every pair of parentheses or brackets around it taken
     /// off, `((a))` and `[(a)]` both `a`, which is the name hledger 2.0 books
     /// such a line under. A pair that does not match, `(a]`, stays.
     static func unwrapped(_ name: String) -> String {
+        guard isWrapped(name) else { return name }
         var name = name[...]
         while name.count > 1, let open = name.first, let close = name.last {
             guard Posting.Kind(open: open, close: close) != nil else { break }
