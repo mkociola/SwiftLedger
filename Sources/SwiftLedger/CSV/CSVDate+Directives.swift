@@ -42,26 +42,72 @@ extension CSVDate {
         "r": "%I:%M:%S %p", "c": "%a %b %e %H:%M:%S %Z %Y",
     ]
 
+    /// What is left of a format and of a field where no reading was found,
+    /// which no later search looks through again. The format is one with
+    /// its compounds written out (`writingOutCompounds(_:)`), so what is
+    /// left of it is told by its length alone.
+    struct DeadEnd: Hashable {
+        var formatLength: Int
+        var inputLength: Int
+    }
+
+    /// The directives a format may hold. A format is a line of a rules file,
+    /// which anyone may have written, and each directive is a call deep.
+    private static let directiveLimit = 64
+
     /// Every way `input` reads against `format` to its end, with what each
     /// sets, up to `limit` of them. A directive may be modified by `-`, `_`
     /// or `0`, then by `E`, which changes nothing here.
-    func parses(_ format: Substring, _ input: Substring, limit: Int) -> [CSVDate] {
-        guard let next = format.first else { return input.isEmpty ? [self] : [] }
-        var format = format.dropFirst()
-        if next == " " {
-            let spaces = input.prefix(while: \.isWhitespace)
-            return spaces.isEmpty ? [] : parses(format, input.dropFirst(spaces.count), limit: limit)
+    ///
+    /// Whether the rest of a field reads against the rest of a format does
+    /// not depend on what was read before them, so a pair found to read no
+    /// way is kept in `deadEnds` and never searched twice. Without that a
+    /// field that fails a format of several `%Y` is tried under every split
+    /// of its digits, which a field of sixty digits never finishes.
+    func parses(
+        _ format: Substring, _ input: Substring, limit: Int, deadEnds: inout Set<DeadEnd>, depth: Int = 0,
+    ) -> [CSVDate] {
+        var format = format
+        var input = input
+        // Plain text and spaces are stepped over in a loop, so that only a
+        // directive takes a call.
+        while let next = format.first, next != "%" {
+            format = format.dropFirst()
+            if next == " " {
+                let spaces = input.prefix(while: \.isWhitespace)
+                guard !spaces.isEmpty else { return [] }
+                input = input.dropFirst(spaces.count)
+            } else {
+                guard input.first == next else { return [] }
+                input = input.dropFirst()
+            }
         }
-        guard next == "%" else {
-            return input.first == next ? parses(format, input.dropFirst(), limit: limit) : []
-        }
+        guard !format.isEmpty else { return input.isEmpty ? [self] : [] }
+        let deadEnd = DeadEnd(formatLength: format.utf8.count, inputLength: input.utf8.count)
+        guard depth < Self.directiveLimit, !deadEnds.contains(deadEnd) else { return [] }
+        format = format.dropFirst()
         guard let (padding, letter) = Self.directive(&format) else { return [] }
-        if let compound = Self.compounds[letter] { return parses(compound + format, input, limit: limit) }
         var found: [CSVDate] = []
         for (read, rest) in readings(of: letter, padding, input) where found.count < limit {
-            found += read.parses(format, rest, limit: limit - found.count)
+            found += read.parses(format, rest, limit: limit - found.count, deadEnds: &deadEnds, depth: depth + 1)
         }
+        if found.isEmpty { deadEnds.insert(deadEnd) }
         return found
+    }
+
+    /// `format` with each directive that stands for several, `%F`, written
+    /// out as the directives it stands for, none of which stands for more.
+    static func writingOutCompounds(_ format: String) -> String {
+        var written = ""
+        var rest = format[...]
+        while let percent = rest.firstIndex(of: "%") {
+            written += rest[..<percent]
+            var after = rest[rest.index(after: percent)...]
+            guard let (_, letter) = directive(&after) else { break }
+            written += compounds[letter] ?? rest[percent ..< after.startIndex]
+            rest = after
+        }
+        return written + rest
     }
 
     /// The directive `format` opens with, after a `%`, with how it pads
@@ -134,15 +180,27 @@ extension CSVDate {
         if padding == .spaces { input = input.drop(while: \.isWhitespace) }
         let sign = number.signed && input.first == "-" ? -1 : 1
         if sign < 0 { input = input.dropFirst() }
-        let run = input.prefix(while: \.isASCIIDigit)
         let counts = switch (number.width, padding) {
         case let (width?, .zeros): width ... width
         case let (width?, .spaces): 1 ... width
-        default: 1 ... max(run.count, 1)
+        default: 1 ... Int.max
         }
-        return counts.filter { $0 <= run.count }.compactMap { count in
-            Int(run.prefix(count)).map { (sign * $0, input.dropFirst(count)) }
+        // The value is built up a digit at a time and the run cut where it
+        // passes the largest `Int`, so that a field of a thousand digits is
+        // read through once rather than once for each count.
+        var found: [(Int, Substring)] = []
+        var value = 0
+        var count = 0
+        for index in input.indices {
+            guard let digit = input[index].wholeNumberValue, input[index].isASCIIDigit else { break }
+            let (tens, overflow) = value.multipliedReportingOverflow(by: 10)
+            let (sum, past) = tens.addingReportingOverflow(digit)
+            count += 1
+            guard !overflow, !past, count <= counts.upperBound else { break }
+            value = sum
+            if counts.contains(count) { found.append((sign * value, input[input.index(after: index)...])) }
         }
+        return found
     }
 
     /// What `%q` leaves, any digits taken, or `%Q`, nothing or a point and
