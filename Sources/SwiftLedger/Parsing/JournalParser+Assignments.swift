@@ -138,7 +138,7 @@ extension JournalParser {
         for index in byDate {
             switch steps[index].step {
             case let .posting(posting):
-                Ledger.accumulate(posting.amount, into: &running[posting.accountName, default: [:]])
+                Ledger.accumulate(posting.amount, into: &running[posting.measuredAccount, default: [:]])
             case let .entry(ordinal):
                 do {
                     resolved[ordinal] = try assign(entries[ordinal].entry, running: &running, keepingCosts: keepsCosts)
@@ -229,7 +229,7 @@ extension JournalParser {
                 // it, though it counts toward every later one.
                 let dated = try raw.amount.map { try Self.posting(from: raw, amount: $0).datedByComments(year: year) }
                 if let amount = raw.amount, dated?.date.map({ $0 > entry.header.date }) != true {
-                    Ledger.accumulate(amount, into: &running[raw.accountName, default: [:]])
+                    Ledger.accumulate(amount, into: &running[raw.measuredAccount, default: [:]])
                 }
                 if keepingCosts, raw.amount != nil, raw.price != nil { priced.append(raw) }
                 postings.append(raw)
@@ -243,7 +243,7 @@ extension JournalParser {
                 cost == nil ? asserted : Amount(
                     quantity: .zero, commodity: asserted.commodity, commodityIsPrefix: asserted.commodityIsPrefix,
                 ),
-                operator: raw.balanceAssertionOperator, to: raw.accountName, in: running, priced: priced,
+                operator: raw.balanceAssertionOperator, to: raw.measuredAccount, in: running, priced: priced,
             )
             if cost != nil { amounts = amounts.filter { $0.amount.quantity != .zero } + [(asserted, cost)] }
             // Every leg is the line's, so each has the secondary date its
@@ -268,7 +268,7 @@ extension JournalParser {
                 leg.date2 = date2
                 leg.trailingComments = index == amounts.count - 1 ? raw.trailingComments : []
                 postings.append(leg)
-                Ledger.accumulate(amount, into: &running[raw.accountName, default: [:]])
+                Ledger.accumulate(amount, into: &running[raw.measuredAccount, default: [:]])
             }
         }
         var assigned = entry
@@ -276,7 +276,7 @@ extension JournalParser {
         let transaction = try transaction(of: assigned)
         running = before
         for posting in transaction.postings {
-            Ledger.accumulate(posting.amount, into: &running[posting.accountName, default: [:]])
+            Ledger.accumulate(posting.amount, into: &running[posting.measuredAccount, default: [:]])
         }
         return transaction
     }
@@ -331,7 +331,7 @@ extension JournalParser {
         // with their costs, and the costless remainder is what is left.
         let cleared = Set(measured.keys).filter { kind.isTotal || $0 == asserted.commodity }
         var backed: [(amount: Amount, price: PostingPrice)] = []
-        for item in priced where counts(item.accountName) {
+        for item in priced where counts(item.measuredAccount) {
             guard let amount = item.amount, let price = item.price, cleared.contains(amount.commodity) else { continue }
             posted[amount.commodity]?.quantity += amount.quantity
             if let index = backed.firstIndex(where: { $0.amount.commodity == amount.commodity && $0.price == price }) {

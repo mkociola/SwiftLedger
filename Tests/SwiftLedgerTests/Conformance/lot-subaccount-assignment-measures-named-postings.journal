@@ -1,0 +1,7 @@
+; An assignment to a lot subaccount measures only the postings that name it.
+2026-01-01 buy
+  assets:a  2 ABC {$10}
+  assets:cash  $-20
+2026-01-02 assign
+  assets:a:{2026-01-01, $10}  = 1 ABC
+  equity:x
