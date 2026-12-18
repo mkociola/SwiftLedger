@@ -1,0 +1,14 @@
+hledger: Error: lot-msg-mismatch-sent-places.journal:10:
+10 | 2026-01-23 transfer with a fee
+   |     assets:a                                      -1 ABC
+   |     assets:b                                       0.50 ABC
+   |     expenses:fees                                  0.5 ABC
+
+Mismatched transfer quantities for lot-tracked commodity ABC: 1.00 transferred out but 0.50 received.
+If the difference is a fee, you can either
+- record the fee expense in the lot-tracked commodity, with posting(s)
+  adding up to the missing quantity
+- or split the sending posting into a transfer part and fee part(s)
+  matching the fee expense(s).
+
+Postings were read as: transfer-from, transfer-to, unclassified; and generated: transfer-from.

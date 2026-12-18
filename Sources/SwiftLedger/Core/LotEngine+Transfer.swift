@@ -19,17 +19,23 @@ extension LotEngine {
             let sent = from.reduce(Decimal.zero) { $0 - postings[$1].amount.quantity }
             let received = types.keys.filter { types[$0] == .transferTo && postings[$0].amount.commodity == commodity }
                 .reduce(Decimal.zero) { $0 + postings[$1].amount.quantity }
-            let paid = postings.indices.filter { index in
-                let posting = postings[index]
-                return posting.kind == .real && posting.amount.commodity == commodity && posting.amount.quantity > 0
-                    && !isTracked(posting) && ![.asset, .liability].contains(context.type(of: posting)?.base)
-            }
+            let paid = paid(commodity, in: postings)
             let fee = paid.reduce(Decimal.zero) { $0 + postings[$1].amount.quantity }
             guard received > 0, fee > 0, sent - received == fee, fee != received,
                   let source = from.first(where: { -postings[$0].amount.quantity >= fee }) else { continue }
             fees[source] = paid
         }
         return fees
+    }
+
+    /// The postings of `postings` that a transfer of `commodity` may pay
+    /// as fees: real ones receiving it in no asset or liability account.
+    private mutating func paid(_ commodity: String, in postings: [Posting]) -> [Int] {
+        postings.indices.filter { index in
+            let posting = postings[index]
+            return posting.kind == .real && posting.amount.commodity == commodity && posting.amount.quantity > 0
+                && !isTracked(posting) && ![.asset, .liability].contains(context.type(of: posting)?.base)
+        }
     }
 
     /// The posting at `index`, which sends units to other accounts, as
@@ -92,8 +98,16 @@ extension LotEngine {
                 fail(.mismatchedTransfer, "transfer-from posting for \(commodity) has no matching transfer-to posting",
                      in: entry, at: source)
             } else if sent != received {
+                // hledger 2.0 shows what was sent at the places its sources
+                // write, or, beside a fee of as many units as are received
+                // (`fees(of:in:)`), at the most any posting of the transfer
+                // writes. What was received is shown at the destinations'.
+                let sources = moves.sources[commodity] ?? []
+                let fees = paid(commodity, in: postings)
+                let isFee = !fees.isEmpty && fees.reduce(Decimal.zero) { $0 + postings[$1].amount.quantity } == received
+                let all = sources + (isFee ? fees + into : [])
                 fail(.mismatchedTransfer, "Mismatched transfer quantities for lot-tracked commodity \(commodity): "
-                    + "\(shown(sent, places: writtenPlaces(of: moves.sources[commodity] ?? [], in: entry))) "
+                    + "\(shown(sent, places: writtenPlaces(of: all, in: entry))) "
                     + "transferred out but \(shown(received, places: writtenPlaces(of: into, in: entry))) received.",
                     in: entry)
             } else {
