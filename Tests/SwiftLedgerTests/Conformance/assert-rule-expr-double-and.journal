@@ -1,0 +1,6 @@
+; Two `and`s in a row leave the first without a right operand.
+2024-01-01 x
+    a  1
+    b
+
+assert none  expr:'a and and b'

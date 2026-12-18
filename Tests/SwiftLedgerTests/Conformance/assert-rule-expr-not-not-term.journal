@@ -1,0 +1,6 @@
+; `not` negates one term or group, never another negation.
+2024-01-01 x
+    a  1
+    b
+
+assert none  expr:'not not a'
