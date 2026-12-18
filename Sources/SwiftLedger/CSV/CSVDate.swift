@@ -47,7 +47,13 @@ struct CSVDate {
             let parts = text.split(omittingEmptySubsequences: false) { "-/.".contains($0) }
             guard parts.count == 3, let date = try? JournalParser.consumeDate(&rest, year: nil, lineNumber: 0),
                   rest.isEmpty else { throw LedgerError.invalidDate(text) }
-            return date
+            // The `timezone` rule places the date's midnight in its zone
+            // with no format too, so `2024-01-02` at `+0900` is the 1st here.
+            guard let timeZone else { return date }
+            let fields = CSVDate(
+                century: date.year / 100, yearOfCentury: date.year % 100, month: date.month, day: date.day,
+            )
+            return try fields.journalDate(in: timeZone)
         }
         // A field that reads two ways is refused, as hledger refuses it:
         // `201911-02` under `%Y%-m-%d` is 2019-11-02 or 20191-1-02.
