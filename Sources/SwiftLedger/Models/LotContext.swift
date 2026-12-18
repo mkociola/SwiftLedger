@@ -46,11 +46,15 @@ struct LotContext {
         !lotCommodities.isEmpty || journal.transactions.contains { $0.postings.contains { $0.costBasis != nil } }
     }
 
-    /// Whether `posting` is a lot posting.
+    /// Whether `posting` is a lot posting. One in a commodity tagged
+    /// `lots:` that writes no lot is one only in an account some
+    /// declaration or name types, as hledger 2.0 tracks it: elsewhere it
+    /// neither acquires nor disposes of anything.
     mutating func isLotPosting(_ posting: Posting) -> Bool {
         guard posting.kind == .real else { return false }
         if posting.costBasis != nil { return true }
-        guard lotCommodities.contains(posting.amount.commodity) else { return false }
+        guard lotCommodities.contains(posting.amount.commodity), accounts.type(of: posting.accountName) != nil
+        else { return false }
         let tag = accounts.tags(of: posting.accountName).last { $0.name == "lots" }
         return tag?.value.uppercased() != "NONE"
     }

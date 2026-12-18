@@ -1,0 +1,27 @@
+[
+  {
+    "account": "b",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 90,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "holding",
+    "amounts": [
+      {
+        "commodity": "ABC",
+        "mantissa": 15,
+        "places": 0
+      },
+      {
+        "commodity": "ABC",
+        "mantissa": -20,
+        "places": 0
+      }
+    ]
+  }
+]
