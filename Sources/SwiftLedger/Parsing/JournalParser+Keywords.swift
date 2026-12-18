@@ -63,6 +63,14 @@ extension JournalParser {
         if isNaming, words.count < 2 || words[0] == "payee" && words[1].hasPrefix(";") {
             throw LedgerError.parseError(line: lineNumber, message: "'\(words[0])' needs a name after it")
         }
+        // A tag name is one word, where a payee's runs to the comment, so
+        // hledger 2.0 refuses anything but a comment after it.
+        if words.first == "tag" {
+            let rest = body.dropFirst(3).drop(while: \.isWhitespace).drop { !$0.isWhitespace && $0 != ";" }
+            if let next = rest.first(where: { !$0.isWhitespace }), next != ";" {
+                throw LedgerError.parseError(line: lineNumber, message: "unexpected '\(next)' after the tag name")
+            }
+        }
     }
 
     /// Refuses an `apply` or `end` line that names no kind of block hledger
