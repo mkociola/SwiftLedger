@@ -1,0 +1,8 @@
+; A type: tag straight after the ; of a comment line under an account
+; line is read, and one naming no type is refused.
+account assets
+    ;type: Q
+
+2026-01-01 d
+    assets   $1
+    expenses
