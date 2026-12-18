@@ -1,0 +1,6 @@
+; An interval opened and never closed is refused.
+alias /a{1/=c
+
+2023-01-01
+    a  1
+    c
