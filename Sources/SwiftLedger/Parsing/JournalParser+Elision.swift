@@ -156,6 +156,9 @@ extension JournalParser {
         posting.writtenAccountName = raw.writtenAccountName
         posting.writtenAmount = raw.writtenAmount
         (posting.date2, posting.isAssigned) = (raw.date2, raw.isAssigned)
+        // A price an expression came to wrote no places of its own, and is
+        // written back with every digit it holds.
+        posting.priceDigits = raw.price.map { raw.written.price ?? LotEngine.places(of: $0.amount.quantity) }
         return posting
     }
 

@@ -48,6 +48,9 @@ extension JournalSerializer {
     ) -> String {
         guard !posting.isElidedGain else { return "" }
         let format = { formatAmount($0, formats: formats, declared: declared) }
+        // A price is written at the places the file wrote it with, which is
+        // what hledger 2.0 costs a lot at (`Posting.priceDigits`).
+        let cost = { formatAmount($0, formats: formats, declared: declared, places: posting.priceDigits) }
         if let assigned = Self.assignedField(posting, format: format) { return assigned }
         var field = format(posting.writtenAmount ?? posting.amount)
         let account = declared.accountNames.booked(name)
@@ -58,8 +61,8 @@ extension JournalSerializer {
         if let lot, !lotAfterCost { field += " \(lot)" }
         switch posting.price {
         case nil: break
-        case let .perUnit(price): field += " @ \(format(perWrittenUnit(price, of: posting)))"
-        case let .total(price): field += " @@ \(format(price))"
+        case let .perUnit(price): field += " @ \(cost(perWrittenUnit(price, of: posting)))"
+        case let .total(price): field += " @@ \(cost(price))"
         }
         if let lot, lotAfterCost { field += " \(lot)" }
         if let assertion = posting.balanceAssertion {

@@ -167,4 +167,20 @@ extension ExampleJournalTests {
         let held = ledger.lots().filter { $0.account == "Assets:Retirement" && $0.basis.cost?.quantity == 95 }
         #expect(held.map(\.amount) == [Amount(quantity: 1, commodity: "VTI")])
     }
+
+    /// The share bought `@ $96` is written `@ $96` when its entry is
+    /// rebuilt, the places hledger 2.0 keeps the lot's cost at, where the
+    /// dollar style of the file would pad it to `$96.00`.
+    @Test
+    func `the example's round price keeps its places when rebuilt`() throws {
+        var journal = try JournalParser().parse(Self.exampleText)
+        let entry = try #require(journal.transactions.first { $0.description == "Bought a share at a round price" })
+        let rebuilt = try Transaction(
+            id: entry.id, date: entry.date, description: entry.description, postings: entry.postings,
+            balancedIn: journal,
+        )
+        let replaced = journal.replace(.transaction(entry), with: .transaction(rebuilt))
+        #expect(replaced)
+        #expect(JournalSerializer().serialize(journal).contains("    Assets:Retirement      1 VTI @ $96\n"))
+    }
 }
