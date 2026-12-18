@@ -1,0 +1,2 @@
+; substr takes no negative length.
+include _csv-substr-negative-length.csv
