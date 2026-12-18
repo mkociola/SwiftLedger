@@ -1,0 +1,16 @@
+; A transfer cannot move a lot costed in euros into an AVERAGE pool of
+; lots costed in dollars.
+commodity ABC  ; lots:
+account assets:avg  ; lots: AVERAGE
+
+2026-01-05 buy in dollars into the pool
+    assets:avg    7 ABC {$50}
+    assets:cash
+
+2026-01-06 buy in euros elsewhere
+    assets:b    5 ABC @ EUR 50
+    assets:cash
+
+2026-01-07 move the euro lot into the pool
+    assets:b    -5 ABC
+    assets:avg   5 ABC

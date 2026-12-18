@@ -1,0 +1,8 @@
+hledger: Error: lot-meth-average-mixed-commodities.journal:10:
+   | 2026-01-06 buy in euros, which the pool cannot average
+10 |     assets:a                                       5 ABC @ EUR 50
+   |     assets:cash
+
+cannot average lots with different cost commodities
+
+Postings were read as: acquire, unclassified.

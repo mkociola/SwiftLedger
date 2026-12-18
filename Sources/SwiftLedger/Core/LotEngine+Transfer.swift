@@ -124,6 +124,7 @@ extension LotEngine {
                 + "\(Self.text(piece.basis)).", in: entry, at: index)
             return [posting]
         }
+        guard !refusesAverage(pieces.compactMap(\.cost), into: holding, entry, nil) else { return [posting] }
         for piece in pieces {
             held[holding, default: []].append(HeldLot(basis: piece.basis, quantity: piece.quantity, cost: piece.cost))
             if let key = poolKey(of: holding), let cost = piece.cost {
@@ -172,7 +173,8 @@ extension LotEngine {
         }
         let quantity = abs(posting.amount.quantity)
         let basis = CostBasis(date: written.date ?? entry.date, label: written.label, cost: cost)
-        let lot = newLot(basis, costing: written.total(of: quantity) ?? cost * quantity, for: posting, entry, index)
+        let total = written.total(of: quantity) ?? cost * quantity
+        guard let lot = newLot(basis, costing: total, for: posting, entry, index) else { return posting }
         posting.costBasis = lot.basis
         posting.lotReading = LotReading(type: .transferTo, isPooled: lot.isPooled)
         return posting
