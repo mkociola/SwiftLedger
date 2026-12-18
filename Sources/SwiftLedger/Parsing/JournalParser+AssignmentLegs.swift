@@ -16,7 +16,7 @@ extension JournalParser {
             try raw.amount.flatMap { try posting(from: raw, amount: $0).datedByComments(year: year).date }
         }
         for (raw, date) in zip(entry.rawPostings, dates) where date.map({ $0 < entry.header.date }) == true {
-            if let amount = raw.amount { Ledger.accumulate(amount, into: &running[raw.accountName, default: [:]]) }
+            if let amount = raw.amount { Ledger.accumulate(amount, into: &running[raw.measuredAccount, default: [:]]) }
         }
         return dates
     }
