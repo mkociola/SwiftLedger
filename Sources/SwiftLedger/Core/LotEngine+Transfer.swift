@@ -259,7 +259,9 @@ extension LotEngine {
         let quantity = abs(posting.amount.quantity)
         let basis = CostBasis(date: written.date ?? entry.date, label: written.label, cost: cost)
         let total = written.total(of: quantity) ?? cost * quantity
-        guard let lot = newLot(basis, costing: total, for: posting, entry, index) else { return posting }
+        guard let lot = newLot(basis, costing: total, for: posting, entry, index, isOpening: true) else {
+            return posting
+        }
         posting.costBasis = lot.basis
         posting.lotReading = LotReading(type: .transferTo, isPooled: lot.isPooled)
         return posting

@@ -89,8 +89,15 @@ extension LotEngine {
     /// AVERAGE pool the lot re-averages the pool's cost, and its name leaves
     /// the cost out; one costed in another commodity than the pool's is
     /// reported and not made (`refusesAverage`).
+    ///
+    /// A lot an opening entry brings in from equity, `isOpening`, is no
+    /// acquisition, and hledger 2.0 leaves it out of the count that numbers
+    /// a day's lots. Any lot with no label whose date is taken by one with
+    /// no label already gets the next free number instead, as hledger 2.0
+    /// numbers it, rather than be reported as the same lot.
     mutating func newLot(
         _ basis: CostBasis, costing cost: Amount?, for posting: Posting, _ entry: Transaction, _ index: Int,
+        isOpening: Bool = false,
     ) -> (basis: CostBasis, isPooled: Bool)? {
         var basis = basis
         let holding = Holding(account: posting.accountName, commodity: posting.amount.commodity)
@@ -99,8 +106,8 @@ extension LotEngine {
         let day = "\(commodity) \(date)"
         var isNumbered = false
         if basis.label == nil {
-            unlabelled[day, default: 0] += 1
-            if numbered.contains(day) {
+            if !isOpening { unlabelled[day, default: 0] += 1 }
+            if numbered.contains(day) || made["\(day) "] != nil {
                 var number = nextNumber[day] ?? 1
                 while made["\(day) \(String(format: "%04d", number))"] != nil {
                     number += 1

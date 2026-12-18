@@ -1,0 +1,32 @@
+[
+  {
+    "account": "assets:b:{2024-01-01, \"0001\", $61}",
+    "amounts": [
+      {
+        "commodity": "ABC",
+        "mantissa": 10,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:b:{2024-01-01, $60}",
+    "amounts": [
+      {
+        "commodity": "ABC",
+        "mantissa": 10,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "equity:opening",
+    "amounts": [
+      {
+        "commodity": "ABC",
+        "mantissa": -20,
+        "places": 0
+      }
+    ]
+  }
+]
