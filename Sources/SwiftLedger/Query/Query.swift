@@ -134,12 +134,6 @@ struct AmountTest {
         case .equal: return actual == quantity
         }
     }
-
-    /// Whether a sum held in several commodities passes: any one of them
-    /// passing is enough.
-    func passes(_ amounts: [Amount]) -> Bool {
-        amounts.contains(where: passes)
-    }
 }
 
 /// Why a query cannot be read, in hledger's words.

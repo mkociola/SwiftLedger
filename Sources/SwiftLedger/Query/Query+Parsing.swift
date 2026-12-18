@@ -234,10 +234,9 @@ extension Query {
         switch self {
         case let .and(terms): try terms.forEach { try $0.validate(inOr: inOr, nested: nested) }
         case let .or(terms): try terms.forEach { try $0.validate(inOr: true, nested: true) }
-        case let .not(term):
-            if !nested, term.isRowTest { return }
+        case .not(.balance) where !nested, .not(.change) where !nested: return
+        case let .not(term), let .anyPosting(term), let .allPostings(term):
             try term.validate(inOr: inOr, nested: true)
-        case let .anyPosting(term), let .allPostings(term): try term.validate(inOr: inOr, nested: true)
         case .date where inOr, .date2 where inOr:
             throw QueryError("sorry, using date: in OR expressions is not supported.")
         case .balance where nested, .change where nested:
@@ -246,13 +245,6 @@ extension Query {
                     + "(not inside OR, a negated group, any: or all:)",
             )
         default: return
-        }
-    }
-
-    var isRowTest: Bool {
-        switch self {
-        case .balance, .change: true
-        default: false
         }
     }
 }
