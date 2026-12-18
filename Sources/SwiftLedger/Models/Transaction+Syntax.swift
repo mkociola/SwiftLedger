@@ -50,16 +50,26 @@ extension Transaction {
             try require(!code.contains(")"), at: "code", rule: "a code runs to the first ')'")
             return
         }
+        // Behind a status the serializer writes such a description against
+        // the mark, `*(1) x`, where no code opens.
+        guard status == .unmarked else { return }
         try require(
             !description.hasPrefix("("), at: "description",
-            rule: "with no code in front of it, a description may not open with '(', which opens a code",
+            rule: "with no code and no status in front of it, a description may not open with '(', "
+                + "which opens a code",
         )
-        guard status == .unmarked else { return }
         try require(
             !description.hasPrefix("*") && !description.hasPrefix("!"), at: "description",
             rule: "with no status and no code in front of it, a description may not open with '*' or '!', "
                 + "which mark a status",
         )
+    }
+
+    /// Whether the description is written right against the status mark,
+    /// `*(note) lunch`: it opens with `(` and no code stands in front of
+    /// it, and hledger opens a code only after a space.
+    var writesDescriptionAgainstMark: Bool {
+        code == nil && status != .unmarked && description.hasPrefix("(")
     }
 
     /// Refuses a posting field the posting grammar would read as something

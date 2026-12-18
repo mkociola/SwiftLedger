@@ -629,7 +629,6 @@ private func reread(_ transaction: Transaction) throws -> Transaction {
     @Test(arguments: [
         (HeaderFields(code: "a)b", description: "Lunch"), "code"),
         (HeaderFields(description: "(note) lunch"), "description"),
-        (HeaderFields(status: .cleared, description: "(note) lunch"), "description"),
         (HeaderFields(description: "(note lunch"), "description"),
         (HeaderFields(description: "* Lunch"), "description"),
         (HeaderFields(description: "! Lunch"), "description"),
@@ -689,6 +688,9 @@ private func reread(_ transaction: Transaction) throws -> Transaction {
     /// and comes back from a reload as the entry that was built.
     @Test(arguments: try [
         HeaderFields(status: .cleared, description: "* Lunch"),
+        // Written against the mark, `*(note) lunch`, where hledger opens no
+        // code.
+        HeaderFields(status: .cleared, description: "(note) lunch"),
         HeaderFields(status: .pending, description: "! Lunch"),
         HeaderFields(code: "CHQ", description: "* Lunch"),
         HeaderFields(code: "CHQ", description: "(note) lunch"),

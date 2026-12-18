@@ -262,7 +262,7 @@ public struct JournalSerializer {
         if let code = transaction.code {
             header += " (\(code))"
         }
-        header += " \(transaction.description)"
+        header += (transaction.writesDescriptionAgainstMark ? "" : " ") + transaction.description
         if let comment = transaction.comment {
             header += "  ; \(comment)"
         }
