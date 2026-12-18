@@ -174,6 +174,19 @@ public struct Posting: Sendable, Codable, Hashable {
     /// file did: a written `0` would claim the gain is nothing, which hledger
     /// checks and refuses.
     public internal(set) var isElidedGain = false
+    /// Whether the file wrote this posting's line with no amount, in an
+    /// entry holding a lot posting, which the parser filled in, or one of
+    /// the postings such a line in two commodities is read as.
+    ///
+    /// hledger 2.0 reads such an entry by what is elided: `-10 ABC` beside an
+    /// elided `assets:cash` moves the lot to cash, and beside a written
+    /// `10 ABC` on a lot annotated `{}` it opens a lot with no cost, which
+    /// it refuses. So the lot engine reads the posting as elided, and an
+    /// entry SwiftLedger rebuilds writes it with no amount again while it is
+    /// the one line of its group that does (`JournalSerializer`). Set by the
+    /// parser alone; it takes part in `Posting ==` and is encoded, as
+    /// `isElidedGain` is.
+    internal(set) var isElided = false
     /// How hledger 2.0's lot tracking read the posting, in the entries
     /// `Ledger` derives (`Ledger.transactions(from:to:)`), or `nil` for one a
     /// journal holds, which keeps what its file writes (`lotType`).
@@ -289,7 +302,7 @@ public struct Posting: Sendable, Codable, Hashable {
     /// Decodes a posting, treating a missing `kind`, `trailingComments`,
     /// `price`, `balanceAssertion`, `balanceAssertionOperator`, `date`,
     /// `date2`, `writtenAccountName`, `writtenAmount`, `costBasis` or
-    /// `isElidedGain` or `lotReading` key as
+    /// `isElidedGain`, `isElided` or `lotReading` key as
     /// absent so that JSON written before those keys existed still decodes. A
     /// posting with no `kind` is real, which is what every posting written
     /// before virtual ones were modelled was, and one with no operator
@@ -309,6 +322,7 @@ public struct Posting: Sendable, Codable, Hashable {
         price = try container.decodeIfPresent(PostingPrice.self, forKey: .price)
         costBasis = try container.decodeIfPresent(CostBasis.self, forKey: .costBasis) ?? lot?.basis
         isElidedGain = try container.decodeIfPresent(Bool.self, forKey: .isElidedGain) ?? false
+        isElided = try container.decodeIfPresent(Bool.self, forKey: .isElided) ?? false
         lotReading = try container.decodeIfPresent(LotReading.self, forKey: .lotReading)
         balanceAssertion = try container.decodeIfPresent(Amount.self, forKey: .balanceAssertion)
         let written = try container.decodeIfPresent(BalanceAssertionOperator.self, forKey: .balanceAssertionOperator)

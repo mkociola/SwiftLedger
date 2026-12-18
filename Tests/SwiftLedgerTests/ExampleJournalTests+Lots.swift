@@ -47,7 +47,7 @@ extension ExampleJournalTests {
         let ledger = Ledger(journal: journal)
         #expect(ledger.checkLots().isEmpty)
         let labels = ledger.lots().filter { $0.basis.date == date }.map(\.basis.label)
-        #expect(labels == ["0001", "0002"])
+        #expect(labels.sorted { ($0 ?? "") < ($1 ?? "") } == ["0001", "0002"])
     }
 
     /// The sale's gain is split over two income accounts that no line
@@ -113,8 +113,27 @@ extension ExampleJournalTests {
         )
         #expect(moved.postings.map(\.lotType) == [.transferFrom, .transferTo])
         #expect(moved.postings.map(\.costBasis?.label) == ["second", "second"])
-        let held = ledger.lots().filter { $0.account == "Assets:Retirement" }
+        let held = ledger.lots().filter { $0.account == "Assets:Retirement" && $0.basis.label == "second" }
         #expect(held.map(\.basis.cost?.quantity) == [102])
         #expect(held.map(\.amount) == [Amount(quantity: 1, commodity: "VTI")])
+    }
+
+    /// The transfer whose source is elided moves the oldest lot, and an
+    /// entry rebuilt from it writes the source elided again.
+    @Test
+    func `the example's elided transfer source is written elided`() throws {
+        var journal = try JournalParser().parse(Self.exampleText)
+        let moved = try #require(
+            journal.transactions.first { $0.description == "Moved the oldest share to retirement" },
+        )
+        let reading = try #require(Ledger(journal: journal).transactions().first { $0 == moved })
+        #expect(reading.postings.map(\.lotType) == [.transferTo, .transferFrom])
+        #expect(reading.postings.map(\.costBasis?.label) == ["0001", "0001"])
+        let revised = try Transaction(
+            date: moved.date, description: "Moved the oldest share (revised)", postings: moved.postings,
+        )
+        let replaced = journal.replace(.transaction(moved), with: .transaction(revised))
+        #expect(replaced)
+        #expect(JournalSerializer().serialize(journal).contains("\n    Assets:Funds\n"))
     }
 }

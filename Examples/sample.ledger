@@ -582,6 +582,17 @@ commodity "BRK.B"
     Assets:Funds           -1 VTI {$102.00}
     Assets:Retirement      1 VTI
 
+; The units a transfer moves may be left to an elided line, as any amount
+; may, and empty braces on the line they go to take whichever lot comes
+; first: below, the share leaves Assets:Funds from its oldest lot, the one
+; numbered 0001. hledger 2.0 reads an entry holding a lot by which of its
+; lines are elided, so an entry SwiftLedger rebuilds writes the line elided
+; again.
+
+2024-03-26 Moved the oldest share to retirement
+    Assets:Retirement      1 VTI {}
+    Assets:Funds
+
 ; ── Another name for a commodity ────────────────────────────────────────────
 ; An alias: tag on a commodity line names another symbol for the commodity,
 ; and hledger 2.0 converts every amount written with it, in every file of the
