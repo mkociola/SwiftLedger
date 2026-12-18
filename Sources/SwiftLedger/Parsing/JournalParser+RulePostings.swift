@@ -10,7 +10,7 @@ extension JournalParser {
     /// the rule is kept as written and generates nothing, and a header
     /// hledger stops at is a typo the file would otherwise carry unseen.
     static func requirePeriodicHeader(_ line: String, lineNumber: Int) throws {
-        let header = line.dropFirst().prefix { $0 != ";" }
+        let header = line.dropFirst().drop { $0 == " " || $0 == "\t" }.prefix { $0 != ";" }
         let gap = header.range(of: #"[ \t]{2,}"#, options: .regularExpression)
         let period = (gap.map { header[..<$0.lowerBound] } ?? header).trimmingCharacters(in: .whitespaces)
         guard period.isEmpty || PeriodExpression(period) == nil else { return }
