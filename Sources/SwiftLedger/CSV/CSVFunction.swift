@@ -28,7 +28,7 @@ enum CSVFunction: String, CaseIterable {
 
     /// Refuses a call hledger refuses: the wrong number of arguments, a
     /// `replace` pattern that is not quoted text or not a regular
-    /// expression, a `substr` position that is not a number.
+    /// expression, a `substr` position that is not a number or is 0.
     func check(_ arguments: [CSVExpression], failure: (String) -> LedgerError) throws {
         guard arity.contains(arguments.count) else {
             let wanted = arity.upperBound == Int.max ? "at least \(arity.lowerBound)" : "\(arity.upperBound)"
@@ -45,6 +45,9 @@ enum CSVFunction: String, CaseIterable {
                 guard case let .literal(number) = argument, Int(number) != nil else {
                     throw failure("substr's start and length have to be whole numbers")
                 }
+            }
+            guard case let .literal(start) = arguments[1], Int(start) != 0 else {
+                throw failure("substr's position should be a number other than 0")
             }
         }
     }

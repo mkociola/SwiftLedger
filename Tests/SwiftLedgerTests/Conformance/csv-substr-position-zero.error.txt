@@ -1,0 +1,6 @@
+hledger: Error: in file included from csv-substr-position-zero.journal,
+_csv-substr-position-zero.csv.rules:3:15:
+  |
+3 | description %{substr(%d, 0, 2)}
+  |               ^
+substr's position should be a number other than 0 (1 is the first character, -1 the last), and its length a number, at least 0
