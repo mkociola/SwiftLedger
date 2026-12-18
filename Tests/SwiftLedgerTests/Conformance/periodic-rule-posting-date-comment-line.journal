@@ -1,0 +1,8 @@
+; A comment line under a rule's posting dates it, and has to hold a date.
+~ monthly
+    (budget)   $1
+    ; date:junk
+
+2026-01-01
+    expenses:food   $1
+    assets

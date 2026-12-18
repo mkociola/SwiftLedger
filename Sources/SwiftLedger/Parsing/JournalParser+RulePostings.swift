@@ -34,6 +34,9 @@ extension JournalParser {
     /// alone, never an expression, written straight after the `*`: `*2 + 3`,
     /// `*(2)` and `* 2` are refused, and a bare `*` is zero.
     ///
+    /// The dates its comment writes have to be full ones
+    /// (`requireFullDates(in:)`).
+    ///
     /// Returns the account the line posts to, booked under the `alias` and
     /// `apply account` lines in force, or `nil` for a blank or comment line.
     @discardableResult
@@ -57,7 +60,33 @@ extension JournalParser {
             }
             posting = trimmed.replacingOccurrences(of: "*" + multiplier, with: multiplier)
         }
-        return try parsePosting(posting, lineNumber: lineNumber, into: &copy).booked(by: copy.accountNames).accountName
+        let raw = try parsePosting(posting, lineNumber: lineNumber, into: &copy)
+        try Self.requireFullDates(in: raw.comment.map { [$0[...]] } ?? [])
+        return try raw.booked(by: copy.accountNames).accountName
+    }
+
+    /// Refuses a `;` comment line under a rule's posting whose dates hledger
+    /// 2.0 refuses (`requireFullDates(in:)`). One above every posting is the
+    /// rule's own, and dates nothing.
+    func requireRulePostingComment(at index: Int, in lines: [String]) throws {
+        let trimmed = lines[index].trimmingCharacters(in: .whitespaces)
+        guard trimmed.hasPrefix(";"), let owner = indentedLineOwner(at: index, in: lines),
+              owner.keyword == "~" || owner.keyword == "=",
+              let above = lines[..<index].last(where: { !$0.trimmingCharacters(in: .whitespaces).hasPrefix(";") }),
+              above.first == " " || above.first == "\t"
+        else { return }
+        try Self.requireFullDates(in: [trimmed.dropFirst()])
+    }
+
+    /// Refuses the comment `lines` of a rule's posting when a date they
+    /// write cannot be read, or leaves out its year: a rule has no date of
+    /// its own to take one from, and hledger 2.0 refuses `date:01-05` there
+    /// whatever `Y` line is in force.
+    private static func requireFullDates(in lines: [Substring]) throws {
+        let dates = try [2001, 2002].map { try Posting.writtenDates(in: lines, year: $0) }
+        guard dates[0].date == dates[1].date, dates[0].date2 == dates[1].date2 else {
+            throw LedgerError.invalidDate("a rule's posting date needs its year")
+        }
     }
 
     /// Refuses a balance assignment to an account an automated rule posts

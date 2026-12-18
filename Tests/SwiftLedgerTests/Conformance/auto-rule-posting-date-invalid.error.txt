@@ -1,0 +1,6 @@
+hledger: Error: auto-rule-posting-date-invalid.journal:3:27:
+  |
+3 |     (budget)   *1  ; date:2026-02-30
+  |                           ^^^^^^^^^^
+
+This is not a valid date, please fix it.

@@ -1,0 +1,7 @@
+; A date tag on a rule's posting has to be a date.
+= expenses:food
+    (budget)   *1  ; date:2026-02-30
+
+2026-01-01
+    expenses:food   $1
+    assets

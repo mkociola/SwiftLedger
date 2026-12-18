@@ -107,7 +107,7 @@ extension JournalParser {
     /// first of which is the line that opened the block. A line of nothing
     /// but spaces ends an entry, as it ends a dated one, but not a directive's
     /// block, which hledger reads straight past it.
-    private func indentedLineOwner(at index: Int, in lines: [String]) -> (keyword: String, line: String)? {
+    func indentedLineOwner(at index: Int, in lines: [String]) -> (keyword: String, line: String)? {
         var crossedWhitespaceLine = false
         for line in lines[..<index].reversed() {
             if line.isEmpty { return nil }
