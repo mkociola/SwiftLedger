@@ -14,10 +14,6 @@ struct DateScanner {
         rest = text.lowercased()[...]
     }
 
-    var isAtEnd: Bool {
-        rest.isEmpty
-    }
-
     mutating func skipSpaces() {
         rest = rest.drop { $0 == " " || $0 == "\t" }
     }
@@ -59,10 +55,7 @@ struct DateScanner {
 
     /// Consumes a unit, singular or plural.
     mutating func unit() -> CalendarUnit? {
-        for unit in CalendarUnit.allCases where word(unit.rawValue + "s", unit.rawValue) != nil {
-            return unit
-        }
-        return nil
+        CalendarUnit.allCases.first { word($0.rawValue + "s", $0.rawValue) != nil }
     }
 
     // MARK: - Smart dates

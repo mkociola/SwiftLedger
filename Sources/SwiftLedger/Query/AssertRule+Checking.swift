@@ -54,9 +54,10 @@ private struct ReportQuery {
     func keeps(_ row: AssertRuleFailure.Row) -> Bool {
         rows.allSatisfy { rowTest in
             let amounts = rowTest.balance ? row.balance : row.change
-            // A row with nothing in it is a zero in no commodity.
-            return rowTest.test.passes(amounts.isEmpty ? [Amount(quantity: 0, commodity: "")] : amounts)
-                != rowTest.negated
+            // A row with nothing in it is a zero in no commodity, and a sum
+            // held in several passes when any one of them does.
+            return (amounts.isEmpty ? [Amount(quantity: 0, commodity: "")] : amounts)
+                .contains(where: rowTest.test.passes) != rowTest.negated
         }
     }
 }

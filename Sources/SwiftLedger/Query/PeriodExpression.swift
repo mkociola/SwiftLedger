@@ -75,7 +75,7 @@ struct PeriodExpression: Hashable {
     /// the whole of what is left wins.
     private static func span(_ scanner: inout DateScanner) -> (Bound?, Bound?)? {
         let forms: [(inout DateScanner) -> (Bound?, Bound?)?] = [
-            { $0.isAtEnd ? (nil, nil) : nil },
+            { $0.rest.isEmpty ? (nil, nil) : nil },
             { scanner in
                 guard scanner.separator() != nil, let end = scanner.smartDate() else { return nil }
                 return (nil, Bound(date: end))
@@ -108,7 +108,7 @@ struct PeriodExpression: Hashable {
             if let span = scanner.attempt({ scanner -> (Bound?, Bound?)? in
                 guard let span = form(&scanner) else { return nil }
                 scanner.skipSpaces()
-                return scanner.isAtEnd ? span : nil
+                return scanner.rest.isEmpty ? span : nil
             }) {
                 return span
             }
