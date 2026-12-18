@@ -1,0 +1,15 @@
+; FIFOALL still wants the first lot of every account a selector names: a
+; date selector naming an older lot elsewhere fails.
+commodity ABC  ; lots: FIFOALL
+
+2026-01-12 buy in a
+    assets:a    7 ABC @ $60
+    assets:cash
+
+2026-01-12 buy in b, same date
+    assets:b    7 ABC @ $50
+    assets:cash
+
+2026-01-22 sell from b, selecting by the date both lots share
+    assets:b    -7 ABC {2026-01-12} @ $40
+    assets:cash

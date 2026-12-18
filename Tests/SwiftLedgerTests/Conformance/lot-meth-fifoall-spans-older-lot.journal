@@ -1,0 +1,15 @@
+; FIFOALL fails a disposal whose lots span past an older lot of another
+; account, though the first lot it takes is older still.
+commodity ABC  ; lots: FIFOALL
+2026-01-07 buy in b
+    assets:b    1 ABC @ $60
+    assets:cash
+2026-01-08 buy in a
+    assets:a    1 ABC @ $50
+    assets:cash
+2026-01-09 buy in b
+    assets:b    2 ABC @ $60
+    assets:cash
+2026-01-16 sell from b, two lots
+    assets:b    -2 ABC @ $70
+    assets:cash

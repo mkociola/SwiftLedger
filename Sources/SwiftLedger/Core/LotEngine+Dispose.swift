@@ -52,7 +52,7 @@ extension LotEngine {
             taking.append(lot)
             remaining -= lots[lot].quantity
         }
-        guard selector != nil || isFirstEverywhere(taking.map { lots[$0] }, of: holding, entry, index) else {
+        guard isFirstEverywhere(taking.map { lots[$0] }, of: holding, selector: selector, entry, index) else {
             return nil
         }
         remaining = quantity
@@ -130,24 +130,31 @@ extension LotEngine {
     }
 
     /// Whether `taking`, the lots a posting takes from `holding` by a global
-    /// method, FIFOALL, LIFOALL or HIFOALL, are the ones that method would
-    /// take from every account's lots of the commodity together, or else
-    /// reports the account holding lots it would take first.
+    /// method, FIFOALL, LIFOALL, HIFOALL or AVERAGEALL, which takes the
+    /// oldest first, are the ones that method would take from every
+    /// account's lots of the commodity together, or else reports the account
+    /// holding lots it would take first. A selector narrows the lots of
+    /// every account alike: hledger 2.0 still wants the first of the lots
+    /// it names. Units of a lot taken here that another account holds as
+    /// well, a part of it moved there, come no earlier than it.
     private mutating func isFirstEverywhere(
-        _ taking: [HeldLot], of holding: Holding, _ entry: Transaction, _ index: Int,
+        _ taking: [HeldLot], of holding: Holding, selector: CostBasis?, _ entry: Transaction, _ index: Int,
     ) -> Bool {
         let method = method(of: holding)
-        guard ["FIFOALL", "LIFOALL", "HIFOALL"].contains(method), let last = taking.last else { return true }
+        guard method.hasSuffix("ALL"), let last = taking.last else { return true }
         let isShort = context.isLiability(holding.account)
-        let ahead = held.contains { other, lots in
-            other.commodity == holding.commodity && other.account != holding.account
-                && context.isLiability(other.account) == isShort
-                && lots.contains { $0.quantity > 0 && Self.precedes($0.basis, last.basis, by: method, entry.date) }
+        for (other, lots) in held where other.commodity == holding.commodity && other.account != holding.account {
+            guard context.isLiability(other.account) == isShort else { continue }
+            for lot in lots where lot.quantity > 0 && Self.precedes(lot.basis, last.basis, by: method, entry.date) {
+                guard selector.map({ Self.matches($0, pooledBasis(of: lot, in: other)) }) ?? true,
+                      !taking.contains(where: { $0.basis.date == lot.basis.date && $0.basis.label == lot.basis.label })
+                else { continue }
+                fail(.globalMethodOrder, "\(method): lot(s) on other account(s) have higher priority than the lots "
+                    + "in \(holding.account)", in: entry, at: index)
+                return false
+            }
         }
-        guard ahead else { return true }
-        fail(.globalMethodOrder, "\(method): lot(s) on other account(s) have higher priority than the lots in "
-            + "\(holding.account)", in: entry, at: index)
-        return false
+        return true
     }
 
     /// Whether `selector` names `lot`: the same date and label where it

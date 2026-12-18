@@ -1,0 +1,13 @@
+hledger: Error: lot-meth-fifoall-selector-violation.journal:13:
+13 | 2026-01-22 sell from b, selecting by the date both lots share
+   |     assets:b                                      -7 ABC {2026-01-12} @ $40
+   |     assets:cash
+
+FIFOALL: lot(s) on other account(s) have higher priority than the lots in assets:b:
+  assets:a: {2026-01-12, "0001", $60}  7
+Selected from assets:b:
+  {2026-01-12, "0002", $50}  7
+Consider disposing from the account(s) listed above first, or use FIFO for per-account scope.
+Using FIFOALL (from commodity tag on ABC).
+
+Postings were read as: dispose, unclassified.
