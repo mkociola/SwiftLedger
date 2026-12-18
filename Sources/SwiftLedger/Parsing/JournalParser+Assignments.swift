@@ -197,13 +197,18 @@ extension JournalParser {
         var postings: [RawPosting] = []
         var priced: [RawPosting] = []
         let year = entry.header.date.year
-        for raw in entry.rawPostings {
+        // A posting dated before the entry counts toward every assignment
+        // in it, wherever it is written, and one dated after it toward
+        // none, though toward every later one, as hledger 2.0 reads them.
+        let dates = try entry.rawPostings.map { raw in
+            try raw.amount.flatMap { try Self.posting(from: raw, amount: $0).datedByComments(year: year).date }
+        }
+        for (raw, date) in zip(entry.rawPostings, dates) where date.map({ $0 < entry.header.date }) == true {
+            if let amount = raw.amount { Ledger.accumulate(amount, into: &running[raw.accountName, default: [:]]) }
+        }
+        for (raw, date) in zip(entry.rawPostings, dates) {
             guard Self.isAssignment(raw), let asserted = raw.balanceAssertion else {
-                // A posting dated after the entry is no part of the balance
-                // an assignment in the entry measures, as hledger 2.0 reads
-                // it, though it counts toward every later one.
-                let dated = try raw.amount.map { try Self.posting(from: raw, amount: $0).datedByComments(year: year) }
-                if let amount = raw.amount, dated?.date.map({ $0 > entry.header.date }) != true {
+                if let amount = raw.amount, date.map({ $0 == entry.header.date }) ?? true {
                     Ledger.accumulate(amount, into: &running[raw.accountName, default: [:]])
                 }
                 if keepingCosts, raw.amount != nil, raw.price != nil { priced.append(raw) }

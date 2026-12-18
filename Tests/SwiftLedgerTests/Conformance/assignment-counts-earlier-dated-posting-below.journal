@@ -1,0 +1,17 @@
+; A posting dated before the entry counts toward an assignment in it wherever
+; it is written; one dated on the day or later, written after it, does not.
+2024-01-10 x
+  a  $10
+  b
+2024-01-21 x
+  a  = $5
+  a  $-5  ; date:2024-01-15
+  b
+2024-01-22 y
+  a  = $5
+  a  $-5  ; date:2024-01-22
+  b
+2024-01-23 z
+  a  = $1
+  a  $-1  ; date:2024-01-30
+  b
