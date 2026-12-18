@@ -99,6 +99,81 @@ extension Journal {
     }
 }
 
+extension Journal {
+    /// Whether every entry of this journal, and of the files it includes,
+    /// reads the same whatever stands around it, and one written at its
+    /// end as it would alone: `LedgerManager` then takes an edit of such
+    /// entries without reading the saved text again.
+    ///
+    /// What makes an entry depend on the rest is a line that speaks for
+    /// the entries below it or for all of them (`alias`, `apply account`,
+    /// `D`, `Y`, `decimal-mark`, an automated rule and whatever else is no
+    /// line known to change nothing), a declaration tagged `alias:` or
+    /// `lots:`, entries generated from CSV data, an open block comment an
+    /// appended entry lands in front of, and an entry that holds a balance
+    /// assignment, a lot or an amount written in another unit. The answer
+    /// errs toward `false`, which costs a parse and nothing else.
+    var readsEntriesAlone: Bool {
+        guard csvRules == nil, openBlockCommentIndex == nil else { return false }
+        // The lines of a block comment are text, whatever they say.
+        let parser = JournalParser()
+        var inBlock = false
+        return items.allSatisfy { item in
+            if case let .directive(text) = item, inBlock || parser.isCommentBlockStart(text) {
+                inBlock = !(inBlock && parser.isCommentBlockEnd(text))
+                return true
+            }
+            return switch item {
+            case .transaction: item.isEntryReadAlone
+            case let .accountDirective(account):
+                !Self.declaresTag(account.sourceText) && !Self.declaresTag(account.comment)
+            case let .directive(text): Self.changesNoEntry(text)
+            case let .include(included): included.journals.allSatisfy(\.readsEntriesAlone)
+            // An indented comment line belongs to the declaration above
+            // it, and a tag it holds is that declaration's.
+            case let .comment(text): !Self.declaresTag(text)
+            case .blank: true
+            }
+        }
+    }
+
+    /// Whether `text` may hold the `alias:` or `lots:` tag of a
+    /// declaration, which change how entries anywhere in the journal read.
+    private static func declaresTag(_ text: String?) -> Bool {
+        text.map { $0.contains("alias:") || $0.contains("lots:") } ?? false
+    }
+
+    /// Whether a preserved line is one no entry reads differently for: a
+    /// `P`, `payee`, `tag` or `commodity` line without those tags, or an
+    /// indented line, which belongs to the line above it and is no more
+    /// than that one.
+    private static func changesNoEntry(_ text: String) -> Bool {
+        guard !declaresTag(text) else { return false }
+        guard let first = text.utf8.first, first != 0x20, first != 0x09 else { return true }
+        let keyword = text.prefix { $0 != " " && $0 != "\t" }
+        return ["P", "payee", "tag", "commodity"].contains(String(keyword))
+    }
+}
+
+extension JournalItem {
+    /// The entry this item is, if it is one.
+    var transaction: Transaction? {
+        if case let .transaction(entry) = self { entry } else { nil }
+    }
+
+    /// Whether this is an entry that reads the same wherever it stands in
+    /// a journal that `readsEntriesAlone`, and changes what no other entry
+    /// posts: one with no balance assignment, no lot, and no name or
+    /// amount the file wrote another way than it is booked.
+    var isEntryReadAlone: Bool {
+        guard let transaction else { return false }
+        return transaction.postings.allSatisfy { posting in
+            !posting.isAssigned && !posting.isElidedGain && posting.costBasis == nil
+                && posting.writtenAmount == nil && posting.writtenAccountName == nil
+        }
+    }
+}
+
 extension Transaction {
     /// Whether `other` books what this entry books: the same dates, and
     /// postings to the same accounts, of the same kinds, in the same
