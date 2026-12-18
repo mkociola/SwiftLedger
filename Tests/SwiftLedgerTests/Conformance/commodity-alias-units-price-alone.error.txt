@@ -1,0 +1,7 @@
+hledger: Error: commodity-alias-units-price-alone.journal:5-6:
+5 | 2024-01-21 e
+  |     assets                                         1 X @ 0.5 hrs
+
+This transaction is unbalanced.
+The real postings' sum should be 0 but is 0.5 hrs
+  0.5 hrs  =  0.5 hrs

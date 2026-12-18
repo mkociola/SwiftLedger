@@ -1,0 +1,6 @@
+; A price in a unit alias counts at the digits its converted cost needs:
+; half an hour is no balance, whole minutes or not.
+commodity 1.00 hrs  ; alias: 60 min
+
+2024-01-21 e
+    assets  1 X @ 30 min

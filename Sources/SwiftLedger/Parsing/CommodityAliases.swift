@@ -227,6 +227,13 @@ struct CommodityAliases {
         result.balanceAssertion = posting.balanceAssertion.map(converted)
         result.assertionCost = posting.assertionCost.map(converted)
         result.price = posting.price.map(converted)
+        // A price in an alias of several units counts at the digits its
+        // converted quantity needs, not at those the line wrote, as hledger
+        // 2.0 counts it: alone in its entry, `@ 30 min` is half an hour
+        // that no rounding to whole minutes takes away.
+        if let price = posting.price?.amount, (aliases[price.commodity]?.quantity ?? 1) != 1 {
+            result.written.price = nil
+        }
         let units = posting.amount.flatMap { aliases[$0.commodity]?.quantity } ?? 1
         result.costBasis = posting.costBasis.map { basis in
             guard basis.written != nil else { return basis }
