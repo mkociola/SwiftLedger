@@ -1,0 +1,12 @@
+; A boolean query keyword with nothing after it is no operator: hledger
+; reads it as an account term, so these rules look for accounts named
+; `not`, `and` or `or`, and hold.
+2024-01-01 x
+    a  1
+    b
+
+assert none  expr:'not'
+assert none  expr:'a and not'
+assert some  expr:'not not'
+assert none  expr:'(or)'
+assert some  expr:'a or not'

@@ -1,0 +1,11 @@
+hledger: Error: assert-rule-expr-not-not-term.journal:6:14:
+  |
+6 | assert none  expr:'not not a'
+  |              ^^^^^^^^^^^^^^^^
+
+failed to parse query:1:5:
+  |
+1 | not not a
+  |     ^
+unexpected 'n'
+expecting '"', ''', '(', or query prefix

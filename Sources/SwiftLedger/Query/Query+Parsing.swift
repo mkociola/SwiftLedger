@@ -128,7 +128,10 @@ extension Query {
 
     /// Reads `expr:`'s query: terms joined by `and`, `or` and `not` in any
     /// case, grouped by parentheses, `not` binding tightest and `or` loosest.
-    /// Terms written side by side combine as space-separated terms do.
+    /// Terms written side by side combine as space-separated terms do. A
+    /// keyword with nothing after it, at the end or before a closing
+    /// parenthesis, is no operator: hledger reads it as an account term, so
+    /// `not` alone matches an account named `not`.
     private static func boolean(_ text: Substring) throws -> Query {
         var tokens = words(text, splittingParentheses: true)[...]
         let query = try disjunction(&tokens)
@@ -138,7 +141,7 @@ extension Query {
 
     private static func disjunction(_ tokens: inout ArraySlice<String>) throws -> Query {
         var terms = try [conjunction(&tokens)]
-        while tokens.first?.lowercased() == "or" {
+        while isOperator("or", tokens) {
             tokens.removeFirst()
             try terms.append(conjunction(&tokens))
         }
@@ -148,8 +151,9 @@ extension Query {
     private static func conjunction(_ tokens: inout ArraySlice<String>) throws -> Query {
         var terms: [Query] = []
         var group: [Query] = []
-        while let token = tokens.first, token != ")", token.lowercased() != "or" {
-            if token.lowercased() == "and" {
+        while let token = tokens.first, token != ")", !isOperator("or", tokens) {
+            if isOperator("and", tokens) {
+                guard !group.isEmpty || terms.isEmpty else { throw QueryError("a boolean query is missing a term") }
                 tokens.removeFirst()
                 terms.append(combine(group))
                 group = []
@@ -162,14 +166,28 @@ extension Query {
         return terms.count == 1 ? terms[0] : .and(terms)
     }
 
+    /// `not` takes one term or group and never another `not`, which hledger
+    /// refuses.
     private static func negation(_ tokens: inout ArraySlice<String>) throws -> Query {
+        if isOperator("not", tokens) {
+            tokens.removeFirst()
+            guard !isOperator("not", tokens) else { throw QueryError("a boolean query negates a negation") }
+            return try .not(negation(&tokens))
+        }
         let token = tokens.removeFirst()
-        if token.lowercased() == "not" { return try .not(negation(&tokens)) }
         guard token == "(" else { return try term(token) }
         let inner = try disjunction(&tokens)
         guard tokens.first == ")" else { throw QueryError("a boolean query has an unclosed parenthesis") }
         tokens.removeFirst()
         return inner
+    }
+
+    /// Whether the next token is `keyword` used as an operator, so followed
+    /// by something it can apply to.
+    private static func isOperator(_ keyword: String, _ tokens: ArraySlice<String>) -> Bool {
+        guard tokens.first?.lowercased() == keyword else { return false }
+        let next = tokens.dropFirst().first
+        return next != nil && next != ")"
     }
 
     // MARK: - Where terms may stand

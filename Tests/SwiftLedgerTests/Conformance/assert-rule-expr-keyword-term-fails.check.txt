@@ -1,0 +1,7 @@
+hledger: Error: assert-rule-expr-keyword-term-fails.journal:6:
+6 | assert none  expr:'and'
+
+This assert directive failed (checked over the whole journal).
+These postings matched:
+  2024-01-01  x  band  1
+To see the report: hledger reg -I expr:and
