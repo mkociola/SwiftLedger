@@ -24,6 +24,10 @@ extension JournalParser {
         var written = WrittenDigits()
         /// The line's 1-based number, for an error about the posting alone.
         var lineNumber: Int
+        /// The secondary date the line's comments write, for a leg of a
+        /// balance assignment that does not carry the comment
+        /// (`assign(_:running:keepingCosts:)`).
+        var date2: JournalDate?
 
         /// This posting booked under the name the `alias` and `apply account`
         /// lines in force give the one it wrote, which it keeps when the two

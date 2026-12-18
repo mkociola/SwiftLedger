@@ -115,6 +115,7 @@ extension JournalParser {
             trailingComments: raw.trailingComments,
         )
         posting.writtenAccountName = raw.writtenAccountName
+        posting.date2 = raw.date2
         return posting
     }
 
