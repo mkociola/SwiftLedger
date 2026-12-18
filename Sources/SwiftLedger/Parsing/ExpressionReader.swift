@@ -82,7 +82,7 @@ struct ExpressionReader {
             commodity: commodity?.symbol ?? "",
             commodityIsPrefix: commodity?.isPrefix ?? false,
         )
-        return JournalParser.CalculatedAmount(amount: amount, places: places, written: written)
+        return JournalParser.CalculatedAmount(amount: amount, places: places, isCalculated: true, written: written)
     }
 
     // MARK: Grammar
@@ -164,13 +164,10 @@ struct ExpressionReader {
         }
         let text = String(characters[start ..< position])
         let shaped = try parser.parseShapedAmount(text, lineNumber: 0, in: style)
-        guard namesSymbol else {
-            return Value(quantity: shaped.amount.quantity, commodity: nil, places: shaped.shape.fractionDigits)
-        }
-        written.append((text, shaped))
+        if namesSymbol { written.append((text, shaped)) }
         return Value(
             quantity: shaped.amount.quantity,
-            commodity: (shaped.amount.commodity, shaped.amount.commodityIsPrefix),
+            commodity: namesSymbol ? (shaped.amount.commodity, shaped.amount.commodityIsPrefix) : nil,
             places: shaped.shape.fractionDigits,
         )
     }
