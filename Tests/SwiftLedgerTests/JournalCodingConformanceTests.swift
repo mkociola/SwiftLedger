@@ -13,7 +13,6 @@ import Testing
     static var journals: [String] {
         HledgerConformanceTests.journals.filter { name in
             !FileManager.default.fileExists(atPath: directory.appending(path: "\(name).error.txt").path)
-                && !name.hasPrefix("csv-posting-comment-date")
         }
     }
 
