@@ -130,7 +130,7 @@ struct CommodityAliases {
     /// The commodity a `commodity` line declares, and its sample amount
     /// when it writes one.
     static func commodity(declaredBy line: String) -> (name: String, sample: Amount?) {
-        let sample = split(line).sample
+        let sample = JournalParser.sampleAmount(split(line).sample)
         let declared = try? JournalParser().parseShapedAmount(sample, lineNumber: 0).amount
         return (declared?.commodity ?? unquoted(sample), declared)
     }
