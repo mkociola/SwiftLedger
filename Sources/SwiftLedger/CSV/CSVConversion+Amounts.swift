@@ -83,6 +83,9 @@ extension CSVConversion {
             throw LedgerError.invalidAmount(text)
         }
         let field = parser.splitAmountField(CSVSign(text).simplified)
+        // A balance assertion is a journal's, which hledger 2.0 never reads
+        // in an amount field.
+        guard field.assertion == nil else { throw LedgerError.invalidAmount(text) }
         let calculated = try isBalance
             ? JournalParser.CalculatedAmount(
                 plain: parser.parseShapedAmount(field.amount, lineNumber: 0, in: style), raw: field.amount,

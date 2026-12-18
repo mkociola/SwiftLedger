@@ -1,0 +1,22 @@
+hledger: Error: _csv-amount-with-assertion.csv:1:
+1 | 2019-01-02,x,5 = 10
+
+While converting this record with rules file _csv-amount-with-assertion.csv.rules:
+could not parse "5 = 10" as an amount
+record: 2019-01-02,x,5 = 10
+  %1 date         2019-01-02
+  %2 description  x
+  %3 amount       5 = 10
+hledger field assignment rules:
+  amount:      %3                            (_csv-amount-with-assertion.csv.rules:1)
+  date:        %1                            (_csv-amount-with-assertion.csv.rules:1)
+  description: %2                            (_csv-amount-with-assertion.csv.rules:1)
+
+the parse error is:      1:3:
+  |
+1 | 5 = 10
+  |   ^
+unexpected '='
+expecting end of input
+
+you may need to change your amount*, balance*, or currency* rules, or add or change your skip rule
