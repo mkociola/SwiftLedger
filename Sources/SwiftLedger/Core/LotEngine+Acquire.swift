@@ -9,7 +9,7 @@ extension LotEngine {
     /// for a selector to name it by (`matches(_:_:)`).
     mutating func acquire(_ index: Int, of postings: [Posting], in entry: Transaction, gains: [Int]) -> Posting {
         var posting = postings[index]
-        let (commodity, quantity) = (posting.amount.commodity, abs(posting.amount.quantity))
+        let quantity = abs(posting.amount.quantity)
         let written = posting.costBasis
         let cost: Amount
         var total: Amount
