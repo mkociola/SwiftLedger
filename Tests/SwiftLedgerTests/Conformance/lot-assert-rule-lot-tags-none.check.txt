@@ -1,0 +1,9 @@
+hledger: Error: lot-assert-rule-lot-tags-none.journal:2:
+2 | assert none  tag:ptype
+
+This assert directive failed (checked over the whole journal).
+These postings matched:
+  2026-01-06  buy   assets:a:{2026-01-06, $60}   3 DEF
+  2026-01-14  sell  assets:a:{2026-01-06, $60}  -3 DEF
+  2026-01-14  sell  revenues:gain                $-120
+To see the report: hledger reg -I tag:ptype
