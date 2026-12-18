@@ -137,7 +137,7 @@ extension Query {
         "date2": { try .date2(period($0)) },
         "depth": { value in
             let parts = value.split(separator: "=", maxSplits: 1, omittingEmptySubsequences: false)
-            guard let depth = parts.last.flatMap({ Int($0) }), depth >= 0 else {
+            guard let depth = parts.last.flatMap({ Int(wholeNumber: $0) }), depth >= 0 else {
                 throw QueryError("could not parse depth \"\(value)\": it should be a whole number, 0 or more")
             }
             return try .depth(parts.count > 1 ? Pattern(parts[0]) : nil, depth)
@@ -149,7 +149,7 @@ extension Query {
     ]
 
     private static func period(_ text: Substring) throws -> PeriodExpression {
-        guard let period = PeriodExpression(text) else {
+        guard !text.isEmpty, let period = PeriodExpression(text) else {
             throw QueryError("could not parse this as a period expression: \(text)")
         }
         return period
@@ -166,11 +166,15 @@ extension Query {
     /// Terms written side by side combine as space-separated terms do. A
     /// keyword with nothing after it, at the end or before a closing
     /// parenthesis, is no operator: hledger reads it as an account term, so
-    /// `not` alone matches an account named `not`.
+    /// `not` alone matches an account named `not`. A closing parenthesis
+    /// that closes nothing ends the query, and hledger reads nothing after
+    /// it; a query with no term matches everything.
     private static func boolean(_ text: Substring) throws -> Query {
         var tokens = words(text)[...]
-        let query = try disjunction(&tokens)
-        guard tokens.isEmpty else { throw QueryError("could not parse the boolean query \(text)") }
+        let query = tokens.first.map { $0 != ")" } ?? false ? try disjunction(&tokens) : .and([])
+        guard tokens.first.map({ $0 == ")" }) ?? true else {
+            throw QueryError("could not parse the boolean query \(text)")
+        }
         return query
     }
 

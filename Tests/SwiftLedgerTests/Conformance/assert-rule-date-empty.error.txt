@@ -1,0 +1,11 @@
+hledger: Error: assert-rule-date-empty.journal:2:14:
+  |
+2 | assert some  date:
+  |              ^^^^^
+
+could not parse "date:": 1:1:
+  |
+1 | <empty line>
+  | ^
+unexpected end of input
+expecting "..", "apr", "april", "aug", "august", "bimonthly", "biweekly", '+', '-', 'Q', or other valid values (41 more)

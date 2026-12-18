@@ -1,0 +1,6 @@
+hledger: Error: assert-rule-amount-two-operators.journal:2:14:
+  |
+2 | assert some  amt:==1
+  |              ^^^^^^^
+
+could not parse "amt:==1": expected a comparison operator followed by an optionally-signed number, with an optional commodity symbol
