@@ -87,6 +87,7 @@ public extension Ledger {
                 in: ([transaction.comment ?? ""] + transaction.leadingComments).joined(separator: "\n"),
             )
             let conversion = lots.conversionTags(of: transaction.postings)
+            let places = QueryPosting.displayedPlaces(of: transaction)
             return transaction.postings.enumerated().map { index, posting in
                 let hidden: [Tag] = conversion.conversions.contains(index) ? Self.hiddenTag("conversion-posting")
                     : conversion.cost == index ? Self.hiddenTag("cost-posting") : []
@@ -100,7 +101,9 @@ public extension Ledger {
                     account: Self.lotAccount(of: posting, formats: journal.commodityFormats),
                     tags: tags,
                     type: declarations.type(of: posting.accountName),
-                    amountText: QueryPosting.displayed(posting, formats: journal.commodityFormats),
+                    amountText: QueryPosting.displayed(
+                        posting, formats: journal.commodityFormats, written: places[index],
+                    ),
                 )
             }
         }
