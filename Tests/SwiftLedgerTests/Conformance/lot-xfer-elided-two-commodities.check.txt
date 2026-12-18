@@ -1,0 +1,11 @@
+hledger: Error: lot-xfer-elided-two-commodities.journal:11:
+   | 2026-01-20 units out with no price, cash elided, income written
+   |     assets:a                                      -2 ABC
+11 |     assets:cash
+   |     income:other                                $-11.1
+
+This transfer-to posting has amounts in several commodities ($11.1, 2 ABC).
+In a lot transfer, each posting should have just one commodity;
+please write these amounts on separate postings.
+
+Postings were read as: transfer-from, transfer-to, unclassified.
