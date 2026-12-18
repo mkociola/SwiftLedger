@@ -1,0 +1,4 @@
+decimal-mark .
+fields date,description,amt
+amount %amt
+currency 1.000,00 EUR

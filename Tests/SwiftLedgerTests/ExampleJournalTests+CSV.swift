@@ -43,4 +43,16 @@ extension ExampleJournalTests {
         #expect(pass.postings.map(\.kind) == [.virtual, .real])
         #expect(pass.postings.map(\.amount.quantity) == [-12, 0])
     }
+
+    /// The hotel row's currency sample writes a decimal comma, so its
+    /// `-1.250` is read as hledger 2.0 reads it, as twelve hundred and fifty
+    /// euros.
+    @Test
+    func `the example's CSV currency sample decides the decimal mark`() throws {
+        let journal = try JournalParser().parse(fileAt: Self.exampleURL)
+        let hotel = try #require(journal.transactions.first { $0.description == "Hotel in Lyon" })
+        #expect(hotel.postings.map(\.amount) == [
+            Amount(quantity: -1250, commodity: "EUR"), Amount(quantity: 1250, commodity: "EUR"),
+        ])
+    }
 }
