@@ -359,9 +359,9 @@ end apply year
 ; rebuilds writes the results.
 
 2024-03-03 Dinner split three ways
-    Liabilities:CreditCard  -$107.00
-    Assets:Receivable:Sam  ($92.00 + $15.00) / 3
-    Assets:Receivable:Kim  ($92.00 + $15.00) / 3
+    Liabilities:CreditCard     -$107.00
+    Assets:Receivable:Sam      ($92.00 + $15.00) / 3
+    Assets:Receivable:Kim      ($92.00 + $15.00) / 3
     Expenses:Food:Restaurants
 
 ; ── Several commodities ─────────────────────────────────────────────────────
