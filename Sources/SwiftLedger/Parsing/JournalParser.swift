@@ -220,7 +220,7 @@ public struct JournalParser {
             // Full-line comment — stored verbatim so indentation survives a round-trip.
             let trimmed = line.trimmingCharacters(in: .whitespaces)
             if isFullLineComment(trimmed) {
-                try located(line: index + 1, entry: nil) { try requireRulePostingComment(at: index, in: lines) }
+                try requireRulePostingComment(at: index, in: lines, scan: &style.blockScan)
                 items.append(.item(.comment(line)))
                 index += 1
                 continue

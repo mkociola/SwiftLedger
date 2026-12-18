@@ -23,6 +23,9 @@ struct JournalStyleCollector {
     /// entry's posting there would be, which no balance assignment may name
     /// (`JournalParser.requireNoAssignmentToRuleAccount`).
     var ruleAccounts: Set<String> = []
+    /// Where the search for the block an indented line belongs to stands
+    /// in the lines being read (`JournalParser.BlockScan`).
+    var blockScan = JournalParser.BlockScan()
     /// The number of fraction digits seen for a commodity, and how often.
     private var fractionDigitCounts: [String: [Int: Int]] = [:]
     /// The same count over posting amounts alone, leaving out prices and
