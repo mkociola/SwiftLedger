@@ -200,6 +200,17 @@ public struct Posting: Sendable, Codable, Hashable {
     /// written amount would freeze it. Set by the parser alone; it takes
     /// part in `Posting ==` and is encoded, as `isElided` is.
     var isAssigned = false
+    /// The decimal places the file wrote `price` with, those the number
+    /// needs where an expression gave it, or `nil` for a price built in
+    /// code.
+    ///
+    /// hledger 2.0 names a lot by its cost at the places the `@` price that
+    /// bought it was written with, so `@ $50` and `@ $50.00` open lots a
+    /// selector tells apart. An entry SwiftLedger rebuilds therefore writes
+    /// the price at these places, and not padded to its commodity's style.
+    /// Set by the parser alone; it takes part in `Posting ==` and is
+    /// encoded, as `isElided` is.
+    var priceDigits: Int?
     /// How hledger 2.0's lot tracking read the posting, in the entries
     /// `Ledger` derives (`Ledger.transactions(from:to:)`), or `nil` for one a
     /// journal holds, which keeps what its file writes (`lotType`).
@@ -318,13 +329,14 @@ public struct Posting: Sendable, Codable, Hashable {
     /// holds, and `Ledger` reads it again.
     private enum CodingKeys: String, CodingKey {
         case accountName, writtenAccountName, kind, amount, writtenAmount, price, costBasis, isElidedGain, isElided
-        case isAssigned, balanceAssertion, balanceAssertionOperator, status, comment, trailingComments, date, date2
+        case isAssigned, priceDigits, balanceAssertion, balanceAssertionOperator, status, comment, trailingComments
+        case date, date2
     }
 
     /// Decodes a posting, treating a missing `kind`, `trailingComments`,
     /// `price`, `balanceAssertion`, `balanceAssertionOperator`, `date`,
     /// `date2`, `writtenAccountName`, `writtenAmount`, `costBasis` or
-    /// `isElidedGain`, `isElided` or `isAssigned` key as
+    /// `isElidedGain`, `isElided`, `isAssigned` or `priceDigits` key as
     /// absent so that JSON written before those keys existed still decodes. A
     /// posting with no `kind` is real, which is what every posting written
     /// before virtual ones were modelled was, and one with no operator
@@ -346,6 +358,7 @@ public struct Posting: Sendable, Codable, Hashable {
         isElidedGain = try container.decodeIfPresent(Bool.self, forKey: .isElidedGain) ?? false
         isElided = try container.decodeIfPresent(Bool.self, forKey: .isElided) ?? false
         isAssigned = try container.decodeIfPresent(Bool.self, forKey: .isAssigned) ?? false
+        priceDigits = try container.decodeIfPresent(Int.self, forKey: .priceDigits)
         balanceAssertion = try container.decodeIfPresent(Amount.self, forKey: .balanceAssertion)
         let written = try container.decodeIfPresent(BalanceAssertionOperator.self, forKey: .balanceAssertionOperator)
         balanceAssertionOperator = balanceAssertion == nil ? .single : written ?? .single

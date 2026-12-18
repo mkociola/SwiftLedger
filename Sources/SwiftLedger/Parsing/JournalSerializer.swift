@@ -307,9 +307,10 @@ public struct JournalSerializer {
     /// Rounding here would change what the journal says and could leave a
     /// transaction that no longer balances.
     func formatAmount(
-        _ amount: Amount, formats: [String: CommodityFormat], declared: JournalStyleCollector,
+        _ amount: Amount, formats: [String: CommodityFormat], declared: JournalStyleCollector, places: Int? = nil,
     ) -> String {
         var format = formats[amount.commodity] ?? .default(for: amount.commodity)
+        if let places { format.fractionDigits = places }
         // The mark is the one the directives in force here read a lone mark
         // by, asked as the parser asks them, with a bare number in no
         // commodity. Where none is in force the file's own mark stands, and

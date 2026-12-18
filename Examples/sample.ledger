@@ -654,6 +654,15 @@ commodity "BRK.B"
     Equity:Conversion      -$120.00
     Assets:Checking        $120.00
 
+; A purchase with an @ price opens its lot at that price, to the places the
+; price is written with: hledger 2.0 keeps the lot below as costing $96, not
+; $96.00, and tells the two apart when a sale names one. So an entry
+; SwiftLedger rebuilds writes @ $96 again, in a file that writes cents.
+
+2024-03-29 Bought a share at a round price
+    Assets:Retirement      1 VTI @ $96
+    Assets:Checking        -$96.00
+
 ; A purchase and a sale of as many units in one entry are no transfer, though
 ; the units net to nothing: the purchase opens a lot at the cost it names, and
 ; the sale takes it at its @ price, as hledger 2.0 reads a share bought and
