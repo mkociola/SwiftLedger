@@ -172,7 +172,7 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
             status: status,
             code: code,
             description: description,
-            postings: postings,
+            postings: Self.written(postings),
             comment: comment,
             leadingComments: leadingComments,
             written: nil,

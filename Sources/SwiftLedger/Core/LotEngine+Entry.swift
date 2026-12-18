@@ -43,7 +43,7 @@ extension LotEngine {
         var postings = withElidedBases(entry)
         let tracked = trackedPostings(postings)
         pricingBases(&postings, except: Set(tracked))
-        guard !tracked.isEmpty else { return postings == entry.postings ? nil : derived(entry, postings) }
+        guard !tracked.isEmpty else { return postings == entry.postings ? nil : derived(entry, postings.map { [$0] }) }
         let before = failures.count
         let gains = gainPostings(of: entry, tracked: tracked, in: postings)
         // Disposals are priced first, so that an acquisition beside them is
@@ -57,7 +57,7 @@ extension LotEngine {
         if let index = tracked.first(where: { types[$0] == nil }) {
             fail(.unclassified, "\(postings[index].amount.commodity) is declared lotful (commodity lots: tag) but "
                 + "this posting was not classified as acquire, dispose, or transfer.", in: entry, at: index)
-            return derived(entry, postings)
+            return derived(entry, postings.map { [$0] })
         }
         var out = postings.map { [$0] }
         var moves = Moves(gains: gains, fees: fees(of: types, in: postings))
@@ -67,9 +67,9 @@ extension LotEngine {
         if failures.count == before {
             deliver(moves, to: tracked.filter { types[$0] == .transferTo }, of: postings, in: entry, into: &out)
         }
-        guard failures.count == before else { return derived(entry, out.flatMap(\.self)) }
+        guard failures.count == before else { return derived(entry, out) }
         let generated = realise(moves.disposals, gains: gains, in: entry, into: &out)
-        return derived(entry, out.flatMap(\.self) + generated)
+        return derived(entry, out, generated: generated)
     }
 
     /// The posting at `index` as its type moves lots, in posting order.
@@ -84,12 +84,22 @@ extension LotEngine {
         }
     }
 
-    /// `entry` with `postings` in place of the ones its file writes, which
-    /// it keeps to be compared and written by.
-    private func derived(_ entry: Transaction, _ postings: [Posting]) -> Transaction {
+    /// `entry` with `postings`, what each posting its file writes was read
+    /// as, and the gain postings `generated`, in place of the ones its file
+    /// writes, which it keeps to be compared and written by. Each derived
+    /// posting knows the written one it comes from (`LotOrigin`).
+    private func derived(_ entry: Transaction, _ postings: [[Posting]], generated: [Posting] = []) -> Transaction {
         var copy = entry
         copy.writtenPostings = entry.postings
-        copy.postings = postings
+        copy.postings = postings.enumerated().flatMap { index, pieces in
+            let origin = LotOrigin(posting: entry.postings[index], index: index, count: pieces.count)
+            return pieces.map { piece in
+                var piece = piece
+                piece.lotReading = piece.lotReading ?? LotReading()
+                piece.lotReading?.origin = origin
+                return piece
+            }
+        } + generated
         copy.writtenDigits = nil
         return copy
     }
