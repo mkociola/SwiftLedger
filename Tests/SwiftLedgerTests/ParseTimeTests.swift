@@ -30,6 +30,6 @@ import Testing
         #expect(throws: Never.self) { try parser.parse("account a\n    ; x\n  \n    note y\n") }
         #expect(throws: LedgerError.self) { try parser.parse("account a\n    ; x\n\n    note y\n") }
         #expect(throws: LedgerError.self) { try parser.parse("= expenses\n    a  1\n  \n    b  1\n") }
-        #expect(throws: LedgerError.self) { try parser.parse("~ monthly\n    a  $1\n    ; date:01-05\n") }
+        #expect(throws: LedgerError.self) { try parser.parse("= expenses\n    a  $1\n    ; date:01-05\n") }
     }
 }

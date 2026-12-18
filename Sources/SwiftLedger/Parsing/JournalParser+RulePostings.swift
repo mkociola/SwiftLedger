@@ -34,8 +34,8 @@ extension JournalParser {
     /// alone, never an expression, written straight after the `*`: `*2 + 3`,
     /// `*(2)` and `* 2` are refused, and a bare `*` is zero.
     ///
-    /// The dates its comment writes have to be full ones
-    /// (`requireFullDates(in:)`).
+    /// The dates its comment writes have to be ones the calendar has, and
+    /// under an automated rule full ones (`requireDates(in:isAutomated:)`).
     ///
     /// Returns the account the line posts to, booked under the `alias` and
     /// `apply account` lines in force, or `nil` for a blank or comment line.
@@ -61,12 +61,12 @@ extension JournalParser {
             posting = trimmed.replacingOccurrences(of: "*" + multiplier, with: multiplier)
         }
         let raw = try parsePosting(posting, lineNumber: lineNumber, into: &copy)
-        try Self.requireFullDates(in: raw.comment.map { [$0[...]] } ?? [])
+        try Self.requireDates(in: raw.comment.map { [$0[...]] } ?? [], isAutomated: isAutomated)
         return try raw.booked(by: copy.accountNames).accountName
     }
 
     /// Refuses a `;` comment line under a rule's posting whose dates hledger
-    /// 2.0 refuses (`requireFullDates(in:)`). One above every posting is the
+    /// 2.0 refuses (`requireDates(in:isAutomated:)`). One above every posting is the
     /// rule's own, and dates nothing. The error is located at the line.
     func requireRulePostingComment(at index: Int, in lines: [String], scan: inout BlockScan) throws {
         let trimmed = lines[index].trimmingCharacters(in: .whitespaces)
@@ -75,14 +75,22 @@ extension JournalParser {
               let above = lines[..<index].last(where: { !$0.trimmingCharacters(in: .whitespaces).hasPrefix(";") }),
               above.first == " " || above.first == "\t"
         else { return }
-        try located(line: index + 1, entry: nil) { try Self.requireFullDates(in: [trimmed.dropFirst()]) }
+        try located(line: index + 1, entry: nil) {
+            try Self.requireDates(in: [trimmed.dropFirst()], isAutomated: owner.keyword == "=")
+        }
     }
 
     /// Refuses the comment `lines` of a rule's posting when a date they
-    /// write cannot be read, or leaves out its year: a rule has no date of
-    /// its own to take one from, and hledger 2.0 refuses `date:01-05` there
-    /// whatever `Y` line is in force.
-    private static func requireFullDates(in lines: [Substring]) throws {
+    /// write cannot be read, or, under an automated rule, leaves out its
+    /// year: that rule has no date of its own to take one from, and hledger
+    /// 2.0 refuses `date:01-05` there whatever `Y` line is in force. Under a
+    /// periodic rule it reads `date:01-05`, so there the date is read in a
+    /// leap year, which has every day a yearless date can name.
+    private static func requireDates(in lines: [Substring], isAutomated: Bool) throws {
+        guard isAutomated else {
+            _ = try Posting.writtenDates(in: lines, year: 2000)
+            return
+        }
         let dates = try [2001, 2002].map { try Posting.writtenDates(in: lines, year: $0) }
         guard dates[0].date == dates[1].date, dates[0].date2 == dates[1].date2 else {
             throw LedgerError.invalidDate("a rule's posting date needs its year")
