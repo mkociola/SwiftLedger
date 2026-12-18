@@ -38,6 +38,8 @@ extension LotEngine {
     /// `entry` as hledger 2.0 reads it with lots tracked, or `nil` where
     /// that changes nothing. Its failures are added to `failures`.
     mutating func process(_ entry: Transaction) -> Transaction? {
+        var entry = entry
+        if entry.writtenDigits?.count != entry.postings.count { entry.writtenDigits = writtenDigits(of: entry) }
         var postings = withElidedBases(entry)
         let tracked = trackedPostings(postings)
         pricingBases(&postings, except: Set(tracked))
@@ -92,6 +94,22 @@ extension LotEngine {
         return copy
     }
 
+    /// The digits a file writes the numbers of `entry`, one built in code,
+    /// with: at least its commodity's style in the file the entry is in, as
+    /// `JournalSerializer` writes it, so that a lot is costed and a gain
+    /// checked at the places the file will hold, as they will be once it is
+    /// read again. A line the file writes with no amount holds none.
+    private func writtenDigits(of entry: Transaction) -> [WrittenDigits] {
+        let formats = (journal.file(holding: .transaction(entry)) ?? journal).commodityFormats
+        let digits = { (amount: Amount) in
+            max(formats[amount.commodity]?.fractionDigits ?? 0, Self.places(of: amount.quantity))
+        }
+        return entry.postings.map { posting in
+            guard !posting.isElided, !posting.isElidedGain else { return WrittenDigits() }
+            return WrittenDigits(amount: digits(posting.amount), price: posting.price.map { digits($0.amount) })
+        }
+    }
+
     /// The postings of `entry` with the lot of the lot posting an elided
     /// posting takes the other side of given to it as well, as hledger
     /// 2.0's balancing copies it: `-5 ABC {}` beside an elided `assets:cash`
@@ -100,10 +118,9 @@ extension LotEngine {
     /// none.
     private mutating func withElidedBases(_ entry: Transaction) -> [Posting] {
         var postings = entry.postings
-        guard let digits = entry.writtenDigits, digits.count == postings.count else { return postings }
-        for index in postings.indices where digits[index].amount == nil {
+        for index in postings.indices where postings[index].isElided {
             var posting = postings[index]
-            guard posting.costBasis == nil, posting.balanceAssertion == nil, !posting.isElidedGain else { continue }
+            guard posting.costBasis == nil, posting.balanceAssertion == nil else { continue }
             posting.costBasis = postings.first { other in
                 other.kind == posting.kind && other.costBasis != nil
                     && other.amount.commodity == posting.amount.commodity

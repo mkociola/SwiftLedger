@@ -57,4 +57,35 @@ extension JournalSerializer {
     private static func isBareZero(_ posting: Posting) -> Bool {
         posting.amount.commodity.isEmpty && posting.amount.isZero
     }
+
+    /// Where `postings[index]` stands in the line of an entry holding a lot
+    /// that the file wrote with no amount (`Posting.isElided`): the line's
+    /// first posting, written as the line with no amount again, a further
+    /// one the line was read as in another commodity, which the line covers,
+    /// or `nil` for any other posting.
+    ///
+    /// The line is written so while it is the one line of its group that
+    /// elided its amount, all its postings together, to one account and
+    /// with no price or assertion: the next parse then fills in what the
+    /// rest of the group leaves, which is what they hold, since the entry
+    /// balances. Otherwise each is written with its amount.
+    static func elidedLeg(at index: Int, of postings: [Posting]) -> ElidedLeg? {
+        let posting = postings[index]
+        guard posting.isElided else { return nil }
+        let legs = postings.indices.filter { postings[$0].isElided && postings[$0].kind == posting.kind }
+        guard let first = legs.first, legs == Array(first ..< first + legs.count),
+              legs.allSatisfy({ leg in
+                  postings[leg].accountName == posting.accountName
+                      && postings[leg].writtenAccountName == posting.writtenAccountName
+                      && postings[leg].price == nil && postings[leg].balanceAssertion == nil
+              })
+        else { return nil }
+        return index == first ? .first : .continued
+    }
+
+    /// A posting's place in a line written with no amount.
+    enum ElidedLeg {
+        case first
+        case continued
+    }
 }

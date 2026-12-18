@@ -53,6 +53,10 @@ extension JournalParser {
             throw LedgerError.multipleElidedPostings
         }
         let priced = lots.balancing(amounts.compactMap(\.self))
+        // An entry holding a lot keeps the lines it elides elided
+        // (`Posting.isElided`).
+        let writesLot = written.contains { lots.isLotPosting($0) }
+        let holdsLot = { (leg: Posting) in writesLot || lots.isLotPosting(leg) }
         var fills: [Posting.Kind: [Amount]] = [:]
         for kind in [Posting.Kind.real, .balancedVirtual] {
             let group = rawPostings.indices.filter { rawPostings[$0].kind == kind && !gains[$0] }
@@ -82,7 +86,11 @@ extension JournalParser {
             // write, as hledger 2.0 reads it: the remainder is a transfer.
             var unlotted = raw
             unlotted.costBasis = nil
-            return try Self.postings(from: unlotted, amounts: fill, year: year).map { ($0, WrittenDigits()) }
+            return try Self.postings(from: unlotted, amounts: fill, year: year).map { leg in
+                var leg = leg
+                leg.isElided = holdsLot(leg)
+                return (leg, WrittenDigits())
+            }
         }
         return (resolved.map(\.0), resolved.map(\.1))
     }

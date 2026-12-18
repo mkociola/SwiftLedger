@@ -269,13 +269,13 @@ public struct JournalSerializer {
         lines.append(header)
 
         // Comment lines written before the first posting
-        for comment in transaction.leadingComments {
-            lines.append(transactionCommentLine(comment))
-        }
+        lines += transaction.leadingComments.map(transactionCommentLine)
 
         // Posting lines, each followed by the comment lines written below it
-        for posting in transaction.postings {
-            let elided = Self.writesElided(posting, among: transaction.postings, declared: declared)
+        for (index, posting) in transaction.postings.enumerated() {
+            let leg = Self.elidedLeg(at: index, of: transaction.postings)
+            guard leg != .continued else { lines += posting.trailingComments.map(transactionCommentLine); continue }
+            let elided = leg == .first || Self.writesElided(posting, among: transaction.postings, declared: declared)
                 || walk.lots.writesElided(posting, among: transaction.postings)
             var line = elided
                 ? Self.elidedLine(posting, declared: declared, indent: indent)
@@ -286,9 +286,7 @@ public struct JournalSerializer {
                 line += (posting.comment.map { $0.isEmpty ? "" : ", " } ?? "  ; ") + tags
             }
             lines.append(line)
-            for comment in posting.trailingComments {
-                lines.append(transactionCommentLine(comment))
-            }
+            lines += posting.trailingComments.map(transactionCommentLine)
         }
 
         return lines
