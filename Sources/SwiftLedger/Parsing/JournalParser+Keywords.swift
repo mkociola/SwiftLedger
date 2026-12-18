@@ -62,7 +62,8 @@ extension JournalParser {
     /// asked.
     func requireKnownDirective(_ line: String, lineNumber: Int) throws {
         guard let first = line.first else { return }
-        if first == "~" || first == "=" { return }
+        if first == "~" { return try Self.requirePeriodicHeader(line, lineNumber: lineNumber) }
+        if first == "=" { return }
         let body = Self.directive(line)[...]
         let isPrefixed = body.count < line.count
         if body.hasPrefix("--") { return }

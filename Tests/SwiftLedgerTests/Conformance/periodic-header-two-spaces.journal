@@ -1,0 +1,16 @@
+; Two spaces open the description, and a comment may follow one.
+~ every 2 months in 2023  we will review
+    assets:bank:checking   $1500
+    income:acme inc
+
+~ monthly ; budget
+    expenses:food  $400
+    assets:bank
+
+~ every 30th feb from 2023
+    expenses:food  $1
+    assets:bank
+
+2023-01-01 x
+    a  1
+    b
