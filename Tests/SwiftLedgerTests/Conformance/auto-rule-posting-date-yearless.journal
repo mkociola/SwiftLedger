@@ -1,0 +1,8 @@
+; A rule's posting date needs its year, whatever Y line is in force.
+Y 2024
+= expenses:food
+    (budget)   *1  ; date:01-05
+
+2026-01-01
+    expenses:food   $1
+    assets

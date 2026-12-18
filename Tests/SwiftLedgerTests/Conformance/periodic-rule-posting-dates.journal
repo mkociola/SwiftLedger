@@ -1,0 +1,12 @@
+; Rule posting dates hledger reads: a full date, a secondary date taking
+; the primary one's year, and a comment above every posting, the rule's own.
+~ monthly
+    ; date:junk
+    (budget)   $1  ; date:2026-01-05
+
+= expenses:food
+    (budget)   *1  ; [2026-01-01=02-28]
+
+2026-01-01
+    expenses:food   $1
+    assets
