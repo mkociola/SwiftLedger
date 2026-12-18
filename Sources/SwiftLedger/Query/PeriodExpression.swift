@@ -33,13 +33,16 @@ struct PeriodExpression: Hashable {
     var start: Bound?
     var end: Bound?
 
-    /// Whether the periods can be worked out: not for `every 0th day` or
-    /// `every 32nd day`, which hledger 2.0 reads and stops at only when it
-    /// asks for the periods, so an `assert` rule naming one loads and fails
-    /// as a check.
+    /// Whether the periods can be worked out: not for `every 0th day`,
+    /// `every 32nd day` or `every 32nd feb`, which hledger 2.0 reads and
+    /// stops at only when it asks for the periods, so an `assert` rule
+    /// naming one loads and fails as a check, and a `date:` term, which
+    /// reads only the span, holds.
     var isEvaluable: Bool {
-        guard case let .dayOfMonth(day) = interval?.anchor else { return true }
-        return (1 ... 31).contains(day)
+        switch interval?.anchor {
+        case let .dayOfMonth(day), let .dayOfYear(_, day): (1 ... 31).contains(day)
+        default: true
+        }
     }
 
     /// Reads `text` whole, or returns `nil` when any of it is not part of
@@ -48,10 +51,7 @@ struct PeriodExpression: Hashable {
         var scanner = DateScanner(text)
         scanner.skipSpaces()
         interval = scanner.attempt { $0.interval() }
-        if interval != nil {
-            scanner.skipSpaces()
-            _ = scanner.word("in ")
-        }
+        scanner.skipSpaces()
         guard let span = Self.span(&scanner) else { return nil }
         (start, end) = span
         // A date the calendar does not have, such as `2026-13`, is refused

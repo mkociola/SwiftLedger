@@ -24,7 +24,10 @@ extension PeriodExpression {
         /// month's first one, so a fifth Wednesday a month lacks falls in
         /// the next.
         case weekdayOfMonth(ordinal: Int, weekday: Int)
-        /// A month and day of the year.
+        /// A month and day of the year. A day past the month's end runs on
+        /// into the next month, `every 30th feb` being the 2nd or the 1st of
+        /// March, as hledger 2.0 reads it, and each later period starts a
+        /// whole number of years after the first.
         case dayOfYear(month: Int, day: Int)
 
         /// The periods the anchor cuts `start ..< end` into, the last one
@@ -64,8 +67,8 @@ extension PeriodExpression {
                 return candidate >= date ? candidate : Self.day(day, of: month.adding(.month, 1))
             case let .dayOfYear(monthOfYear, day):
                 let year = date.start(of: .year)
-                let candidate = Self.day(day, of: year.adding(.month, monthOfYear - 1))
-                return candidate >= date ? candidate : Self.day(day, of: year.adding(.month, monthOfYear + 11))
+                let candidate = year.adding(.month, monthOfYear - 1).adding(.day, day - 1)
+                return candidate >= date ? candidate : year.adding(.month, monthOfYear + 11).adding(.day, day - 1)
             case let .weekdayOfMonth(ordinal, weekday):
                 // A candidate that falls outside its own month does not count
                 // as this month's, whichever way the start moves.
@@ -89,8 +92,8 @@ extension PeriodExpression {
                 first.adding(.week, step / days.count).adding(.day, days[step % days.count] - days[0])
             case let .dayOfMonth(day):
                 Self.day(day, of: first.start(of: .month).adding(.month, step))
-            case let .dayOfYear(month, day):
-                Self.day(day, of: first.start(of: .year).adding(.year, step).adding(.month, month - 1))
+            case .dayOfYear:
+                first.adding(.year, step)
             case let .weekdayOfMonth(ordinal, weekday):
                 Self.weekday(weekday, ordinal, of: first.start(of: .month).adding(.month, step))
             }
@@ -135,7 +138,7 @@ extension DateScanner {
         if let month = wholeName(in: Self.months) {
             skipSpaces()
             guard let day = ordinal() else { return nil }
-            return dayOfYear(month: month, day: day)
+            return dayOfYear(month: month, day: day, checked: false)
         }
         guard let month = digits().flatMap({ $0.count <= 2 ? Int($0) : nil }),
               let separator = rest.first, "-/.".contains(separator) else { return nil }
@@ -157,14 +160,16 @@ extension DateScanner {
             return .weekdayOfMonth(ordinal: ordinal, weekday: weekday)
         }
         guard let month = wholeName(in: Self.months) else { return nil }
-        return dayOfYear(month: month, day: ordinal)
+        return dayOfYear(month: month, day: ordinal, checked: false)
     }
 
-    /// A month and day the calendar has in a leap year, with `of year`
-    /// optionally after it.
-    private mutating func dayOfYear(month: Int, day: Int) -> PeriodExpression.Anchor? {
+    /// A month and day, with `of year` optionally after it. Written in
+    /// digits, `11/05`, the calendar has to have the day in a leap year;
+    /// written with the month's name, any day is read, as hledger reads
+    /// `every 30th feb` (`PeriodExpression.isEvaluable`).
+    private mutating func dayOfYear(month: Int, day: Int, checked: Bool = true) -> PeriodExpression.Anchor? {
         _ = attempt { $0.of("year") }
-        guard (try? JournalDate(year: 2000, month: month, day: day)) != nil else { return nil }
+        guard !checked || (try? JournalDate(year: 2000, month: month, day: day)) != nil else { return nil }
         return .dayOfYear(month: month, day: day)
     }
 

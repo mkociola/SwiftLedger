@@ -1,0 +1,19 @@
+; A day past the end of the month a yearly interval names runs on into the
+; next month, and each period starts a year after the first: the 29th of
+; February 2023 is the 1st of March, so the periods start on 2023-03-01 and
+; 2024-03-01 and hold 4 and 13 of the daily postings, the 30th of February's
+; 5 and 13, and the 31st of April's 11 and 13.
+assert none every 29th feb from 2023 to 2025  a change:<4
+assert none every 29th feb from 2023 to 2025  a change:>4 change:<13
+assert none every 29th feb from 2023 to 2025  a change:>13
+assert none every 30th feb from 2023 to 2025  a change:<5
+assert none every 30th feb from 2023 to 2025  a change:>5 change:<13
+assert none every 30th feb from 2023 to 2025  a change:>13
+assert none every 31st apr from 2023 to 2025  a change:<11
+assert none every 31st apr from 2023 to 2025  a change:>11 change:<13
+assert none every 31st apr from 2023 to 2025  a change:>13
+; A date: term reads only the span, so an interval it cannot work out does
+; no harm.
+assert none  date:'every 0th day in 2024'  zz
+
+include _daily-ones.journal
