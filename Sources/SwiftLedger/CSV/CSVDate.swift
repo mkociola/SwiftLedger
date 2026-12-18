@@ -51,7 +51,9 @@ struct CSVDate {
         }
         // A field that reads two ways is refused, as hledger refuses it:
         // `201911-02` under `%Y%-m-%d` is 2019-11-02 or 20191-1-02.
-        let readings = CSVDate().parses(format[...], text[...], limit: 2)
+        var deadEnds: Set<DeadEnd> = []
+        let written = writingOutCompounds(format)
+        let readings = CSVDate().parses(written[...], text[...], limit: 2, deadEnds: &deadEnds)
         guard readings.count == 1, let day = try? readings[0].journalDate(in: timeZone) else {
             throw LedgerError.invalidDate(text)
         }
