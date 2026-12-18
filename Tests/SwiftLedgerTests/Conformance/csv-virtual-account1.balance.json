@@ -1,0 +1,12 @@
+[
+  {
+    "account": "budget:salary",
+    "amounts": [
+      {
+        "commodity": "",
+        "mantissa": 1000,
+        "places": 0
+      }
+    ]
+  }
+]

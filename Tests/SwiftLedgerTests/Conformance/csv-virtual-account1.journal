@@ -1,0 +1,4 @@
+; A (virtual) account1 takes the amount alone: hledger adds no unknown
+; counterpart for it, even for a zero.
+
+include _csv-virtual-account1.csv

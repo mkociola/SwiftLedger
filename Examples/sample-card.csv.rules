@@ -3,7 +3,10 @@
 # negative, but for one whose sign follows its symbol, which hledger 2.0
 # reads as it is: the tram fare's ($-2.50) is $-2.50. hledger simplifies the
 # signs in front once, from the front: the parking refund's --4.00 is 4.00,
-# where --(4.00) would be refused.
+# where --(4.00) would be refused. The museum pass is noted against the
+# culture budget alone: a (virtual) account1 takes the whole amount, and
+# account2, which balances the real postings, posts nothing, as hledger 2.0
+# generates such a row.
 skip 1
 fields date, description, amount
 currency $
@@ -12,3 +15,7 @@ account2 Expenses:Transport
 
 if bakery
   account2 Expenses:Food:Groceries
+
+if museum
+  account1 (Budget:Culture)
+  account2 Expenses:Culture
