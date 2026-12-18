@@ -92,12 +92,26 @@ public extension Ledger {
                     posting: posting,
                     account: Self.lotAccount(of: posting, formats: journal.commodityFormats),
                     tags: declarations.tags(of: posting.accountName)
-                        + declarations.tags(ofCommodity: posting.amount.commodity) + entryTags + ownTags,
+                        + declarations.tags(ofCommodity: posting.amount.commodity) + entryTags + ownTags
+                        + Self.lotTags(of: posting),
                     type: declarations.type(of: posting.accountName),
                     amountText: QueryPosting.displayed(posting, formats: journal.commodityFormats),
                 )
             }
         }
+    }
+
+    /// The tags hledger 2.0's lot tracking gives `posting`, each under its
+    /// own name and hidden, `_`-prefixed, as `print -a` shows them and a
+    /// query matches them: how it read the posting, `ptype:`, and whether it
+    /// generated it, split it per lot, or split it off a transfer as a fee.
+    private static func lotTags(of posting: Posting) -> [Tag] {
+        guard let reading = posting.lotReading, let type = reading.type else { return [] }
+        let isFee = reading.isGenerated && type == .dispose
+        let marks = [("generated-posting", reading.isGenerated), ("lotsplit-posting", reading.isSplit),
+                     ("feesplit-posting", isFee)]
+        let tags = [Tag(name: "ptype", value: type.rawValue)] + marks.filter(\.1).map { Tag(name: $0.0, value: "") }
+        return tags.flatMap { [$0, Tag(name: "_" + $0.name, value: $0.value)] }
     }
 
     /// Every rule of the file tree in reading order, with the `skip` lines
