@@ -1,0 +1,6 @@
+commodity ABC  ; lots:
+
+2024-01-01 buy
+    assets:stocks  0 ABC
+    assets:stocks  10 ABC
+    assets:cash  $-500
