@@ -288,10 +288,7 @@ extension LotEngine {
         }
         let left = sums.values.filter { !$0.isZero }
         guard left.count == 1, let sum = left.first else { return nil }
-        let paid = Amount(
-            quantity: posting.amount.quantity < 0 ? sum.quantity : -sum.quantity,
-            commodity: sum.commodity, commodityIsPrefix: sum.commodityIsPrefix,
-        )
+        let paid = posting.amount.quantity < 0 ? sum : sum.negated
         return isShared ? .perUnit(paid / units) : .total(paid)
     }
 

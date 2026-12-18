@@ -137,7 +137,7 @@ struct LotEngine {
         }
         var seen: Set<String> = []
         for directive in journal.accountDirectives where seen.insert(directive.name).inserted {
-            for tag in context.accounts.declaredTags(of: directive.name) where tag.name == "lots" {
+            for tag in context.accounts.tags[directive.name] ?? [] where tag.name == "lots" {
                 let value = tag.value.uppercased()
                 if value.isEmpty {
                     fail(.methodWithoutValue, "An account lots: tag sets the disposal order for lot-tracked "
@@ -228,7 +228,7 @@ struct LotEngine {
     mutating func gainAccount() -> String {
         if let gainAccountName { return gainAccountName }
         let declared = journal.accountDirectives.map(\.name)
-        let name = declared.first { context.accounts.declaredType(of: $0) == .gain }
+        let name = declared.first { context.accounts.types[$0] == .gain }
             ?? Set(declared + journal.transactions.flatMap { $0.postings.map(\.accountName) })
             .sorted()
             .first { context.accounts.type(of: $0) == .gain }

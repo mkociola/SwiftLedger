@@ -40,8 +40,7 @@ extension LotEngine {
     /// The most places `entry` writes the amounts of the postings at
     /// `indices` with, or `nil` where it writes none of them.
     func writtenPlaces(of indices: [Int], in entry: Transaction) -> Int? {
-        guard let digits = entry.writtenDigits, digits.count == entry.postings.count else { return nil }
-        return indices.compactMap { digits[$0].amount }.max()
+        entry.writtenDigits.flatMap { digits in indices.compactMap { digits[$0].amount }.max() }
     }
 
     /// Why `posting` makes no lot, having no cost and no price: hledger

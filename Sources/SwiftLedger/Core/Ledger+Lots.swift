@@ -173,10 +173,7 @@ extension Ledger {
                 quantity: LotEngine.rounded(cost.quantity, format.fractionDigits), commodity: cost.commodity,
                 commodityIsPrefix: cost.commodityIsPrefix,
             )
-            var priced = posting
-            priced.amount = rounded
-            priced.price = nil
-            return QueryPosting.displayed(priced, formats: [cost.commodity: format])
+            return QueryPosting.displayed(Posting(accountName: "", amount: rounded), formats: [cost.commodity: format])
         }
         let parts = [lot.date?.description, lot.label.map { "\"\($0)\"" }, cost].compactMap(\.self)
         return "\(posting.accountName):{\(parts.joined(separator: ", "))}"
