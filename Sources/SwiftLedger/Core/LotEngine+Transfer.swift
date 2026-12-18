@@ -190,9 +190,7 @@ extension LotEngine {
               let cost = written.cost
               ?? posting.price.map({ $0.cost(of: posting.amount.quantity) / posting.amount.quantity })
         else {
-            fail(.noAcquisitionCost, "This posting creates a new \(commodity) lot, but its lot annotation "
-                + "\(posting.costBasis.map { text($0) } ?? "{}") has no cost, and there is no price (@ or @@) to infer "
-                + "one from.", in: entry, at: index)
+            fail(.noAcquisitionCost, noCost(posting), in: entry, at: index)
             return posting
         }
         let quantity = abs(posting.amount.quantity)

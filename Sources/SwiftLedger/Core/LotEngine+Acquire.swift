@@ -36,8 +36,7 @@ extension LotEngine {
             (cost, total) = (paid / posting.amount.quantity, paid)
             posting.price = .total(paid)
         } else {
-            fail(.noAcquisitionCost, "\(commodity) is lotful but this acquire posting has no cost basis or price.",
-                 in: entry, at: index)
+            fail(.noAcquisitionCost, noCost(posting), in: entry, at: index)
             return posting
         }
         if total.quantity < 0 { total = total.negated }
