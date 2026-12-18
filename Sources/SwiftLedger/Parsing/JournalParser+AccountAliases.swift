@@ -57,6 +57,11 @@ extension JournalParser {
     ) throws -> AccountDirective? {
         let line = lines[index]
         return try located(line: index + 1, entry: nil) {
+            // A bracket or a parenthesis opening the name marks a posting's
+            // kind, which hledger 2.0 refuses on an `account` line.
+            if let first = accountName(in: Self.directive(line))?.name.first, "([".contains(first) {
+                throw LedgerError.unreadableDirective(line, reason: "it takes an account name without brackets")
+            }
             guard var directive = try parseAccountDirective(Self.directive(line), in: style) else {
                 // A name an alias rewrites to nothing declares nothing, and
                 // its type is still read, as hledger reads it.
