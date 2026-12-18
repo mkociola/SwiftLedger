@@ -116,4 +116,13 @@ extension JournalParser {
             )
         }
     }
+
+    /// Refuses an `apply account` line that ends the file with no newline
+    /// after it, as hledger refuses it.
+    static func requireNewline(after lines: [String], endsInNewline: Bool) throws {
+        guard !endsInNewline, let last = lines.last else { return }
+        let words = directive(last).split(whereSeparator: \.isWhitespace)
+        guard words.prefix(2).elementsEqual(["apply", "account"]) else { return }
+        throw LedgerError.parseError(line: lines.count, message: "an apply account line needs a newline after it")
+    }
 }

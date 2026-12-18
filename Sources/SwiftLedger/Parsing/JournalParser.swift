@@ -185,6 +185,7 @@ public struct JournalParser {
         let (lines, lineEnding) = Self.lines(of: text)
         // On the scalars, since `"\r\n"` is one `Character` and not `"\n"`.
         let endsInNewline = text.unicodeScalars.last == "\n"
+        try Self.requireNewline(after: lines, endsInNewline: endsInNewline)
         var items: [ParsedItem] = []
         // Watches how the file writes each commodity, so that a transaction
         // the caller later rebuilds is written the same way.

@@ -1131,8 +1131,8 @@ private func oneLineTexts(of transaction: Transaction) -> [String] {
             format USD 1,000.00
         alias Chk=Assets:Checking
         D $1,000.00
-        year 2024
         apply account Personal
+        year 2024
         """
         let journal = try JournalParser().parse(text)
         #expect(journal.items.allSatisfy { if case .directive = $0 { true } else { false } })

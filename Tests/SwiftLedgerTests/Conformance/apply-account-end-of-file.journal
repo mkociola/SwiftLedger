@@ -1,0 +1,6 @@
+2024-01-01 x
+    a  1
+    b
+
+; hledger needs a newline after an apply account line.
+apply account p
