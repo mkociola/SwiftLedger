@@ -66,6 +66,11 @@ extension JournalParser {
     /// style it states would be another commodity's than the block's.
     private func requireFormatSymbol(_ line: String, under block: String, style: JournalStyleCollector) throws {
         let trimmed = line.trimmingCharacters(in: .whitespaces)
+        // Under a `commodity` block hledger 2.0 reads `format` as a keyword
+        // wherever a line opens with it, so `format5` is one it stops at.
+        if trimmed.hasPrefix("format"), let next = trimmed.dropFirst(6).first, !next.isWhitespace {
+            throw LedgerError.unreadableDirective(trimmed, reason: "unexpected '\(next)' after format")
+        }
         guard trimmed.hasPrefix("format"), trimmed.dropFirst(6).first?.isWhitespace == true else { return }
         let sample = splitPostingComment(String(trimmed.dropFirst(6))).0?.trimmingCharacters(in: .whitespaces) ?? ""
         let named = CommodityAliases.commodity(declaredBy: block).name
