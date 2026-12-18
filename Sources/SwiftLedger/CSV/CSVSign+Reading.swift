@@ -17,7 +17,13 @@ extension CSVSign {
     /// all: `-5 + 1` is read, and `--5 + 1` refused.
     static func reads(_ text: String) -> Bool {
         let amount = text.prefix { !"@{=;".contains($0) }
-        guard holdsOperator(amount) else { return readsSteps(Substring(text)) }
+        guard holdsOperator(amount) else {
+            // Parentheses negate an amount with nothing after it, and are
+            // no number in front of a cost: hledger refuses `(5) @ $2`.
+            let bare = amount.trimmingCharacters(in: .whitespaces)
+            return !(bare.hasPrefix("(") && bare.hasSuffix(")") && amount.count < text.count)
+                && readsSteps(Substring(text))
+        }
         let signed = text.first.map { "+-".contains($0) } == true ? text.dropFirst() : Substring(text)
         return signed.first(where: { $0 != " " }).map { !"+-".contains($0) } ?? true
     }
