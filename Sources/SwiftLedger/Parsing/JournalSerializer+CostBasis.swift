@@ -48,8 +48,6 @@ extension JournalSerializer {
     func perWrittenUnit(_ price: Amount, of posting: Posting) -> Amount {
         guard let written = posting.writtenAmount, posting.amount.quantity != 0 else { return price }
         let units = written.quantity / posting.amount.quantity
-        return Amount(
-            quantity: price.quantity / units, commodity: price.commodity, commodityIsPrefix: price.commodityIsPrefix,
-        )
+        return price / units
     }
 }

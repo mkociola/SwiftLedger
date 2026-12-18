@@ -20,7 +20,7 @@ extension JournalParser {
         let body = line.dropFirst().drop { $0 == " " || $0 == "\t" }
         if letter == "N" {
             let symbol = try Self.quotedSymbol(opening: body, line: line)
-                ?? body.prefix { !$0.isWhitespace && !Self.isDigit($0) && !"-+.;@*{}=".contains($0) }
+                ?? body.prefix { !$0.isWhitespace && !$0.isASCIIDigit && !"-+.;@*{}=".contains($0) }
             guard !symbol.isEmpty else { throw refusal }
             return
         }

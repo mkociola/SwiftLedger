@@ -247,17 +247,12 @@ struct CommodityAliases {
         guard let amount = posting.amount else { return result }
         let canonical = converted(amount)
         result.amount = canonical
-        let quantity = aliases[amount.commodity]?.quantity ?? 1
-        guard quantity != 1 else { return result }
+        guard units != 1 else { return result }
         result.writtenAmount = amount
         result.written.amount = places[canonical.commodity] ?? 0
         if case let .perUnit(price) = result.price {
-            let exact = canonical.quantity * quantity == amount.quantity
-            let factor = exact ? quantity : abs(amount.quantity)
-            let cost = Amount(
-                quantity: price.quantity * factor, commodity: price.commodity,
-                commodityIsPrefix: price.commodityIsPrefix,
-            )
+            let exact = canonical.quantity * units == amount.quantity
+            let cost = price * (exact ? units : abs(amount.quantity))
             result.price = exact ? .perUnit(cost) : .total(cost)
             result.written.price = nil
         }

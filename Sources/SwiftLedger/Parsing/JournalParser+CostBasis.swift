@@ -19,13 +19,7 @@ extension JournalParser {
         /// among its units, as hledger divides it, unless there are none.
         func costBasis(of amount: Amount) -> CostBasis {
             let units = abs(amount.quantity)
-            let unit = cost.map { total in
-                guard isTotal, units != 0 else { return total }
-                return Amount(
-                    quantity: total.quantity / units, commodity: total.commodity,
-                    commodityIsPrefix: total.commodityIsPrefix,
-                )
-            }
+            let unit = cost.map { isTotal && units != 0 ? $0 / units : $0 }
             var basis = CostBasis(date: date, label: label, cost: unit, isTotal: isTotal)
             basis.written = written
             basis.places = isTotal ? nil : places
@@ -185,7 +179,8 @@ extension JournalParser {
         }
         let token = rest.prefix { $0 != "," && $0 != " " && $0 != "\t" }
         let fields = token.split(separator: "-", omittingEmptySubsequences: false)
-        if fields.count == 3, fields[0].count == 4, fields.allSatisfy({ !$0.isEmpty && $0.allSatisfy(isDigit) }) {
+        let isDate = fields.allSatisfy { !$0.isEmpty && $0.allSatisfy(\.isASCIIDigit) }
+        if fields.count == 3, fields[0].count == 4, isDate {
             let numbers = fields.map { Int($0) ?? 0 }
             parts.date = try JournalDate(year: numbers[0], month: numbers[1], day: numbers[2])
             parts.dateText = token
