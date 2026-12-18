@@ -619,6 +619,17 @@ commodity "BRK.B"
     Assets:Retirement      2 VTI {2023-11-02, $95.00}
     Equity:Carried Over
 
+; A sale may be written with the conversion postings that record its price,
+; as the exchange above is. hledger 2.0 balances the entry by them, and the
+; @ price still decides the gain: the share cost $95.00 and fetched $120.00,
+; and the $25.00 is generated, as it is for any sale that leaves it unwritten.
+
+2024-03-28 Sold a carried-over share with conversion postings
+    Assets:Retirement      -1 VTI {2023-11-02, $95.00} @ $120.00
+    Equity:Conversion      1 VTI
+    Equity:Conversion      -$120.00
+    Assets:Checking        $120.00
+
 ; ── Another name for a commodity ────────────────────────────────────────────
 ; An alias: tag on a commodity line names another symbol for the commodity,
 ; and hledger 2.0 converts every amount written with it, in every file of the
