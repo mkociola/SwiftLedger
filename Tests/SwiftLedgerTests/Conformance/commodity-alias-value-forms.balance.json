@@ -1,0 +1,22 @@
+[
+  {
+    "account": "assets",
+    "amounts": [
+      {
+        "commodity": "hrs",
+        "mantissa": 35,
+        "places": 1
+      }
+    ]
+  },
+  {
+    "account": "expenses",
+    "amounts": [
+      {
+        "commodity": "hrs",
+        "mantissa": -35,
+        "places": 1
+      }
+    ]
+  }
+]

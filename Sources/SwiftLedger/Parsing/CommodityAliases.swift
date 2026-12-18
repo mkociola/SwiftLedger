@@ -157,7 +157,12 @@ struct CommodityAliases {
             }
             let symbol = written?.commodity ?? Self.unquoted(value)
             let quantity = written?.quantity ?? 1
-            guard !symbol.isEmpty, quantity > 0 else {
+            // Anything but an amount or a symbol alone is refused, as hledger
+            // 2.0 refuses it, `min x` or `a.b` say, and so is a `;`, which
+            // hledger reads into the value and no symbol takes.
+            let isQuoted = value.count > 2 && value.first == "\"" && symbol.allSatisfy { $0 != "\"" }
+            let isSymbol = written != nil || isQuoted || JournalParser.isBareSymbol(value)
+            guard isSymbol, !value.contains(";"), !symbol.isEmpty, quantity > 0 else {
                 throw LedgerError.unreadableDirective(line, reason: "an alias: tag names another symbol for it")
             }
             // A commodity named as its own alias converts nothing, and
