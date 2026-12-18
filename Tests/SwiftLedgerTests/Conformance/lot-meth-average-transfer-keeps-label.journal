@@ -1,0 +1,21 @@
+; A lot moved into an AVERAGE pool keeps its date and label, and its name
+; there leaves the cost out, as every lot of the pool shares one.
+account assets:broker  ; lots: AVERAGE
+account assets:broker:b  ; lots: LIFO
+commodity ABC  ; lots:
+
+2026-01-13 buy in a
+    assets:broker:a    7 ABC @ $40
+    assets:cash
+
+2026-01-13 buy in b
+    assets:broker:b    10 ABC {"x", $60}
+    assets:cash
+
+2026-01-16 move part of the b lot into the averaging account
+    assets:broker:b    -5 ABC
+    assets:broker:a    5 ABC
+
+2026-01-20 sell from a
+    assets:broker:a    -6 ABC @ $70
+    assets:cash

@@ -1,0 +1,16 @@
+; Lots moved into an AVERAGE pool are named without a cost there, and sold
+; out of the pool leave nothing behind in the lots the pool holds.
+commodity ABC  ; lots:
+account assets:avg  ; lots: AVERAGE
+
+2026-01-10 buy
+    assets:a    10 ABC @ $50
+    assets:cash
+
+2026-01-12 into the pool
+    assets:a    -4 ABC
+    assets:avg    4 ABC
+
+2026-01-20 sell all of it from the pool
+    assets:avg    -4 ABC @ $90
+    assets:cash
