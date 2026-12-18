@@ -1,0 +1,14 @@
+; FIFOALL passes a selector that names no lot of the other account.
+commodity ABC  ; lots: FIFOALL
+
+2026-01-12 buy in a
+    assets:a    7 ABC @ $60
+    assets:cash
+
+2026-01-13 buy in b, next day
+    assets:b    7 ABC @ $50
+    assets:cash
+
+2026-01-22 sell from b, selecting its own date
+    assets:b    -7 ABC {2026-01-13} @ $40
+    assets:cash

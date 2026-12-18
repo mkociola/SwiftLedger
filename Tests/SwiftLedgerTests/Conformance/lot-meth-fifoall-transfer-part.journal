@@ -1,0 +1,19 @@
+; Under FIFOALL units of a lot moved to another account come no earlier than
+; the lot itself, so a sale taking that lot and a newer one passes.
+commodity ABC  ; lots: FIFOALL
+
+2026-01-10 buy at broker A
+    assets:brokerA      10 ABC @ $50
+    assets:cash
+
+2026-01-20 buy at broker B
+    assets:brokerB      10 ABC @ $70
+    assets:cash
+
+2026-02-01 transfer 5 from A to B under FIFOALL
+    assets:brokerA      -5 ABC
+    assets:brokerB       5 ABC
+
+2026-02-10 dispose from B, the moved lot and a newer one
+    assets:brokerB      -15 ABC @ $80
+    assets:cash
