@@ -14,7 +14,7 @@ extension CSVRules {
         case "source", "archive": try readSource(word, argument, line: line)
         case "separator": separator = Self.separator(argument) ?? separator
         case "encoding": encoding = try Self.encoding(argument, line: line)
-        case "skip": skip = try skip ?? Self.count(argument, of: word, line: line)
+        case "skip": skip = try skip ?? Self.count(argument, of: word, line: line, least: 0)
         case "date-format": dateFormat = argument
         case "timezone": timeZone = try Self.timeZone(argument, line: line)
         case "decimal-mark": decimalMark = try Self.decimalMark(argument, line: line)
@@ -76,9 +76,11 @@ extension CSVRules {
     }
 
     /// `skip N` or `merge N`, a number of records, 1 when none is written.
-    static func count(_ argument: String, of word: String, line: Int) throws -> Int {
+    /// hledger takes no `0` but where a top-level `skip` reads no header,
+    /// which says `least: 0`.
+    static func count(_ argument: String, of word: String, line: Int, least: Int = 1) throws -> Int {
         guard !argument.isEmpty else { return 1 }
-        guard let count = Int(argument), count >= 0 else {
+        guard let count = Int(argument), count >= least else {
             throw LedgerError.parseError(
                 line: line, message: "\(word)'s argument should be a number of lines, or nothing (not \"\(argument)\")",
             )

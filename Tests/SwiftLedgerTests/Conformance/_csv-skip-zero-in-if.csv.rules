@@ -1,0 +1,4 @@
+# A conditional skip of no records is refused.
+fields date,amount
+if 5
+ skip 0
