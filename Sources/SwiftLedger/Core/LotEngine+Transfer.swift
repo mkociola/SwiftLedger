@@ -129,13 +129,28 @@ extension LotEngine {
         for index in pieces.indices {
             pieces[index].isPooled = key != nil
             let piece = pieces[index]
-            held[holding, default: []].append(HeldLot(basis: piece.basis, quantity: piece.quantity, cost: piece.cost))
+            hold(HeldLot(basis: piece.basis, quantity: piece.quantity, cost: piece.cost), in: holding)
             if let key, let cost = piece.cost {
                 pools[key] = pools[key].map { Pool(quantity: $0.quantity + piece.quantity, cost: $0.cost + cost) }
                     ?? Pool(quantity: piece.quantity, cost: cost)
             }
         }
         return split(posting, into: pieces, as: .transferTo)
+    }
+
+    /// Adds `lot` to what `holding` holds: to the units it holds of that lot
+    /// already, where it went away and came back, so that one lot is taken
+    /// from as one, as hledger 2.0 takes it, or else as a lot of its own.
+    private mutating func hold(_ lot: HeldLot, in holding: Holding) {
+        guard let index = held[holding]?.firstIndex(where: { $0.basis.isSameLot(as: lot.basis) }),
+              var same = held[holding]?[index]
+        else {
+            held[holding, default: []].append(lot)
+            return
+        }
+        same.quantity += lot.quantity
+        same.cost = same.cost.flatMap { cost in lot.cost.map { cost + $0 } }
+        held[holding]?[index] = same
     }
 
     /// Whether the lot `written` on a destination is the lot `part` came
