@@ -1,0 +1,153 @@
+[
+  {
+    "date": "2026-01-01",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "x",
+    "postings": [
+      {
+        "account": "assets:a:{2026-01-01, 1 X}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "X",
+            "mantissa": 15,
+            "places": 0,
+            "cost": {
+              "total": false,
+              "commodity": "X",
+              "mantissa": 1,
+              "places": 0
+            },
+            "basis": {
+              "date": null,
+              "label": null,
+              "commodity": "X",
+              "mantissa": 1,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "acquire"
+      },
+      {
+        "account": "assets:b",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "X",
+            "mantissa": -15,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2026-01-02",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "y",
+    "postings": [
+      {
+        "account": "assets:c:{2026-01-02, $1}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": 15,
+            "places": 0,
+            "cost": {
+              "total": false,
+              "commodity": "$",
+              "mantissa": 1,
+              "places": 0
+            },
+            "basis": {
+              "date": null,
+              "label": null,
+              "commodity": "$",
+              "mantissa": 1,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "acquire"
+      },
+      {
+        "account": "assets:d",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -15,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2026-01-03",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "z",
+    "postings": [
+      {
+        "account": "assets:e:{2026-01-03, 1 X}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "X",
+            "mantissa": 15,
+            "places": 0,
+            "cost": null,
+            "basis": {
+              "date": null,
+              "label": null,
+              "commodity": "X",
+              "mantissa": 1,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "acquire"
+      },
+      {
+        "account": "assets:f",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "X",
+            "mantissa": -15,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  }
+]

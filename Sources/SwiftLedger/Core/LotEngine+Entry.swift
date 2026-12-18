@@ -137,8 +137,11 @@ extension LotEngine {
             let base = context.type(of: posting)?.base
             guard posting.costBasis == nil, posting.balanceAssertion == nil, base != nil, base != .equity
             else { continue }
+            // A lot costed in its own commodity, `15 X {1 X}`, is paid
+            // for by the elided line, which takes no lot.
             let lots = postings.filter { other in
                 other.kind == posting.kind && other.costBasis != nil
+                    && other.costBasis?.cost?.commodity != other.amount.commodity
                     && other.amount.commodity == posting.amount.commodity
                     && (other.amount.quantity < 0) != (posting.amount.quantity < 0)
             }

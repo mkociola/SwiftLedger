@@ -90,7 +90,13 @@ struct LotContext {
         return postings.indices.map { index in
             var posting = postings[index]
             guard posting.kind != .virtual else { return posting }
-            if posting.price == nil, posting.costBasis != nil, !netZero.contains(index), !fromEquity {
+            // A lot costed in its own commodity, `15 X {1 X}`, nets its
+            // units against what pays for them. hledger 2.0 prices it all
+            // the same when a line elides the payment, which it infers at
+            // the lot's cost.
+            let ownCost = posting.costBasis?.cost?.commodity == posting.amount.commodity
+                && (!elided.isEmpty || postings.contains(where: \.isElided))
+            if posting.price == nil, posting.costBasis != nil, !netZero.contains(index) || ownCost, !fromEquity {
                 posting.price = posting.basisPrice(isLiability: isLiability(posting.accountName))
             } else if posting.price != nil, netZero.contains(index), isFee(posting, among: postings) {
                 posting.price = nil
