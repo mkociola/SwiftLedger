@@ -31,7 +31,7 @@ extension JournalParser {
         var readingTags = true
         for text in below.prefix(while: \.isIndentedLine) {
             let trimmed = text.trimmingCharacters(in: .whitespaces)
-            if readingTags, let first = trimmed.first, Self.fullLineCommentMarkers.contains(first) {
+            if readingTags, text.isIndentedTagLine {
                 tagLines.append(text)
                 continue
             }
@@ -73,7 +73,8 @@ extension JournalParser {
     /// The account name an `account` line writes, and its comment, or `nil`
     /// for a line that is no `account` line or names nothing.
     func accountName(in line: String) -> (name: String, comment: String?)? {
-        guard line.lowercased().hasPrefix("account ") else { return nil }
+        // hledger 2.0 reads a tab after the keyword as it reads a space.
+        guard line.lowercased().hasPrefix("account"), [" ", "\t"].contains(line.dropFirst(7).first) else { return nil }
         let (mainPart, comment) = splitInlineComment(line.replacingOccurrences(of: "\r", with: " "))
         let name = String(mainPart.dropFirst("account ".count)).trimmingCharacters(in: .whitespaces)
             .replacingOccurrences(of: "\t", with: " ")
