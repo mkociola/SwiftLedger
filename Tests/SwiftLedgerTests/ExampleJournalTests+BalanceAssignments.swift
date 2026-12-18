@@ -56,4 +56,15 @@ extension ExampleJournalTests {
         #expect(ledger.balance(for: "Assets:Travel:Card").filter { !$0.isZero }.map(\.quantity) == [11])
         #expect(ledger.balance(for: "Assets:Travel:Cash").map(\.quantity).sorted() == [-22, 10])
     }
+
+    /// The refund is dated after the entry, so the assignment measures the
+    /// card without it.
+    @Test
+    func `the example's assignment leaves out a posting dated after its entry`() throws {
+        let journal = try JournalParser().parse(Self.exampleText)
+        let description = "Transit card filled beside a refund that clears later"
+        let transit = try #require(journal.transactions.first { $0.description == description })
+        #expect(transit.postings.map(\.amount.quantity) == [5, 30, -35])
+        #expect(Ledger(journal: journal).checkBalanceAssertions().isEmpty)
+    }
 }

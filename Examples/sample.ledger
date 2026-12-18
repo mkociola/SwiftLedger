@@ -191,6 +191,14 @@ assert some every 15th day to 2024-03-15  Income:Salary
     Assets:Travel:Card     == $11.00
     Assets:Travel:Cash
 
+; A posting dated after its entry is no part of the balance an assignment in
+; the same entry measures, as hledger 2.0 reads it: the refund clears on the
+; 20th, so filling the transit card to $30.00 on the 3rd moves all $30.00.
+2024-03-03 Transit card filled beside a refund that clears later
+    Assets:Travel:Transit  $5.00  ; date:2024-03-20
+    Assets:Travel:Transit  = $30.00
+    Income:Refunds
+
 ; ── Dates written other ways ────────────────────────────────────────────────
 ; hledger writes a date with '-', '/' or '.' between its parts, the month and
 ; the day with one digit or two, and a secondary date may leave out its year,
