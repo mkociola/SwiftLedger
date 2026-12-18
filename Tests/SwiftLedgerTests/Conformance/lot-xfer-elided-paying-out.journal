@@ -1,0 +1,12 @@
+; Units moved with no price into an elided line that also pays cash out:
+; hledger 2.0 reads the line as a disposal, and the transfer misses it.
+commodity ABC  ; lots:
+
+2026-01-10 buy
+    assets:a    3 ABC @ $50
+    assets:cash
+
+2026-01-20 units out, a liability paid, cash elided
+    assets:a    -1 ABC
+    liabilities:loan    $70
+    assets:cash
