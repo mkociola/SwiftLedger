@@ -1,0 +1,34 @@
+; A cost written beside the equity conversion postings that record it, the
+; manual's Variant 5: the entry balances by the conversion postings, and the
+; cost is said twice.
+2022-01-01 one hundred euros purchased at $1.35 each
+    assets:dollars      $-135
+    equity:conversion    $135
+    equity:conversion   €-100
+    assets:euros         €100 @ $1.35
+
+; Each four-posting group records its own cost, in any Conversion account.
+2022-01-02 two groups
+    assets:euros         €100 @@ $135
+    equity:trade        €-100
+    equity:trade         $135
+    assets:dollars      $-135
+    assets:euros          €50 @ $1.4
+    equity:trading:x     €-50
+    equity:trading:y      $70
+    assets:dollars       $-70
+
+; The conversion posting matches the cost to the places it writes.
+2022-01-03 rounded
+    assets:euros         €100 @ $1.3501
+    equity:conversion   €-100
+    equity:conversion    $135
+    assets:dollars      $-135
+
+; An amountless line takes what is left once the cost is set aside.
+2022-01-04 elided
+    assets:dollars
+    equity:conversion    $135
+    equity:conversion   €-100
+    assets:euros         €100 @ $1.35
+    assets:euros           €1

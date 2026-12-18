@@ -287,6 +287,19 @@ end apply year
     Assets:EuroAccount     €100,00 @@ -$110.00
     Assets:Checking        $110.00
 
+; ── A cost beside the conversion postings that record it ────────────────────
+; A cost can be written beside the equity conversion postings that record the
+; same exchange, as the hledger manual's Variant 5 does: two postings to a
+; Conversion account, next to one another, giving the euros and taking their
+; cost. hledger 2.0 balances the entry by those two, so the cost is not
+; counted twice.
+
+2024-03-02 Euros bought with conversion postings
+    Assets:Checking        -$135.00
+    Equity:Conversion      $135.00
+    Equity:Conversion      -€100,00
+    Assets:EuroAccount     €100,00 @ $1.35
+
 ; ── An entry balanced at the digits it writes ───────────────────────────────
 ; hledger 2.0 balances an entry at the digits it writes, so the dollar paid
 ; below covers a euro priced at $1.4: forty cents is within half a dollar,

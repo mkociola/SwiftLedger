@@ -1,0 +1,11 @@
+hledger: Error: cost-with-conversion-postings-apart.journal:3-8:
+3 | 2022-01-01 x
+  |     assets:euros                                €100 @ $1.35
+  |     equity:conversion                          €-100
+  |     assets:x                                      $1
+  |     equity:conversion                           $135
+  |     assets:dollars                             $-136
+
+This multi-commodity transaction is unbalanced.
+The real postings' sum should be 0 but is $135.00, €-100
+  $135.00  +  €-100  +  $1  +  $135  +  $-136  =  $135.00, €-100
