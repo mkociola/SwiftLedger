@@ -134,4 +134,24 @@ import Testing
         }
         #expect(try files.read("top.journal") == Self.entry("Rent"))
     }
+
+    /// A journal decoded from JSON names no file, so its `include` lines
+    /// cannot be followed again: an edit keeps the included entries it holds
+    /// and is not held to a reading without them.
+    @Test
+    func `a journal from no file keeps its included entries through an edit`() throws {
+        let files = try JournalFiles([
+            "top.journal": "include part.journal\n" + Self.entry("Rent"), "part.journal": Self.entry("Inner"),
+        ])
+        defer { files.remove() }
+        let read = try JournalParser().parse(fileAt: files.url("top.journal"))
+        let journal = try JSONDecoder().decode(Journal.self, from: JSONEncoder().encode(read))
+        let manager = try LedgerManager(store: InMemoryLedgerStore(ledger: Ledger(journal: journal)))
+        try manager.add(.accountDirective(AccountDirective(name: "Assets:New")))
+        #expect(manager.currentJournal.transactions.map(\.description) == ["Inner", "Rent"])
+        let inner = try #require(manager.currentJournal.transactions.first)
+        let edited = try Transaction(date: inner.date, description: "Edited", postings: inner.postings)
+        #expect(try manager.replace(.transaction(inner), with: .transaction(edited)))
+        #expect(manager.currentJournal.transactions.map(\.description) == ["Edited", "Rent"])
+    }
 }
