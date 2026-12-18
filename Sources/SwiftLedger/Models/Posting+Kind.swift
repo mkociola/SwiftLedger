@@ -22,15 +22,18 @@ extension Posting.Kind {
     /// unmatched bracket (`[Reserve:capital`) is part of the name, as are
     /// parentheses in the middle of one (`Assets:Car (old)`) and an empty pair
     /// (`()`), which `Transaction` refuses as a name with an empty part.
-    /// Only the outermost pair is stripped: `((A))` is the virtual account
-    /// named `(A)`. Space just inside the delimiters is part of the
-    /// name, as hledger 2.0 reads it, so `( Reserve:capital )` is another
-    /// account than `(Reserve:capital)`, and is written back with its spaces.
+    /// Only the outermost pair is stripped here, `((A))` giving `(A)`, and
+    /// the parser then books the name under the one inside every pair, `A`,
+    /// as hledger 2.0 books it (`AccountNameRewrites.booked(_:)`). Space just
+    /// inside the delimiters is part of the name, as hledger 2.0 reads it, so
+    /// `( Reserve:capital )` is another account than `(Reserve:capital)`, and
+    /// is written back with its spaces.
     ///
     /// The parser reads every posting line through this, on the token past the
-    /// status marker and the two-space gap. `Transaction` refuses a real
-    /// posting whose name this does not answer `.real` for, because such a
-    /// name is written bare and would come back from the next parse virtual.
+    /// status marker and the two-space gap. `Transaction` refuses a posting
+    /// whose name is itself a matched pair, because a real one is written bare
+    /// and would come back from the next parse virtual, and a virtual one
+    /// would come back under the name inside the pair.
     static func split(_ token: String) -> (name: String, kind: Posting.Kind) {
         guard token.count >= 3,
               let open = token.first, let close = token.last,
