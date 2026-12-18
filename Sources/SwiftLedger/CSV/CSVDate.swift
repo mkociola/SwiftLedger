@@ -7,23 +7,38 @@ import Foundation
 ///
 /// Without a format the field is a full date with `-`, `/` or `.` between
 /// its parts, leading zeros optional, as in a journal. A format is read the
-/// way `strptime` reads one, with the directives hledger's manual shows: the
-/// field has to match it to the end, a space in the format matches one or
-/// more spaces, `%-m` and the like make a leading zero optional, and a time
-/// may come with the date. A date-time with a zone, from `%z` or `%Z` or
-/// from the `timezone` rule, is moved into the local time zone before its
-/// date is taken, as hledger moves it, so that a late evening in one zone is
-/// the next day in another.
+/// way Haskell's `time` library, which hledger's manual points to, reads one
+/// (`CSVDate+Directives.swift`): the field has to match it to the end, in
+/// one way only, a space in the format matches one or more spaces, and a
+/// time may come with the date. A date-time with a zone, from `%z` or `%Z`,
+/// is moved into the local time zone before its date is taken, as hledger
+/// moves it, so that a late evening in one zone is the next day in another;
+/// so is one the `timezone` rule places.
 struct CSVDate {
-    private var year: Int?
-    private var month: Int?
-    private var day: Int?
-    private var dayOfYear: Int?
-    private var hour: Int?
-    private var minute: Int?
-    private var second: Int?
-    private var isAfternoon: Bool?
-    private var zone: TimeZone?
+    /// The century and the year within it, which `%Y` sets both of, `%C`
+    /// the first and `%y` the second, the later directive winning, as
+    /// hledger reads `%Y %y`. `%G`, `%f` and `%g` set the same.
+    var century: Int?
+    var yearOfCentury: Int?
+    var month: Int?
+    var day: Int?
+    var dayOfYear: Int?
+    /// The week of the year by `%V` (ISO 8601), `%U` (from the first
+    /// Sunday) and `%W` (from the first Monday).
+    var isoWeek: Int?
+    var sundayWeek: Int?
+    var mondayWeek: Int?
+    /// The day of the week, from 1 for Monday to 7 for Sunday.
+    var weekday: Int?
+    var hour: Int?
+    var hour12: Int?
+    var isAfternoon: Bool?
+    var minute: Int?
+    var second: Int?
+    /// Seconds since 1970-01-01 00:00 UTC, from `%s`.
+    var epoch: Int?
+    /// The offset from UTC the field wrote, in seconds.
+    var zoneOffset: Int?
 
     /// - Throws: `LedgerError.invalidDate` with the field as written.
     static func read(_ text: String, format: String?, timeZone: TimeZone?) throws -> JournalDate {
@@ -34,156 +49,129 @@ struct CSVDate {
                   rest.isEmpty else { throw LedgerError.invalidDate(text) }
             return date
         }
-        var date = CSVDate()
-        var input = text[...]
-        guard date.match(format[...], &input), input.isEmpty, let day = try? date.journalDate(in: timeZone) else {
+        // A field that reads two ways is refused, as hledger refuses it:
+        // `201911-02` under `%Y%-m-%d` is 2019-11-02 or 20191-1-02.
+        let readings = CSVDate().parses(format[...], text[...], limit: 2)
+        guard readings.count == 1, let day = try? readings[0].journalDate(in: timeZone) else {
             throw LedgerError.invalidDate(text)
         }
         return day
     }
 
-    /// The date read, moved into the local zone from `zone`, or from the
-    /// zone the field wrote, when there is one.
+    /// The year the fields give: 1970 where none does, as hledger takes it,
+    /// and a year within the century alone, `%y`, in 1969 to 2068.
+    private var year: Int {
+        let century = century ?? yearOfCentury.map { $0 < 69 ? 20 : 19 } ?? 19
+        return century * 100 + (yearOfCentury ?? 70)
+    }
+
+    /// Whether a directive other than `%s` names part of the date, which
+    /// `%s` then gives way to.
+    private var namesDate: Bool {
+        [century, yearOfCentury, month, day, dayOfYear, isoWeek, sundayWeek, mondayWeek, weekday]
+            .contains { $0 != nil }
+    }
+
+    /// The date read, moved into the local zone from the zone the field
+    /// wrote or, failing that, from `rulesZone`.
     private func journalDate(in rulesZone: TimeZone?) throws -> JournalDate {
-        guard let year else { throw LedgerError.invalidDate("") }
+        let utc = Self.utc
+        if let epoch, !namesDate {
+            // The seconds count from UTC: a zone the field writes says where
+            // the instant is shown, and the `timezone` rule's where the
+            // clock reading they give was taken.
+            let instant = Date(timeIntervalSince1970: TimeInterval(epoch))
+            guard zoneOffset == nil, let rulesZone else {
+                return zoneOffset == nil ? JournalDate(instant, calendar: utc) : Self.local(instant)
+            }
+            return Self.local(instant.addingTimeInterval(-TimeInterval(rulesZone.secondsFromGMT(for: instant))))
+        }
+        let date = try calendarDate()
+        let hour = try clockHour()
+        guard (0 ... 59).contains(minute ?? 0), (0 ... 60).contains(second ?? 0) else {
+            throw LedgerError.invalidDate("")
+        }
+        guard zoneOffset != nil || rulesZone != nil,
+              let midnight = utc.date(from: DateComponents(year: date.year, month: date.month, day: date.day))
+        else { return date }
+        let clock = midnight.addingTimeInterval(TimeInterval(hour * 3600 + (minute ?? 0) * 60 + (second ?? 0)))
+        let offset = zoneOffset ?? rulesZone?.secondsFromGMT(for: clock) ?? 0
+        return Self.local(clock.addingTimeInterval(-TimeInterval(offset)))
+    }
+
+    /// The hour of the day, from `%H` or from `%I` and `%p`.
+    private func clockHour() throws -> Int {
+        if let hour12 {
+            guard (1 ... 12).contains(hour12) else { throw LedgerError.invalidDate("") }
+            return hour12 % 12 + (isAfternoon == true ? 12 : 0)
+        }
+        guard (0 ... 23).contains(hour ?? 0) else { throw LedgerError.invalidDate("") }
+        return hour ?? 0
+    }
+
+    private static var utc: Calendar {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(secondsFromGMT: 0) ?? calendar.timeZone
-        if let dayOfYear {
-            guard let first = calendar.date(from: DateComponents(year: year, month: 1, day: 1)),
-                  let date = calendar.date(byAdding: .day, value: dayOfYear - 1, to: first)
-            else { throw LedgerError.invalidDate("") }
-            return JournalDate(date, calendar: calendar)
-        }
-        let date = try JournalDate(year: year, month: month ?? 1, day: day ?? 1)
-        let (hour, minute, second) = (hour ?? 0, minute ?? 0, second ?? 0)
-        guard hour < 24, minute < 60, second <= 60 else { throw LedgerError.invalidDate("") }
-        guard let zone = zone ?? rulesZone else { return date }
-        calendar.timeZone = zone
-        let components = DateComponents(
-            year: year, month: date.month, day: date.day,
-            hour: isAfternoon.map { hour % 12 + ($0 ? 12 : 0) } ?? hour, minute: minute, second: second,
-        )
-        guard let instant = calendar.date(from: components) else { throw LedgerError.invalidDate("") }
+        return calendar
+    }
+
+    private static func local(_ instant: Date) -> JournalDate {
+        var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = .current
         return JournalDate(instant, calendar: calendar)
     }
 
-    /// Reads `input` against `format`, directive by directive, and says
-    /// whether it matched.
-    private mutating func match(_ format: Substring, _ input: inout Substring) -> Bool {
-        var format = format
-        while let next = format.first {
-            format = format.dropFirst()
-            if next == " " {
-                let spaces = input.prefix(while: \.isWhitespace)
-                guard !spaces.isEmpty else { return false }
-                input = input.dropFirst(spaces.count)
-            } else if next == "%" {
-                let padded = !["-", "_"].contains(format.first)
-                if !padded || format.first == "0" { format = format.dropFirst() }
-                guard let directive = format.first, read(directive, padded: padded, &input) else { return false }
-                format = format.dropFirst()
-            } else {
-                guard input.first == next else { return false }
-                input = input.dropFirst()
+    /// The day the date fields name: by the day of the year, `%j`, before
+    /// the month and day, and those before a week of the year, whose day of
+    /// the week is a Thursday where none is written, as hledger takes it.
+    /// January the 1st where nothing names a day.
+    private func calendarDate() throws -> JournalDate {
+        let year = year
+        let january = try JournalDate(year: year, month: 1, day: 1)
+        if let dayOfYear {
+            guard dayOfYear >= 1, let date = Self.adding(dayOfYear - 1, to: january), date.year == year else {
+                throw LedgerError.invalidDate("")
             }
+            return date
         }
-        return true
-    }
-
-    /// The numeric directives: the field each sets, and how many digits it
-    /// reads with its leading zeros and without them. A width of zero is
-    /// padded with a space instead (`%e`, `%k`, `%l`).
-    private nonisolated(unsafe) static let numbers: [Character: Number] = [
-        "Y": Number(\.year, 4), "m": Number(\.month, 2), "d": Number(\.day, 2), "e": Number(\.day, 0),
-        "j": Number(\.dayOfYear, 3), "H": Number(\.hour, 2), "I": Number(\.hour, 2), "k": Number(\.hour, 0),
-        "l": Number(\.hour, 0), "M": Number(\.minute, 2), "S": Number(\.second, 2),
-    ]
-
-    private struct Number {
-        var field: WritableKeyPath<CSVDate, Int?>
-        var padded: Int
-
-        init(_ field: WritableKeyPath<CSVDate, Int?>, _ padded: Int) {
-            self.field = field
-            self.padded = padded
+        if month != nil || day != nil { return try JournalDate(year: year, month: month ?? 1, day: day ?? 1) }
+        let first = Self.isoWeekday(of: january)
+        let weekday = weekday ?? 4
+        if let isoWeek {
+            // ISO week 1 is the one holding the year's first Thursday.
+            let weeks = first == 4 || first == 3 && Self.isLeap(year) ? 53 : 52
+            guard (1 ... weeks).contains(isoWeek) else { throw LedgerError.invalidDate("") }
+            let offset = (first <= 4 ? 1 - first : 8 - first) + (isoWeek - 1) * 7 + weekday - 1
+            guard let date = Self.adding(offset, to: january) else { throw LedgerError.invalidDate("") }
+            return date
         }
-    }
-
-    /// The compound directives, read as the directives they stand for.
-    private static let compounds: [Character: Substring] = [
-        "T": "%H:%M:%S", "D": "%m/%d/%y", "F": "%Y-%m-%d", "R": "%H:%M",
-    ]
-
-    private mutating func read(_ letter: Character, padded: Bool, _ input: inout Substring) -> Bool {
-        if let number = Self.numbers[letter] {
-            if number.padded == 0, input.first == " " { input = input.dropFirst() }
-            let width = number.padded == 0 ? 2 : number.padded
-            let value = Self.number(&input, digits: (padded && number.padded > 0 ? width : 1) ... width)
-            self[keyPath: number.field] = value
-            return value != nil
+        // Week 1 begins on the year's first Sunday or Monday, and the days
+        // before it are week 0. The day has to fall in the year.
+        let offset: Int? = if let sundayWeek {
+            (7 - first % 7) % 7 + (sundayWeek - 1) * 7 + weekday % 7
+        } else if let mondayWeek {
+            (8 - first) % 7 + (mondayWeek - 1) * 7 + weekday - 1
+        } else { 0 }
+        guard let offset, let date = Self.adding(offset, to: january), date.year == year else {
+            throw LedgerError.invalidDate("")
         }
-        if let compound = Self.compounds[letter] { return match(compound, &input) }
-        return readNamed(letter, &input)
+        return date
     }
 
-    /// The directives that read no number of digits: a two-digit year, a
-    /// month or weekday name, AM or PM, a zone, and `%%`.
-    private mutating func readNamed(_ letter: Character, _ input: inout Substring) -> Bool {
-        switch letter {
-        case "y": year = Self.number(&input, digits: 2 ... 2).map { $0 < 69 ? 2000 + $0 : 1900 + $0 }
-        case "b", "h", "B": month = Self.name(&input, in: Self.months).map { $0 + 1 }; return month != nil
-        case "a", "A": return Self.name(&input, in: Self.weekdays) != nil
-        case "p", "P": isAfternoon = Self.name(&input, in: [["am"], ["pm"]]).map { $0 == 1 }; return isAfternoon != nil
-        case "z", "Z": zone = Self.zone(&input); return zone != nil
-        case "%": guard input.first == "%" else { return false }; input = input.dropFirst(); return true
-        default: return false
-        }
-        return year != nil
+    private static func adding(_ days: Int, to date: JournalDate) -> JournalDate? {
+        guard let start = utc.date(from: DateComponents(year: date.year, month: date.month, day: date.day)),
+              let moved = utc.date(byAdding: .day, value: days, to: start) else { return nil }
+        let result = JournalDate(moved, calendar: utc)
+        return result.year > 0 ? result : nil
     }
 
-    private static func number(_ input: inout Substring, digits: ClosedRange<Int>) -> Int? {
-        let found = input.prefix(digits.upperBound).prefix(while: \.isASCIIDigit)
-        guard found.count >= digits.lowerBound, let value = Int(found) else { return nil }
-        input = input.dropFirst(found.count)
-        return value
+    /// 1 for Monday to 7 for Sunday.
+    private static func isoWeekday(of date: JournalDate) -> Int {
+        let start = utc.date(from: DateComponents(year: date.year, month: date.month, day: date.day)) ?? Date()
+        return (utc.component(.weekday, from: start) + 5) % 7 + 1
     }
 
-    private static func spacePadded(_ input: inout Substring) -> Int? {
-        if input.first == " " { input = input.dropFirst() }
-        return number(&input, digits: 1 ... 2)
-    }
-
-    private static let months = [
-        "january", "february", "march", "april", "may", "june",
-        "july", "august", "september", "october", "november", "december",
-    ].map { [$0, String($0.prefix(3))] }
-
-    private static let weekdays = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
-        .map { [$0, String($0.prefix(3))] }
-
-    /// The index of the name `input` opens with, in any case, the longer
-    /// spelling of each tried first.
-    private static func name(_ input: inout Substring, in names: [[String]]) -> Int? {
-        for (index, spellings) in names.enumerated() {
-            for spelling in spellings where input.lowercased().hasPrefix(spelling) {
-                input = input.dropFirst(spelling.count)
-                return index
-            }
-        }
-        return nil
-    }
-
-    /// `+HHMM`, `-HHMM`, `+HH:MM`, or a zone name hledger knows.
-    private static func zone(_ input: inout Substring) -> TimeZone? {
-        let name = input.prefix { $0.isLetter }
-        if !name.isEmpty, let zone = try? CSVRules.timeZone(String(name), line: 0) {
-            input = input.dropFirst(name.count)
-            return zone
-        }
-        let offset = input.prefix(6).filter { $0 != ":" }.prefix(5)
-        guard offset.count == 5, let zone = try? CSVRules.timeZone(String(offset), line: 0) else { return nil }
-        input = input.dropFirst(input.prefix(6).contains(":") ? 6 : 5)
-        return zone
+    private static func isLeap(_ year: Int) -> Bool {
+        year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
     }
 }
