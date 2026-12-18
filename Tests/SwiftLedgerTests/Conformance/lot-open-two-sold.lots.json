@@ -1,0 +1,47 @@
+[
+  {
+    "account": "assets:broker:{2023-06-01, $61}",
+    "amounts": [
+      {
+        "commodity": "AAPL",
+        "mantissa": 10,
+        "places": 0
+      },
+      {
+        "commodity": "AAPL",
+        "mantissa": -5,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:cash",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 1050,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "equity:opening",
+    "amounts": [
+      {
+        "commodity": "AAPL",
+        "mantissa": -20,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "revenues:gain",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -145,
+        "places": 0
+      }
+    ]
+  }
+]

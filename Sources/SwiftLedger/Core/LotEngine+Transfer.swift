@@ -98,7 +98,9 @@ extension LotEngine {
         into out: inout [[Posting]],
     ) {
         var commodities = moves.sources.keys.sorted()
-        commodities += destinations.map { postings[$0].amount.commodity }.filter { !commodities.contains($0) }
+        for commodity in destinations.map({ postings[$0].amount.commodity }) where !commodities.contains(commodity) {
+            commodities.append(commodity)
+        }
         for commodity in commodities {
             var into = destinations.filter { postings[$0].amount.commodity == commodity }
             if let sources = moves.sources[commodity], !sources.contains(where: { postings[$0].costBasis != nil }) {
