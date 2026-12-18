@@ -119,7 +119,8 @@ extension Query {
             }
             return .status(status)
         },
-        "real": { .real($0 != "0") },
+        // hledger 2.0 reads only `real:` and `real:1` as real.
+        "real": { .real($0.isEmpty || $0 == "1") },
         "type": { value in
             let codes = Set(value.uppercased())
             guard !codes.isEmpty, codes.isSubset(of: Set("ALERXCVGUM")) else {

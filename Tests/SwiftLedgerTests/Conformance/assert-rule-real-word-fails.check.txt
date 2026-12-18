@@ -1,0 +1,5 @@
+hledger: Error: assert-rule-real-word-fails.journal:2:
+2 | assert some  real:yes
+
+This assert directive failed (checked over the whole journal): no postings matched.
+To see the report: hledger reg -I real:yes
