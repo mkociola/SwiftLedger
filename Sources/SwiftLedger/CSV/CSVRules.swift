@@ -183,11 +183,16 @@ struct CSVRules {
 
     /// `fields NAME, NAME, ...`: names the CSV columns, and assigns each one
     /// named like a hledger field to that field. A name may be quoted to hold
-    /// spaces; names are compared in lower case.
+    /// spaces, and a comma inside the quotes is part of the name, as hledger
+    /// 2.0 reads it; names are compared in lower case.
     private mutating func readFields(_ list: String, line: Int) throws {
-        let cells = list.split(separator: ",", omittingEmptySubsequences: false).map {
-            $0.trimmingCharacters(in: .whitespaces)
+        var cells = [""]
+        var isQuoted = false
+        for char in list {
+            if char == "\"" { isQuoted.toggle() }
+            if char == ",", !isQuoted { cells.append("") } else { cells[cells.count - 1].append(char) }
         }
+        cells = cells.map { $0.trimmingCharacters(in: .whitespaces) }
         guard cells.count >= 2 else {
             let message = "a fields list needs at least two names, separated by ','"
             throw LedgerError.parseError(line: line, message: message)
