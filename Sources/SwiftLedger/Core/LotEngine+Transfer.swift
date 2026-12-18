@@ -125,9 +125,12 @@ extension LotEngine {
             return [posting]
         }
         guard !refusesAverage(pieces.compactMap(\.cost), into: holding, entry, nil) else { return [posting] }
-        for piece in pieces {
+        let key = poolKey(of: holding)
+        for index in pieces.indices {
+            pieces[index].isPooled = key != nil
+            let piece = pieces[index]
             held[holding, default: []].append(HeldLot(basis: piece.basis, quantity: piece.quantity, cost: piece.cost))
-            if let key = poolKey(of: holding), let cost = piece.cost {
+            if let key, let cost = piece.cost {
                 pools[key] = pools[key].map { Pool(quantity: $0.quantity + piece.quantity, cost: $0.cost + cost) }
                     ?? Pool(quantity: piece.quantity, cost: cost)
             }
