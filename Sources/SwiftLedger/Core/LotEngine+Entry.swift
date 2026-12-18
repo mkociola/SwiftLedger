@@ -64,6 +64,7 @@ extension LotEngine {
         for index in tracked {
             out[index] = move(index, as: types[index], postings, entry, &moves)
         }
+        pricingZeros(&out, beside: tracked.filter { types[$0] == .acquire && postings[$0].price == nil })
         if failures.count == before {
             deliver(moves, to: tracked.filter { types[$0] == .transferTo }, of: postings, in: entry, into: &out)
         }
@@ -213,6 +214,21 @@ extension LotEngine {
         }
     }
 
+    /// The zeros of `out` in the commodity of an acquisition at `acquired`
+    /// the entry pays for, priced as it is, as hledger 2.0 shares the
+    /// payment with them: `0 ABC` beside a bare `10 ABC` and `$-500` is
+    /// `0 ABC @ $50`.
+    private func pricingZeros(_ out: inout [[Posting]], beside acquired: [Int]) {
+        let acquisitions = acquired.compactMap { out[$0].first }
+        for index in out.indices where out[index].count == 1 {
+            let zero = out[index][0]
+            guard zero.kind == .real, zero.amount.quantity == 0, zero.price == nil, zero.costBasis == nil,
+                  let price = acquisitions.first(where: { $0.amount.commodity == zero.amount.commodity })?.price,
+                  case .perUnit = price else { continue }
+            out[index][0].price = price
+        }
+    }
+
     /// Whether the disposal at `index` gives its units away in kind: it has
     /// no price, and an account that keeps no lots, an expense, a revenue,
     /// equity or an account out of lot tracking, receives units of the same
@@ -251,10 +267,16 @@ extension LotEngine {
         let priced = context.balancing(postings)
         var sums: [String: Amount] = [:]
         var units = abs(posting.amount.quantity)
+        var isShared = false
         for other in priced.indices where other != index && !gains.contains(other) && priced[other].kind == .real {
             let cost = priced[other].atCost
             guard cost.commodity != posting.amount.commodity else {
-                if (cost.quantity < 0) == (posting.amount.quantity < 0) { units += abs(cost.quantity) }
+                // A zero beside it shares the payment too, as hledger 2.0
+                // reads it, and takes nothing of it.
+                if cost.quantity == 0 || (cost.quantity < 0) == (posting.amount.quantity < 0) {
+                    units += abs(cost.quantity)
+                    isShared = true
+                }
                 continue
             }
             sums[cost.commodity] = sums[cost.commodity].map { $0 + cost } ?? cost
@@ -265,7 +287,7 @@ extension LotEngine {
             quantity: posting.amount.quantity < 0 ? sum.quantity : -sum.quantity,
             commodity: sum.commodity, commodityIsPrefix: sum.commodityIsPrefix,
         )
-        return units == abs(posting.amount.quantity) ? .total(paid) : .perUnit(paid / units)
+        return isShared ? .perUnit(paid / units) : .total(paid)
     }
 
     /// `posting`, which took `parts` from lots, as one posting per lot, each
