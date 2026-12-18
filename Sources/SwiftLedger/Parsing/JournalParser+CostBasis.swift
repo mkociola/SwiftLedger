@@ -219,6 +219,7 @@ extension JournalParser {
         // Where the last piece passed over whole ends, for a `(` straight
         // after it to be told from one inside a symbol.
         var passed = field.startIndex
+        var marks = ClosingMarks(field)
         while index < field.endIndex {
             var piece: (kind: AnnotationPiece?, end: String.Index?) = (nil, nil)
             switch field[index] {
@@ -233,8 +234,8 @@ extension JournalParser {
                 segment = field.index(after: index)
             default:
                 piece = Self.piece(
-                    at: index, in: field, after: field[segment ..< index],
-                    afterCost: segment > field.startIndex, passed: passed,
+                    at: index, after: field[segment ..< index],
+                    afterCost: segment > field.startIndex, passed: passed, marks: &marks,
                 )
             }
             if let kind = piece.kind, let end = piece.end {
@@ -266,12 +267,14 @@ extension JournalParser {
     /// cost it is a label, `10 ABC @ 5 EUR (@)`, as hledger reads it.
     ///
     /// `afterCost` says whether a cost was written before `index`, and
-    /// `passed` is where the last piece passed over whole ends.
+    /// `passed` is where the last piece passed over whole ends. `marks`
+    /// holds the field and finds where a piece closes.
     private static func piece(
-        at index: String.Index, in field: String, after before: Substring, afterCost: Bool, passed: String.Index,
+        at index: String.Index, after before: Substring, afterCost: Bool, passed: String.Index,
+        marks: inout ClosingMarks,
     ) -> (kind: AnnotationPiece?, end: String.Index?) {
+        let field = marks.field
         let rest = field[index...]
-        let close = { (end: String) in rest.range(of: end)?.upperBound }
         switch field[index] {
         case "\"":
             // A quoted symbol: an operator inside is its own, a `;` is not.
@@ -282,41 +285,17 @@ extension JournalParser {
         case "(" where followsSymbol(index, in: field, passed: passed),
              "[" where followsSymbol(index, in: field, passed: passed) || !isLabelOpening(after: before):
             return (nil, nil)
-        case "{": return (.basis, closingBrace(in: rest))
-        case "[": return (.date, close("]"))
+        case "{": return (.basis, marks.closingBrace(from: index))
+        case "[": return (.date, marks.end(of: "]", from: index))
         case "(" where (rest.hasPrefix("(@)") || rest.hasPrefix("(@@)")) && !afterCost && isLabelOpening(after: before):
-            return (.virtualCost, close(")"))
-        case "(" where rest.hasPrefix("((") && isLabelOpening(after: before): return (.valuation, close("))"))
-        case "(" where isLabelOpening(after: before): return (.note, close(")"))
-        case "(":
-            var depth = 0
-            let end = rest.firstIndex(where: { character in
-                depth += character == "(" ? 1 : character == ")" ? -1 : 0
-                return depth == 0 || character == ";"
-            })
-            return (nil, end.flatMap { field[$0] == ")" ? field.index(after: $0) : nil })
+            return (.virtualCost, marks.end(of: ")", from: index))
+        case "(" where rest.hasPrefix("((") && isLabelOpening(after: before):
+            return (.valuation, marks.end(of: "))", from: index))
+        case "(" where isLabelOpening(after: before): return (.note, marks.end(of: ")", from: index))
+        case "(": return (nil, marks.closingParenthesis(from: index))
         default:
             return (nil, nil)
         }
-    }
-
-    /// The end of the `{…}` or `{{…}}` that `text` opens, past a quoted
-    /// label, or `nil` when it is not closed.
-    private static func closingBrace(in text: Substring) -> String.Index? {
-        let total = text.dropFirst().first == "{"
-        var quoted = false
-        var index = text.index(text.startIndex, offsetBy: total ? 2 : 1)
-        while index < text.endIndex {
-            let character = text[index]
-            if character == "\"" { quoted.toggle() }
-            if !quoted, character == "}" {
-                let next = text.index(after: index)
-                guard total else { return next }
-                return next < text.endIndex && text[next] == "}" ? text.index(after: next) : nil
-            }
-            index = text.index(after: index)
-        }
-        return nil
     }
 
     /// Whether the character at `index` stands straight after a bare
@@ -337,8 +316,13 @@ extension JournalParser {
         let written = before.reversed().drop { $0 == " " || $0 == "\t" }
         guard let last = written.first, !"+-*/".contains(last) else { return false }
         guard last.isNumber || ".,_'".contains(last) else { return true }
-        let operand = written.prefix { !"+*/(".contains($0) }
-        return operand.contains { !$0.isNumber && !" \t.,_'+-".contains($0) }
+        // The operand is read back only as far as it takes to tell, so that
+        // a long field is not read back through for each `(` and `[` in it.
+        for character in written {
+            if "+*/(".contains(character) { return false }
+            if !character.isNumber, !" \t.,_'+-".contains(character) { return true }
+        }
+        return false
     }
 
     private static func pieceName(_ kind: AnnotationPiece) -> String {
