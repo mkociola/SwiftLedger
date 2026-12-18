@@ -70,8 +70,19 @@ extension LotEngine {
             out[index] = move(index, as: types[index], postings, entry, &moves)
         }
         pricingZeros(&out, beside: tracked.filter { types[$0] == .acquire && postings[$0].price == nil })
-        if failures.count == before {
-            deliver(moves, to: tracked.filter { types[$0] == .transferTo }, of: postings, in: entry, into: &out)
+        // A failure holds back the transfers of its own commodity alone: the
+        // others took their lots already, and would lose them otherwise.
+        let failed = failures[before...]
+        if !failed.contains(where: { $0.postingIndex == nil }) {
+            let broken = Set(failed.compactMap { $0.postingIndex.map { postings[$0].amount.commodity } })
+            var kept = moves
+            for commodity in broken {
+                (kept.moved[commodity], kept.sources[commodity]) = (nil, nil)
+            }
+            let destinations = tracked.filter {
+                types[$0] == .transferTo && !broken.contains(postings[$0].amount.commodity)
+            }
+            deliver(kept, to: destinations, of: postings, in: entry, into: &out)
         }
         guard failures.count == before else { return derived(entry, out) }
         let generated = realise(moves.disposals, gains: gains, in: entry, into: &out)
