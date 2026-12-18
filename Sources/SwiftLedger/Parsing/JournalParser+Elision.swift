@@ -53,9 +53,7 @@ extension JournalParser {
         guard gains.indices.count(where: { gains[$0] && amounts[$0] == nil }) <= 1 else {
             throw LedgerError.multipleElidedPostings
         }
-        let priced = lots.balancing(
-            amounts.compactMap(\.self), elided: rawPostings.filter { $0.amount == nil }.map(\.accountName),
-        )
+        let priced = lots.balancing(written, elided: rawPostings.filter { $0.amount == nil }.map(\.accountName))
         // An entry holding a lot keeps the lines it elides elided
         // (`Posting.isElided`).
         let writesLot = written.contains { lots.isLotPosting($0) }
@@ -81,7 +79,7 @@ extension JournalParser {
         // no digits of its own and is measured at the digits it needs.
         let resolved = try rawPostings.indices.flatMap { index -> [(Posting, WrittenDigits)] in
             let raw = rawPostings[index]
-            if let amount = raw.amount { return [(Self.posting(from: raw, amount: amount), raw.written)] }
+            if let posting = amounts[index] { return [(posting, raw.written)] }
             if raw.kind == .virtual || gains[index] {
                 var posting = Self.posting(from: raw, amount: Self.zero)
                 posting.isElidedGain = gains[index]

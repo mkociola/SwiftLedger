@@ -121,11 +121,13 @@ enum TransactionBalancing {
     private static func amountPlaces(
         of postings: [Posting], written: [WrittenDigits]?, formats: [String: CommodityFormat]?,
     ) -> [Int] {
-        postings.enumerated().map { index, posting in
+        postings.indices.map { index in
+            if let places = written?[index].amount { return places }
+            let posting = postings[index]
             // An amount a unit alias converted is written in the alias, and
             // counts at the places its commodity shows, as the parser counts it.
             let aliased = posting.writtenAmount.map { _ in formats?[posting.amount.commodity]?.fractionDigits ?? 0 }
-            return written?[index].amount ?? aliased ?? digits(of: posting.amount, formats: formats)
+            return aliased ?? digits(of: posting.amount, formats: formats)
         }
     }
 
