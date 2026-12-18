@@ -1,0 +1,2 @@
+; An ifs table's delimiter may follow the word with no space.
+include _csv-ifs-delimiter-no-space.csv
