@@ -104,13 +104,33 @@ extension Transaction {
     /// postings to the same accounts, of the same kinds, in the same
     /// amounts and on the same dates, in order. How a name or an amount is
     /// spelled is not compared.
+    ///
+    /// Nor is what a balance assignment posts, or the elided line beside
+    /// one: the file writes no amount there, and the amount follows the
+    /// balance where the entry lands, which for an entry put back at the
+    /// end of the file may be another than it had where it was removed.
+    /// The ledger takes those from the reading
+    /// (`Journal.withPostings(from:)`). An assignment may be read as more
+    /// postings or fewer there too, so its line counts once.
     func readsLike(_ other: Transaction) -> Bool {
-        date == other.date && auxDate == other.auxDate && postings.count == other.postings.count
-            && zip(postings, other.postings).allSatisfy { mine, theirs in
-                mine.accountName == theirs.accountName && mine.kind == theirs.kind
-                    && mine.amount.quantity == theirs.amount.quantity
-                    && mine.amount.commodity == theirs.amount.commodity
-                    && mine.date == theirs.date && mine.date2 == theirs.date2
+        date == other.date && auxDate == other.auxDate && bookedLines == other.bookedLines
+    }
+
+    /// What `readsLike(_:)` compares of each posting, with the postings one
+    /// line of an assignment's entry computed told as one, without amount.
+    private var bookedLines: [[String]] {
+        let assigns = postings.contains(where: \.isAssigned)
+        var lines: [[String]] = []
+        for posting in postings {
+            let dates = [posting.date, posting.date2].map { $0.map { "\($0)" } ?? "" }
+            var line = [posting.accountName, posting.kind.rawValue] + dates
+            if assigns, posting.isAssigned || posting.isElided {
+                if lines.last == line { continue }
+            } else {
+                line += ["\(posting.amount.quantity)", posting.amount.commodity]
             }
+            lines.append(line)
+        }
+        return lines
     }
 }

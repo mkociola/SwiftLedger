@@ -116,4 +116,34 @@ extension [Posting] {
         #expect(!decoded.isAssigned)
         #expect(try JSONDecoder().decode(Posting.self, from: data) == entry.postings[0])
     }
+
+    /// A removed assignment put back lands at the end of the file, below
+    /// an entry of the same day it stood above, and there it assigns
+    /// another amount. That is the file's reading and hledger's, so the
+    /// undo goes through and the ledger holds what the file reads.
+    @Test
+    func `an assignment put back below a same-day entry assigns what it finds there`() throws {
+        let text = "2024-01-01 open\n    Assets:Bank    $10.00\n    Equity\n\n"
+            + "2024-01-03 adj\n    Assets:Bank    = $50.00\n    Equity\n\n"
+            + "2024-01-03 spend\n    Assets:Bank    $-5.00\n    Expenses\n"
+        let manager = try ManagerRereadTests.manager(text)
+        let entry = try #require(manager.currentJournal.transactions.first { $0.description == "adj" })
+        #expect(entry.postings.map(\.amount.quantity) == [40, -40])
+        #expect(try manager.remove(.transaction(entry)))
+        try manager.add(.transaction(entry))
+        let back = try #require(manager.currentJournal.transactions.last)
+        #expect(back.id == entry.id)
+        #expect(back.postings.map(\.amount.quantity) == [45, -45])
+        #expect(manager.balance(for: "Assets:Bank").map(\.quantity) == [50])
+    }
+
+    /// The amounts a file writes are still compared: an entry whose
+    /// written amount the place it lands would read as another is refused.
+    @Test
+    func `a written amount beside an assignment is still compared`() throws {
+        let read = try #require(JournalParser().parse("2024-01-01 x\n    a  = $5\n    b  $-5\n").transactions.first)
+        let other = try #require(JournalParser().parse("2024-01-01 x\n    a  = $6\n    b  $-6\n").transactions.first)
+        #expect(!read.readsLike(other))
+        #expect(read.readsLike(read))
+    }
 }
