@@ -11,10 +11,6 @@ enum CSVFunction: String, CaseIterable {
     case upper, lower, capitalize, capitalise, trim, negate, abs, concat, join, replace, substr
     case `default`
 
-    init?(name: String) {
-        self.init(rawValue: name)
-    }
-
     /// How many arguments the function takes.
     private var arity: ClosedRange<Int> {
         switch self {
@@ -122,7 +118,7 @@ enum CSVFunction: String, CaseIterable {
     }
 
     static func regex(_ pattern: String) throws -> NSRegularExpression {
-        try NSRegularExpression(pattern: CSVMatcher.posixPattern(pattern), options: .caseInsensitive)
+        try NSRegularExpression(pattern: Pattern.icu(posix: pattern), options: .caseInsensitive)
     }
 }
 

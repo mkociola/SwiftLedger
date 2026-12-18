@@ -15,10 +15,7 @@ struct CSVPostedAmount {
     /// first's amount negated, and converted to its cost when it has one,
     /// in the first's lot when it has none, as hledger 2.0 writes it.
     var negatedAtCost: CSVPostedAmount {
-        let cost = price?.cost(of: amount.quantity) ?? amount
-        let negated = Amount(
-            quantity: -cost.quantity, commodity: cost.commodity, commodityIsPrefix: cost.commodityIsPrefix,
-        )
+        let negated = (price?.cost(of: amount.quantity) ?? amount).negated
         var digits = WrittenDigits(amount: price == nil ? written.amount : nil)
         digits.isCalculated = price == nil && written.isCalculated
         return CSVPostedAmount(

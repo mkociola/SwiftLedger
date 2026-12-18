@@ -112,7 +112,7 @@ enum CSVReader {
                 if scalar == "\"" {
                     guard index < scalars.count, scalars[index] == "\"" else { break }
                     index += 1
-                } else if scalar == "\n" || scalar == "\r" && scalars[safe: index] != "\n" {
+                } else if scalar == "\n" || scalar == "\r" && !(index < scalars.count && scalars[index] == "\n") {
                     line += 1
                 }
                 value.append(scalar)
@@ -138,11 +138,5 @@ enum CSVReader {
             }
             return String(value)
         }
-    }
-}
-
-private extension Array {
-    subscript(safe index: Int) -> Element? {
-        indices.contains(index) ? self[index] : nil
     }
 }

@@ -75,7 +75,7 @@ struct CSVDate {
     /// The date read, moved into the local zone from the zone the field
     /// wrote or, failing that, from `rulesZone`.
     private func journalDate(in rulesZone: TimeZone?) throws -> JournalDate {
-        let utc = Self.utc
+        let utc = JournalDate.calendar
         if let epoch, !namesDate {
             // The seconds count from UTC: a zone the field writes says where
             // the instant is shown, and the `timezone` rule's where the
@@ -107,12 +107,6 @@ struct CSVDate {
         }
         guard (0 ... 23).contains(hour ?? 0) else { throw LedgerError.invalidDate("") }
         return hour ?? 0
-    }
-
-    private static var utc: Calendar {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(secondsFromGMT: 0) ?? calendar.timeZone
-        return calendar
     }
 
     private static func local(_ instant: Date) -> JournalDate {
@@ -159,6 +153,7 @@ struct CSVDate {
     }
 
     private static func adding(_ days: Int, to date: JournalDate) -> JournalDate? {
+        let utc = JournalDate.calendar
         guard let start = utc.date(from: DateComponents(year: date.year, month: date.month, day: date.day)),
               let moved = utc.date(byAdding: .day, value: days, to: start) else { return nil }
         let result = JournalDate(moved, calendar: utc)
@@ -167,6 +162,7 @@ struct CSVDate {
 
     /// 1 for Monday to 7 for Sunday.
     private static func isoWeekday(of date: JournalDate) -> Int {
+        let utc = JournalDate.calendar
         let start = utc.date(from: DateComponents(year: date.year, month: date.month, day: date.day)) ?? Date()
         return (utc.component(.weekday, from: start) + 5) % 7 + 1
     }
