@@ -1,0 +1,19 @@
+; hledger reads the amount a D line opens with and passes over what
+; follows it, so these name the dollar, the euro and the franc.
+D $1.00 x
+
+2024-01-01 x
+    a  1
+    b
+
+D 1.00 EUR x
+
+2024-01-02 x
+    a  1
+    b
+
+D 1.0 CHF 2
+
+2024-01-03 x
+    a  1
+    b

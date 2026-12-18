@@ -1,0 +1,42 @@
+[
+  {
+    "account": "a",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "CHF",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "EUR",
+        "mantissa": 1,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "b",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "CHF",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "EUR",
+        "mantissa": -1,
+        "places": 0
+      }
+    ]
+  }
+]
