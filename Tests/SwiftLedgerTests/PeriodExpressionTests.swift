@@ -28,7 +28,7 @@ import Testing
         ("..-7 days", "..2026-12-10"), ("-1 month", "..2027-01-01"), ("to 2009", "..2009-01-01"),
         ("2009-", "2009-01-01.."), ("since 2009/1", "2009-01-01.."),
         ("2026 - 13", "2026-01-01..2026-12-13"), ("2026 -13", "2026-01-01..2026-12-13"),
-        ("2026- 13", "2026-01-01..2026-12-13"),
+        ("2026- 13", "2026-01-01..2026-12-13"), ("until 2009", "..2009-01-01"), ("until2009", "..2009-01-01"),
         ("2/29", "2026-02-28..2026-03-01"), ("2/29 - 3/2", "2026-02-28..2026-03-02"),
     ] as [(String, String)])
     func `a period expression spans what hledger 2.0 reads`(text: String, span: String) throws {
@@ -39,8 +39,12 @@ import Testing
 
     /// hledger refuses each: a month the calendar does not have, a day number
     /// straight after a dash, two dates with only a space between them, an
-    /// open end after `to`, and a word that is no date.
-    @Test(arguments: ["2026-13", "2026-01-05-13", "2026-12-15--2026-12-17", "2009-01-15 2009-02-01", "2009 to", "x"])
+    /// open end after `to`, `until` between two dates, and a word that is no
+    /// date.
+    @Test(arguments: [
+        "2026-13", "2026-01-05-13", "2026-12-15--2026-12-17", "2009-01-15 2009-02-01", "2009 to",
+        "2009 until 2010", "x",
+    ])
     func `a period hledger cannot read is refused`(text: String) {
         #expect(PeriodExpression(text) == nil)
     }

@@ -67,9 +67,9 @@ struct PeriodExpression: Hashable {
         try (start?.resolve(today: today), end?.resolve(today: today))
     }
 
-    /// The span's dates, in the forms hledger tries in turn: `to`, `..` or
-    /// `-` before a date; two dates with one of those between them, `from`
-    /// or `since` optionally in front; one date with a dash or
+    /// The span's dates, in the forms hledger tries in turn: `to`, `until`,
+    /// `..` or `-` before a date; two dates with `to`, `..` or `-` between
+    /// them, `from` or `since` optionally in front; one date with a dash or
     /// `..` after it; `from` or `since` and a date; or a lone date, `in`
     /// optionally in front, standing for its own span. Whichever form reads
     /// the whole of what is left wins.
@@ -77,8 +77,12 @@ struct PeriodExpression: Hashable {
         let forms: [(inout DateScanner) -> (Bound?, Bound?)?] = [
             { $0.rest.isEmpty ? (nil, nil) : nil },
             { scanner in
-                guard scanner.separator() != nil, let end = scanner.smartDate() else { return nil }
-                return (nil, Bound(date: end))
+                // `until` opens an end as `to` does, but hledger 2.0 reads it
+                // here alone, never between two dates.
+                scanner.skipSpaces()
+                guard scanner.word("until") != nil || scanner.separator() != nil else { return nil }
+                scanner.skipSpaces()
+                return scanner.smartDate().map { (nil, Bound(date: $0)) }
             },
             { scanner in
                 _ = scanner.word("from", "since")

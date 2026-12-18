@@ -1,0 +1,9 @@
+~ monthly until 2025
+    expenses:rent  1
+    assets
+
+2024-06-01 a
+    expenses:food  1
+    assets
+
+assert none until 2025  acct:rent
