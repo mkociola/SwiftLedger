@@ -1,0 +1,42 @@
+[
+  {
+    "account": "assets:s:{2026-01-01, $50}",
+    "amounts": [
+      {
+        "commodity": "AAPL",
+        "mantissa": 10,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:s:{2026-01-02, \"0001\", $70}",
+    "amounts": [
+      {
+        "commodity": "AAPL",
+        "mantissa": 10,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:cash",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -1000,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "revenues:gain",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -200,
+        "places": 0
+      }
+    ]
+  }
+]

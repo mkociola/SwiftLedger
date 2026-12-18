@@ -1,0 +1,14 @@
+commodity AAPL  ; lots: LIFO, lots: HIFO
+
+2026-01-01 buy
+    assets:s  10 AAPL @ $50
+    assets:cash
+2026-01-02 buy
+    assets:s  10 AAPL @ $70
+    assets:cash
+2026-01-02 buy
+    assets:s  10 AAPL @ $60
+    assets:cash
+2026-01-03 sell
+    assets:s  -10 AAPL @ $80
+    assets:cash  $800

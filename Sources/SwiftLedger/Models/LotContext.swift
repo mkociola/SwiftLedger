@@ -32,11 +32,7 @@ struct LotContext {
 
     init(journal: Journal) {
         accounts = AccountDeclarations(journal: journal)
-        for (line, tags) in CommodityAliases.commodityLines(of: journal) {
-            guard let value = tags.last(where: { $0.name == "lots" })?.value, value.uppercased() != "NONE"
-            else { continue }
-            lotCommodities.insert(CommodityAliases.commodity(declaredBy: line).name)
-        }
+        lotCommodities = Set(accounts.commodityLots.filter { $0.value.value.uppercased() != "NONE" }.keys)
         declaresAnything = !lotCommodities.isEmpty || accounts.declaresAnything
     }
 
@@ -55,8 +51,7 @@ struct LotContext {
         if posting.costBasis != nil { return true }
         guard lotCommodities.contains(posting.amount.commodity), accounts.type(of: posting.accountName) != nil
         else { return false }
-        let tag = accounts.tags(of: posting.accountName).last { $0.name == "lots" }
-        return tag?.value.uppercased() != "NONE"
+        return accounts.lotsTag(of: posting.accountName)?.tag.value.uppercased() != "NONE"
     }
 
     /// `postings`, one entry's, each with the cost it balances at as its

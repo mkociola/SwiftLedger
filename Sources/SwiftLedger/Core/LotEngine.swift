@@ -161,16 +161,10 @@ struct LotEngine {
     /// The `lots:` tag naming the method of `holding`, and where hledger 2.0
     /// says it comes from.
     private func methodTag(of holding: Holding) -> (value: String, source: String)? {
-        var parts = holding.account.split(separator: ":", omittingEmptySubsequences: false)
-        while !parts.isEmpty {
-            let name = parts.joined(separator: ":")
-            let tags = context.accounts.declaredTags(of: name)
-            if let tag = tags.last(where: { $0.name == "lots" && !$0.value.isEmpty }) {
-                return (tag.value, "from account tag on \(name)")
-            }
-            parts.removeLast()
+        if let (tag, account) = context.accounts.lotsTag(of: holding.account) {
+            return (tag.value, "from account tag on \(account)")
         }
-        let tag = context.accounts.tags(ofCommodity: holding.commodity).last { $0.name == "lots" }
+        let tag = context.accounts.commodityLots[holding.commodity]
         return tag.map { ($0.value, "from commodity tag on \(holding.commodity)") }
     }
 

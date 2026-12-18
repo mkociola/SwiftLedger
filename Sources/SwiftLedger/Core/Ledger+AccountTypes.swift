@@ -16,6 +16,10 @@ struct AccountDeclarations {
     /// The tags each commodity's `commodity` lines declare, which a posting
     /// in the commodity inherits as it inherits its account's.
     private var commodityTags: [String: [Tag]] = [:]
+    /// The `lots:` tag deciding how each commodity is tracked: the first
+    /// one of the last `commodity` line writing one, as hledger 2.0 reads
+    /// them, a later line replacing what an earlier one said.
+    private(set) var commodityLots: [String: Tag] = [:]
     /// Every type some line declares, a type a later line outranks included.
     private var declared: Set<DetailedAccountType> = []
     /// The subtypes hledger no longer infers from names
@@ -29,6 +33,11 @@ struct AccountDeclarations {
 
     init(journal: Journal) {
         read(journal)
+        for (line, tags) in CommodityAliases.commodityLines(of: journal) {
+            let commodity = CommodityAliases.commodity(declaredBy: line).name
+            commodityTags[commodity, default: []] += tags
+            if let lots = tags.first(where: { $0.name == "lots" }) { commodityLots[commodity] = lots }
+        }
         declaredSubtypes = declared.filter { $0.parent != $0 && !declared.contains($0.parent) }
     }
 
@@ -54,11 +63,6 @@ struct AccountDeclarations {
                 guard let type = coded ?? tagged ?? nil else { continue }
                 declared.insert(type)
                 types[directive.name] = types[directive.name].map { Self.higherRanked($0, type) } ?? type
-            case let .directive(line) where JournalParser.directive(line).hasPrefix("commodity "):
-                let (main, comment) = JournalParser().splitInlineComment(JournalParser.directive(line))
-                let lines = [comment ?? ""] + Self.indentedComments(after: offset, in: journal.items)
-                let commodity = CommodityAliases.commodity(declaredBy: main).name
-                commodityTags[commodity, default: []] += lines.flatMap(Tag.all(in:))
             default: continue
             }
         }
@@ -117,6 +121,19 @@ struct AccountDeclarations {
     /// The tags the `commodity` lines of `commodity` declare.
     func tags(ofCommodity commodity: String) -> [Tag] {
         commodityTags[commodity] ?? []
+    }
+
+    /// The `lots:` tag deciding how `account` tracks lots, and the account
+    /// writing it: the first one the account's own lines write, else the
+    /// nearest parent's. hledger 2.0 keeps an account's first `lots:` tag,
+    /// where of a commodity's lines the last one counts.
+    func lotsTag(of account: String) -> (tag: Tag, account: String)? {
+        var name = account[...]
+        while true {
+            if let tag = tags[String(name)]?.first(where: { $0.name == "lots" }) { return (tag, String(name)) }
+            guard let colon = name.lastIndex(of: ":") else { return nil }
+            name = name[..<colon]
+        }
     }
 
     /// The tags the account and every parent above it declare, parents
