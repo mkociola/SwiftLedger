@@ -1,0 +1,10 @@
+2026-01-02 buy
+    assets:stock    10 AAPL {$100}
+    assets:cash
+
+2026-01-03 sell, the gain written beside conversion postings at what it fetched
+    assets:stock         -4 AAPL {} @ $150
+    equity:conversion     4 AAPL
+    equity:conversion   $-600
+    assets:cash          $600
+    revenues:gain       $-200

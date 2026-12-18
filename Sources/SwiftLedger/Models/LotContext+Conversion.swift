@@ -9,14 +9,15 @@ extension LotContext {
     /// conversion posting writes. The cost is then said twice, and the entry
     /// balances by the conversion postings alone, so `€100 @ $1.35` beside
     /// `$135` and `€-100` to `equity:conversion` and `$-135` balances. Each
-    /// pair records one cost. A lot posting is left to the lot rules.
+    /// pair records one cost. A lot sold at a price is read the same way,
+    /// `-4 AAPL {} @ $150` beside `4 AAPL` and `$-600`: the entry balances,
+    /// and the price still decides the gain the lot realises.
     mutating func withoutRedundantCosts(_ postings: [Posting]) -> [Posting] {
         guard postings.contains(where: { $0.price != nil }) else { return postings }
         var isConversion = postings.map { $0.price == nil && type(of: $0) == .conversion }
         var result = postings
         for index in postings.indices where postings[index].price != nil && postings[index].kind != .virtual {
             let posting = postings[index]
-            guard !isLotPosting(posting) else { continue }
             let pair = postings.indices.dropLast().first { first in
                 let (one, other) = (postings[first], postings[first + 1])
                 guard isConversion[first], isConversion[first + 1], one.kind == posting.kind,
