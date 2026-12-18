@@ -92,8 +92,11 @@ extension CSVDate {
         var read = self
         var rest = input
         switch letter {
-        case "b", "h", "B": read.month = Self.name(&rest, in: letter == "B" ? Self.months : Self.months.map(\.short))
-        case "a", "A": read.weekday = Self.name(&rest, in: letter == "A" ? Self.weekdays : Self.weekdays.map(\.short))
+        case "b", "h", "B":
+            read.month = Self.name(&rest, in: letter == "B" ? DateScanner.months : DateScanner.months.map(\.short))
+        case "a", "A":
+            let days = DateScanner.weekdays
+            read.weekday = Self.name(&rest, in: letter == "A" ? days : days.map(\.short))
         case "p", "P": read.isAfternoon = Self.name(&rest, in: ["am", "pm"]).map { $0 == 2 }
         case "z", "Z": read.zoneOffset = letter == "z" && padding != nil ? nil : Self.zone(&rest, named: letter == "Z")
         case "q", "Q": return Self.fractions(of: input, dotted: letter == "Q").map { (self, $0) }
@@ -153,13 +156,6 @@ extension CSVDate {
         let run = digits.prefix(while: \.isASCIIDigit)
         return (dotted ? [input] : []) + (0 ... run.count).map { digits.dropFirst($0) }
     }
-
-    private static let months = [
-        "january", "february", "march", "april", "may", "june",
-        "july", "august", "september", "october", "november", "december",
-    ]
-
-    private static let weekdays = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
 
     /// The number, from 1, of the name `input` opens with, in any case.
     private static func name(_ input: inout Substring, in names: [String]) -> Int? {

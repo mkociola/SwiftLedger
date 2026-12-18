@@ -13,38 +13,33 @@ import Foundation
 /// what lets a mistake in an expression refuse the rules file at its line,
 /// as hledger refuses it, rather than at the first record it reaches.
 struct CSVTemplate {
-    enum Part {
-        case text(String)
-        case value(CSVExpression)
-    }
-
-    var parts: [Part]
+    var parts: [CSVExpression]
 
     /// A template that copies the CSV field at `position`, as a `fields`
     /// list assigns one.
     init(field position: Int) {
-        parts = [.value(.csvField(String(position)))]
+        parts = [.csvField(String(position))]
     }
 
     /// - Throws: `LedgerError.parseError` at `line` for an expression hledger
     ///   would refuse: an unknown function or field, the wrong number of
     ///   arguments, an unclosed `%{`.
     init(_ written: String, line: Int) throws {
-        var parts: [Part] = []
+        var parts: [CSVExpression] = []
         var text = ""
         var rest = Substring(written)
         while let first = rest.first {
             if first == "%" || first == "\\", let found = try Self.reference(in: rest, line: line) {
-                if !text.isEmpty { parts.append(.text(text)) }
+                if !text.isEmpty { parts.append(.literal(text)) }
                 text = ""
-                parts.append(.value(found.expression))
+                parts.append(found.expression)
                 rest = found.rest
             } else {
                 text.append(first)
                 rest = rest.dropFirst()
             }
         }
-        if !text.isEmpty { parts.append(.text(text)) }
+        if !text.isEmpty { parts.append(.literal(text)) }
         self.parts = parts
     }
 
@@ -72,21 +67,7 @@ struct CSVTemplate {
     /// The value for one record: each part filled in by `resolve`, which
     /// gives a reference's value already stripped of outer whitespace.
     func evaluate(_ resolve: (CSVExpression) throws -> String) rethrows -> String {
-        try parts.map { part in
-            switch part {
-            case let .text(text): text
-            case let .value(expression): try resolve(expression)
-            }
-        }.joined()
-    }
-
-    /// The hledger fields the template reads through `%{NAME}`, however
-    /// deep in an expression.
-    var hledgerFields: [String] {
-        parts.flatMap { part -> [String] in
-            guard case let .value(expression) = part else { return [] }
-            return expression.hledgerFields
-        }
+        try parts.map(resolve).joined()
     }
 }
 
@@ -105,14 +86,6 @@ indirect enum CSVExpression {
     case hledgerField(String)
     /// One of hledger's functions with its arguments.
     case call(CSVFunction, [CSVExpression])
-
-    var hledgerFields: [String] {
-        switch self {
-        case let .hledgerField(name): [name]
-        case let .call(_, arguments): arguments.flatMap(\.hledgerFields)
-        case .literal, .number, .csvField, .group: []
-        }
-    }
 
     /// The CSV field name a `%` reference opens with, `(NAME)` delimited or
     /// a run of letters, digits, `_` and `-`, and the text after it.
@@ -147,13 +120,19 @@ indirect enum CSVExpression {
             guard !name.isEmpty else { throw failure("unexpected '\(first)' in an expression") }
             text = text.dropFirst(name.count)
             skipSpaces()
-            guard text.first == "(" else { return try .hledgerField(Self.hledgerField(String(name), line: line)) }
+            guard text.first == "(" else {
+                // Any hledger field but an `-in` or `-out` amount can be read.
+                guard CSVRules.isHledgerField(String(name)) else {
+                    throw failure("unknown hledger field \"\(name)\". To refer to a CSV field, write %\(name)")
+                }
+                return .hledgerField(String(name))
+            }
             text = text.dropFirst()
             return try call(String(name))
         }
 
         private mutating func call(_ name: String) throws -> CSVExpression {
-            guard let function = CSVFunction(name: name) else {
+            guard let function = CSVFunction(rawValue: name) else {
                 let known = CSVFunction.allCases.map(\.rawValue).joined(separator: ", ")
                 throw failure("unknown function \"\(name)\" (known functions: \(known))")
             }
@@ -215,18 +194,6 @@ indirect enum CSVExpression {
 
         private func failure(_ message: String) -> LedgerError {
             LedgerError.parseError(line: line, message: message)
-        }
-
-        /// `name` when it is a hledger field an expression can read, which is
-        /// any but an `-in` or `-out` amount.
-        private static func hledgerField(_ name: String, line: Int) throws -> String {
-            guard CSVRules.isHledgerField(name) else {
-                throw LedgerError.parseError(
-                    line: line,
-                    message: "unknown hledger field \"\(name)\". To refer to a CSV field, write %\(name)",
-                )
-            }
-            return name
         }
     }
 }

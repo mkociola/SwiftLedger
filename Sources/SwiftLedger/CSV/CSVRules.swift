@@ -155,7 +155,8 @@ struct CSVRules {
         } else if word == "if" {
             return try readIf(at: index, in: lines)
         } else if word == "ifs" || ["if", "ifs"].contains(where: { opening in
-            word.hasPrefix(opening) && word.dropFirst(opening.count).first?.isPunctuationOrSymbol == true
+            word.hasPrefix(opening)
+                && word.dropFirst(opening.count).first.map { $0.isPunctuation || $0.isSymbol } == true
         }) {
             return try readTable(at: index, in: lines)
         } else if word == "fields" {
@@ -213,11 +214,5 @@ struct CSVRules {
             message: "\(line) is no rule: expecting a blank or comment line, a directive, a field assignment, "
                 + "a field name list, an if rule or an ifs table",
         )
-    }
-}
-
-private extension Character {
-    var isPunctuationOrSymbol: Bool {
-        isPunctuation || isSymbol
     }
 }

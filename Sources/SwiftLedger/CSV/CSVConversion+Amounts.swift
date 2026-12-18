@@ -12,10 +12,7 @@ struct CSVPostedAmount {
     /// What the unnumbered `amount` fields give the second posting: the
     /// first's amount negated, and converted to its cost when it has one.
     var negatedAtCost: CSVPostedAmount {
-        let cost = price?.cost(of: amount.quantity) ?? amount
-        let negated = Amount(
-            quantity: -cost.quantity, commodity: cost.commodity, commodityIsPrefix: cost.commodityIsPrefix,
-        )
+        let negated = (price?.cost(of: amount.quantity) ?? amount).negated
         var digits = WrittenDigits(amount: price == nil ? written.amount : nil)
         digits.isCalculated = price == nil && written.isCalculated
         return CSVPostedAmount(amount: negated, price: nil, written: digits)

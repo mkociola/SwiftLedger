@@ -75,7 +75,7 @@ enum SmartDate: Hashable {
 extension JournalDate {
     /// The Gregorian calendar in UTC, weeks starting on Monday as hledger
     /// starts them, for arithmetic on days that have no time of day.
-    private static let calendar: Calendar = {
+    static let calendar: Calendar = {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "UTC") ?? .current
         return calendar

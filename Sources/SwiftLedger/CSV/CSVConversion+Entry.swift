@@ -48,14 +48,11 @@ extension CSVConversion {
     }
 
     private static func status(_ value: String) throws -> ClearingStatus {
-        switch value {
-        case "": return .unmarked
-        case "*": return .cleared
-        case "!": return .pending
-        default:
+        guard let status = ClearingStatus(rawValue: value) else {
             let message = "could not parse status value \"\(value)\" (should be *, ! or empty)"
             throw LedgerError.parseError(line: 0, message: message)
         }
+        return status
     }
 
     /// A journal reads a description up to its first `;`, so hledger writes
