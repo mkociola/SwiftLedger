@@ -31,7 +31,9 @@ extension LotEngine {
             return nil
         }
         let selector = posting.costBasis.flatMap { $0.date == nil && $0.label == nil && $0.cost == nil ? nil : $0 }
-        let matches = lots.indices.filter { lot in selector.map { Self.matches($0, lots[lot].basis) } ?? true }
+        let matches = lots.indices.filter { lot in
+            selector.map { Self.matches($0, pooledBasis(of: lots[lot], in: holding)) } ?? true
+        }
         guard !matches.isEmpty, let ordered = ordered(matches, of: holding, selector: selector, entry, index) else {
             if matches.isEmpty, let selector {
                 fail(.noLotsMatching, "no lots matching \(Self.text(selector)) for commodity \(commodity) in "
@@ -150,13 +152,25 @@ extension LotEngine {
 
     /// Whether `selector` names `lot`: the same date and label where it
     /// writes them, and a cost that the lot's rounds to, half to even, at
-    /// the places the selector writes it with.
+    /// the places the selector writes it with, or that rounds to the lot's
+    /// at the places the lot's was written with. hledger 2.0 matches both
+    /// ways: `{$50.5}` names a lot bought `@ $50`, and `{$50}` one bought
+    /// `@ $50.4`, but not one bought `@ $50.0`.
     static func matches(_ selector: CostBasis, _ lot: CostBasis) -> Bool {
         if let date = selector.date, date != lot.date { return false }
         if let label = selector.label, label != lot.label { return false }
         guard let cost = selector.cost else { return true }
         guard let lotCost = lot.cost, lotCost.commodity == cost.commodity else { return false }
         return rounded(lotCost.quantity, selector.places ?? places(of: cost.quantity)) == cost.quantity
+            || rounded(cost.quantity, lot.places ?? places(of: lotCost.quantity)) == lotCost.quantity
+    }
+
+    /// The lot `held` of `holding` as a selector names it: at the cost of
+    /// its AVERAGE pool, where it is in one, which every lot of the pool
+    /// shares, whatever it was bought at.
+    private mutating func pooledBasis(of held: HeldLot, in holding: Holding) -> CostBasis {
+        guard let key = poolKey(of: holding), let pool = pools[key] else { return held.basis }
+        return CostBasis(date: held.basis.date, label: held.basis.label, cost: pool.cost / pool.quantity)
     }
 
     /// A lot as hledger 2.0 quotes it: as written, or, for one a lot

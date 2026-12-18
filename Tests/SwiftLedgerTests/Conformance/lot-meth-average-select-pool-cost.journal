@@ -1,0 +1,15 @@
+; Under AVERAGE a cost selector names the pool's cost, which every lot of
+; the pool shares, not the cost a lot was bought at.
+commodity ABC  ; lots: AVERAGE
+
+2026-01-12 buy at $60
+    assets:a    4 ABC @ $60
+    assets:cash
+
+2026-01-13 buy at $40
+    assets:a    4 ABC @ $40
+    assets:cash
+
+2026-01-16 sell, selecting the pool cost
+    assets:a    -1 ABC {$50} @ $70
+    assets:cash

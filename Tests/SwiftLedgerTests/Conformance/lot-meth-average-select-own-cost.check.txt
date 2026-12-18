@@ -1,0 +1,12 @@
+hledger: Error: lot-meth-average-select-own-cost.journal:13:
+13 | 2026-01-16 sell, selecting the first lot's own cost
+   |     assets:a                                      -1 ABC {$60} @ $70
+   |     assets:cash
+
+no lots matching {$60} for commodity ABC in account assets:a on 2026-01-16
+Available lots in this account:
+  {2026-01-12, $50}  4
+  {2026-01-13, $50}  4
+  Total: 8 ABC
+
+Postings were read as: dispose, unclassified.
