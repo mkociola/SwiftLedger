@@ -54,22 +54,44 @@ extension QueryPosting {
     /// commodity's style, the sign after a symbol written in front, as
     /// hledger displays an amount: `$-1,000.50 @ EUR 2.00`.
     ///
-    /// hledger shows each amount at the decimal places it was written with;
-    /// SwiftLedger keeps no such count, so it shows the places of the
-    /// commodity's style, which a file writing its amounts alike agrees with.
-    static func displayed(_ posting: Posting, formats: [String: CommodityFormat]) -> String {
-        func display(_ amount: Amount) -> String {
-            let format = formats[amount.commodity] ?? .default(for: amount.commodity)
+    /// hledger shows each amount at the decimal places it was written with,
+    /// which `written` gives where the file wrote it, and an amount it
+    /// inferred at the most places its commodity is written with in the
+    /// entry. Where neither is known, as for an entry built in code, an
+    /// amount shows the places of its commodity's style.
+    static func displayed(
+        _ posting: Posting, formats: [String: CommodityFormat], written: WrittenDigits = WrittenDigits(),
+    ) -> String {
+        func display(_ amount: Amount, places: Int?) -> String {
+            var format = formats[amount.commodity] ?? .default(for: amount.commodity)
+            if let places { format.fractionDigits = places }
             let number = (amount.quantity < 0 ? "-" : "") + format.render(abs(amount.quantity))
             let symbol = JournalParser.written(symbol: amount.commodity)
             if symbol.isEmpty { return number }
             if !amount.commodityIsPrefix { return "\(number) \(symbol)" }
             return symbol + (format.separatesPrefixCommodity ? " " : "") + number
         }
+        let amount = display(posting.amount, places: written.amount)
         return switch posting.price {
-        case nil: display(posting.amount)
-        case let .perUnit(cost): "\(display(posting.amount)) @ \(display(cost))"
-        case let .total(cost): "\(display(posting.amount)) @@ \(display(cost))"
+        case nil: amount
+        case let .perUnit(cost): "\(amount) @ \(display(cost, places: written.price))"
+        case let .total(cost): "\(amount) @@ \(display(cost, places: written.price))"
+        }
+    }
+
+    /// The places each of `entry`'s postings shows its amount and cost at,
+    /// as `displayed(_:formats:written:)` takes them: those the file wrote,
+    /// and for an amount it did not write, the most its commodity is written
+    /// with in the entry.
+    static func displayedPlaces(of entry: Transaction) -> [WrittenDigits] {
+        guard let written = entry.writtenDigits, written.count == entry.postings.count else {
+            return entry.postings.map { _ in WrittenDigits() }
+        }
+        return zip(entry.postings, written).map { posting, digits in
+            var shown = digits
+            shown.amount = digits.amount ?? zip(entry.postings, written)
+                .filter { $0.0.amount.commodity == posting.amount.commodity }.compactMap(\.1.amount).max()
+            return shown
         }
     }
 }
