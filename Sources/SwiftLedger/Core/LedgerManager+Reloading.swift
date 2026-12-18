@@ -35,9 +35,15 @@ extension LedgerManager {
     /// `include` line just added, is read from disk. The ids are carried over
     /// file by file (`Journal.identified(like:)`), so adding or removing an
     /// `include` line leaves the entries of every other file under theirs.
+    ///
+    /// A journal that came from no file, decoded from JSON say, has only its
+    /// top text to read, where an `include` line names a file nobody can
+    /// find. When it holds included journals the reading would be the
+    /// journal without their entries, so it is kept as it is, unread.
     static func reloaded(
         _ ledger: Ledger, after items: [JournalItem], writing written: [JournalItem],
     ) throws -> Ledger {
+        guard ledger.journal.file != nil || ledger.journal.files.count == 1 else { return ledger }
         let files = JournalSerializer().serializedFiles(ledger.journal)
         let journal: Journal
         if let top = ledger.journal.file {
