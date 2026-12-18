@@ -31,6 +31,7 @@ extension JournalParser {
         /// name (`Transaction.validateAccountNameParts`).
         func booked(by names: AccountNameRewrites) throws -> RawPosting {
             try Transaction.requireWholeParts(accountName)
+            try names.requireGroups(booking: accountName)
             var posting = self
             posting.accountName = names.booked(accountName)
             try Transaction.requireLotNameIfBraced(posting.accountName)

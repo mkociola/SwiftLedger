@@ -22,15 +22,16 @@ struct AccountNameRewrites {
     enum Alias {
         /// `alias OLD = NEW`: the name `OLD`, and every name under it.
         case name(old: String, new: String)
-        /// `alias /PATTERN/ = NEW`, with `NEW` already turned into a template.
-        case pattern(NSRegularExpression, template: String)
+        /// `alias /PATTERN/ = NEW`, with `NEW` already turned into a template,
+        /// and the first group `NEW` names that the pattern does not have.
+        case pattern(NSRegularExpression, template: String, missingGroup: Int?)
 
         func rewrite(_ name: String) -> String {
             switch self {
             case let .name(old, new):
                 if name == old { return new }
                 return name.hasPrefix(old + ":") ? new + name.dropFirst(old.count) : name
-            case let .pattern(regex, template):
+            case let .pattern(regex, template, _):
                 let range = NSRange(name.startIndex..., in: name)
                 return regex.stringByReplacingMatches(in: name, range: range, withTemplate: template)
             }
@@ -58,6 +59,22 @@ struct AccountNameRewrites {
         guard !aliases.isEmpty || !parents.isEmpty else { return name }
         let aliased = aliases.reversed().reduce(name) { $1.rewrite($0) }
         return (parents + (aliased.isEmpty ? [] : [aliased])).joined(separator: ":")
+    }
+
+    /// Refuses `name` when an alias that rewrites it names a group its
+    /// pattern does not have, as hledger 2.0 refuses it once the alias
+    /// applies, and not before: an alias that rewrites nothing does no harm.
+    func requireGroups(booking name: String) throws {
+        var current = name
+        for alias in aliases.reversed() {
+            let range = NSRange(current.startIndex..., in: current)
+            if case let .pattern(regex, _, missing?) = alias, regex.firstMatch(in: current, range: range) != nil {
+                throw LedgerError.invalidAccountName(
+                    current, reason: "an account alias applied to it names group \\\(missing), which its pattern lacks",
+                )
+            }
+            current = alias.rewrite(current)
+        }
     }
 
     /// What to write here for an account booked as `name`: the name the file
@@ -126,25 +143,32 @@ extension JournalParser {
     }
 
     /// Reads what follows the `alias` keyword: `OLD = NEW`, or `/PATTERN/ =
-    /// NEW`, where the pattern ends at the first `/` an `=` follows, so that
-    /// a `/` or an `=` inside it is the pattern's.
+    /// NEW`, where the pattern ends at the first `/` no backslash escapes,
+    /// as hledger 2.0 ends it, so `/a/b/=c` is refused.
     private static func alias(from rest: Substring, line: String) throws -> AccountNameRewrites.Alias {
         let rest = rest.drop { $0 == " " || $0 == "\t" }
         let unreadable = { LedgerError.unreadableDirective(line, reason: $0) }
         if rest.first == "/" {
             let body = rest.dropFirst()
-            let close = body.indices.first {
-                body[$0] == "/" && body[body.index(after: $0)...].drop { $0 == " " || $0 == "\t" }.first == "="
+            // The pattern ends at the first `/` no backslash escapes, and an
+            // `=` has to follow it.
+            var close = body.startIndex
+            while close < body.endIndex, body[close] != "/" {
+                let escapes = body[close] == "\\" && body.index(after: close) < body.endIndex
+                close = body.index(close, offsetBy: escapes ? 2 : 1)
             }
-            guard let close else { throw unreadable("it takes /PATTERN/ = NEW") }
-            let replacement = body[body.index(after: close)...].drop { $0 != "=" }.dropFirst()
+            let after = close < body.endIndex ? body[body.index(after: close)...].drop { $0 == " " || $0 == "\t" } : ""
+            guard after.first == "=" else { throw unreadable("it takes /PATTERN/ = NEW") }
             guard let regex = try? NSRegularExpression(pattern: String(body[..<close]), options: .caseInsensitive)
             else { throw unreadable("its pattern is not a regular expression") }
-            // hledger writes a group `\1`, where a template writes `$1` and
-            // reads `\` and `$` as its own, so both are escaped first.
-            let template = NSRegularExpression.escapedTemplate(for: replacement.trimmingCharacters(in: .whitespaces))
+            // The replacement runs to the end of the line, spaces after it
+            // included. hledger writes a group `\1`, where a template writes
+            // `$1` and reads `\` and `$` as its own, so both are escaped first.
+            let replacement = after.dropFirst().drop { $0 == " " || $0 == "\t" }
+            let groups = replacement.matches(of: /\\(\d)/).compactMap { Int($0.output.1) }
+            let template = NSRegularExpression.escapedTemplate(for: String(replacement))
                 .replacingOccurrences(of: #"\\\\(\d)"#, with: "\\$$1", options: .regularExpression)
-            return .pattern(regex, template: template)
+            return .pattern(regex, template: template, missingGroup: groups.first { $0 > regex.numberOfCaptureGroups })
         }
         let equals = rest.firstIndex(of: "=")
         let old = rest[..<(equals ?? rest.startIndex)].trimmingCharacters(in: .whitespaces)
