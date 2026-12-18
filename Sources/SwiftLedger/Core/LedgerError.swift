@@ -79,6 +79,15 @@ public enum LedgerError: Error, Sendable, Equatable {
     /// as `Posting.costBasis` or under the same account name, or puts
     /// another lot in its place, is written.
     case droppedCostBasis(String)
+    /// An entry `LedgerManager` was asked to add or to put in another's
+    /// place would be read back from the saved file as another entry than
+    /// the one it was handed: under an `alias` or `apply account` line, a
+    /// `Y` or `decimal-mark` line, or a `comment` block in force where it
+    /// lands, its accounts, dates or amounts come back otherwise. The
+    /// associated value is the entry's date and description. The ledger
+    /// in memory and the file would disagree from then on, so nothing is
+    /// written.
+    case entryReadsDifferently(String)
 
     // MARK: - Transaction
 
@@ -181,6 +190,8 @@ extension LedgerError: LocalizedError {
             "This entry is generated from the CSV data in \(path) and has no lines of its own to change"
         case let .droppedCostBasis(lot):
             "The replacement leaves out the lot \(lot) the entry writes"
+        case let .entryReadsDifferently(header):
+            "The entry '\(header)' would be read back from the file as another entry where it would be written"
         case let .unbalancedTransaction(commodity, imbalance):
             "Transaction is unbalanced in \(commodity.isEmpty ? "its bare numbers" : commodity): off by \(imbalance)"
         case let .unbalancedBracketedPostings(commodity, imbalance):
