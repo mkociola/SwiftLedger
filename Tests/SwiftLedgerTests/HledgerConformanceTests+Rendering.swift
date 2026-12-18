@@ -8,14 +8,17 @@ extension HledgerConformanceTests {
 
     /// `transactions` as `Ledger` gives them, in date order and in document
     /// order within a day, which is the order hledger prints them in.
-    static func render(_ transactions: [Transaction]) -> [String] {
+    /// `journal` is the one they come from, whose declarations decide what
+    /// an entry holding a lot balances at, and so the cost an exchange is
+    /// rendered with.
+    static func render(_ transactions: [Transaction], in journal: Journal) -> [String] {
         transactions.flatMap { transaction in
             var header = transaction.date.description
             if let auxDate = transaction.auxDate { header += "=\(auxDate)" }
             if let mark = marker(transaction.status) { header += " \(mark)" }
             if let code = transaction.code, !code.isEmpty { header += " (\(code))" }
             header += " \(transaction.description)"
-            let inferred = inferredCosts(of: transaction.postings)
+            let inferred = inferredCosts(of: transaction.postings, in: journal)
             return [header] + transaction.postings.enumerated().map { index, posting in
                 render(posting, inferred: inferred[index])
             }
@@ -28,8 +31,8 @@ extension HledgerConformanceTests {
     /// that commodity is on one posting and a per-unit rate when it is on
     /// several, priced ones counted, so the verdict is rendered the same way
     /// and the two readings compared whole.
-    private static func inferredCosts(of postings: [Posting]) -> [Int: PostingPrice] {
-        let verdicts = Transaction.balance(of: postings)
+    private static func inferredCosts(of postings: [Posting], in journal: Journal) -> [Int: PostingPrice] {
+        let verdicts = Transaction.balance(of: postings, in: journal)
         var costs: [Int: PostingPrice] = [:]
         for (kind, verdict) in [(Posting.Kind.real, verdicts.real), (.balancedVirtual, verdicts.bracketed)] {
             guard case let .exchange(from, target) = verdict else { continue }
