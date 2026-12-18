@@ -1,0 +1,37 @@
+[
+  {
+    "account": "assets",
+    "amounts": [
+      {
+        "commodity": "EUR",
+        "mantissa": 3,
+        "places": 0
+      },
+      {
+        "commodity": "GBP",
+        "mantissa": 0,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "expenses",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -2,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "income",
+    "amounts": [
+      {
+        "commodity": "GBP",
+        "mantissa": 1,
+        "places": 0
+      }
+    ]
+  }
+]

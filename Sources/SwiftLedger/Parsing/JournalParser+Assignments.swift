@@ -221,16 +221,9 @@ extension JournalParser {
         let before = running
         var postings: [RawPosting] = []
         var priced: [RawPosting] = []
+        var legs: [[Int]] = []
         let year = entry.header.date.year
-        // A posting dated before the entry counts toward every assignment
-        // in it, wherever it is written, and one dated after it toward
-        // none, though toward every later one, as hledger 2.0 reads them.
-        let dates = try entry.rawPostings.map { raw in
-            try raw.amount.flatMap { try Self.posting(from: raw, amount: $0).datedByComments(year: year).date }
-        }
-        for (raw, date) in zip(entry.rawPostings, dates) where date.map({ $0 < entry.header.date }) == true {
-            if let amount = raw.amount { Ledger.accumulate(amount, into: &running[raw.measuredAccount, default: [:]]) }
-        }
+        let dates = try Self.postingDates(of: entry, countingEarlier: &running)
         for (raw, date) in zip(entry.rawPostings, dates) {
             guard Self.isAssignment(raw), let asserted = raw.balanceAssertion else {
                 if let amount = raw.amount, date.map({ $0 == entry.header.date }) ?? true {
@@ -255,6 +248,7 @@ extension JournalParser {
             // comment writes, as hledger 2.0 dates them, the comment itself
             // going on the first.
             let date2 = try Self.posting(from: raw, amount: asserted).datedByComments(year: year).date2
+            legs.append(Array(postings.count ..< postings.count + amounts.count))
             // The line's own fields go where `postings(from:amounts:year:)`
             // puts them. The assertion goes on the last leg, where hledger
             // prints it and where `Ledger.checkBalanceAssertions()` checks it
@@ -279,6 +273,7 @@ extension JournalParser {
         var assigned = entry
         assigned.rawPostings = postings
         let transaction = try transaction(of: assigned)
+        try Self.requireNoExchange(within: legs, of: transaction, posted: postings.count, lots: entry.lots)
         running = before
         for posting in transaction.postings {
             Ledger.accumulate(posting.amount, into: &running[posting.measuredAccount, default: [:]])
