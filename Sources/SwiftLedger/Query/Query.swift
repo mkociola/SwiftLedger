@@ -102,9 +102,15 @@ struct AmountTest {
         _ = take(\.isWhitespace)
         let number = take { $0.isNumber || $0 == "." }
         let after = rest.trimmingCharacters(in: .whitespaces)
-        let symbol = (before.isEmpty ? after : String(before)).trimmingCharacters(in: ["\""])
-        guard sign.count <= 1, number.first?.isNumber == true, let value = Decimal(string: String(number)),
-              before.isEmpty || after.isEmpty, !symbol.contains(where: { $0.isNumber || isSign($0) })
+        let written = before.isEmpty ? after : String(before)
+        let symbol = written.trimmingCharacters(in: ["\""])
+        // The number is digits with at most one decimal mark between them,
+        // and a mark outside quotes is no symbol, so `.5` and `5.` are
+        // refused, as hledger refuses them.
+        let parts = number.split(separator: ".", omittingEmptySubsequences: false)
+        guard sign.count <= 1, parts.count <= 2, !parts.contains(where: \.isEmpty),
+              let value = Decimal(string: String(number)), before.isEmpty || after.isEmpty,
+              !symbol.contains(where: { $0.isNumber || isSign($0) }), written.first == "\"" || !written.contains(".")
         else {
             throw QueryError(
                 "could not parse \"\(text)\": expected a comparison operator followed by an "

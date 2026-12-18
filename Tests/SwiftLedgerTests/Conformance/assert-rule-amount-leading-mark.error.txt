@@ -1,0 +1,6 @@
+hledger: Error: assert-rule-amount-leading-mark.journal:7:14:
+  |
+7 | assert none  a balance:.5
+  |              ^^^^^^^^^^^^
+
+could not parse "balance:.5": expected a comparison operator followed by an optionally-signed number, with an optional commodity symbol
