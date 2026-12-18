@@ -1,0 +1,7 @@
+; A backslash at the end of a pattern escapes nothing and is refused;
+; the space after it still ends the term.
+assert some  desc:a\ b
+
+2026-01-01 a b
+    assets   $1
+    expenses

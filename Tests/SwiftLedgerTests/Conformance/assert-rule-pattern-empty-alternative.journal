@@ -1,0 +1,6 @@
+; An empty alternative is refused.
+assert none  desc:x|
+
+2026-01-01 a
+    assets   $1
+    expenses

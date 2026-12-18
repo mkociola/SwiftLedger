@@ -39,7 +39,10 @@ struct CSVMatcher {
             rest = reference.rest.drop { $0 == " " || $0 == "\t" }
         }
         do {
-            let regex = try NSRegularExpression(pattern: posixPattern(String(rest)), options: .caseInsensitive)
+            // hledger 2.0 reads a matcher opening with a quantifier as one
+            // that matches nothing, where a query refuses it.
+            let pattern = rest.first.map { "*+?".contains($0) } == true ? #"[^\s\S]"# : try posixPattern(String(rest))
+            let regex = try NSRegularExpression(pattern: pattern, options: .caseInsensitive)
             return CSVMatcher(field: field, regex: regex, isNegated: isNegated)
         } catch {
             throw LedgerError.parseError(line: line, message: "\(rest) is not a regular expression")
@@ -61,8 +64,8 @@ struct CSVMatcher {
 
     /// `pattern`, a POSIX extended regular expression as hledger reads it,
     /// in the dialect `NSRegularExpression` reads (`Pattern.icu(posix:)`).
-    static func posixPattern(_ pattern: String) -> String {
-        Pattern.icu(posix: pattern)
+    static func posixPattern(_ pattern: String) throws -> String {
+        try Pattern.icu(posix: pattern)
     }
 
     /// A replacement as hledger writes one, `\1` for a group, in the form

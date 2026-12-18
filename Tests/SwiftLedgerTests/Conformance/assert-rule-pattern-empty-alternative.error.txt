@@ -1,0 +1,6 @@
+hledger: Error: assert-rule-pattern-empty-alternative.journal:2:14:
+  |
+2 | assert none  desc:x|
+  |              ^^^^^^^
+
+This regular expression is invalid or unsupported, please correct it: x|

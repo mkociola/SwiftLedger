@@ -173,8 +173,8 @@ extension JournalParser {
             }
             let after = close < body.endIndex ? body[body.index(after: close)...].drop { $0 == " " || $0 == "\t" } : ""
             guard after.first == "=" else { throw unreadable("it takes /PATTERN/ = NEW") }
-            let pattern = Pattern.icu(posix: String(body[..<close]))
-            guard let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive)
+            guard let pattern = try? Pattern.icu(posix: String(body[..<close])),
+                  let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive)
             else { throw unreadable("its pattern is not a regular expression") }
             // The replacement runs to the end of the line, spaces after it
             // included. hledger writes a group `\1`, where a template writes
