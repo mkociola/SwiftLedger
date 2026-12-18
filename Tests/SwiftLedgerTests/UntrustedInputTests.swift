@@ -49,4 +49,20 @@ import Testing
             try CSVDate.read(Self.repeated("1", 1000), format: Self.repeated("%-d", 1000), timeZone: nil)
         }
     }
+
+    @Test(.timeLimit(.minutes(1)))
+    func `a field that names itself twice in every assignment is worked out once for each`() throws {
+        let doubling = Self.repeated("comment %{comment}%{comment}\n", 60)
+        let files = try CSVIncludeTests.files(["bank.csv.rules": CSVIncludeTests.rules + doubling])
+        defer { files.remove() }
+        #expect(try CSVIncludeTests.bakery(in: files.parse("top.journal")).comment == nil)
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func `a value doubled past a million characters is refused`() throws {
+        let doubling = "comment x\n" + Self.repeated("comment %{comment}%{comment}\n", 60)
+        let files = try CSVIncludeTests.files(["bank.csv.rules": CSVIncludeTests.rules + doubling])
+        defer { files.remove() }
+        #expect(throws: LedgerError.self) { try files.parse("top.journal") }
+    }
 }
