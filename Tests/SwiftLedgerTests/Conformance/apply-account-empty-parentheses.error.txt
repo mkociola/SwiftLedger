@@ -1,0 +1,7 @@
+hledger: Error: apply-account-empty-parentheses.journal:2:15:
+  |
+2 | apply account ()
+  |               ^^
+
+account name "()" has an empty part.
+Account names can't begin or end with :, or contain ::.

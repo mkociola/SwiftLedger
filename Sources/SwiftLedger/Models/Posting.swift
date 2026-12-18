@@ -285,8 +285,9 @@ extension Posting.Kind {
     /// Both ends must match and there must be something between them, so an
     /// unmatched bracket (`[Reserve:capital`) is part of the name, as are
     /// parentheses in the middle of one (`Assets:Car (old)`) and an empty pair
-    /// (`()`). Only the outermost pair is stripped: `((A))` is the virtual
-    /// account named `(A)`. Space just inside the delimiters is part of the
+    /// (`()`), which `Transaction` refuses as a name with an empty part.
+    /// Only the outermost pair is stripped: `((A))` is the virtual account
+    /// named `(A)`. Space just inside the delimiters is part of the
     /// name, as hledger 2.0 reads it, so `( Reserve:capital )` is another
     /// account than `(Reserve:capital)`, and is written back with its spaces.
     ///

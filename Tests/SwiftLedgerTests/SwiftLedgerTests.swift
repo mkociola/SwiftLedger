@@ -5958,13 +5958,13 @@ private let mixedMarginRows = [
         #expect(transaction.postings[0].accountName == "Assets:Car (old)")
     }
 
-    @Test
-    func `an empty pair of delimiters is an ordinary name`() throws {
-        let transaction = try #require(
-            JournalParser().parse("2026-01-01 empty\n    ()  $0").transactions.first,
-        )
-        #expect(transaction.postings[0].kind == .real)
-        #expect(transaction.postings[0].accountName == "()")
+    /// hledger 2.0 reads an empty pair of delimiters as a name with an
+    /// empty part, and refuses it.
+    @Test(arguments: ["()", "[]"])
+    func `an empty pair of delimiters is refused`(name: String) {
+        #expect { try JournalParser().parse("2026-01-01 empty\n    \(name)  $0") } throws: {
+            ($0 as? LedgerError)?.line == 2
+        }
     }
 
     /// hledger 2.0 keeps the spaces just inside the delimiters in the name,
