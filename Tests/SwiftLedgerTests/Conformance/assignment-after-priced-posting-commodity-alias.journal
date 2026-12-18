@@ -1,0 +1,13 @@
+; Once the file declares a commodity alias, hledger counts a balance
+; without its costs, so the assignment clears the priced amount at no cost.
+
+commodity 1.00 hrs  ; alias: 60 min
+
+2024-01-01 opening
+    assets:broker  1 XYZ
+    equity:opening
+
+2024-01-07 swap
+    assets:broker  2 XYZ @ €5
+    assets:broker  == €17
+    income:trading

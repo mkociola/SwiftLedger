@@ -42,4 +42,18 @@ extension ExampleJournalTests {
         #expect(pounds.postings.first?.price == .perUnit(rate))
         #expect(pounds.postings.first?.balanceAssertion?.quantity == 20)
     }
+
+    /// The example declares a commodity alias, so the `==` clears the
+    /// euros at no cost, as hledger 2.0 reads such a file.
+    @Test
+    func `the example's total assignment clears a priced amount at no cost`() throws {
+        let journal = try JournalParser().parse(Self.exampleText)
+        let description = "Travel card loaded and settled in dollars"
+        let card = try #require(journal.transactions.first { $0.description == description })
+        #expect(card.postings.map(\.amount.quantity) == [10, 11, -10, -22, 10])
+        #expect(card.postings.map { $0.price == nil } == [false, true, true, true, true])
+        let ledger = Ledger(journal: journal)
+        #expect(ledger.balance(for: "Assets:Travel:Card").filter { !$0.isZero }.map(\.quantity) == [11])
+        #expect(ledger.balance(for: "Assets:Travel:Cash").map(\.quantity).sorted() == [-22, 10])
+    }
 }

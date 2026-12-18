@@ -1,0 +1,18 @@
+; Within an entry, hledger keeps an amount the account took with a cost
+; apart from the rest of its commodity: an assignment that clears the
+; commodity posts it back with the same cost, after the costless rest.
+
+2024-01-01 opening
+    assets:broker  1 XYZ
+    equity:opening
+
+2024-01-07 swap
+    assets:broker  2 XYZ @ €5
+    assets:broker  3 XYZ @ €6
+    assets:broker  == €17
+    income:trading
+
+2024-01-08 swap back
+    assets:broker  2 XYZ @@ €10
+    assets:broker  = 0 XYZ
+    income:trading
