@@ -119,14 +119,16 @@ extension JournalDate {
     ///
     /// Counted in whole days from 1970-01-01, a Thursday, with the civil
     /// calendar's 400-year cycle rather than through Foundation, which has
-    /// no date for a year as far off as a query may name.
+    /// no date for a year as far off as a query may name. The cycles
+    /// themselves are left out of the count: one is 146097 days, a whole
+    /// number of weeks, and multiplying them out passes the largest `Int`
+    /// for a year of seventeen digits.
     var weekday: Int {
         let shifted = month <= 2 ? year - 1 : year
-        let era = (shifted >= 0 ? shifted : shifted - 399) / 400
-        let yearOfEra = shifted - era * 400
+        let yearOfEra = (shifted % 400 + 400) % 400
         let dayOfYear = (153 * (month + (month > 2 ? -3 : 9)) + 2) / 5 + day - 1
         let dayOfEra = yearOfEra * 365 + yearOfEra / 4 - yearOfEra / 100 + dayOfYear
-        let days = era * 146_097 + dayOfEra - 719_468
+        let days = dayOfEra - 719_468
         return ((days + 3) % 7 + 7) % 7 + 1
     }
 }
