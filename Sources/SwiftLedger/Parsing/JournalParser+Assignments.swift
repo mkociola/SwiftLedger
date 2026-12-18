@@ -220,16 +220,20 @@ extension JournalParser {
         // ponytail: copies every account's sums per assignment entry; track the entry's own postings if that shows.
         let before = running
         var postings: [RawPosting] = []
-        var priced: [RawPosting] = []
         var legs: [[Int]] = []
         let year = entry.header.date.year
         let dates = try Self.postingDates(of: entry, countingEarlier: &running)
+        // A priced posting dated before the entry is in the balance every
+        // assignment in it measures, its cost with it, wherever it is written.
+        let isEarlier = { (date: JournalDate?) in date.map { $0 < entry.header.date } == true }
+        let isPriced = { (raw: RawPosting) in keepingCosts && raw.amount != nil && raw.price != nil }
+        var priced = zip(entry.rawPostings, dates).filter { isPriced($0) && isEarlier($1) }.map(\.0)
         for (raw, date) in zip(entry.rawPostings, dates) {
             guard Self.isAssignment(raw), let asserted = raw.balanceAssertion else {
                 if let amount = raw.amount, date.map({ $0 == entry.header.date }) ?? true {
                     Ledger.accumulate(amount, into: &running[raw.measuredAccount, default: [:]])
                 }
-                if keepingCosts, raw.amount != nil, raw.price != nil { priced.append(raw) }
+                if isPriced(raw), !isEarlier(date) { priced.append(raw) }
                 postings.append(raw)
                 continue
             }
