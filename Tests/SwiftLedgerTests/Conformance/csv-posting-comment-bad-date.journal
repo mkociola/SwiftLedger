@@ -1,0 +1,2 @@
+; A posting comment in CSV data whose date tag holds no date dates nothing.
+include _csv-posting-comment-bad-date.csv

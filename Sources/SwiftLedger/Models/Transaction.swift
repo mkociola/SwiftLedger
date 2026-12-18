@@ -166,6 +166,8 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
     /// the CSV holds, `;` and line breaks included, as hledger keeps them.
     /// Its account names are still held to `validateAccountNameParts`, since
     /// hledger refuses a record that names an account with an empty part.
+    /// A posting comment of such an entry that writes no readable date dates
+    /// nothing, as hledger 2.0 passes over `date:2026-02-30` in CSV data.
     init(
         id: UUID = UUID(),
         date: JournalDate,
@@ -185,7 +187,10 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
         self.status = status
         self.code = code
         self.description = description
-        self.postings = try postings.map { try $0.datedByComments(year: date.year) }
+        self.postings = try postings.map { posting in
+            guard checkingSyntax else { return (try? posting.datedByComments(year: date.year)) ?? posting }
+            return try posting.datedByComments(year: date.year)
+        }
         self.comment = comment
         self.leadingComments = leadingComments
         if checkingSyntax { try requireWritable() }
@@ -344,8 +349,12 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
     /// error `init` throws for such a field. An entry generated from CSV
     /// data may hold a line break or a `*` hledger keeps from the CSV, which
     /// is no fault while it stays where the CSV puts it, and corrupts the
-    /// file it is written into.
+    /// file it is written into, or a posting comment whose date tag holds no
+    /// date, which a journal refuses.
     func requireWritable() throws {
+        for posting in postings {
+            _ = try posting.datedByComments(year: date.year)
+        }
         try Self.validateLineBreaks(
             description: description, code: code, comment: comment,
             leadingComments: leadingComments, postings: postings,
