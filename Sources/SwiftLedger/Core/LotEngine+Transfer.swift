@@ -9,21 +9,36 @@ extension LotEngine {
     /// asset or liability account, an expense say, as paying those units
     /// away: they are disposed of first, out of the source, each fee at its
     /// own price, and only the rest is transferred. A fee of as many units
-    /// as are received is no fee to hledger 2.0, which reports the transfer
-    /// mismatched instead.
+    /// as one of the postings receiving them is no fee to hledger 2.0,
+    /// which reports the transfer mismatched instead. With several sources,
+    /// each fee is the whole of a source sending as many units, and the
+    /// transfer is mismatched where one is not.
     mutating func fees(of types: [Int: LotPostingType], in postings: [Posting]) -> [Int: [Int]] {
         var fees: [Int: [Int]] = [:]
         let sources = types.keys.sorted().filter { types[$0] == .transferFrom && postings[$0].price == nil }
         for commodity in Set(sources.map { postings[$0].amount.commodity }) {
             let from = sources.filter { postings[$0].amount.commodity == commodity }
             let sent = from.reduce(Decimal.zero) { $0 - postings[$1].amount.quantity }
-            let received = types.keys.filter { types[$0] == .transferTo && postings[$0].amount.commodity == commodity }
-                .reduce(Decimal.zero) { $0 + postings[$1].amount.quantity }
+            let into = types.keys.filter { types[$0] == .transferTo && postings[$0].amount.commodity == commodity }
+            let received = into.reduce(Decimal.zero) { $0 + postings[$1].amount.quantity }
             let paid = paid(commodity, in: postings)
             let fee = paid.reduce(Decimal.zero) { $0 + postings[$1].amount.quantity }
-            guard received > 0, fee > 0, sent - received == fee, fee != received,
-                  let source = from.first(where: { -postings[$0].amount.quantity >= fee }) else { continue }
-            fees[source] = paid
+            guard received > 0, fee > 0, sent - received == fee, !paid.contains(where: { fee in
+                into.contains { postings[$0].amount.quantity == postings[fee].amount.quantity }
+            }) else { continue }
+            guard from.count > 1 else {
+                if let source = from.first, -postings[source].amount.quantity >= fee { fees[source] = paid }
+                continue
+            }
+            var unpaired = from
+            let pairs = paid.compactMap { fee in
+                unpaired.firstIndex { -postings[$0].amount.quantity == postings[fee].amount.quantity }
+                    .map { (unpaired.remove(at: $0), fee) }
+            }
+            guard pairs.count == paid.count else { continue }
+            for (source, fee) in pairs {
+                fees[source, default: []].append(fee)
+            }
         }
         return fees
     }
@@ -61,9 +76,12 @@ extension LotEngine {
             let isInKind = portion.price == nil && !isBudgeted(portion, in: postings)
             let disposal = Disposal(posting: portion, index: index, parts: parts, isInKind: isInKind)
             moves.disposals.append(disposal)
-            out += split(portion, into: parts, as: .dispose, generated: true)
+            // A source the fee takes whole is the disposal its line wrote.
+            let isWhole = source.amount.quantity == -units
+            out += split(portion, into: parts, as: .dispose, generated: !isWhole)
             source.amount += Amount(quantity: units, commodity: source.amount.commodity)
         }
+        guard !source.amount.isZero || fees.isEmpty else { return out }
         guard let parts = take(source, for: "transfer", entry, index) else { return [postings[index]] }
         moves.moved[source.amount.commodity, default: []] += parts
         moves.sources[source.amount.commodity, default: []].append(index)

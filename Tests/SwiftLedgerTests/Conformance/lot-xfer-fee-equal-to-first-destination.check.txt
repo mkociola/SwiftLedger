@@ -1,0 +1,15 @@
+hledger: Error: lot-xfer-fee-equal-to-first-destination.journal:11:
+11 | 2026-02-01 move
+   |     assets:a                                     -10 ABC
+   |     assets:b                                       1 ABC
+   |     assets:c                                       8 ABC
+   |     expenses:x                                     1 ABC
+
+Mismatched transfer quantities for lot-tracked commodity ABC: 10 transferred out but 9 received.
+If the difference is a fee, you can either
+- record the fee expense in the lot-tracked commodity, with posting(s)
+  adding up to the missing quantity
+- or split the sending posting into a transfer part and fee part(s)
+  matching the fee expense(s).
+
+Postings were read as: transfer-from, transfer-to, transfer-to, unclassified; and generated: transfer-from.

@@ -1,0 +1,16 @@
+commodity ABC  ; lots:
+
+2026-01-10 buy
+    assets:a   10 ABC @ $50
+    assets:cash
+
+2026-01-11 buy2
+    assets:d   10 ABC @ $60
+    assets:cash
+
+2026-02-01 move
+    assets:a  -5 ABC 
+    assets:d  -5 ABC 
+    assets:b  5 ABC 
+    assets:c  4 ABC 
+    expenses:x  1 ABC

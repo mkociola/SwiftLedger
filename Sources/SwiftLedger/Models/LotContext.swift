@@ -107,15 +107,16 @@ struct LotContext {
 
     /// Whether `posting` is a fee taken in a lot commodity out of a
     /// transfer: a positive lot posting to an account that is no asset or
-    /// liability, beside an unpriced asset posting taking from a lot in the
-    /// same commodity.
+    /// liability, beside one unpriced asset posting taking from a lot in
+    /// the same commodity.
     private mutating func isFee(_ posting: Posting, among postings: [Posting]) -> Bool {
         guard posting.amount.quantity > 0, isLotPosting(posting),
               ![.asset, .liability].contains(type(of: posting)?.base) else { return false }
-        return postings.contains { source in
+        // From several sources, hledger 2.0 counts the fee's price.
+        return postings.count { source in
             source.kind == posting.kind && source.price == nil && source.amount.commodity == posting.amount.commodity
                 && type(of: source)?.base == .asset && isLotPosting(source) && reduces(source)
-        }
+        } == 1
     }
 
     /// The indices of the postings in `group`, one balancing group's, that
