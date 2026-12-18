@@ -12,6 +12,8 @@ import Testing
         String(repeating: text, count: count)
     }
 
+    // MARK: - CSV dates
+
     @Test(arguments: [("%Y", "-9223372036854775807"), ("%C", "92233720368547759"), ("%-y", "9223372036854775807")])
     func `a year past the largest Int is no date`(format: String, field: String) {
         #expect(throws: LedgerError.self) { try CSVDate.read(field, format: format, timeZone: nil) }
@@ -49,6 +51,8 @@ import Testing
             try CSVDate.read(Self.repeated("1", 1000), format: Self.repeated("%-d", 1000), timeZone: nil)
         }
     }
+
+    // MARK: - CSV rules
 
     @Test(.timeLimit(.minutes(1)))
     func `a field that names itself twice in every assignment is worked out once for each`() throws {
@@ -91,6 +95,8 @@ import Testing
         #expect(Int(wholeNumber: "(") == nil)
         #expect(Int(wholeNumber: "()") == nil)
     }
+
+    // MARK: - Queries and assert rules
 
     @Test
     func `a query nested past fifty levels is refused`() throws {
@@ -135,6 +141,8 @@ import Testing
         #expect(failures.map(\.checkpoints) == [[.init(start: nil, end: nil, rows: [])]])
     }
 
+    // MARK: - Amount fields
+
     /// Fields that open tens of thousands of pieces that nothing closes, or
     /// that one mark at the far end closes.
     static let unclosed: [Field] = [
@@ -165,5 +173,10 @@ import Testing
         #expect(scan.comment.map { String(field[$0...]) } == "; {")
         let grouped = "1 + (2 * (3)) + (4 ; (5))"
         #expect(JournalParser.scanAmountField(grouped).comment.map { String(grouped[$0...]) } == "; (5))")
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func `a D line of five thousand characters is refused in good time`() {
+        #expect(throws: LedgerError.self) { try JournalParser().parse("D $1.00 " + Self.repeated("{", 5000) + "\n") }
     }
 }

@@ -133,7 +133,8 @@ extension JournalParser {
         // number runs on across spaces, which it reads as digit groups, as in
         // `D $1.00 2`; a tab ends the number.
         let longest = keyword == "D"
-            ? sample.indices.reversed().lazy.compactMap { end in read(sample[..<end]).map { (end, $0) } }.first
+            ? sample.indices.prefix(Self.sampleSearchLimit).reversed().lazy
+            .compactMap { end in read(sample[..<end]).map { (end, $0) } }.first
             : nil
         let opening = longest.flatMap { written, parsed in
             let end = sample[..<written].lastIndex { !$0.isWhitespace }.map(sample.index(after:)) ?? written
@@ -176,6 +177,13 @@ extension JournalParser {
         return field.amount
     }
 
+    /// How far into a `D` sample its amount, and the lot and cost after the
+    /// amount, are looked for. Each place they might end is tried by reading
+    /// the sample up to it, so a search through the whole of a line anyone
+    /// may have written, a few thousand `{`, took the cube of its length.
+    /// An amount and its lot run to a few dozen characters.
+    private static let sampleSearchLimit = 200
+
     /// Whether what follows the amount a `D` sample opens with, up to `end`,
     /// opens a lot or a cost hledger 2.0 cannot read. hledger reads a lot,
     /// a `[DATE]`, a `(NOTE)` and a cost after the amount, as on a posting
@@ -193,8 +201,9 @@ extension JournalParser {
                 (try? parseShapedAmount(amount.trimmingCharacters(in: .whitespaces), lineNumber: 0, in: style)) != nil
             }
         }
-        let annotated = (sample.indices + [sample.endIndex]).reversed().first { $0 > end && reads(sample[..<$0]) }
-            ?? end
+        let last = sample.index(end, offsetBy: Self.sampleSearchLimit, limitedBy: sample.endIndex) ?? sample.endIndex
+        let annotated = (sample.indices + [sample.endIndex]).reversed()
+            .first { $0 > end && $0 <= last && reads(sample[..<$0]) } ?? end
         return sample[annotated...].first { $0 != " " && $0 != "\t" }.map { "{[(@".contains($0) } ?? false
     }
 
