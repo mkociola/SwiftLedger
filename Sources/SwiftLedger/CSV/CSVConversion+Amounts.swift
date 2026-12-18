@@ -53,9 +53,17 @@ extension CSVConversion {
                 throw LedgerError.invalidAmount(value)
             }
             let simplified = CSVSign(value).simplified
-            let text = index == 2 && !simplified.isEmpty ? CSVSign("-" + simplified).simplified : simplified
+            let text = index == 2 && !simplified.isEmpty ? Self.negated(simplified) : simplified
             return text.isEmpty ? nil : text
         }
+    }
+
+    /// `text`, an `-out` value, negated. An amount expression is negated
+    /// whole, as hledger 2.0 negates it: `2+3` is -5, not `-2+3`.
+    private static func negated(_ text: String) -> String {
+        let amount = text.prefix { !"@{=;".contains($0) }
+        guard CSVSign.holdsOperator(amount) else { return CSVSign("-" + text).simplified }
+        return "-(" + amount.trimmingCharacters(in: .whitespaces) + ") " + text[amount.endIndex...]
     }
 
     private func pick(_ texts: [String], posting number: Int) throws -> String {
