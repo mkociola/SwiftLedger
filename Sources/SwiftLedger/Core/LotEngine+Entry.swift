@@ -125,12 +125,18 @@ extension LotEngine {
     /// 2.0's balancing copies it: `-5 ABC {}` beside an elided `assets:cash`
     /// gives the cash `5 ABC {}`, a lot posting receiving the units. An
     /// expense, a revenue or equity receiving them tracks no lot, and keeps
-    /// none.
+    /// none, and nor does an account nothing types.
     private mutating func withElidedBases(_ entry: Transaction) -> [Posting] {
         var postings = entry.postings
         for index in postings.indices where postings[index].isElided {
             var posting = postings[index]
-            guard posting.costBasis == nil, posting.balanceAssertion == nil else { continue }
+            // Nor does an equity account, though one writing its lot is
+            // tracked: the opening entry it sits in opens the lot from the
+            // basis alone. And nor does an account nothing types, which
+            // hledger 2.0 leaves out of the lots.
+            let base = context.type(of: posting)?.base
+            guard posting.costBasis == nil, posting.balanceAssertion == nil, base != nil, base != .equity
+            else { continue }
             let lots = postings.filter { other in
                 other.kind == posting.kind && other.costBasis != nil
                     && other.amount.commodity == posting.amount.commodity

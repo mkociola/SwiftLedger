@@ -1,0 +1,57 @@
+[
+  {
+    "account": "assets:broker",
+    "amounts": [
+      {
+        "commodity": "AAPL",
+        "mantissa": 12,
+        "places": 0
+      },
+      {
+        "commodity": "AAPL",
+        "mantissa": -5,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:cash",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 300,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "equity:opening-balances",
+    "amounts": [
+      {
+        "commodity": "AAPL",
+        "mantissa": -12,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "equity:x",
+    "amounts": [
+      {
+        "commodity": "XYZ",
+        "mantissa": 10,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "liabilities:loan",
+    "amounts": [
+      {
+        "commodity": "XYZ",
+        "mantissa": -10,
+        "places": 0
+      }
+    ]
+  }
+]

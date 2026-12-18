@@ -23,12 +23,19 @@ extension LotEngine {
     /// commodity at all; failing that it acquires a lot, when it has a
     /// price, a lot cost, or another commodity in the entry to be paid
     /// with. A bare posting with none of these is not classified.
+    ///
+    /// A posting writing its lot cost and no price, in an entry with a
+    /// posting to equity naming no lot, in any commodity, brings the lot in
+    /// from equity: it is the other side of a transfer with no source, in a
+    /// liability too, and opens the lot from the cost it writes, as the
+    /// usual opening entry does (`LotContext.balancing(_:elided:)`).
     mutating func classify(_ tracked: [Int], in postings: [Posting]) -> [Int: LotPostingType] {
         var types: [Int: LotPostingType] = [:]
         var assets: [Int] = []
         for index in tracked {
             if context.isLiability(postings[index].accountName) {
                 types[index] = context.reduces(postings[index]) ? .dispose
+                    : isFromEquity(index, in: postings) ? .transferTo
                     : isPaid(index, in: postings) ? .acquire : nil
             } else {
                 assets.append(index)
@@ -67,7 +74,7 @@ extension LotEngine {
         let fromLots = sources.filter { postings[$0].amount.commodity == commodity }
         if posting.costBasis != nil {
             let transfers = counterpart(of: index, among: outflows, in: postings)
-                || sumCounterpart(of: index, among: assets, in: postings) || equityCounterpart(of: index, in: postings)
+                || sumCounterpart(of: index, among: assets, in: postings) || isFromEquity(index, in: postings)
             return transfers ? .transferTo : .acquire
         }
         if posting.price == nil, !fromLots.isEmpty { return .transferTo }
@@ -108,6 +115,14 @@ extension LotEngine {
         guard total(leaving) == total(entering) else { return false }
         let otherSide = posting.amount.quantity < 0 ? entering : leaving
         return otherSide.contains { postings[$0].accountName != posting.accountName }
+    }
+
+    /// Whether the posting at `index` writes its lot cost and no price, in
+    /// an entry with a posting to equity naming no lot.
+    private mutating func isFromEquity(_ index: Int, in postings: [Posting]) -> Bool {
+        postings[index].costBasis != nil && postings[index].price == nil && postings.contains { other in
+            other.costBasis == nil && other.amount.quantity != 0 && context.type(of: other)?.base == .equity
+        }
     }
 
     /// Whether `postings` hold, beside the unpriced lot posting at `index`,

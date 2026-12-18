@@ -67,7 +67,15 @@ struct LotContext {
     /// $3500` to an expense beside `-10 ETH` and `9.99 ETH`, is split off
     /// the source at the fee's own price, which pays for it, so the fee's
     /// price is left out here.
-    mutating func balancing(_ postings: [Posting]) -> [Posting] {
+    ///
+    /// Nor is a lot priced at its basis in an entry with another posting,
+    /// one writing no lot, to an equity account, of any kind: the usual opening entry, `10 AAPL
+    /// {$50}` beside an elided `equity:opening-balances`, brings the units
+    /// in from equity, which takes `-10 AAPL`, as hledger 2.0 reads it. An
+    /// amount written in another commodity is then an exchange, priced as
+    /// any other is. `elided` names the accounts of the entry's postings
+    /// that write no amount yet, which count here too.
+    mutating func balancing(_ postings: [Posting], elided: [String] = []) -> [Posting] {
         let postings = withoutRedundantCosts(postings)
         // Most entries hold no lot, and nothing below changes one of them.
         guard postings.contains(where: { $0.costBasis != nil || lotCommodities.contains($0.amount.commodity) })
@@ -77,10 +85,12 @@ struct LotContext {
             return postings.filter { $0.kind == kind && $0.amount.commodity == commodity }
                 .reduce(Decimal.zero) { $0 + $1.amount.quantity } == .zero
         })
+        let others = postings.filter { $0.costBasis == nil }.map(\.accountName) + elided
+        let fromEquity = others.contains { accounts.type(of: $0)?.base == .equity }
         return postings.indices.map { index in
             var posting = postings[index]
             guard posting.kind != .virtual else { return posting }
-            if posting.price == nil, posting.costBasis != nil, !netZero.contains(index) {
+            if posting.price == nil, posting.costBasis != nil, !netZero.contains(index), !fromEquity {
                 posting.price = posting.basisPrice(isLiability: isLiability(posting.accountName))
             } else if posting.price != nil, netZero.contains(index), isFee(posting, among: postings) {
                 posting.price = nil
