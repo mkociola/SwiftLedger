@@ -1,0 +1,9 @@
+; An alias may book a name with two spaces in it, which no line could
+; write, as the manual's example does.
+alias old=new  USD
+alias /^a$/=b  c
+
+2021-01-01
+    old    1
+    a      2
+    other

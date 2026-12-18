@@ -84,13 +84,13 @@ extension Transaction {
     /// status, and a `;` line into the comments.
     static func validatePostingSyntax(_ postings: [Posting]) throws {
         for (index, posting) in postings.enumerated() {
-            // An `alias` may book a name to nothing, as hledger 2.0 books it;
-            // the line still writes the name it wrote.
-            if !posting.accountName.isEmpty || posting.writtenAccountName?.isEmpty != false {
-                try validatePostingName(posting.accountName, of: posting, at: "postings[\(index)].accountName")
-            }
+            // A name an `alias` booked is never written: the line writes the
+            // name it wrote, and the alias may book that to anything, to
+            // nothing or to `new  USD` with two spaces, as hledger 2.0 books it.
             if let written = posting.writtenAccountName {
                 try validatePostingName(written, of: posting, at: "postings[\(index)].writtenAccountName")
+            } else {
+                try validatePostingName(posting.accountName, of: posting, at: "postings[\(index)].accountName")
             }
             try requireTrimmed(posting.comment, at: "postings[\(index)].comment")
         }
