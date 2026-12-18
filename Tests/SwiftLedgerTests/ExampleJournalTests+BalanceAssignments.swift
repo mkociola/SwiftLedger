@@ -67,4 +67,15 @@ extension ExampleJournalTests {
         #expect(transit.postings.map(\.amount.quantity) == [5, 30, -35])
         #expect(Ledger(journal: journal).checkBalanceAssertions().isEmpty)
     }
+
+    /// The payment is dated before the entry, so the assignment counts it
+    /// though it is written below.
+    @Test
+    func `the example's assignment counts an earlier-dated posting written below it`() throws {
+        let journal = try JournalParser().parse(Self.exampleText)
+        let description = "Parking card filled, an earlier payment written below"
+        let transit = try #require(journal.transactions.first { $0.description == description })
+        #expect(transit.postings.map(\.amount.quantity) == [44, -4, -40])
+        #expect(Ledger(journal: journal).checkBalanceAssertions().isEmpty)
+    }
 }

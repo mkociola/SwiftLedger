@@ -199,6 +199,14 @@ assert some every 15th day to 2024-03-15  Income:Salary
     Assets:Travel:Transit  = $30.00
     Income:Refunds
 
+; One dated before its entry counts, wherever it is written: the $4.00 paid
+; from the parking card below was paid on the 1st, so filling the card to
+; $40.00 on the 5th moves $44.00.
+2024-03-05 Parking card filled, an earlier payment written below
+    Assets:Travel:Parking  = $40.00
+    Assets:Travel:Parking  -$4.00  ; date:2024-03-01
+    Income:Refunds
+
 ; ── Dates written other ways ────────────────────────────────────────────────
 ; hledger writes a date with '-', '/' or '.' between its parts, the month and
 ; the day with one digit or two, and a secondary date may leave out its year,
