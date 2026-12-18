@@ -121,8 +121,10 @@ struct LotContext {
     }
 
     /// The indices of the postings in `group`, one balancing group's, that
-    /// are left out of its balance: none unless a lot posting takes from a
-    /// lot, and then every posting to a Gain account. `balances` says
+    /// are left out of its balance: none unless a posting takes units of a
+    /// lot (`takesLotUnits(_:)`), and then every posting to a Gain account,
+    /// one in a lot commodity too, as hledger 2.0 leaves them out: `5 AAPL`
+    /// beside `revenues:gain  -5 AAPL` balances at nothing. `balances` says
     /// whether some of the group balances, for hledger's guess at a gain
     /// when no Gain account is written to. A disposal with no price is
     /// priced by the rest, so the group balances either way, and hledger
@@ -130,15 +132,15 @@ struct LotContext {
     /// sells for $110, the $10 being the gain. Not where a line is elided:
     /// hledger fills that line first, and the group then balances.
     mutating func gains(in group: [Posting], balances: ([Posting]) -> Bool) -> Set<Int> {
-        let disposals = group.filter { isDisposal($0, in: group) }
+        let disposals = group.filter { takesLotUnits($0, in: group) }
         guard !disposals.isEmpty else { return [] }
-        let gains = Set(group.indices.filter { !isLotPosting(group[$0]) && type(of: group[$0]) == .gain })
+        let gains = Set(group.indices.filter { type(of: group[$0]) == .gain })
         let priceless = disposals.contains { $0.price == nil } && !group.contains(where: \.isElided)
         guard gains.isEmpty, priceless || !balances(group) else { return gains }
         let candidates = group.indices.filter { index in
             let posting = group[index]
             let base = type(of: posting)?.base
-            return !isLotPosting(posting) && !posting.isElidedGain && ![.asset, .liability, .equity].contains(base)
+            return !isLotful(posting) && !posting.isElidedGain && ![.asset, .liability, .equity].contains(base)
         }
         guard !candidates.isEmpty else { return [] }
         let without = group.indices.filter { !candidates.contains($0) }.map { group[$0] }
@@ -152,7 +154,23 @@ struct LotContext {
     mutating func isGain(_ account: String, among written: [Posting]) -> Bool {
         // The entry is asked first: most hold no lot, and typing an account
         // by its name matches it against every declaration's pattern.
-        written.contains { $0.kind == .real && isLotPosting($0) && reduces($0) } && accounts.type(of: account) == .gain
+        written.contains { takesLotUnits($0, in: written) } && accounts.type(of: account) == .gain
+    }
+
+    /// Whether `posting` of `group` takes units of a lot in a way that makes
+    /// the postings to Gain accounts beside it gains, as hledger 2.0 reads
+    /// it: as `isDisposal(_:in:)` says, in whatever account, an untyped one
+    /// included, which tracks no lot.
+    private mutating func takesLotUnits(_ posting: Posting, in group: [Posting]) -> Bool {
+        isLotful(posting) && isDisposal(posting, in: group, anyAccount: true)
+    }
+
+    /// Whether `posting` is a lot posting (`isLotPosting(_:)`), or would be
+    /// in a typed account: a real one in a commodity tagged `lots:` that
+    /// no `lots: NONE` declaration covers.
+    private mutating func isLotful(_ posting: Posting) -> Bool {
+        isLotPosting(posting) || posting.kind == .real && lotCommodities.contains(posting.amount.commodity)
+            && accounts.lotsTag(of: posting.accountName)?.tag.value.uppercased() != "NONE"
     }
 
     /// Whether `posting` of `postings`, one rebuilt entry's, is written with
@@ -186,8 +204,8 @@ struct LotContext {
     /// Whether `posting` takes from a lot in a way that realises a gain:
     /// not when it writes no price and Conversion postings take its units,
     /// which makes it a transfer, as hledger 2.0 reads it.
-    private mutating func isDisposal(_ posting: Posting, in group: [Posting]) -> Bool {
-        guard isLotPosting(posting), reduces(posting) else { return false }
+    private mutating func isDisposal(_ posting: Posting, in group: [Posting], anyAccount: Bool = false) -> Bool {
+        guard anyAccount || isLotPosting(posting), reduces(posting) else { return false }
         return posting.price != nil || !group.contains { other in
             other.amount.commodity == posting.amount.commodity
                 && (other.amount.quantity < 0) != (posting.amount.quantity < 0)
