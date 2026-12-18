@@ -86,7 +86,13 @@ extension CSVConversion {
     private func posting(_ number: Int, _ values: CSVFieldValues, line: Int) throws -> JournalParser.RawPosting? {
         let account = try values.value("account\(number)")
         if account?.isEmpty == true { return nil }
-        let amount = try amount(of: number, values)
+        var amount = try amount(of: number, values)
+        // The unnumbered amount goes to posting 1 alone when that one is a
+        // `(virtual)` posting, which needs no counterpart: posting 2, if a
+        // rule names its account, is left for the entry to balance, as
+        // hledger 2.0 generates it.
+        let firstIsVirtual = try values.value("account1").map { Posting.Kind.split($0).1 == .virtual } == true
+        if number == 2, amount?.unnumbered == true, firstIsVirtual { amount = nil }
         let balance = try (values.value("balance\(number)") ?? (number == 1 ? values.value("balance") : nil))
             .flatMap { $0.isEmpty ? nil : $0 }
         guard account != nil || amount != nil || balance != nil else { return nil }

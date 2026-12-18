@@ -32,4 +32,15 @@ extension ExampleJournalTests {
         #expect(files.map { $0.file?.lastPathComponent } == ["sample.ledger", "sample-include.ledger"])
         #expect(try files.first?.text == Self.exampleText)
     }
+
+    /// A `(virtual)` account1 takes the museum pass's whole amount, and
+    /// account2 balances the real postings, which leaves it nothing.
+    @Test
+    func `the example's CSV row with a virtual account1 gets no counterpart amount`() throws {
+        let journal = try JournalParser().parse(fileAt: Self.exampleURL)
+        let pass = try #require(journal.transactions.first { $0.description == "Museum pass from the culture budget" })
+        #expect(pass.postings.map(\.accountName) == ["Budget:Culture", "Expenses:Culture"])
+        #expect(pass.postings.map(\.kind) == [.virtual, .real])
+        #expect(pass.postings.map(\.amount.quantity) == [-12, 0])
+    }
 }
