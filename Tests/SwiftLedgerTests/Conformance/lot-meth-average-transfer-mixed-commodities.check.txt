@@ -1,0 +1,8 @@
+hledger: Error: lot-meth-average-transfer-mixed-commodities.journal:14:
+14 | 2026-01-07 move the euro lot into the pool
+   |     assets:b                                      -5 ABC
+   |     assets:avg                                     5 ABC
+
+cannot average lots with different cost commodities
+
+Postings were read as: transfer-from, transfer-to.

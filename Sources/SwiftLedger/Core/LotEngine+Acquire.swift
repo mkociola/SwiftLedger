@@ -29,7 +29,7 @@ extension LotEngine {
         }
         if total.quantity < 0 { total = total.negated }
         let basis = CostBasis(date: written?.date ?? entry.date, label: written?.label, cost: cost)
-        let lot = newLot(basis, costing: total, for: posting, entry, index)
+        guard let lot = newLot(basis, costing: total, for: posting, entry, index) else { return posting }
         posting.costBasis = lot.basis
         posting.lotReading = LotReading(type: .acquire, isPooled: lot.isPooled)
         return posting
@@ -54,10 +54,11 @@ extension LotEngine {
     /// (`LotEngine.numbered`), and reported where its date and label are a
     /// lot's already, which hledger 2.0 keeps unique across accounts. In an
     /// AVERAGE pool the lot re-averages the pool's cost, and its name leaves
-    /// the cost out.
+    /// the cost out; one costed in another commodity than the pool's is
+    /// reported and not made (`refusesAverage`).
     mutating func newLot(
         _ basis: CostBasis, costing cost: Amount?, for posting: Posting, _ entry: Transaction, _ index: Int,
-    ) -> (basis: CostBasis, isPooled: Bool) {
+    ) -> (basis: CostBasis, isPooled: Bool)? {
         var basis = basis
         let holding = Holding(account: posting.accountName, commodity: posting.amount.commodity)
         let quantity = abs(posting.amount.quantity)
@@ -84,10 +85,25 @@ extension LotEngine {
         } else {
             made[identity] = isNumbered
         }
+        guard !refusesAverage(cost.map { [$0] } ?? [], into: holding, entry, index) else { return nil }
         held[holding, default: []].append(HeldLot(basis: basis, quantity: quantity, cost: cost))
         guard let key = poolKey(of: holding), let cost else { return (basis, false) }
         pools[key] = pools[key].map { Pool(quantity: $0.quantity + quantity, cost: $0.cost + cost) }
             ?? Pool(quantity: quantity, cost: cost)
         return (basis, true)
+    }
+
+    /// Whether `costs`, of units coming into `holding`, cannot join its
+    /// AVERAGE pool, which is reported: hledger 2.0 averages costs of one
+    /// commodity only. A pool emptied by its disposals holds no cost, and
+    /// takes any.
+    mutating func refusesAverage(
+        _ costs: [Amount], into holding: Holding, _ entry: Transaction, _ index: Int?,
+    ) -> Bool {
+        guard let key = poolKey(of: holding) else { return false }
+        let commodities = Set(costs.map(\.commodity) + (pools[key].map { [$0.cost.commodity] } ?? []))
+        guard commodities.count > 1 else { return false }
+        fail(.mixedPoolCommodities, "cannot average lots with different cost commodities", in: entry, at: index)
+        return true
     }
 }

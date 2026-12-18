@@ -61,6 +61,9 @@ public struct LotFailure: Sendable, Hashable {
         /// LIFOALL, HIFOALL or AVERAGEALL, and another account holding it by
         /// another method.
         case mixedGlobalMethod
+        /// An AVERAGE or AVERAGEALL pool would take a lot costed in another
+        /// commodity than the lots it holds, which it cannot average.
+        case mixedPoolCommodities
     }
 
     /// The entry the failure is in, as the journal holds it, or `nil` for a

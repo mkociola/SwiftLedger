@@ -76,7 +76,7 @@ extension LotEngine {
             part.cost = cost
             pool.quantity -= quantity
             pool.cost -= cost
-            pools[key] = pool
+            pools[key] = pool.quantity == 0 ? nil : pool
         } else if let total = lot.cost {
             part.cost = quantity == lot.quantity ? total : total * quantity / lot.quantity
             lot.cost = total - (part.cost ?? total)
