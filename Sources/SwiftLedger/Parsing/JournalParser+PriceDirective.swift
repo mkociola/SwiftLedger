@@ -20,9 +20,8 @@ extension JournalParser {
         if rest.first.map(Self.isDigit) == true, rest.prefix(while: { !$0.isWhitespace }).contains(":") {
             rest = rest.drop { !$0.isWhitespace }.drop { $0 == " " || $0 == "\t" }
         }
-        let symbol = rest.first == "\""
-            ? rest.prefix(through: rest.dropFirst().firstIndex(of: "\"") ?? rest.endIndex)
-            : rest.prefix { !$0.isWhitespace && !Self.isDigit($0) && !"-+.;@*{}=".contains($0) }
+        let symbol = try Self.quotedSymbol(opening: rest, line: line)
+            ?? rest.prefix { !$0.isWhitespace && !Self.isDigit($0) && !"-+.;@*{}=".contains($0) }
         // hledger reads `A(`, `/` and `,` as symbols here, and wants a space
         // after the symbol, so `A- $10` is refused.
         guard !symbol.isEmpty, symbol != "\"", rest.dropFirst(symbol.count).first?.isWhitespace != false else {
@@ -42,9 +41,8 @@ extension JournalParser {
     private func requirePrice(_ price: Substring, in line: String, style: JournalStyleCollector) throws {
         var rest = price
         if let sign = rest.first, "+-".contains(sign) { rest = rest.dropFirst().drop(while: \.isWhitespace) }
-        let symbol = rest.first == "\""
-            ? rest.prefix(through: rest.dropFirst().firstIndex(of: "\"") ?? rest.endIndex)
-            : rest.prefix { !$0.isWhitespace && !Self.isDigit($0) && !"-+.;".contains($0) }
+        let symbol = try Self.quotedSymbol(opening: rest, line: line)
+            ?? rest.prefix { !$0.isWhitespace && !Self.isDigit($0) && !"-+.;".contains($0) }
         rest = rest.dropFirst(symbol.count).drop(while: \.isWhitespace)
         if !symbol.isEmpty, let sign = rest.first, "+-".contains(sign) { rest = rest.dropFirst() }
         var number = rest.prefix { Self.isDigit($0) || ".,".contains($0) || Self.onlyGroups($0) }
@@ -63,5 +61,16 @@ extension JournalParser {
         } catch {
             throw LedgerError.unreadableDirective(line, reason: reason)
         }
+    }
+
+    /// The quoted symbol `text` opens with, quotes included, or `nil` when it
+    /// opens with none. A quote with no partner is refused, as hledger
+    /// refuses it, where slicing up to a partner that is not there would trap.
+    private static func quotedSymbol(opening text: Substring, line: String) throws -> Substring? {
+        guard text.first == "\"" else { return nil }
+        guard let closing = text.dropFirst().firstIndex(of: "\"") else {
+            throw LedgerError.unreadableDirective(line, reason: "its quoted commodity symbol has no closing quote")
+        }
+        return text[...closing]
     }
 }
