@@ -129,7 +129,8 @@ extension JournalParser {
             else {
                 throw LedgerError.unreadableDirective(line, reason: "it takes one account name")
             }
-            parent = Substring(parent.replacingOccurrences(of: "\t", with: " "))
+            // A `\r` inside it too, as in an `account` line.
+            parent = Substring(parent.replacing(/[\t\r]/, with: " "))
             if parent.last == ":" { parent = parent.dropLast() }
             guard !Transaction.hasEmptyPart(parent) else {
                 throw LedgerError.unreadableDirective(line, reason: Transaction.emptyPartRule)
@@ -173,8 +174,10 @@ extension JournalParser {
             return .pattern(regex, template: template, missingGroup: groups.first { $0 > regex.numberOfCaptureGroups })
         }
         let equals = rest.firstIndex(of: "=")
-        let old = rest[..<(equals ?? rest.startIndex)].trimmingCharacters(in: .whitespaces)
+        // hledger takes a `\r` off either end of both names, as it takes a
+        // space off.
+        let old = rest[..<(equals ?? rest.startIndex)].trimmingCharacters(in: .whitespacesAndNewlines)
         guard let equals, !old.isEmpty else { throw unreadable("it takes OLD = NEW") }
-        return .name(old: old, new: rest[rest.index(after: equals)...].trimmingCharacters(in: .whitespaces))
+        return .name(old: old, new: rest[rest.index(after: equals)...].trimmingCharacters(in: .whitespacesAndNewlines))
     }
 }
