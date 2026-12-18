@@ -1,0 +1,7 @@
+hledger: Error: assert-rule-semicolon-comment.journal:3:
+3 | assert none  expenses;x
+
+This assert directive failed (checked over the whole journal).
+These postings matched:
+  2026-01-01  expenses  $1
+To see the report: hledger reg -I expenses

@@ -1,0 +1,8 @@
+hledger: Error: assert-rule-period-semicolon.journal:2:
+2 | assert none daily;x
+
+This assert directive failed on 2026-01-01.
+These postings matched:
+  2026-01-01  expenses   $1
+  2026-01-01  assets    $-1
+To see the report: hledger reg -I -b 2026-01-01 -e 2026-01-02

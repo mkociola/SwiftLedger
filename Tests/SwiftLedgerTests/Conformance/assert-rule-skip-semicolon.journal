@@ -1,0 +1,11 @@
+; A ; ends a skip line's period with no space before it.
+assert some daily  assets
+  skip 2026-01-02;x
+
+2026-01-01
+    expenses   $1
+    assets
+
+2026-01-03
+    expenses   $1
+    assets
