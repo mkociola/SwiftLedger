@@ -1,0 +1,6 @@
+hledger: Error: assert-rule-pattern-lazy.journal:2:14:
+  |
+2 | assert none  desc:a+?
+  |              ^^^^^^^^
+
+This regular expression is invalid or unsupported, please correct it: a+?

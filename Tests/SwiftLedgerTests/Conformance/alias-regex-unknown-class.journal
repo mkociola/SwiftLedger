@@ -1,0 +1,6 @@
+; A class POSIX does not name matches nothing.
+alias /[[:foo:]a]/ = x
+
+2026-01-01 d
+    assets   $1
+    expenses

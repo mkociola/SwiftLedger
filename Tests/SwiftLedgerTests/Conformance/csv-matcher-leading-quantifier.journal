@@ -1,0 +1,2 @@
+; A CSV matcher opening with a quantifier matches nothing.
+include _csv-matcher-leading-quantifier.csv

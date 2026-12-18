@@ -1,0 +1,6 @@
+hledger: Error: alias-regex-icu-group.journal:2:8:
+  |
+2 | alias /(?i)ASSETS/ = x
+  |        ^^^^^^^^^^
+
+This regular expression is invalid or unsupported, please correct it: (?i)ASSETS

@@ -53,8 +53,8 @@ struct Pattern {
     init(_ source: some StringProtocol, whole: Bool = false) throws {
         // An empty pattern matches anything, and `NSRegularExpression` reads
         // an empty group as one.
-        let source = source.isEmpty ? "(?:)" : Self.icu(posix: String(source))
         do {
+            let source = source.isEmpty ? "(?:)" : try Self.icu(posix: String(source))
             regex = try NSRegularExpression(
                 pattern: whole ? "^(?:\(source))$" : source, options: .caseInsensitive,
             )
