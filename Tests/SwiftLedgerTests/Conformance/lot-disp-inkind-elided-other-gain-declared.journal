@@ -1,0 +1,14 @@
+; A disposal with no price into an elided revenue line, another account
+; declared Gain: the line takes the units in kind and the cash, and hledger
+; 2.0 infers no price.
+account income:pnl  ; type: G
+commodity ABC  ; lots:
+
+2026-01-05 buy
+    assets:a    5 ABC @ $50
+    assets:cash
+
+2026-01-16 sell with no price, cash written, gain account elided
+    assets:a    -1 ABC
+    income:capital-gains
+    assets:cash    $70

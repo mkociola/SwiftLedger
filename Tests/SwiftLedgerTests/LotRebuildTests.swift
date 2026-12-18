@@ -138,8 +138,8 @@ import Testing
         for (when, reading) in readings {
             let renamed = { (lines: [String]) in lines.map { $0.replacingOccurrences(of: " #rebuilt", with: "") } }
             let (after, before) = (
-                renamed(HledgerConformanceTests.render(reading.transactions())),
-                HledgerConformanceTests.render(ledger.transactions()),
+                renamed(HledgerConformanceTests.render(reading.transactions(), in: reading.journal)),
+                HledgerConformanceTests.render(ledger.transactions(), in: ledger.journal),
             )
             #expect(after == before, "\(name) \(when): \(after.difference(from: before).map { "\($0)" })\n\(text)")
             #expect(HledgerConformanceTests.renderBalances(reading) == HledgerConformanceTests.renderBalances(ledger))

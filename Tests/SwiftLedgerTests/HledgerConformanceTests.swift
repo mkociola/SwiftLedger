@@ -112,7 +112,8 @@ import Testing
             ? fixture("\(name).lots.json") : fixture("\(name).balance.json")
         let expectedLots = try decoder.decode([HledgerBalanceRow].self, from: Data(contentsOf: lotsFile))
 
-        expectSame(render(ledger.transactions()), render(expectedTransactions), "transactions of \(name).journal")
+        let transactions = render(ledger.transactions(), in: ledger.journal)
+        expectSame(transactions, render(expectedTransactions), "transactions of \(name).journal")
         expectSame(renderBalances(ledger), renderBalances(expectedBalances), "balances of \(name).journal")
         expectSame(renderLots(ledger), renderBalances(expectedLots), "lots of \(name).journal")
     }
