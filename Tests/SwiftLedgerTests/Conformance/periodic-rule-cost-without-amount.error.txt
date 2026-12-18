@@ -1,0 +1,6 @@
+hledger: Error: periodic-rule-cost-without-amount.journal:3:8:
+  |
+3 |     b  @ $1
+  |        ^
+unexpected '@'
+expecting amount, end of input, or newline

@@ -80,7 +80,11 @@ extension JournalParser {
         let refuse = { (reason: String) in LedgerError.unreadableAmount(field, reason: reason) }
         let (rest, found) = try Self.unannotated(field)
         let split = splitAmountField(rest)
-        guard split.price?.isEmpty != true, split.assertion?.isEmpty != true else {
+        // A cost also prices an amount, so hledger 2.0 refuses one with none
+        // in front of it, `b  @ $1`, on every kind of posting.
+        guard split.price?.isEmpty != true, split.assertion?.isEmpty != true,
+              split.price == nil || !split.amount.isEmpty
+        else {
             throw refuse("a cost or a balance assertion is written with no amount")
         }
         guard !found.isEmpty else { return (split, nil) }
