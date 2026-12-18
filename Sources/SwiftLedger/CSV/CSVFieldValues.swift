@@ -71,18 +71,19 @@ struct CSVFieldValues {
     private func evaluate(
         _ expression: CSVExpression, in field: String, before count: Int, groups: [String], visiting: Set<String>,
     ) throws -> String {
-        let value: String =
-            switch expression {
-            case let .literal(text): text
-            case let .csvField(name): record.field(name)
-            case let .group(number): groups.indices.contains(number - 1) ? groups[number - 1] : ""
-            case let .hledgerField(name):
-                try value(name, upTo: name == field ? count : candidates[name]?.count ?? 0, visiting: visiting) ?? ""
-            case let .call(function, arguments):
-                try function.apply(arguments.map {
-                    try evaluate($0, in: field, before: count, groups: groups, visiting: visiting)
-                })
-            }
-        return value.trimmingCharacters(in: .whitespacesAndNewlines)
+        // Only the whole value is trimmed (`value(_:upTo:visiting:)`): a
+        // function's arguments keep their spaces, as hledger keeps them, so
+        // `replace(%desc, " *ref#[0-9]+", "")` takes the space before `ref`.
+        switch expression {
+        case let .literal(text): text
+        case let .csvField(name): record.field(name)
+        case let .group(number): groups.indices.contains(number - 1) ? groups[number - 1] : ""
+        case let .hledgerField(name):
+            try value(name, upTo: name == field ? count : candidates[name]?.count ?? 0, visiting: visiting) ?? ""
+        case let .call(function, arguments):
+            try function.apply(arguments.map {
+                try evaluate($0, in: field, before: count, groups: groups, visiting: visiting)
+            })
+        }
     }
 }
