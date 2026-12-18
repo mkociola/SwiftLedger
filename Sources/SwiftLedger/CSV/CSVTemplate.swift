@@ -104,6 +104,12 @@ indirect enum CSVExpression {
     struct Parser {
         var text: Substring
         let line: Int
+        /// How many function calls deep the reading is, which is held to
+        /// `nestingLimit`: a call is read, checked and worked out by a
+        /// function that calls itself, and a rules file anyone may have
+        /// written could nest thousands and run the stack out.
+        private var depth = 0
+        private static let nestingLimit = 100
 
         mutating func expression() throws -> CSVExpression {
             skipSpaces()
@@ -136,6 +142,9 @@ indirect enum CSVExpression {
                 let known = CSVFunction.allCases.map(\.rawValue).joined(separator: ", ")
                 throw failure("unknown function \"\(name)\" (known functions: \(known))")
             }
+            depth += 1
+            defer { depth -= 1 }
+            guard depth <= Self.nestingLimit else { throw failure("function calls are nested too deeply") }
             var arguments: [CSVExpression] = []
             skipSpaces()
             if text.first == ")" { text = text.dropFirst() } else {

@@ -65,4 +65,12 @@ import Testing
         defer { files.remove() }
         #expect(throws: LedgerError.self) { try files.parse("top.journal") }
     }
+
+    @Test
+    func `function calls nested past a hundred are refused`() throws {
+        let nested = { (depth: Int) in "%{" + Self.repeated("upper(", depth) + "%1" + Self.repeated(")", depth) + "}" }
+        #expect(throws: Never.self) { try CSVTemplate(nested(100), line: 1) }
+        #expect(throws: LedgerError.self) { try CSVTemplate(nested(101), line: 1) }
+        #expect(throws: LedgerError.self) { try CSVTemplate(nested(20000), line: 1) }
+    }
 }
