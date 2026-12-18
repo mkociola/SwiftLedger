@@ -25,7 +25,7 @@ extension ExampleJournalTests {
         let header = try #require(lines.firstIndex(of: "2024-03-14 Bicycle from a shop in Zurich (revised)"))
         #expect(Array(lines[(header + 1) ... (header + 2)]) == [
             "    Expenses:Transport     CHF 1'250.00",
-            "    Assets:SwissAccount    -CHF 1'250.00",
+            "    Assets:SwissAccount",
         ])
     }
 

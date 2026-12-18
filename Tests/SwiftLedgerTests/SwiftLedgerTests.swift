@@ -3122,11 +3122,12 @@ private extension LedgerError {
         // The edited one, and only it, comes back canonically aligned — but
         // written the way this file writes euros. The hand-aligned column is
         // the serializer's to set and it moves; the number is the user's and
-        // `3,000.00` survives, elided second leg included.
+        // `3,000.00` survives, and the second leg is left without its
+        // amount, as the file left it.
         #expect(!written.contains("    Assets:Checking          3,000.00 EUR"))
         #expect(written.contains("2024-03-01 Salary (adjusted)"))
         #expect(written.contains(where: { $0.hasPrefix("    Assets:Checking") && $0.hasSuffix("3,000.00 EUR") }))
-        #expect(written.contains(where: { $0.hasPrefix("    Income:Salary") && $0.hasSuffix("-3,000.00 EUR") }))
+        #expect(written.contains("    Income:Salary"))
     }
 
     /// An elided line that absorbed two commodities is still one line in the
@@ -3145,10 +3146,12 @@ private extension LedgerError {
         #expect(JournalSerializer().serialize(journal) == text)
     }
 
-    /// Rebuilding the transaction drops its source lines, so the entry is
-    /// formatted afresh and the expansion does show: one line per commodity,
-    /// the account name repeated, which is how hledger prints such an entry.
-    /// What it prints reads back as the very postings it was written from.
+    /// Rebuilding the transaction from postings built afresh drops its source
+    /// lines and the mark of the line that elided its amount, so the entry
+    /// is formatted afresh and the expansion does show: one line per
+    /// commodity, the account name repeated, which is how hledger prints
+    /// such an entry. What it prints reads back as the very postings it was
+    /// written from. (`ElidedRebuildTests` rebuilds the postings as read.)
     @Test
     func `a rebuilt multi-commodity elision is written as one line per commodity`() throws {
         let text = """
@@ -3165,7 +3168,7 @@ private extension LedgerError {
             status: parsed.status,
             code: parsed.code,
             description: parsed.description,
-            postings: parsed.postings,
+            postings: parsed.postings.writtenOut,
             comment: parsed.comment,
             leadingComments: parsed.leadingComments,
         )

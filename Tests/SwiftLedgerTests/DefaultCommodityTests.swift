@@ -110,7 +110,8 @@ import Testing
 
     /// Below a `D` line the bare number is in that commodity, so an entry
     /// rebuilt there writes the symbol in, in the style the sample states,
-    /// as hledger's `print` writes it.
+    /// as hledger's `print` writes it. The line that left its amount out
+    /// leaves it out again.
     @Test
     func `a rebuilt bare amount below a D line is written in the default commodity`() throws {
         let text = "D $1000.00\n\n2024-01-01 Rent\n    Expenses:Rent    1200\n    Assets:Checking\n"
@@ -125,7 +126,7 @@ import Testing
         #expect(replaced)
         let written = JournalSerializer().serialize(journal)
         #expect(written.contains("  $1200.00\n"))
-        #expect(written.contains("  -$1200.00\n"))
+        #expect(written.hasSuffix("    Assets:Checking\n"))
     }
 
     /// An amount built in code with no commodity is one the serializer can

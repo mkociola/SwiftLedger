@@ -176,14 +176,18 @@ import Testing
         #expect(decoded == transaction)
     }
 
-    /// A rebuilt entry writes each leg of a split line on a line of its own,
-    /// and a leg whose comments do not write its dates gets them written.
-    @Test
-    func `a rebuilt split line keeps every leg's dates`() throws {
+    /// A rebuilt entry that writes each leg of a split line on a line of its
+    /// own gives a leg whose comments do not write its dates a tag for
+    /// them. One that leaves the line without its amount again writes the
+    /// line's comments under it, as they were.
+    @Test(arguments: [true, false])
+    func `a rebuilt split line keeps every leg's dates`(afresh: Bool) throws {
         let parsed = try #require(JournalParser().parse(Self.splitLine).transactions.first)
-        let rebuilt = try Transaction(date: parsed.date, description: parsed.description, postings: parsed.postings)
+        let postings = afresh ? parsed.postings.writtenOut : parsed.postings
+        let rebuilt = try Transaction(date: parsed.date, description: parsed.description, postings: postings)
         let text = JournalSerializer().serialize(Journal(items: [.transaction(rebuilt)]))
-        #expect(text.contains("10 EUR  ; date:2024-02-02\n"))
+        let kept = "    Assets:Checking  ; date:2024-02-02\n    ; date2:2024-02-09"
+        #expect(text.contains(afresh ? "10 EUR  ; date:2024-02-02\n" : kept))
         let reread = try #require(JournalParser().parse(text).transactions.first)
         #expect(reread.postings.map(\.date) == parsed.postings.map(\.date))
         #expect(reread.postings.map(\.date2) == parsed.postings.map(\.date2))
@@ -194,7 +198,8 @@ import Testing
         let text = "2024-01-31 Rent\n    Expenses:Rent      $10\n    Expenses:Rent      10 EUR\n"
             + "    Assets:Checking  ;\n    ; date2:2024-02-09"
         let parsed = try #require(JournalParser().parse(text).transactions.first)
-        let rebuilt = try Transaction(date: parsed.date, description: parsed.description, postings: parsed.postings)
+        let postings = parsed.postings.writtenOut
+        let rebuilt = try Transaction(date: parsed.date, description: parsed.description, postings: postings)
         let written = JournalSerializer().serialize(Journal(items: [.transaction(rebuilt)]))
         #expect(written.contains("-$10.00  ; date2:2024-02-09\n"))
     }

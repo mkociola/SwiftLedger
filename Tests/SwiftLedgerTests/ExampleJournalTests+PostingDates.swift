@@ -20,8 +20,8 @@ extension ExampleJournalTests {
     }
 
     /// Both card postings the ferry entry's elided line splits into are dated
-    /// April 3rd, and rebuilt, each is written with the date. Written back
-    /// without the tag on the euro leg, the next load dated it March 30th.
+    /// April 3rd, and rebuilt, the one line is written again with its
+    /// comment, which dates them both on the next load.
     @Test
     func `the example's split ferry line keeps its date when rebuilt`() throws {
         var journal = try JournalParser().parse(Self.exampleText)
@@ -34,8 +34,8 @@ extension ExampleJournalTests {
         #expect(replaced)
         let text = JournalSerializer().serialize(journal)
         #expect(text.contains("""
-            Liabilities:TravelCard  -£9.00  ; date:2024-04-03
-            Liabilities:TravelCard  -€12,00  ; date:2024-04-03
+            Expenses:Transport     £9.00
+            Liabilities:TravelCard  ; date:2024-04-03
 
         """))
         let reread = try #require(JournalParser().parse(text).transactions.first {
