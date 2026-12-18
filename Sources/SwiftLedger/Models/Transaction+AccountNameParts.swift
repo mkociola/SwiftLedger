@@ -8,9 +8,13 @@ extension Transaction {
     static let emptyPartRule = "it has an empty part: an account name can't begin or end with ':', or contain '::'"
 
     /// Whether `name` has an empty part, `a::b`, `:a`, `a:` or nothing at
-    /// all, which hledger 2.0 refuses wherever a line writes one.
+    /// all, which hledger 2.0 refuses wherever a line writes one. It looks
+    /// inside a virtual posting's delimiters, so `()` and `[]` are refused
+    /// too, as hledger refuses them.
     static func hasEmptyPart(_ name: some StringProtocol) -> Bool {
-        name.isEmpty || name.first == ":" || name.last == ":" || name.contains("::")
+        let isPair = name.first.flatMap { open in name.last.flatMap { Posting.Kind(open: open, close: $0) } } != nil
+        let name = isPair && name.count >= 2 ? name.dropFirst().dropLast() : name[...]
+        return name.isEmpty || name.first == ":" || name.last == ":" || name.contains("::")
     }
 
     /// Refuses a posting's name hledger 2.0 refuses to read, one with an
