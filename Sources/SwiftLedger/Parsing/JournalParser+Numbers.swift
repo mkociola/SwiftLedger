@@ -172,7 +172,9 @@ extension JournalParser {
         else { throw LedgerError.invalidAmount(raw) }
         var scaled = Decimal()
         var significand = number.magnitude
-        guard let power = Int16(exactly: exponent),
+        // A zero scales to any power, so its places are held to the limit
+        // here: past it, a rebuilt entry would write zeros nothing reads.
+        guard let power = Int16(exactly: exponent), number.shape.fractionDigits - exponent <= 128,
               NSDecimalMultiplyByPowerOf10(&scaled, &significand, power, .plain) == .noError
         else {
             throw LedgerError.unreadableAmount(

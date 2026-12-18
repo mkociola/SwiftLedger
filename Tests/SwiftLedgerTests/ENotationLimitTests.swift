@@ -17,6 +17,7 @@ import Testing
 
     @Test(arguments: [
         "1E128", "1E400", "1E-129", "1E-400", "1.5E300", "1E999999999", "1E-999999999", "1E99999999999999999999",
+        "0E-129", "0.0E-128", "0E-32768",
     ])
     func `a number past what a Decimal holds is refused`(number: String) {
         #expect {
@@ -27,5 +28,15 @@ import Testing
             default: false
             }
         }
+    }
+
+    /// A zero is held to the same places as any other number, since a
+    /// rebuilt entry writes every one of them and has to read them back.
+    @Test
+    func `a zero at the last place a Decimal holds is rebuilt as text that reads`() throws {
+        let entry = try #require(JournalParser().parse("2024-01-01 x\n    a  0E-128 X\n    b\n").transactions.first)
+        let rebuilt = try Transaction(date: entry.date, description: "y", postings: entry.postings)
+        let text = JournalSerializer().serialize(Journal(items: [.transaction(rebuilt)]))
+        #expect(try JournalParser().parse(text).transactions.first?.postings == entry.postings)
     }
 }
