@@ -97,7 +97,7 @@ extension ExampleJournalTests {
         #expect(sold.postings.first?.costBasis?.label == "first")
         #expect(sold.postings.last?.isGenerated == true)
         #expect(sold.postings.last?.accountName == "revenues:gain")
-        #expect(ledger.balance(for: "revenues:gain") == [Self.dollars(-12)])
+        #expect(sold.postings.last?.amount == Self.dollars(-12))
         let written = try #require(journal.transactions.first { $0 == sold.asWritten })
         #expect(written.postings.count == 2)
     }
@@ -147,8 +147,24 @@ extension ExampleJournalTests {
         )
         #expect(carried.postings.map(\.lotType) == [.transferTo, nil])
         #expect(ledger.balance(for: "Equity:Carried Over") == [Amount(quantity: -2, commodity: "VTI")])
-        let held = ledger.lots().filter { $0.account == "Assets:Retirement" && $0.basis.cost?.quantity == 95 }
+        let held = ledger.lots(asOf: carried.date).filter {
+            $0.account == "Assets:Retirement" && $0.basis.cost?.quantity == 95
+        }
         #expect(held.map(\.amount) == [Amount(quantity: 2, commodity: "VTI")])
         #expect(ledger.checkLots().isEmpty)
+    }
+
+    /// The sale written with conversion postings balances by them, and the
+    /// gain its price realises is generated all the same.
+    @Test
+    func `the example's sale with conversion postings realises its gain`() throws {
+        let ledger = try Ledger(journal: JournalParser().parse(Self.exampleText))
+        let sold = try #require(
+            ledger.transactions().first { $0.description == "Sold a carried-over share with conversion postings" },
+        )
+        #expect(sold.postings.map(\.lotType) == [.dispose, nil, nil, nil, .gain])
+        #expect(sold.postings.last?.amount == Self.dollars(-25))
+        let held = ledger.lots().filter { $0.account == "Assets:Retirement" && $0.basis.cost?.quantity == 95 }
+        #expect(held.map(\.amount) == [Amount(quantity: 1, commodity: "VTI")])
     }
 }
