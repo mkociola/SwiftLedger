@@ -122,7 +122,7 @@ indirect enum CSVExpression {
     }
 
     /// Reads an expression the way hledger 2.0 reads one: a quoted string
-    /// with `\"` for a quote, a number, a `%` field, a `\N` group, a hledger
+    /// with `\"` for a quote and `\\` for a backslash, a number, a `%` field, a `\N` group, a hledger
     /// field's bare name, or a function call whose arguments are any of
     /// these.
     struct Parser {
@@ -189,8 +189,8 @@ indirect enum CSVExpression {
             while let next = text.first {
                 text = text.dropFirst()
                 if next == "\"" { return value }
-                if next == "\\", text.first == "\"" {
-                    value.append("\"")
+                if next == "\\", let escaped = text.first, escaped == "\"" || escaped == "\\" {
+                    value.append(escaped)
                     text = text.dropFirst()
                 } else {
                     value.append(next)

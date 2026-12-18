@@ -1,0 +1,2 @@
+fields date, desc, amount
+description %{concat("a\\b", "c")}  %{replace(%desc, "coffee", "\\x")} %{replace(%desc, "(coffee)", "\\1!")} %{concat("d\\", "e")}
