@@ -11,6 +11,38 @@ extension Transaction {
         return copy
     }
 
+    /// `postings` with each posting `Ledger` derived put back as its file
+    /// wrote it (`LotOrigin`): the postings one written posting was read
+    /// as become that posting again, and a gain posting `Ledger` made up is
+    /// left out. Where some of them are gone, each left is the written
+    /// posting with its own amount. Any other posting is kept as it is.
+    static func written(_ postings: [Posting]) -> [Posting] {
+        var written: [Posting] = []
+        var start = postings.startIndex
+        while start < postings.endIndex {
+            let posting = postings[start]
+            guard let origin = posting.lotReading?.origin else {
+                if !posting.isGenerated { written.append(posting) }
+                start += 1
+                continue
+            }
+            let end = postings[start...].firstIndex { $0.lotReading?.origin !== origin } ?? postings.endIndex
+            if end - start == origin.count {
+                written.append(origin.posting)
+            } else {
+                written += postings[start ..< end].map { piece in
+                    var part = origin.posting
+                    (part.amount, part.writtenAmount) = (piece.amount, nil)
+                    (part.isElided, part.isElidedGain) = (false, false)
+                    if case .total = part.price { part.price = nil }
+                    return part
+                }
+            }
+            start = end
+        }
+        return written
+    }
+
     /// Refuses this entry as the replacement for `original` when it leaves
     /// out a lot `original` writes (`LedgerError.droppedCostBasis`): one
     /// written after an amount and not on any posting here, compared as the

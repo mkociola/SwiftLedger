@@ -17,7 +17,7 @@ public enum LotPostingType: String, Sendable, Codable, Hashable {
 
 /// What hledger 2.0's lot tracking made of a posting, beside what its file
 /// writes.
-struct LotReading: Codable, Hashable {
+struct LotReading: Hashable {
     var type: LotPostingType?
     var isGenerated = false
     var isSplit = false
@@ -25,6 +25,35 @@ struct LotReading: Codable, Hashable {
     /// an AVERAGE pool, which `hledger balance --lots` names without the
     /// cost every lot of the pool shares.
     var isPooled = false
+    /// The posting of the file this one was derived from, `nil` for a gain
+    /// posting `Ledger` made up.
+    var origin: LotOrigin?
+}
+
+/// The posting an entry's file writes that `Ledger` derived postings from:
+/// the posting, where it stands in its entry, and how many postings it was
+/// read as. An editor rebuilds an entry from the postings `Ledger` hands
+/// it, and `Transaction.init` puts each back as its file wrote it
+/// (`Transaction.written(_:)`), so that a renamed sale is not written with
+/// the lots, prices and gains hledger infers from it. A class, since a
+/// posting cannot hold a posting.
+final class LotOrigin: Hashable, Sendable {
+    let posting: Posting
+    let index: Int
+    let count: Int
+
+    init(posting: Posting, index: Int, count: Int) {
+        (self.posting, self.index, self.count) = (posting, index, count)
+    }
+
+    static func == (lhs: LotOrigin, rhs: LotOrigin) -> Bool {
+        lhs.index == rhs.index && lhs.count == rhs.count && lhs.posting == rhs.posting
+    }
+
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(index)
+        hasher.combine(posting)
+    }
 }
 
 public extension Posting {

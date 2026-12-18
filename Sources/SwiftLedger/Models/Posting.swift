@@ -299,10 +299,19 @@ public struct Posting: Sendable, Codable, Hashable {
         self.trailingComments = trailingComments
     }
 
+    /// The keys a posting is encoded under: what its file writes and what
+    /// the parser read from that. `lotReading` is no part of it, since what
+    /// `Ledger` derives is never kept: a posting decoded is one a journal
+    /// holds, and `Ledger` reads it again.
+    private enum CodingKeys: String, CodingKey {
+        case accountName, writtenAccountName, kind, amount, writtenAmount, price, costBasis, isElidedGain, isElided
+        case balanceAssertion, balanceAssertionOperator, status, comment, trailingComments, date, date2
+    }
+
     /// Decodes a posting, treating a missing `kind`, `trailingComments`,
     /// `price`, `balanceAssertion`, `balanceAssertionOperator`, `date`,
     /// `date2`, `writtenAccountName`, `writtenAmount`, `costBasis` or
-    /// `isElidedGain`, `isElided` or `lotReading` key as
+    /// `isElidedGain` or `isElided` key as
     /// absent so that JSON written before those keys existed still decodes. A
     /// posting with no `kind` is real, which is what every posting written
     /// before virtual ones were modelled was, and one with no operator
@@ -323,7 +332,6 @@ public struct Posting: Sendable, Codable, Hashable {
         costBasis = try container.decodeIfPresent(CostBasis.self, forKey: .costBasis) ?? lot?.basis
         isElidedGain = try container.decodeIfPresent(Bool.self, forKey: .isElidedGain) ?? false
         isElided = try container.decodeIfPresent(Bool.self, forKey: .isElided) ?? false
-        lotReading = try container.decodeIfPresent(LotReading.self, forKey: .lotReading)
         balanceAssertion = try container.decodeIfPresent(Amount.self, forKey: .balanceAssertion)
         let written = try container.decodeIfPresent(BalanceAssertionOperator.self, forKey: .balanceAssertionOperator)
         balanceAssertionOperator = balanceAssertion == nil ? .single : written ?? .single

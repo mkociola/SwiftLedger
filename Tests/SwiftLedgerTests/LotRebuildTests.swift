@@ -27,6 +27,50 @@ import Testing
         try Self.expectSameReading(of: Self.rebuilt(journal, from: journal.transactions), as: ledger, name)
     }
 
+    /// An entry `Ledger` derives, its lots named and gains filled in, that
+    /// an editor hands back rebuilt writes what the file wrote, not what
+    /// was derived from it.
+    @Test(arguments: journals)
+    func `an entry rebuilt from its derived reading reads as the file did`(name: String) throws {
+        guard let (journal, ledger) = try Self.read(name) else { return }
+        try Self.expectSameReading(of: Self.rebuilt(journal, from: ledger.transactions()), as: ledger, name)
+    }
+
+    /// A sale renamed through `LedgerManager` is written as the file wrote
+    /// it: not the lot AVERAGE took from, nor the gain `Ledger` generated.
+    @Test
+    func `a renamed sale writes nothing derived`() throws {
+        let text = "commodity ABC  ; lots: AVERAGE\n\n"
+            + "2026-01-10 Bought\n    assets:stocks  1 ABC @ $10\n    assets:cash\n\n"
+            + "2026-01-11 Bought\n    assets:stocks  2 ABC @ $11\n    assets:cash\n\n"
+            + "2026-02-01 Sold\n    assets:stocks  -1 ABC @ $20\n    assets:cash\n"
+        let ledger = try Ledger(journal: JournalParser().parse(text))
+        let manager = try LedgerManager(store: InMemoryLedgerStore(ledger: ledger))
+        let sold = try #require(Ledger(journal: manager.currentJournal).transactions().last)
+        #expect(sold.postings.map(\.lotType) == [.dispose, nil, .gain])
+        let renamed = try Transaction(
+            id: sold.id, date: sold.date, description: "Sold, renamed", postings: sold.postings,
+            balancedIn: manager.currentJournal,
+        )
+        #expect(try manager.replace(.transaction(sold), with: .transaction(renamed)))
+        let written = JournalSerializer().serialize(manager.currentJournal)
+        #expect(written.hasSuffix("2026-02-01 Sold, renamed\n    assets:stocks  -1 ABC @ $20\n    assets:cash\n"))
+        #expect(try Ledger(journal: JournalParser().parse(written)).checkLots().isEmpty)
+    }
+
+    /// A derived posting encodes what its file writes beside what it was
+    /// read as, and decodes as a posting a journal holds, which `Ledger`
+    /// reads again.
+    @Test
+    func `a derived posting decodes with no lot reading`() throws {
+        let text = "commodity ABC  ; lots:\n\n2026-01-10 Bought\n    assets:stocks  1 ABC @ $10\n    assets:cash\n"
+        let bought = try #require(Ledger(journal: JournalParser().parse(text)).transactions().first)
+        #expect(bought.postings[0].lotType == .acquire)
+        let data = try JSONEncoder().encode(bought.postings[0])
+        #expect(try !#require(String(bytes: data, encoding: .utf8)).contains("lotReading"))
+        #expect(try JSONDecoder().decode(Posting.self, from: data).lotType == nil)
+    }
+
     /// A sale added in code is written in its commodity's style, `$1.00`,
     /// and its written gain is checked at the places the file will hold, in
     /// memory as once the file is read again.
