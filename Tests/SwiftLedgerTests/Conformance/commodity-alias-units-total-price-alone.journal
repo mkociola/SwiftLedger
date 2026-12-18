@@ -1,0 +1,5 @@
+; The same with a multiple of a dollar: two dollars are half of one USD.
+commodity USD 1.00  ; alias: 4 $
+
+2024-01-21 e
+    assets  1 X @@ $2
