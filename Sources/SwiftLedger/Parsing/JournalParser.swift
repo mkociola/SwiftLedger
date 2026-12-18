@@ -103,11 +103,12 @@ import Foundation
 ///   rebuilt posting, and `Posting ==` includes the kind, so a real posting
 ///   never compares equal to a virtual one of the same account. Both ends must
 ///   match with something between them, so an unmatched bracket is part of the
-///   name; only the outermost pair is stripped, so `((ACCOUNT))` is the
-///   virtual account `(ACCOUNT)`; and space just inside the delimiters is
-///   padding, so `( ACCOUNT )` names the same account as `(ACCOUNT)`. A real
-///   posting's name may not itself be a matched pair, since it would be
-///   written bare and read back virtual: `Transaction.init` refuses one
+///   name. A name inside further pairs is booked under the name inside every
+///   pair, so `((ACCOUNT))` is the virtual account `ACCOUNT`, as hledger 2.0
+///   books it; and space just inside the delimiters is part of the name, so
+///   `( ACCOUNT )` names another account than `(ACCOUNT)`. No posting's name
+///   may itself be a matched pair, since it would be written back as another
+///   kind or booked under another name: `Transaction.init` refuses one
 ///   (`LedgerError.unwritableAccountName`).
 /// - A transaction may carry any number of postings, none included: a dated
 ///   line on its own is a valid entry, as it is in ledger and hledger, and so
