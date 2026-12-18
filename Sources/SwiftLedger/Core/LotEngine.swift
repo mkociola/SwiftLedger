@@ -33,6 +33,9 @@ struct LotEngine {
         var basis: CostBasis
         var quantity: Decimal
         var cost: Amount?
+        /// The places hledger 2.0 shows the units with: the most any
+        /// posting that moved them wrote, `3.0` for 5 less 1.9 and 0.1.
+        var places = 0
     }
 
     /// The units an AVERAGE or AVERAGEALL pool holds and what they cost in

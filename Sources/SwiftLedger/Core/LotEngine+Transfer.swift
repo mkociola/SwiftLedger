@@ -89,7 +89,9 @@ extension LotEngine {
                      in: entry, at: source)
             } else if sent != received {
                 fail(.mismatchedTransfer, "Mismatched transfer quantities for lot-tracked commodity \(commodity): "
-                    + "\(sent) transferred out but \(received) received.", in: entry)
+                    + "\(shown(sent, places: writtenPlaces(of: moves.sources[commodity] ?? [], in: entry))) "
+                    + "transferred out but \(shown(received, places: writtenPlaces(of: into, in: entry))) received.",
+                    in: entry)
             } else {
                 var queue = moves.moved[commodity] ?? []
                 for index in into {
@@ -122,8 +124,8 @@ extension LotEngine {
             pieces.append(piece)
         }
         if let written = posting.costBasis, let piece = pieces.first(where: { !keeps(written, $0, holding) }) {
-            fail(.transferChangesLot, "Destination lot info \(Self.text(written)) does not match the source lot "
-                + "\(Self.text(piece.basis)).", in: entry, at: index)
+            fail(.transferChangesLot, "Destination lot info \(text(written)) does not match the source lot "
+                + "\(text(piece.basis)).", in: entry, at: index)
             return [posting]
         }
         guard !refusesAverage(pieces.compactMap(\.cost), into: holding, entry, nil) else { return [posting] }
@@ -131,7 +133,8 @@ extension LotEngine {
         for index in pieces.indices {
             pieces[index].isPooled = key != nil
             let piece = pieces[index]
-            hold(HeldLot(basis: piece.basis, quantity: piece.quantity, cost: piece.cost), in: holding)
+            let places = Self.places(of: piece.quantity)
+            hold(HeldLot(basis: piece.basis, quantity: piece.quantity, cost: piece.cost, places: places), in: holding)
             if let key, let cost = piece.cost {
                 pools[key] = pools[key].map { Pool(quantity: $0.quantity + piece.quantity, cost: $0.cost + cost) }
                     ?? Pool(quantity: piece.quantity, cost: cost)
@@ -151,6 +154,7 @@ extension LotEngine {
             return
         }
         same.quantity += lot.quantity
+        same.places = max(same.places, lot.places)
         same.cost = same.cost.flatMap { cost in lot.cost.map { cost + $0 } }
         held[holding]?[index] = same
     }
@@ -187,7 +191,7 @@ extension LotEngine {
               ?? posting.price.map({ $0.cost(of: posting.amount.quantity) / posting.amount.quantity })
         else {
             fail(.noAcquisitionCost, "This posting creates a new \(commodity) lot, but its lot annotation "
-                + "\(posting.costBasis.map(Self.text) ?? "{}") has no cost, and there is no price (@ or @@) to infer "
+                + "\(posting.costBasis.map { text($0) } ?? "{}") has no cost, and there is no price (@ or @@) to infer "
                 + "one from.", in: entry, at: index)
             return posting
         }

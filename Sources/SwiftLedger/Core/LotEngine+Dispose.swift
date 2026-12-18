@@ -36,15 +36,18 @@ extension LotEngine {
         }
         guard !matches.isEmpty, let ordered = ordered(matches, of: holding, selector: selector, entry, index) else {
             if matches.isEmpty, let selector {
-                fail(.noLotsMatching, "no lots matching \(Self.text(selector)) for commodity \(commodity) in "
+                fail(.noLotsMatching, "no lots matching \(text(selector)) for commodity \(commodity) in "
                     + "account \(account) on \(entry.date)", in: entry, at: index)
             }
             return nil
         }
         let available = ordered.reduce(Decimal.zero) { $0 + lots[$1].quantity }
         guard available >= quantity else {
+            // A fee split off a transfer is shown as the fee writes it.
+            let isWritten = entry.postings[index].amount == posting.amount
             fail(.insufficientLots, "Insufficient lots for commodity \(commodity) in account \(account): need "
-                + "\(quantity) but only \(available) available", in: entry, at: index)
+                + "\(shown(quantity, places: isWritten ? writtenPlaces(of: [index], in: entry) : nil)) but only "
+                + "\(shown(available, places: ordered.map { lots[$0].places }.max())) available", in: entry, at: index)
             return nil
         }
         var (remaining, taking) = (quantity, [Int]())
@@ -84,6 +87,7 @@ extension LotEngine {
             lot.cost = total - (part.cost ?? total)
         }
         lot.quantity -= quantity
+        lot.places = max(lot.places, Self.places(of: quantity))
         held[holding]?[offset] = lot
         return part
     }
@@ -178,14 +182,6 @@ extension LotEngine {
     private mutating func pooledBasis(of held: HeldLot, in holding: Holding) -> CostBasis {
         guard let key = poolKey(of: holding), let pool = pools[key] else { return held.basis }
         return CostBasis(date: held.basis.date, label: held.basis.label, cost: pool.cost / pool.quantity)
-    }
-
-    /// A lot as hledger 2.0 quotes it: as written, or, for one a lot
-    /// subaccount's name gives or one the engine made, in its parts.
-    static func text(_ selector: CostBasis) -> String {
-        if let written = selector.written, written.hasPrefix("{") { return written }
-        let parts = [selector.date?.description, selector.label.map { "\"\($0)\"" }, selector.cost?.description]
-        return "{" + parts.compactMap(\.self).joined(separator: ", ") + "}"
     }
 
     /// The pool the lots of `holding` share a cost in, when its method is
