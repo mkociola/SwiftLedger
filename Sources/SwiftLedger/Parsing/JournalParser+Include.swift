@@ -146,8 +146,10 @@ extension JournalParser {
     /// A component holding `*`, `?` or `[` is matched against the names in
     /// each directory reached so far with `fnmatch`, `FNM_PERIOD` keeping
     /// `*` off dotfiles as a shell does, and `**` stands for that directory
-    /// and every one below it. A directory is never a match.
+    /// and every one below it. A directory is never a match, and nor is
+    /// anything a path ending in `/` names, which names a directory.
     static func includeMatches(_ path: String, from directory: URL) -> [URL] {
+        guard !path.hasSuffix("/") else { return [] }
         var candidates = [path.hasPrefix("/") ? URL(fileURLWithPath: "/") : directory]
         let manager = FileManager.default
         for component in path.split(separator: "/").map(String.init) {
