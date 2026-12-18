@@ -5,7 +5,7 @@ extension LedgerManager {
     /// entry under the id it has now, refused when one of `written`, the
     /// entries the edit writes, would be read back as another entry. When
     /// one of `items`, the items the edit adds, removes or replaces, is a
-    /// directive or an `include` line, the reading is the ledger; otherwise
+    /// directive, an `account` line or an `include` line, the reading is the ledger; otherwise
     /// only the postings are taken from it (`Journal.withPostings(from:)`).
     ///
     /// Whatever the edit, the saved file is what the next load reads, and
@@ -60,7 +60,7 @@ extension LedgerManager {
         }
         let rebooks = items.contains {
             switch $0 {
-            case .directive, .include: true
+            case .directive, .include, .accountDirective: true
             default: false
             }
         }

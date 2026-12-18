@@ -191,13 +191,17 @@ public final class LedgerManager {
     ///   to hand back to `add(_:)` as an undo step — or `nil` if `name` was not
     ///   declared. The indented lines under the directive go with it and are
     ///   not carried (`Journal.removeAccountDirective(named:)`).
-    /// - Throws: Any error raised by the store's `save` method.
+    /// - Throws: The parser's error when the file would no longer load, a
+    ///   lot sale left unbalanced by removing the Gain account it books its
+    ///   gain to say, and nothing is written; or any error raised by the
+    ///   store's `save` method.
     @discardableResult
     public func removeAccountDirective(named name: String) throws -> AccountDirective? {
         var updated = ledger
         guard let removed = updated.removeAccountDirective(named: name) else { return nil }
+        let reloaded = try Self.reloaded(updated, after: [.accountDirective(removed)], writing: [])
         try store?.save(updated)
-        ledger = updated
+        ledger = reloaded
         return removed
     }
 
