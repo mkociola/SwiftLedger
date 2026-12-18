@@ -1,0 +1,10 @@
+; The same symbol, with an Indian grouping.
+commodity INR
+  format INR 1,00,00,000.00
+
+commodity "A B"
+  format 1.00 "A B"
+
+2024-01-01
+  b  INR 1,00,000
+  g

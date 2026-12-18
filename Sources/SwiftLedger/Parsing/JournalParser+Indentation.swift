@@ -43,7 +43,12 @@ extension JournalParser {
                 message: "This indented line belongs to no entry or directive above it",
             )
         }
-        if owner == "commodity" { try declareFormat(from: line, into: &style) }
+        if owner == "commodity" {
+            try declareFormat(from: line, into: &style)
+            // The block's own line: the nearest line at the margin above.
+            let block = lines[..<index].last { !$0.isEmpty && !$0.isIndentedLine } ?? ""
+            try requireFormatSymbol(line, under: block, style: style)
+        }
     }
 
     /// Refuses a file whose last line holds nothing but spaces and has no
@@ -54,6 +59,22 @@ extension JournalParser {
         guard !endsInNewline, let last = lines.last, !last.isEmpty, last.allSatisfy(\.isWhitespace) else { return }
         if let owner = indentedLineOwner(at: lines.count - 1, in: lines), !["~", "="].contains(owner) { return }
         throw LedgerError.parseError(line: lines.count, message: "unexpected end of input, expecting newline")
+    }
+
+    /// Refuses a `format` line whose sample is in another commodity than
+    /// the `commodity` line above it names, as hledger refuses it: kept, the
+    /// style it states would be another commodity's than the block's.
+    private func requireFormatSymbol(_ line: String, under block: String, style: JournalStyleCollector) throws {
+        let trimmed = line.trimmingCharacters(in: .whitespaces)
+        guard trimmed.hasPrefix("format"), trimmed.dropFirst(6).first?.isWhitespace == true else { return }
+        let sample = splitPostingComment(String(trimmed.dropFirst(6))).0?.trimmingCharacters(in: .whitespaces) ?? ""
+        let named = CommodityAliases.commodity(declaredBy: block).name
+        guard let format = try? parseShapedAmount(sample, lineNumber: 0, in: style, isSample: true).amount.commodity,
+              format != named else { return }
+        throw LedgerError.unreadableDirective(
+            trimmed, reason: "commodity directive symbol \"\(named)\" and format directive symbol \"\(format)\" "
+                + "should be the same",
+        )
     }
 
     /// The keyword of the block that owns the indented line at `index`, read

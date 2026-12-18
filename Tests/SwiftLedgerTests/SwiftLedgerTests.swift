@@ -1130,7 +1130,7 @@ private func oneLineTexts(of transaction: Transaction) -> [String] {
         !include prices/2024.ledger
         P 2024-01-01 AAPL $185.00
         commodity USD
-            format $1,000.00
+            format USD 1,000.00
         alias Chk=Assets:Checking
         D $1,000.00
         apply account Personal
@@ -2973,7 +2973,7 @@ private extension LedgerError {
 
         P 2024-01-01 AAPL $185.00
         commodity USD
-            format $1,000.00
+            format USD 1,000.00
         alias Chk=Assets:Checking
         D $1,000.00
         year 2024
