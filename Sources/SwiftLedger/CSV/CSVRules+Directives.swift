@@ -14,7 +14,7 @@ extension CSVRules {
         case "source", "archive": try readSource(word, argument, line: line)
         case "separator": separator = Self.separator(argument) ?? separator
         case "encoding": encoding = try Self.encoding(argument, line: line)
-        case "skip": skip = try skip ?? Self.count(argument, of: word, line: line, least: 0)
+        case "skip": skip = try skip ?? Self.count(argument, of: word, line: line, isPositive: false)
         case "date-format": dateFormat = argument
         case "timezone": timeZone = try Self.timeZone(argument, line: line)
         case "decimal-mark": decimalMark = try Self.decimalMark(argument, line: line)
@@ -76,16 +76,40 @@ extension CSVRules {
     }
 
     /// `skip N` or `merge N`, a number of records, 1 when none is written.
-    /// hledger takes no `0` but where a top-level `skip` reads no header,
-    /// which says `least: 0`.
-    static func count(_ argument: String, of word: String, line: Int, least: Int = 1) throws -> Int {
+    /// hledger 2.0 reads the number as Haskell reads a whole number, so
+    /// `(2)`, `- 1`, `0x2` and `02` are numbers and `+1` is none, and takes
+    /// no number below 1 but where a top-level `skip` reads no header: there
+    /// a negative one skips nothing, which `isPositive` false says.
+    static func count(_ argument: String, of word: String, line: Int, isPositive: Bool = true) throws -> Int {
         guard !argument.isEmpty else { return 1 }
-        guard let count = Int(argument), count >= least else {
+        guard let count = wholeNumber(argument[...]), count >= 1 || !isPositive else {
             throw LedgerError.parseError(
                 line: line, message: "\(word)'s argument should be a number of lines, or nothing (not \"\(argument)\")",
             )
         }
-        return count
+        return max(count, 0)
+    }
+
+    /// `text` as Haskell's `read` reads an `Int`: in any parentheses, with a
+    /// `-` and spaces in front, in decimal or as a `0x`, `0o` or `0b`
+    /// literal, wrapping round past the largest `Int` as Haskell's does.
+    private static func wholeNumber(_ text: Substring) -> Int? {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.hasPrefix("("), trimmed.hasSuffix(")") { return wholeNumber(trimmed.dropFirst().dropLast()) }
+        var rest = trimmed[...]
+        let isNegative = rest.first == "-"
+        if isNegative { rest = rest.dropFirst().drop { $0.isWhitespace || $0.isNewline } }
+        let radixes: [Character: Int] = ["x": 16, "o": 8, "b": 2]
+        var radix = 10
+        let prefix = rest.count > 2 && rest.first == "0" ? rest.dropFirst().first?.lowercased().first : nil
+        if let named = prefix.flatMap({ radixes[$0] }) { (radix, rest) = (named, rest.dropFirst(2)) }
+        guard !rest.isEmpty else { return nil }
+        var value = 0
+        for character in rest {
+            guard character.isASCII, let digit = character.hexDigitValue, digit < radix else { return nil }
+            value = value &* radix &+ digit
+        }
+        return isNegative ? 0 &- value : value
     }
 
     private static func decimalMark(_ argument: String, line: Int) throws -> Character {

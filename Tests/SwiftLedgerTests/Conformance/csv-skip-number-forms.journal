@@ -1,0 +1,3 @@
+; A skip count is read as Haskell reads a whole number, in parentheses
+; or as a hexadecimal literal.
+include _csv-skip-number-forms.csv
