@@ -1,0 +1,7 @@
+; A P line may give a time of day, with seconds and a zone.
+P 2026-01-01 12:00 AAPL $10
+P 2026-01-01 12:00:59+0100 AAPL $11
+
+2026-01-01 d
+    assets   $1
+    expenses

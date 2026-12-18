@@ -2,8 +2,8 @@
 
 extension JournalParser {
     /// Refuses a `P` line hledger 2.0 refuses: one with no date it can read,
-    /// no commodity symbol after the date, or no price after the symbol it
-    /// can read as an amount.
+    /// or a time of day it cannot, no commodity symbol after them, or no
+    /// price after the symbol it can read as an amount.
     ///
     /// SwiftLedger keeps a `P` line as it came and reads no price from it,
     /// but a line hledger stops at is a typo that changed what the file
@@ -15,10 +15,18 @@ extension JournalParser {
         guard line.first == "P" else { return }
         var rest = line.dropFirst().drop { $0 == " " || $0 == "\t" }
         _ = try Self.consumeDate(&rest, year: year, lineNumber: lineNumber)
+        guard rest.first.map({ $0 == " " || $0 == "\t" }) == true else {
+            throw LedgerError.unreadableDirective(line, reason: "it needs a space after the date")
+        }
         rest = rest.drop { $0 == " " || $0 == "\t" }
-        // A time of day may follow the date, as in `P 2024-01-01 12:00:00`.
-        if rest.first.map(Self.isDigit) == true, rest.prefix(while: { !$0.isWhitespace }).contains(":") {
-            rest = rest.drop { !$0.isWhitespace }.drop { $0 == " " || $0 == "\t" }
+        // A time of day may follow the date, as in `P 2024-01-01 12:00:00`,
+        // with two digits each, seconds if any, and a zone, `+0100`.
+        let time = rest.prefix { !$0.isWhitespace }
+        if rest.first.map(Self.isDigit) == true, time.contains(":") {
+            guard time.wholeMatch(of: /([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?([+-]\d{4})?/) != nil else {
+                throw LedgerError.unreadableDirective(line, reason: "its time of day \(time) is not one hledger reads")
+            }
+            rest = rest.dropFirst(time.count).drop { $0 == " " || $0 == "\t" }
         }
         let symbol = try Self.quotedSymbol(opening: rest, line: line)
             ?? rest.prefix { !$0.isWhitespace && !Self.isDigit($0) && !"-+.;@*{}=".contains($0) }
