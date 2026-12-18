@@ -1,0 +1,6 @@
+hledger: Error: alias-regex-open-interval.journal:2:8:
+  |
+2 | alias /a{1/=c
+  |        ^^^
+
+This regular expression is invalid or unsupported, please correct it: a{1

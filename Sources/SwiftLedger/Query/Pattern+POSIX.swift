@@ -19,6 +19,7 @@ extension Pattern {
     /// picked out every record with a digit where hledger picks out the ones
     /// with a `d`. A `[` or `&` inside a bracket expression is a character
     /// of the set too, where ICU reads a nested set and an intersection.
+    /// A brace that opens no interval is a character, where ICU refuses it.
     ///
     /// POSIX matches the longest of the alternatives that start at the same
     /// place, where ICU takes the first that matches. That changes no answer
@@ -34,6 +35,19 @@ extension Pattern {
                 result += escaped(next)
             case "[":
                 result += bracketExpression(&rest)
+            case "{":
+                // Only an interval, `{2}`, `{2,}` or `{2,5}`, is one; any
+                // other brace is the character, as hledger reads `{in`, and
+                // a lot subaccount's name holds two. One that opens with a
+                // number and is never closed is left for ICU to refuse.
+                if let interval = rest.prefixMatch(of: /\d+(,\d*)?\}/) {
+                    result += "{" + interval.output.0
+                    rest = rest[interval.range.upperBound...]
+                } else {
+                    result += rest.first?.isNumber == true ? "{" : #"\{"#
+                }
+            case "}":
+                result += #"\}"#
             default:
                 result.append(character)
             }
