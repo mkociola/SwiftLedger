@@ -29,15 +29,17 @@ public final class LedgerManager {
     /// Added at the end of a file that ends in a newline, the item goes in
     /// front of that newline, so the file still ends in one: a line added
     /// to it later starts a line of its own, and removing the item gives the
-    /// file back byte for byte.
+    /// file back byte for byte. The newline is taken out before the item is
+    /// appended, so that `Journal.append(_:)` sees the line the item really
+    /// lands under when it decides whether an indented comment line of an
+    /// entry would be taken by the posting above.
     public func add(_ item: JournalItem) throws {
         let item = item.asWritten
         var journal = ledger.journal
-        let end = journal.openBlockCommentIndex == nil ? journal.items.count : nil
+        let atEnd = journal.openBlockCommentIndex == nil && journal.items.last == .blank
+        let newline = atEnd ? journal.items.removeLast() : nil
         journal.append(item)
-        if let end, end > 0, journal.items[end - 1] == .blank {
-            journal.items.append(journal.items.remove(at: end - 1))
-        }
+        if let newline { journal.items.append(newline) }
         let updated = Ledger(journal: journal)
         try requireReloadable(item, formats: ledger.journal.commodityFormats)
         let reloaded = try Self.reloaded(updated, after: [item], writing: [item])

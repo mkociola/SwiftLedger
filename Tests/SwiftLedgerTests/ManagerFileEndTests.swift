@@ -19,6 +19,23 @@ import Testing
         #expect(JournalSerializer().serialize(manager.currentJournal) == text)
     }
 
+    /// An entry put back at the end of a file lands under the last entry's
+    /// postings, so an indented comment line it carries is written flush
+    /// left: indented, it would be that posting's comment, and its `date:`
+    /// tag the posting's date.
+    @Test
+    func `an indented comment of an appended entry stays out of the posting above`() throws {
+        let manager = try ManagerRereadTests.manager(
+            "\n  ; note date:2024-05-05\n2024-01-02 b\n    x  $2\n    y\n2024-01-01 a\n    x  $1\n    y\n",
+        )
+        let entry = try #require(manager.currentJournal.transactions.first)
+        #expect(try manager.remove(.transaction(entry)))
+        try manager.add(.transaction(entry))
+        let text = JournalSerializer().serialize(manager.currentJournal)
+        #expect(text.hasSuffix("    y\n; note date:2024-05-05\n2024-01-02 b\n    x  $2\n    y\n"))
+        #expect(manager.currentJournal.transactions.first?.postings.allSatisfy { $0.date == nil } == true)
+    }
+
     /// Removing the declaration a lot sale is balanced by leaves a file
     /// hledger refuses, so the removal is refused and nothing changes.
     @Test
