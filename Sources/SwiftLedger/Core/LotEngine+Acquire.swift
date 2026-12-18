@@ -52,12 +52,17 @@ extension LotEngine {
     /// price's exact cost, when it rounds to the cost the lot writes at the
     /// places that writes it with, or else the lot's own, reported.
     /// `unitPlaces` are the places the price was written with, for the
-    /// message.
+    /// message. A total cost `{{$100}}` writes its unit cost with the places
+    /// the total shows, or the more a quotient that does not come out even
+    /// needs, as hledger 2.0 compares them: `10 ABC {{$100}} @ $10.04`
+    /// agrees, and `3 ABC {{$100}} @ $33.33` does not.
     private mutating func checkedCost(
         _ written: CostBasis?, _ unit: Amount, _ unitPlaces: Int?, _ entry: Transaction, _ index: Int,
     ) -> Amount {
         guard let basisCost = written?.cost, basisCost.commodity == unit.commodity else { return written?.cost ?? unit }
-        let places = written?.isTotal == true ? 38 : written?.places ?? Self.places(of: basisCost.quantity)
+        let quotientPlaces = Self.places(of: basisCost.quantity)
+        let places = written?.isTotal == true
+            ? max(written?.places ?? 0, quotientPlaces) : written?.places ?? quotientPlaces
         guard Self.rounded(unit.quantity, places) != basisCost.quantity else { return unit }
         let basisPlaces = written?.isTotal == true ? nil : written?.places
         fail(.basisDiffersFromCost, "This acquire posting's cost basis (\(shown(basisCost, places: basisPlaces))) "
