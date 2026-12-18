@@ -32,7 +32,8 @@ extension PeriodExpression {
 
         /// The periods the anchor cuts `start ..< end` into, the last one
         /// running past `end` to the next boundary. `written` tells a start
-        /// the expression gave from one taken from the journal.
+        /// the expression gave from one taken from the journal. They stop
+        /// one past `PeriodExpression.periodLimit`.
         func periods(
             from start: JournalDate, to end: JournalDate, written: Bool,
         ) -> [(start: JournalDate, end: JournalDate)] {
@@ -43,7 +44,8 @@ extension PeriodExpression {
             // as hledger passes over the zeroth Monday of a month that is the
             // first period's own start; twice in a row means the calendar has
             // run out, which ends the loop rather than repeating forever.
-            while let last = bounds.last, last < end, step - bounds.count < 2 {
+            let limit = PeriodExpression.periodLimit + 1
+            while let last = bounds.last, last < end, step - bounds.count < 2, bounds.count <= limit {
                 let next = boundary(step, from: first)
                 step += 1
                 if next > last { bounds.append(next) }
