@@ -1,0 +1,6 @@
+; A depth with a plus sign is no whole number.
+assert some  depth:+1
+
+2026-01-01 d
+    expenses   $1
+    assets

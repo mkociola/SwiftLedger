@@ -1,0 +1,6 @@
+; An @ is no commodity symbol in an amount query.
+assert some  amt:<@1
+
+2026-01-01 d
+    expenses   $1
+    assets

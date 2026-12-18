@@ -90,6 +90,8 @@ struct AmountTest {
         var rest = Substring(text)
         comparison = Comparison.allCases.first { rest.hasPrefix($0.rawValue) } ?? .equal
         if rest.hasPrefix(comparison.rawValue) { rest = rest.dropFirst(comparison.rawValue.count) }
+        // A second operator, `==` or `<>`, is no symbol.
+        let isOperator = rest.first.map { "<>=".contains($0) } ?? false
         func take(_ predicate: (Character) -> Bool) -> Substring {
             let taken = rest.prefix(while: predicate)
             rest = rest.dropFirst(taken.count)
@@ -105,12 +107,13 @@ struct AmountTest {
         let written = before.isEmpty ? after : String(before)
         let symbol = written.trimmingCharacters(in: ["\""])
         // The number is digits with at most one decimal mark between them,
-        // and a mark outside quotes is no symbol, so `.5` and `5.` are
-        // refused, as hledger refuses them.
+        // and a mark, `@`, `*`, `{`, `}` or `=` outside quotes is no symbol,
+        // so `.5`, `5.` and `1=` are refused, as hledger refuses them.
         let parts = number.split(separator: ".", omittingEmptySubsequences: false)
-        guard sign.count <= 1, parts.count <= 2, !parts.contains(where: \.isEmpty),
+        guard !isOperator, sign.count <= 1, parts.count <= 2, !parts.contains(where: \.isEmpty),
               let value = Decimal(string: String(number)), before.isEmpty || after.isEmpty,
-              !symbol.contains(where: { $0.isNumber || isSign($0) }), written.first == "\"" || !written.contains(".")
+              !symbol.contains(where: { $0.isNumber || isSign($0) }),
+              written.first == "\"" || !written.contains(where: { ".@*{}=".contains($0) })
         else {
             throw QueryError(
                 "could not parse \"\(text)\": expected a comparison operator followed by an "
