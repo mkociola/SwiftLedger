@@ -1,0 +1,9 @@
+; Two postings acquiring a lotful commodity with no cost share what the
+; one cash posting pays by their units: $50 a unit each.
+
+commodity ABC  ; lots:
+
+2026-01-15 acquire
+    assets:stocks      9 ABC
+    assets:stocks      1 ABC
+    assets:cash        -$500

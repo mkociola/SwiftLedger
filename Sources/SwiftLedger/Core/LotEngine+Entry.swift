@@ -49,8 +49,8 @@ extension LotEngine {
         // Disposals are priced first, so that an acquisition beside them is
         // paid for by what they fetch.
         for index in tracked where context.reduces(postings[index]) && !isInKind(index, in: postings) {
-            if postings[index].price == nil, let total = inferredTotal(for: index, in: postings, gains: gains) {
-                postings[index].price = .total(total)
+            if postings[index].price == nil, let price = inferredPrice(for: index, in: postings, gains: gains) {
+                postings[index].price = price
             }
         }
         let types = classify(tracked, in: postings)
@@ -227,21 +227,31 @@ extension LotEngine {
     }
 
     /// What the other postings of `postings` pay for, or fetch for, the lot
-    /// posting at `index`, as its total price: minus what they add up to at
-    /// cost, the gains left out, when that is in one other commodity alone.
-    mutating func inferredTotal(for index: Int, in postings: [Posting], gains: [Int]) -> Amount? {
+    /// posting at `index`, as its price: minus what they add up to at cost,
+    /// the gains left out, when that is in one other commodity alone, as a
+    /// total. Two postings of the commodity with no cost on the same side
+    /// share what is paid by their units, at a price per unit, as hledger
+    /// 2.0 prices them: `9 ABC` and `1 ABC` beside `-$500` at $50 each.
+    mutating func inferredPrice(for index: Int, in postings: [Posting], gains: [Int]) -> PostingPrice? {
         let posting = postings[index]
         let priced = context.balancing(postings)
         var sums: [String: Amount] = [:]
+        var units = abs(posting.amount.quantity)
         for other in priced.indices where other != index && !gains.contains(other) && priced[other].kind == .real {
             let cost = priced[other].atCost
-            guard cost.commodity != posting.amount.commodity else { continue }
+            guard cost.commodity != posting.amount.commodity else {
+                if (cost.quantity < 0) == (posting.amount.quantity < 0) { units += abs(cost.quantity) }
+                continue
+            }
             sums[cost.commodity] = sums[cost.commodity].map { $0 + cost } ?? cost
         }
         let left = sums.values.filter { !$0.isZero }
         guard left.count == 1, let sum = left.first else { return nil }
-        let quantity = posting.amount.quantity < 0 ? sum.quantity : -sum.quantity
-        return Amount(quantity: quantity, commodity: sum.commodity, commodityIsPrefix: sum.commodityIsPrefix)
+        let paid = Amount(
+            quantity: posting.amount.quantity < 0 ? sum.quantity : -sum.quantity,
+            commodity: sum.commodity, commodityIsPrefix: sum.commodityIsPrefix,
+        )
+        return units == abs(posting.amount.quantity) ? .total(paid) : .perUnit(paid / units)
     }
 
     /// `posting`, which took `parts` from lots, as one posting per lot, each

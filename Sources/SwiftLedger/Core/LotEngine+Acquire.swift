@@ -32,9 +32,10 @@ extension LotEngine {
             // An entry that moves the units it acquires, rather than paying
             // for them, shows no price, as hledger 2.0 prints it.
             if context.balancing(postings)[index].price != nil { posting.price = .perUnit(basisCost) }
-        } else if let paid = inferredTotal(for: index, in: postings, gains: gains) {
+        } else if let price = inferredPrice(for: index, in: postings, gains: gains) {
+            posting.price = price
+            let paid = Self.paid(by: price, for: posting.amount.quantity)
             (cost, total) = (paid / posting.amount.quantity, paid)
-            posting.price = .total(paid)
         } else {
             fail(.noAcquisitionCost, noCost(posting), in: entry, at: index)
             return posting
@@ -46,6 +47,15 @@ extension LotEngine {
         posting.costBasis = lot.basis
         posting.lotReading = LotReading(type: .acquire, isPooled: lot.isPooled)
         return posting
+    }
+
+    /// What an inferred `price` pays for `quantity` units, signed as the
+    /// total `inferredPrice(for:in:gains:)` gives.
+    private static func paid(by price: PostingPrice, for quantity: Decimal) -> Amount {
+        switch price {
+        case let .total(paid): paid
+        case let .perUnit(unit): unit * abs(quantity)
+        }
     }
 
     /// The cost of a lot `written` with a price costing `unit` apiece: the
