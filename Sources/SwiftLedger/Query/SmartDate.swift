@@ -41,10 +41,10 @@ enum SmartDate: Hashable {
             let start = try JournalDate(year: year ?? today.year, month: quarter * 3 - 2, day: 1)
             return (start, start.adding(.quarter, 1))
         case let .monthDay(month, day):
-            let start = try JournalDate(year: today.year, month: month, day: day ?? 1)
+            let start = try Self.day(day ?? 1, of: month, in: today.year)
             return (start, start.adding(day == nil ? .month : .day, 1))
         case let .dayOfMonth(day):
-            let start = try JournalDate(year: today.year, month: today.month, day: day)
+            let start = try Self.day(day, of: today.month, in: today.year)
             return (start, start.adding(.day, 1))
         case let .relative(unit, offset):
             let start = today.start(of: unit).adding(unit, offset)
@@ -61,6 +61,14 @@ enum SmartDate: Hashable {
             let start = try JournalDate(year: year, month: month, day: 1)
             return (start, start.adding(.month, 1))
         }
+    }
+
+    /// The `day` of a month, or the month's last day where it has fewer, as
+    /// hledger 2.0 reads `2/29` in a year with no such day, or `31` in a
+    /// month of thirty, rather than read no day at all.
+    private static func day(_ day: Int, of month: Int, in year: Int) throws -> JournalDate {
+        let first = try JournalDate(year: year, month: month, day: 1)
+        return min(first.adding(.day, day - 1), first.adding(.month, 1).adding(.day, -1))
     }
 }
 

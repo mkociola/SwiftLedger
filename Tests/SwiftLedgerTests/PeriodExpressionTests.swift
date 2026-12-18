@@ -27,6 +27,7 @@ import Testing
         ("from -7 days", "2026-12-10.."), ("-7 days..", "2026-12-10.."), ("-2 weeks..", "2026-11-30.."),
         ("..-7 days", "..2026-12-10"), ("-1 month", "..2027-01-01"), ("to 2009", "..2009-01-01"),
         ("2009-", "2009-01-01.."), ("since 2009/1", "2009-01-01.."),
+        ("2/29", "2026-02-28..2026-03-01"), ("2/29 - 3/2", "2026-02-28..2026-03-02"),
     ] as [(String, String)])
     func `a period expression spans what hledger 2.0 reads`(text: String, span: String) throws {
         let period = try #require(PeriodExpression(text))
@@ -62,5 +63,14 @@ import Testing
         #expect(written.map(\.start.description) == ["2026-01-15", "2026-02-15", "2026-03-15"])
         #expect(PeriodExpression("every 2 weeks in 2026")?.interval == .init(unit: .week, count: 2))
         #expect(PeriodExpression("bimonthly")?.interval == .init(unit: .month, count: 2))
+    }
+
+    /// A day of the month the current month is short of is its last day, as
+    /// hledger 2.0 reads `31` in November.
+    @Test
+    func `a day past the month's end is its last day`() throws {
+        let november = try JournalDate(year: 2026, month: 11, day: 15)
+        let dates = try #require(PeriodExpression("31")).span(today: november)
+        #expect(dates.start?.description == "2026-11-30")
     }
 }
