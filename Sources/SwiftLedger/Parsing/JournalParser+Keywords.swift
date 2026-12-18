@@ -76,7 +76,14 @@ extension JournalParser {
                 message: "Expected a dated entry, a directive or a comment, got '\(Self.entryHeader(line))'",
             )
         }
-        try requireBlockKind(of: line, words: body.split(whereSeparator: \.isWhitespace), lineNumber: lineNumber)
+        let words = body.split(whereSeparator: \.isWhitespace)
+        try requireBlockKind(of: line, words: words, lineNumber: lineNumber)
+        // A `payee` or `tag` line names what it declares, and a payee name
+        // opening with `;` is a comment, as hledger reads both.
+        let isNaming = words.first == "payee" || words.first == "tag"
+        if isNaming, words.count < 2 || words[0] == "payee" && words[1].hasPrefix(";") {
+            throw LedgerError.parseError(line: lineNumber, message: "'\(words[0])' needs a name after it")
+        }
     }
 
     /// Refuses an `apply` or `end` line that names no kind of block hledger
