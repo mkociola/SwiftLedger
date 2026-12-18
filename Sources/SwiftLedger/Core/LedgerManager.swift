@@ -25,10 +25,20 @@ public final class LedgerManager {
     /// itself gives, and any other directive line the next parse would
     /// refuse where it lands is refused with the parser's own error (issue
     /// #130).
+    ///
+    /// Added at the end of a file that ends in a newline, the item goes in
+    /// front of that newline, so the file still ends in one: a line added
+    /// to it later starts a line of its own, and removing the item gives the
+    /// file back byte for byte.
     public func add(_ item: JournalItem) throws {
         let item = item.asWritten
-        var updated = ledger
-        updated.add(item)
+        var journal = ledger.journal
+        let end = journal.openBlockCommentIndex == nil ? journal.items.count : nil
+        journal.append(item)
+        if let end, end > 0, journal.items[end - 1] == .blank {
+            journal.items.append(journal.items.remove(at: end - 1))
+        }
+        let updated = Ledger(journal: journal)
         try requireReloadable(item, formats: ledger.journal.commodityFormats)
         let reloaded = try Self.reloaded(updated, after: [item], writing: [item])
         try store?.save(updated)
