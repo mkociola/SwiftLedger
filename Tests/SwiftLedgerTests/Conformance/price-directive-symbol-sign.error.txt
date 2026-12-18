@@ -1,0 +1,5 @@
+hledger: Error: price-directive-symbol-sign.journal:2:15:
+  |
+2 | P 2024-01-01 A- $10
+  |               ^
+unexpected '-'
