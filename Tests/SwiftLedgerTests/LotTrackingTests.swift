@@ -111,4 +111,32 @@ import Testing
         #expect(try held.first?.basis.date == JournalDate(year: 2026, month: 1, day: 10))
         #expect(ledger.lots().first?.amount.quantity == 6)
     }
+
+    /// A transfer in an entry that fails over another commodity still
+    /// delivers its units, so that a later sale finds them where they went.
+    @Test
+    func `a transfer beside a failing posting still delivers its lots`() throws {
+        let ledger = try Ledger(journal: JournalParser().parse("""
+        commodity ABC  ; lots:
+
+        2024-01-01 Bought
+            assets:a  10 ABC @ $50
+            assets:cash  $-500
+
+        2024-01-02 Moved, and a lot bought at two costs
+            assets:a  -4 ABC
+            assets:b  4 ABC
+            assets:c  1 XYZ {$10} @ $12
+            assets:cash  $-12
+
+        2024-01-03 Sold
+            assets:b  -4 ABC @ $60
+            assets:cash  $240
+            revenues:gain
+
+        """))
+        #expect(ledger.checkLots().map(\.kind) == [.basisDiffersFromCost])
+        #expect(ledger.lots().filter { $0.amount.commodity == "ABC" }.map(\.account) == ["assets:a"])
+        #expect(ledger.balance(for: "revenues:gain") == [Amount(quantity: -40, commodity: "$", commodityIsPrefix: true)])
+    }
 }
