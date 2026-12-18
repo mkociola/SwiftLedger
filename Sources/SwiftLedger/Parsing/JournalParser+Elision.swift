@@ -56,7 +56,10 @@ extension JournalParser {
             amounts.compactMap(\.self), elided: rawPostings.filter { $0.amount == nil }.map(\.accountName),
         )
         // An entry holding a lot keeps the lines it elides elided
-        // (`Posting.isElided`).
+        // (`Posting.isElided`), and so does any entry a Conversion account's
+        // line it elides in two commodities: written out, the two amounts
+        // would record the conversion the entry left to a cost, which
+        // hledger 2.0 then reads apart from that cost, and refuses.
         let writesLot = written.contains { lots.isLotPosting($0) }
         let holdsLot = { (leg: Posting) in writesLot || lots.isLotPosting(leg) }
         var fills: [Posting.Kind: [Amount]] = [:]
@@ -90,7 +93,7 @@ extension JournalParser {
             unlotted.costBasis = nil
             return try Self.postings(from: unlotted, amounts: fill, year: year).map { leg in
                 var leg = leg
-                leg.isElided = holdsLot(leg)
+                leg.isElided = holdsLot(leg) || fill.count > 1 && lots.type(of: leg) == .conversion
                 return (leg, WrittenDigits())
             }
         }
