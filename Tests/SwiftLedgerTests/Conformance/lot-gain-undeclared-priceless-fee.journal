@@ -1,0 +1,12 @@
+; Beside a disposal with no price an expense is read as the gain, and its
+; amount is checked against the gain the sale realises.
+commodity ABC  ; lots:
+
+2026-01-10 buy
+    assets:a    10 ABC @ $30
+    assets:cash
+
+2026-01-20 sell with no price, a fee written, nothing elided
+    assets:a    -2 ABC
+    assets:cash    $138
+    expenses:fees    $2

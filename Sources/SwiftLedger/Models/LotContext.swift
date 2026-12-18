@@ -106,11 +106,17 @@ struct LotContext {
     /// are left out of its balance: none unless a lot posting takes from a
     /// lot, and then every posting to a Gain account. `balances` says
     /// whether some of the group balances, for hledger's guess at a gain
-    /// when no Gain account is written to.
+    /// when no Gain account is written to. A disposal with no price is
+    /// priced by the rest, so the group balances either way, and hledger
+    /// guesses then too: `-2 ABC` beside `$110` and `income:trading $-10`
+    /// sells for $110, the $10 being the gain. Not where a line is elided:
+    /// hledger fills that line first, and the group then balances.
     mutating func gains(in group: [Posting], balances: ([Posting]) -> Bool) -> Set<Int> {
-        guard group.contains(where: { isDisposal($0, in: group) }) else { return [] }
+        let disposals = group.filter { isDisposal($0, in: group) }
+        guard !disposals.isEmpty else { return [] }
         let gains = Set(group.indices.filter { !isLotPosting(group[$0]) && type(of: group[$0]) == .gain })
-        guard gains.isEmpty, !balances(group) else { return gains }
+        let priceless = disposals.contains { $0.price == nil } && !group.contains(where: \.isElided)
+        guard gains.isEmpty, priceless || !balances(group) else { return gains }
         let candidates = group.indices.filter { index in
             let posting = group[index]
             let base = type(of: posting)?.base
@@ -138,10 +144,12 @@ struct LotContext {
     /// disposal realises, and a `$0` the parser filled in for a line that
     /// wrote nothing, or the zero an elided gain posting holds, would be
     /// read as a gain of nothing and refused. Written with no amount, it
-    /// reads back as it was read.
+    /// reads back as it was read. Not where another line is elided
+    /// (`Posting.isElided`): hledger fills that one, and the zero beside it
+    /// is no gain.
     mutating func writesElided(_ posting: Posting, among postings: [Posting]) -> Bool {
         let real = postings.filter { $0.kind == .real }
-        guard posting.kind == .real else { return false }
+        guard posting.kind == .real, !real.contains(where: \.isElided) else { return false }
         var zeros = 0
         var holdsDisposal = false
         for other in real {
