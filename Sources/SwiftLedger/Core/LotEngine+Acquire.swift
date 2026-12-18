@@ -74,9 +74,10 @@ extension LotEngine {
         let places = written?.isTotal == true
             ? max(written?.places ?? 0, quotientPlaces) : written?.places ?? quotientPlaces
         guard Self.rounded(unit.quantity, places) != basisCost.quantity else { return unit }
-        // hledger 2.0 compares the two in an asset or liability alone: in an
-        // account nothing types, the lot keeps the cost it names.
-        guard context.type(of: entry.postings[index]) != nil else { return basisCost }
+        // hledger 2.0 compares the two in an asset or liability alone:
+        // elsewhere, an equity or expense account or one nothing types, the
+        // lot keeps the cost it names.
+        guard [.asset, .liability].contains(context.type(of: entry.postings[index])?.base) else { return basisCost }
         let basisPlaces = written?.isTotal == true ? nil : written?.places
         fail(.basisDiffersFromCost, "This acquire posting's cost basis (\(shown(basisCost, places: basisPlaces))) "
             + "differs from its transacted cost (\(shown(unit, places: unitPlaces))).", in: entry, at: index)
