@@ -1,0 +1,10 @@
+hledger: Error: assert-rule-conversion-posting-tags.journal:4:
+4 | assert none  tag:conversion-posting
+
+This assert directive failed (checked over the whole journal).
+These postings matched:
+  2026-01-01  equity:conversion   $135
+  2026-01-01  equity:conversion  €-100
+  2026-01-02  equity:conversion  €-100
+  2026-01-02  equity:conversion   $135
+To see the report: hledger reg -I tag:conversion-posting

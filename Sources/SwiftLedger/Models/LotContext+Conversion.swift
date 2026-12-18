@@ -46,3 +46,40 @@ extension LotContext {
         return abs(written.quantity - amount.quantity) * 2 <= Decimal(sign: .plus, exponent: -places, significand: 1)
     }
 }
+
+extension LotContext {
+    /// The indices of `postings`, one entry's, that hledger 2.0 tags
+    /// `conversion-posting` and `cost-posting`, as a query matches them.
+    ///
+    /// Each pair of costless postings to Conversion accounts, next to one
+    /// another, is one, once the entry holds a cost posting for them: a
+    /// posting whose cost they record, or failing one, the first costless
+    /// posting to any other account. A pair with no such posting beside it
+    /// is tagged nothing.
+    mutating func conversionTags(of postings: [Posting]) -> (conversions: [Int], cost: Int?) {
+        let isConversion = postings.map { $0.price == nil && type(of: $0) == .conversion }
+        var pairs: [Int] = []
+        var index = 0
+        while index + 1 < postings.count {
+            if isConversion[index], isConversion[index + 1] {
+                pairs += [index, index + 1]
+                index += 2
+            } else {
+                index += 1
+            }
+        }
+        guard !pairs.isEmpty else { return ([], nil) }
+        let recorded = postings.indices.first { priced in
+            postings[priced].price != nil && stride(from: 0, to: pairs.count, by: 2).contains { first in
+                let (one, other) = (postings[pairs[first]].amount, postings[pairs[first + 1]].amount)
+                return [(one, other), (other, one)].contains { units, cost in
+                    let posting = postings[priced]
+                    return Self.records(units, posting.amount * -1, places: LotEngine.places(of: units.quantity))
+                        && Self.records(cost, posting.atCost, places: LotEngine.places(of: cost.quantity))
+                }
+            }
+        }
+        let cost = recorded ?? postings.indices.first { !isConversion[$0] && postings[$0].price == nil }
+        return cost.map { (pairs, $0) } ?? ([], nil)
+    }
+}
