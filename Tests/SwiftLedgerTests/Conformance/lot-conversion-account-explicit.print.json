@@ -1,0 +1,123 @@
+[
+  {
+    "date": "2024-01-25",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "opened",
+    "postings": [
+      {
+        "account": "trades:{2024-01-25, $5}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ABC",
+            "mantissa": 15,
+            "places": 0,
+            "cost": {
+              "total": false,
+              "commodity": "$",
+              "mantissa": 5,
+              "places": 0
+            },
+            "basis": {
+              "date": null,
+              "label": null,
+              "commodity": "$",
+              "mantissa": 5,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "acquire"
+      },
+      {
+        "account": "b",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -75,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2024-01-26",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "sold",
+    "postings": [
+      {
+        "account": "trades:{2024-01-25, $5}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ABC",
+            "mantissa": -5,
+            "places": 0,
+            "cost": {
+              "total": false,
+              "commodity": "$",
+              "mantissa": 12,
+              "places": 0
+            },
+            "basis": {
+              "date": "2024-01-25",
+              "label": null,
+              "commodity": "$",
+              "mantissa": 5,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "dispose"
+      },
+      {
+        "account": "b",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": 60,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "revenues:gain",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -35,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null,
+        "generated": true,
+        "ptype": "gain"
+      }
+    ]
+  }
+]

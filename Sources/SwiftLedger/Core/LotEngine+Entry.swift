@@ -164,11 +164,13 @@ extension LotEngine {
 
     /// Whether `posting` moves units in lots: a lot posting
     /// (`LotContext.isLotPosting(_:)`) that moves some, to an account that
-    /// is no expense, revenue or equity, which hledger 2.0 leaves
-    /// unclassified.
+    /// is no expense or revenue, which hledger 2.0 leaves unclassified. In
+    /// equity only one that writes its lot does: a closing entry's bare
+    /// units there are none of the lots'.
     mutating func isTracked(_ posting: Posting) -> Bool {
         guard posting.kind == .real, posting.amount.quantity != 0, context.isLotPosting(posting) else { return false }
-        return ![.expense, .revenue, .equity].contains(context.type(of: posting)?.base)
+        let base = context.type(of: posting)?.base
+        return base == .equity ? posting.costBasis != nil : ![.expense, .revenue].contains(base)
     }
 
     /// The gain postings of `entry`: the ones its balance leaves out, or,

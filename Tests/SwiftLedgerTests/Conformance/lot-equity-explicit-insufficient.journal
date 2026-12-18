@@ -1,0 +1,10 @@
+; A lot written explicitly in an equity account is opened there, and
+; taking more than it holds is reported.
+
+2024-01-25 opened
+    equity:a  15 ABC {$5}
+    b
+
+2024-01-26 sold
+    equity:a  -16 ABC {$5} @ $12
+    b
