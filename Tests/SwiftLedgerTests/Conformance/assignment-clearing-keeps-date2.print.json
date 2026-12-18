@@ -1,0 +1,196 @@
+[
+  {
+    "date": "2024-01-06",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "x",
+    "postings": [
+      {
+        "account": "a",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "EUR",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "b",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "EUR",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2024-01-28",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "y",
+    "postings": [
+      {
+        "account": "a",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "date2": "2024-03-01",
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": 5,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "EUR",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": {
+          "commodity": "$",
+          "mantissa": 5,
+          "places": 0,
+          "total": true,
+          "inclusive": false
+        }
+      },
+      {
+        "account": "c",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -5,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "EUR",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2024-01-29",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "z",
+    "postings": [
+      {
+        "account": "a",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "GBP",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "b",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "GBP",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2024-01-30",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "w",
+    "postings": [
+      {
+        "account": "a",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "date2": "2024-03-02",
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "GBP",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": {
+          "commodity": "$",
+          "mantissa": 6,
+          "places": 0,
+          "total": true,
+          "inclusive": true
+        }
+      },
+      {
+        "account": "c",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "GBP",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  }
+]

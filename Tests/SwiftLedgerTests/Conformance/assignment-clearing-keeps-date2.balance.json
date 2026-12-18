@@ -1,0 +1,57 @@
+[
+  {
+    "account": "a",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 6,
+        "places": 0
+      },
+      {
+        "commodity": "EUR",
+        "mantissa": 0,
+        "places": 0
+      },
+      {
+        "commodity": "GBP",
+        "mantissa": 0,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "b",
+    "amounts": [
+      {
+        "commodity": "EUR",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "GBP",
+        "mantissa": -1,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "c",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -6,
+        "places": 0
+      },
+      {
+        "commodity": "EUR",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "GBP",
+        "mantissa": 1,
+        "places": 0
+      }
+    ]
+  }
+]

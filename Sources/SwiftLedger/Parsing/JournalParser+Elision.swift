@@ -150,6 +150,7 @@ extension JournalParser {
         )
         posting.writtenAccountName = raw.writtenAccountName
         posting.writtenAmount = raw.writtenAmount
+        posting.date2 = raw.date2
         return posting
     }
 

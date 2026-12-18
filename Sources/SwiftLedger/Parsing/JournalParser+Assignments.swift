@@ -246,6 +246,10 @@ extension JournalParser {
                 operator: raw.balanceAssertionOperator, to: raw.accountName, in: running, priced: priced,
             )
             if cost != nil { amounts = amounts.filter { $0.amount.quantity != .zero } + [(asserted, cost)] }
+            // Every leg is the line's, so each has the secondary date its
+            // comment writes, as hledger 2.0 dates them, the comment itself
+            // going on the first.
+            let date2 = try Self.posting(from: raw, amount: asserted).datedByComments(year: year).date2
             // The line's own fields go where `postings(from:amounts:year:)`
             // puts them. The assertion goes on the last leg, where hledger
             // prints it and where `Ledger.checkBalanceAssertions()` checks it
@@ -261,6 +265,7 @@ extension JournalParser {
                 leg.balanceAssertion = index == amounts.count - 1 ? asserted : nil
                 leg.price = price
                 leg.comment = index == 0 ? raw.comment : nil
+                leg.date2 = date2
                 leg.trailingComments = index == amounts.count - 1 ? raw.trailingComments : []
                 postings.append(leg)
                 Ledger.accumulate(amount, into: &running[raw.accountName, default: [:]])
