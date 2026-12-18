@@ -4,18 +4,30 @@ extension LotEngine {
     /// The posting at `index`, which adds to a lot, as hledger 2.0 reads
     /// it: its lot dated by the lot it writes or by the entry, and costed by
     /// the lot it writes, by its price, or by what the other postings pay.
+    ///
+    /// The lot keeps the places its cost was written with, where it was,
+    /// for a selector to name it by (`matches(_:_:)`).
     mutating func acquire(_ index: Int, of postings: [Posting], in entry: Transaction, gains: [Int]) -> Posting {
         var posting = postings[index]
         let (commodity, quantity) = (posting.amount.commodity, abs(posting.amount.quantity))
         let written = posting.costBasis
         let cost: Amount
         var total: Amount
+        var places: Int?
         if let price = posting.price {
             let paid = price.cost(of: posting.amount.quantity)
-            cost = checkedCost(written, paid / posting.amount.quantity, entry, index)
-            total = cost.commodity == paid.commodity && cost == paid / posting.amount.quantity ? paid : cost * quantity
+            let unit = paid / posting.amount.quantity
+            cost = checkedCost(written, unit, entry, index)
+            total = cost.commodity == paid.commodity && cost == unit ? paid : cost * quantity
+            let digits = entry.writtenDigits?.count == entry.postings.count ? entry.writtenDigits?[index] : nil
+            if cost != unit {
+                places = written?.places
+            } else if case .perUnit = price {
+                places = digits?.price
+            }
         } else if let basisCost = written?.cost {
             (cost, total) = (basisCost, written?.total(of: quantity) ?? basisCost * quantity)
+            places = written?.places
             // An entry that moves the units it acquires, rather than paying
             // for them, shows no price, as hledger 2.0 prints it.
             if context.balancing(postings)[index].price != nil { posting.price = .perUnit(basisCost) }
@@ -28,7 +40,8 @@ extension LotEngine {
             return posting
         }
         if total.quantity < 0 { total = total.negated }
-        let basis = CostBasis(date: written?.date ?? entry.date, label: written?.label, cost: cost)
+        var basis = CostBasis(date: written?.date ?? entry.date, label: written?.label, cost: cost)
+        basis.places = places
         guard let lot = newLot(basis, costing: total, for: posting, entry, index) else { return posting }
         posting.costBasis = lot.basis
         posting.lotReading = LotReading(type: .acquire, isPooled: lot.isPooled)
@@ -72,7 +85,9 @@ extension LotEngine {
                 while made["\(day) \(String(format: "%04d", number))"] != nil {
                     number += 1
                 }
+                let places = basis.places
                 basis = CostBasis(date: basis.date, label: String(format: "%04d", number), cost: basis.cost)
+                basis.places = places
                 isNumbered = true
             }
         }

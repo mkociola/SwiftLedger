@@ -1,0 +1,11 @@
+hledger: Error: lot-disp-select-cost-lot-places-nomatch.journal:9:
+9 | 2026-02-01 sell, selecting by a cost that names no lot
+  |     assets:a                                      -1 ABC {$50.4} @ $70
+  |     assets:cash
+
+no lots matching {$50.4} for commodity ABC in account assets:a on 2026-02-01
+Available lots in this account:
+  {2026-01-10, $50.0}  2
+  Total: 2 ABC
+
+Postings were read as: dispose, unclassified.

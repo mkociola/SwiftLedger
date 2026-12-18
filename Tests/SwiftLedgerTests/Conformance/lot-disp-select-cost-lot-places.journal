@@ -1,0 +1,11 @@
+; A cost selector names a lot when its cost, rounded to the places the lot's
+; cost was written with, is the lot's: {$50.5} names a lot bought at $50.
+commodity ABC  ; lots:
+
+2026-01-10 buy at a cost written with no decimals
+    assets:a    2 ABC {$50}
+    assets:cash
+
+2026-02-01 sell, selecting by a cost that rounds to the lot's
+    assets:a    -1 ABC {$50.5} @ $70
+    assets:cash
