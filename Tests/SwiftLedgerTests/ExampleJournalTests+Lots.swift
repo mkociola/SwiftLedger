@@ -183,4 +183,15 @@ extension ExampleJournalTests {
         #expect(replaced)
         #expect(JournalSerializer().serialize(journal).contains("    Assets:Retirement      1 VTI @ $96\n"))
     }
+
+    /// The share bought and sold in one entry is no transfer: the purchase
+    /// opens a lot at its cost and the sale takes it, realising the dollar.
+    @Test
+    func `the example's same-day trade buys a lot and sells it`() throws {
+        let ledger = try Ledger(journal: JournalParser().parse(Self.exampleText))
+        let trade = try #require(ledger.transactions().first { $0.description.hasSuffix("sold it the same day") })
+        #expect(trade.postings.map(\.lotType) == [.acquire, .dispose, nil, .gain])
+        #expect(trade.postings.last?.amount == Self.dollars(-1))
+        #expect(ledger.lots().filter { $0.account == "Assets:Trading" }.isEmpty)
+    }
 }

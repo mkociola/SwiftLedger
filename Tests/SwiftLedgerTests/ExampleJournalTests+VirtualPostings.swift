@@ -24,4 +24,15 @@ extension ExampleJournalTests {
         ])
         #expect(entry.postings.map(\.amount.quantity) == [60, -60, -60, 60, 250])
     }
+
+    /// A name in two pairs is a virtual posting booked under the name inside
+    /// both, and the file keeps the pairs it wrote.
+    @Test
+    func `the example books a name in two pairs under the bare name`() throws {
+        let journal = try JournalParser().parse(Self.exampleText)
+        let entry = try #require(journal.transactions.first { $0.description.hasSuffix("written in two pairs") })
+        #expect(entry.postings.map(\.accountName) == ["Reserve:Capital"])
+        #expect(entry.postings.map(\.kind) == [.virtual])
+        #expect(JournalSerializer().serialize(journal).contains("    ((Reserve:Capital))    $10.00\n"))
+    }
 }
