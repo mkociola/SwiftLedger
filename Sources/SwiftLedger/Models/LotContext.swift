@@ -69,6 +69,7 @@ struct LotContext {
     /// the source at the fee's own price, which pays for it, so the fee's
     /// price is left out here.
     mutating func balancing(_ postings: [Posting]) -> [Posting] {
+        let postings = withoutRedundantCosts(postings)
         // Most entries hold no lot, and nothing below changes one of them.
         guard postings.contains(where: { $0.costBasis != nil || lotCommodities.contains($0.amount.commodity) })
         else { return postings }
