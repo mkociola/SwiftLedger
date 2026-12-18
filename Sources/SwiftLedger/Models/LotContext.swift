@@ -74,9 +74,10 @@ struct LotContext {
     /// in from equity, which takes `-10 AAPL`, as hledger 2.0 reads it. An
     /// amount written in another commodity is then an exchange, priced as
     /// any other is. `elided` names the accounts of the entry's postings
-    /// that write no amount yet, which count here too.
-    mutating func balancing(_ postings: [Posting], elided: [String] = []) -> [Posting] {
-        let postings = withoutRedundantCosts(postings)
+    /// that write no amount yet, which count here too. `places` gives the
+    /// places each posting writes its amount to, where they are known.
+    mutating func balancing(_ postings: [Posting], elided: [String] = [], places: [Int]? = nil) -> [Posting] {
+        let postings = withoutRedundantCosts(postings, places: places)
         // Most entries hold no lot, and nothing below changes one of them.
         guard postings.contains(where: { $0.costBasis != nil || lotCommodities.contains($0.amount.commodity) })
         else { return postings }
