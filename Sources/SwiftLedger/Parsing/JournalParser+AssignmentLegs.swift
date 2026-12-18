@@ -37,7 +37,7 @@ extension JournalParser {
         within legs: [[Int]], of transaction: Transaction, posted: Int, lots: LotContext,
     ) throws {
         let legs = legs.filter { $0.count > 1 }.joined()
-        let verdict = Transaction.balance(of: transaction.postings, formats: nil, lots: lots).real
+        let verdict = TransactionBalancing.verdicts(of: transaction.postings, lots: lots).real
         guard !legs.isEmpty, posted == transaction.postings.count, case let .exchange(from, _) = verdict,
               legs.contains(where: { transaction.postings[$0].amount.commodity == from.commodity })
         else { return }

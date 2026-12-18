@@ -182,7 +182,7 @@ public final class LedgerManager {
         replacing original: JournalItem? = nil,
     ) -> (real: BalanceVerdict, bracketed: BalanceVerdict) {
         let lots = LotContext(journal: ledger.journal)
-        return Transaction.balance(of: postings, formats: formats(replacing: original), lots: lots)
+        return TransactionBalancing.verdicts(of: postings, formats: formats(replacing: original), lots: lots)
     }
 
     /// The styles of the file an item lands in: the one holding `original`,
