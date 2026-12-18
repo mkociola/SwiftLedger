@@ -110,4 +110,11 @@ extension String {
     var isIndentedLine: Bool {
         unicodeScalars.first == " " || unicodeScalars.first == "\t"
     }
+
+    /// Whether this is an indented `;` comment line, the only kind under a
+    /// directive hledger 2.0 reads tags from. A `#` or `*` line there is a
+    /// comment too, but it ends the tag lines as a subdirective does.
+    var isIndentedTagLine: Bool {
+        isIndentedLine && trimmingCharacters(in: .whitespaces).first == ";"
+    }
 }

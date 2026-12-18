@@ -61,13 +61,13 @@ struct AccountDeclarations {
         return (order.firstIndex(of: lhs) ?? 0) > (order.firstIndex(of: rhs) ?? 0) ? lhs : rhs
     }
 
-    /// The indented comment lines straight under the `account` line at
-    /// `offset`. hledger reads tags from those alone: a subdirective, or a
-    /// line of nothing but spaces, ends them.
+    /// The indented `;` comment lines straight under the `account` line at
+    /// `offset`. hledger reads tags from those alone: a subdirective, a `#`
+    /// or `*` comment line, or a line of nothing but spaces, ends them.
     private static func indentedComments(after offset: Int, in items: [JournalItem]) -> [String] {
         var lines: [String] = []
         for item in items.dropFirst(offset + 1) {
-            guard case let .comment(line) = item, line.first == " " || line.first == "\t" else { break }
+            guard case let .comment(line) = item, line.isIndentedTagLine else { break }
             lines.append(line)
         }
         return lines
