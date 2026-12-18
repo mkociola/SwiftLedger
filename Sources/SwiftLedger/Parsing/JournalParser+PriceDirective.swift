@@ -22,8 +22,10 @@ extension JournalParser {
         }
         let symbol = rest.first == "\""
             ? rest.prefix(through: rest.dropFirst().firstIndex(of: "\"") ?? rest.endIndex)
-            : rest.prefix { !$0.isWhitespace && !Self.isDigit($0) && !"-+.,;@*/()".contains($0) }
-        guard !symbol.isEmpty, symbol != "\"" else {
+            : rest.prefix { !$0.isWhitespace && !Self.isDigit($0) && !"-+.;@*{}=".contains($0) }
+        // hledger reads `A(`, `/` and `,` as symbols here, and wants a space
+        // after the symbol, so `A- $10` is refused.
+        guard !symbol.isEmpty, symbol != "\"", rest.dropFirst(symbol.count).first?.isWhitespace != false else {
             throw LedgerError.unreadableDirective(line, reason: "it needs a commodity symbol after the date")
         }
         guard rest.dropFirst(symbol.count).prefix(while: { $0 != ";" }).contains(where: Self.isDigit) else {

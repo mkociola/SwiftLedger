@@ -1,0 +1,6 @@
+; A sign right after the symbol is no symbol of its own.
+P 2024-01-01 A- $10
+
+2024-01-01 x
+    a  $1
+    b
