@@ -186,13 +186,8 @@ struct LotContext {
     mutating func writesElided(_ posting: Posting, among postings: [Posting]) -> Bool {
         let real = postings.filter { $0.kind == .real }
         guard posting.kind == .real, !real.contains(where: \.isElided) else { return false }
-        var zeros = 0
-        var holdsDisposal = false
-        for other in real {
-            if isDisposal(other, in: real) { holdsDisposal = true }
-            if isZeroGain(other) { zeros += 1 }
-        }
-        return holdsDisposal && zeros == 1 && isZeroGain(posting)
+        return isZeroGain(posting) && real.contains { isDisposal($0, in: real) }
+            && real.count { isZeroGain($0) } == 1
     }
 
     private mutating func isZeroGain(_ posting: Posting) -> Bool {

@@ -66,15 +66,10 @@ public enum DetailedAccountType: String, Sendable, Codable, Hashable, CaseIterab
     /// refuses.
     init?(tagValue: some StringProtocol) {
         let value = tagValue.lowercased()
-        if let match = Self.allCases.first(where: {
+        guard let match = Self.allCases.first(where: {
             value == String($0.code).lowercased() || value == $0.rawValue.lowercased()
-        }) {
-            self = match
-        } else if let match = Self.otherSpellings[value] {
-            self = match
-        } else {
-            return nil
-        }
+        }) ?? Self.otherSpellings[value] else { return nil }
+        self = match
     }
 
     /// The spellings beyond the code and the long name that hledger 2.0

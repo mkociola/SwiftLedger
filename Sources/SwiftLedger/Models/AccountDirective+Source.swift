@@ -10,14 +10,6 @@ public extension AccountDirective {
         case name, type, comment, writtenName
     }
 
-    func encode(to encoder: any Encoder) throws {
-        var container = encoder.container(keyedBy: CodingKeys.self)
-        try container.encode(name, forKey: .name)
-        try container.encodeIfPresent(type, forKey: .type)
-        try container.encodeIfPresent(comment, forKey: .comment)
-        try container.encodeIfPresent(writtenName, forKey: .writtenName)
-    }
-
     /// Two directives are equal when they declare the same thing, whatever
     /// line either was read from. `Journal.remove(_:)` finds items by value,
     /// so comparing `sourceText` would make removing a directive depend on

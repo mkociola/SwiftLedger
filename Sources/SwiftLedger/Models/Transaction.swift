@@ -213,10 +213,8 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
         self.status = status
         self.code = code
         self.description = description
-        self.postings = try postings.map { posting in
-            guard checkingSyntax else { return (try? posting.datedByComments(year: date.year)) ?? posting }
-            return try posting.datedByComments(year: date.year)
-        }
+        // `requireWritable()` refuses a posting date that does not read.
+        self.postings = postings.map { (try? $0.datedByComments(year: date.year)) ?? $0 }
         self.comment = comment
         self.leadingComments = leadingComments
         writtenDigits = written
