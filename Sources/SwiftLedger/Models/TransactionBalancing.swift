@@ -263,12 +263,22 @@ extension Transaction {
     /// so that the message an ordinary mistake produces is the ordinary one.
     /// The commodity named is the first one the group is off in, in the order
     /// the entry writes them. An exchange is not an error.
+    ///
+    /// An entry with two or more postings to Conversion accounts, of any
+    /// kind, records its conversion with them, so hledger 2.0 refuses a cost
+    /// on one of them, which would say the conversion twice. A lone priced
+    /// conversion posting is an ordinary exchange.
     static func requireBalanced(
         _ postings: [Posting],
         written: [WrittenDigits]? = nil,
         formats: [String: CommodityFormat]? = nil,
         lots: LotContext = LotContext(),
     ) throws {
+        var types = lots
+        let conversions = postings.filter { types.type(of: $0) == .conversion }
+        if conversions.count > 1, let priced = conversions.first(where: { $0.price != nil }) {
+            throw LedgerError.unreadableAmount("\(priced.amount)", reason: "conversion postings must not have a cost")
+        }
         let verdicts = TransactionBalancing.verdicts(of: postings, written: written, formats: formats, lots: lots)
         if case let .unbalanced(residuals) = verdicts.real, let first = residuals.first {
             throw LedgerError.unbalancedTransaction(commodity: first.commodity, imbalance: first.quantity)
