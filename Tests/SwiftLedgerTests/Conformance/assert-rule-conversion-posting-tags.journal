@@ -1,0 +1,18 @@
+; hledger tags a pair of conversion postings conversion-posting, hidden,
+; and the posting whose cost they record, or the first costless posting
+; beside them, cost-posting.
+assert none  tag:conversion-posting
+assert none  tag:_cost-posting
+
+2026-01-01
+    assets:dollars      $-135
+    equity:conversion    $135
+    equity:conversion   €-100
+    assets:euros         €100
+
+2026-01-02
+    assets:z            $-5
+    assets:euros         €100 @ $1.35
+    equity:conversion   €-100
+    equity:conversion    $135
+    assets:dollars      $-130
