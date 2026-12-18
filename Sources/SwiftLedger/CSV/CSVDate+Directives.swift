@@ -160,9 +160,10 @@ extension CSVDate {
         if let field = number.field, number.range?.contains(value) ?? true {
             self[keyPath: field] = value
         } else if letter == "Y" || letter == "G" {
-            let century = value >= 0 ? value / 100 : -((99 - value) / 100)
-            self.century = century
-            yearOfCentury = value - century * 100
+            // Rounded down, and worked out without a step that could pass
+            // the largest `Int`, which a year of nineteen digits would.
+            century = value >= 0 ? value / 100 : (value + 1) / 100 - 1
+            yearOfCentury = (value % 100 + 100) % 100
         } else if letter == "u", (1 ... 7).contains(value) {
             weekday = value
         } else if letter == "w", (0 ... 6).contains(value) {
