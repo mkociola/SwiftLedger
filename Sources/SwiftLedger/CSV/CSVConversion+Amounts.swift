@@ -70,7 +70,7 @@ extension CSVConversion {
         let nonZero = try texts.filter { text in
             let posted = try parsed(text, currency: nil)
             let places = posted.written.isCalculated ? posted.written.amount : nil
-            return places.map { JournalParser.rounded(posted.amount.quantity, scale: $0) != 0 }
+            return places.map { LotEngine.rounded(posted.amount.quantity, $0) != 0 }
                 ?? !posted.amount.isZero
         }
         guard nonZero.count <= 1 else {
