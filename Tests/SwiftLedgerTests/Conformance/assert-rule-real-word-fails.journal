@@ -1,0 +1,6 @@
+; Only real: and real:1 ask for real postings: real:yes asks for virtual ones.
+assert some  real:yes
+
+2026-01-01 d
+    expenses   $1
+    assets
