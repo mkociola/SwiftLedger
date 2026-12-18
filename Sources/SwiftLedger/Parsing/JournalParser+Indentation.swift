@@ -64,6 +64,17 @@ extension JournalParser {
         }
     }
 
+    /// Refuses a file whose last line holds nothing but spaces and has no
+    /// newline after it, as hledger 2.0 refuses it, unless the line is under
+    /// an `account`, `commodity`, `payee` or `tag` block, whose reading of
+    /// subdirectives takes it.
+    func requireNewline(afterWhitespaceLineOf lines: [String], endsInNewline: Bool) throws {
+        guard !endsInNewline, let last = lines.last, !last.isEmpty, last.allSatisfy(\.isWhitespace) else { return }
+        if let owner = indentedLineOwner(at: lines.count - 1, in: lines),
+           !["~", "=", "assert"].contains(owner.keyword) { return }
+        throw LedgerError.parseError(line: lines.count, message: "unexpected end of input, expecting newline")
+    }
+
     /// Refuses a `format` line whose sample is in another commodity than
     /// the `commodity` line above it names, as hledger refuses it: kept, the
     /// style it states would be another commodity's than the block's.
