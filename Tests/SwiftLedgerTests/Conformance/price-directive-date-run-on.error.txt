@@ -1,0 +1,6 @@
+hledger: Error: price-directive-date-run-on.journal:2:13:
+  |
+2 | P 2026-01-01abc 10 K
+  |             ^
+unexpected 'a'
+expecting digit
