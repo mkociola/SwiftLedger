@@ -54,10 +54,15 @@ struct AccountNameRewrites {
     /// is handed back untouched rather than joined into a copy of itself.
     /// An alias that rewrites the name to nothing leaves the blocks' names
     /// alone, with no `:` after them, and no name at all outside a block,
-    /// as hledger 2.0 books both.
+    /// as hledger 2.0 books both. A name an alias wraps in parentheses or
+    /// brackets, `alias a=(x)`, is the bare name inside them, as hledger 2.0
+    /// books it, the posting keeping the kind its line wrote.
     func booked(_ name: String) -> String {
         guard !aliases.isEmpty || !parents.isEmpty else { return name }
-        let aliased = aliases.reversed().reduce(name) { $1.rewrite($0) }
+        var aliased = aliases.reversed().reduce(name) { $1.rewrite($0) }
+        while aliased != name, aliased.count > 1, ["()", "[]"].contains(String(aliased.prefix(1) + aliased.suffix(1))) {
+            aliased = String(aliased.dropFirst().dropLast())
+        }
         return (parents + (aliased.isEmpty ? [] : [aliased])).joined(separator: ":")
     }
 
