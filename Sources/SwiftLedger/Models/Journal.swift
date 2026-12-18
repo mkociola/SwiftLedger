@@ -273,11 +273,14 @@ public struct Journal: Sendable, Codable, Hashable {
     /// identical items, only the first one is removed. This file's own items
     /// are searched first, then each included file's in document order
     /// (`editIncluded(_:)`), and the item is removed from the file holding it.
+    /// An entry `Ledger` derived by tracking lots finds the one it was derived
+    /// from (`JournalItem.asWritten`).
     ///
     /// - Returns: `true` if a matching item was found and removed;
     ///   `false` if no match exists.
     @discardableResult
     public mutating func remove(_ item: JournalItem) -> Bool {
+        let item = item.asWritten
         guard let idx = items.firstIndex(of: item) else {
             return editIncluded { $0.remove(item) ? true : nil } ?? false
         }
@@ -329,6 +332,7 @@ public struct Journal: Sendable, Codable, Hashable {
     ///   `false` if no match exists, in which case nothing changed.
     @discardableResult
     public mutating func replace(_ item: JournalItem, with replacement: JournalItem) -> Bool {
+        let item = item.asWritten
         guard let idx = items.firstIndex(of: item) else {
             return editIncluded { $0.replace(item, with: replacement) ? true : nil } ?? false
         }

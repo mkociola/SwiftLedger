@@ -229,8 +229,11 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
     /// identical one a caller reconstructs, and `Journal.remove(_:)` finds
     /// items by value: removing a transaction would start depending on
     /// whether the caller happened to hold the parsed copy. An entry `Ledger`
-    /// derived by tracking lots compares by the postings its file writes, so
-    /// it equals the entry it was derived from.
+    /// derived by tracking lots compares by what it was read as too, so that
+    /// a sale whose gain an earlier edit changed is a new value to a list
+    /// that redraws what changed; `Journal` and `LedgerManager` find the
+    /// entry it was derived from by the postings its file writes
+    /// (`asWritten`).
     public static func == (lhs: Transaction, rhs: Transaction) -> Bool {
         lhs.id == rhs.id
             && lhs.date == rhs.date
@@ -238,7 +241,8 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
             && lhs.status == rhs.status
             && lhs.code == rhs.code
             && lhs.description == rhs.description
-            && lhs.asWritten.postings == rhs.asWritten.postings
+            && lhs.postings == rhs.postings
+            && lhs.writtenPostings == rhs.writtenPostings
             && lhs.comment == rhs.comment
             && lhs.leadingComments == rhs.leadingComments
     }
@@ -247,7 +251,7 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
         hasher.combine(id)
         hasher.combine(date)
         hasher.combine(description)
-        hasher.combine(asWritten.postings)
+        hasher.combine(postings)
     }
 
     // MARK: - Internal
