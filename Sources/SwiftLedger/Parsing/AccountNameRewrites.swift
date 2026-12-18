@@ -177,10 +177,14 @@ extension JournalParser {
             // The replacement runs to the end of the line, spaces after it
             // included. hledger writes a group `\1`, where a template writes
             // `$1` and reads `\` and `$` as its own, so both are escaped first.
+            // The group is every digit after the backslash, as hledger reads
+            // `\10`: a number past the pattern's groups, or past `Int`, is
+            // refused, and one within them is a group the template's `$10`
+            // reads whole too.
             let replacement = after.dropFirst().drop { $0 == " " || $0 == "\t" }
-            let groups = replacement.matches(of: /\\(\d)/).compactMap { Int($0.output.1) }
+            let groups = replacement.matches(of: /\\(\d+)/).map { Int($0.output.1) ?? .max }
             let template = NSRegularExpression.escapedTemplate(for: String(replacement))
-                .replacingOccurrences(of: #"\\\\(\d)"#, with: "\\$$1", options: .regularExpression)
+                .replacingOccurrences(of: #"\\\\(\d+)"#, with: "\\$$1", options: .regularExpression)
             return .pattern(regex, template: template, missingGroup: groups.first { $0 > regex.numberOfCaptureGroups })
         }
         let equals = rest.firstIndex(of: "=")
