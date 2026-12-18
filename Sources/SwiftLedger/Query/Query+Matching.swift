@@ -86,7 +86,14 @@ extension Query {
         case let .date2(period): return period.contains(item.date2, today: today)
         case let .find(pattern, period):
             return item.text.contains(where: pattern.matches) || period?.contains(item.date, today: today) == true
-        case .depth, .balance, .change: return true
+        // A `depth:` term at the top sets the report's depth instead
+        // (`ReportQuery`). Anywhere else it selects the postings to an
+        // account no deeper, as hledger 2.0 reads `not:depth:1`, and to
+        // any account its pattern does not name.
+        case let .depth(pattern, depth):
+            return pattern.map { !$0.matches(item.posting.accountName) } ?? false
+                || item.posting.accountName.split(separator: ":", omittingEmptySubsequences: false).count <= depth
+        case .balance, .change: return true
         default: return matchesFields(of: item)
         }
     }
