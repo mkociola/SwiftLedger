@@ -186,9 +186,13 @@ extension LotEngine {
 
     /// Gives each posting of `postings` outside `tracked` that adds to a lot
     /// with no price of its own the lot's cost as its price, as hledger 2.0
-    /// shows it: a virtual posting's, or an expense's.
+    /// shows it: a virtual posting's, or an expense's. Not where a tracked
+    /// posting moves exactly as many units the other way, `1 ABC {$5}` on a
+    /// budget line beside the sale of one: hledger 2.0 shows no price there.
     private func pricingBases(_ postings: inout [Posting], except tracked: Set<Int>) {
         for index in postings.indices where !tracked.contains(index) && postings[index].price == nil {
+            let amount = postings[index].amount
+            guard !tracked.contains(where: { postings[$0].amount == amount.negated }) else { continue }
             postings[index].price = postings[index].basisPrice(isLiability: false)
         }
     }
@@ -197,14 +201,26 @@ extension LotEngine {
     /// no price, and an account that keeps no lots, an expense, a revenue,
     /// equity or an account out of lot tracking, receives units of the same
     /// commodity. A liability receiving them is no such account: hledger
-    /// 2.0 wants a price then.
+    /// 2.0 wants a price then, and where it is budgeted (`isBudgeted`).
     mutating func isInKind(_ index: Int, in postings: [Posting]) -> Bool {
         let posting = postings[index]
-        guard posting.price == nil else { return false }
+        guard posting.price == nil, !isBudgeted(posting, in: postings) else { return false }
         return postings.contains { other in
             other.kind == .real && other.amount.commodity == posting.amount.commodity
                 && (other.amount.quantity < 0) != (posting.amount.quantity < 0) && other.amount.quantity != 0
                 && !isTracked(other) && !context.isLiability(other.accountName)
+        }
+    }
+
+    /// Whether `posting`, a disposal of `postings` that names its lot, `{}`
+    /// included, has a virtual posting to an account that is no asset
+    /// receive units of its commodity, a budget line, say. hledger 2.0 then
+    /// wants a price for it, even where it gives its units away in kind.
+    mutating func isBudgeted(_ posting: Posting, in postings: [Posting]) -> Bool {
+        posting.costBasis != nil && postings.contains { other in
+            other.kind != .real && other.amount.commodity == posting.amount.commodity && other.amount.quantity != 0
+                && (other.amount.quantity < 0) != (posting.amount.quantity < 0)
+                && context.type(of: other)?.base != .asset
         }
     }
 
