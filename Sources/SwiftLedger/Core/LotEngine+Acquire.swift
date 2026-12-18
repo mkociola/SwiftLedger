@@ -31,7 +31,9 @@ extension LotEngine {
         } else if let price = inferredPrice(for: index, in: postings, gains: gains) {
             posting.price = price
             let paid = Self.paid(by: price, for: posting.amount.quantity)
-            (cost, total) = (paid / posting.amount.quantity, paid)
+            // Paid is what the units cost, a short sale's included, so it is
+            // shared among them by their number, whichever way they move.
+            (cost, total) = (paid / quantity, paid)
         } else {
             fail(.noAcquisitionCost, noCost(posting), in: entry, at: index)
             return posting
