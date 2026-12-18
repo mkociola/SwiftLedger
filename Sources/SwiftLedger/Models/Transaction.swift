@@ -126,7 +126,7 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
     ///   not sum to zero for any commodity,
     ///   `LedgerError.unbalancedBracketedPostings` if the balanced virtual ones
     ///   do not sum to zero among themselves,
-    ///   `LedgerError.unwritableAccountName` if a real posting is named a
+    ///   `LedgerError.unwritableAccountName` if a posting is named a
     ///   matched pair of parentheses or brackets,
     ///   `LedgerError.invalidAccountName` if a posting's name has an empty
     ///   part or a final part in braces that is no lot name, by the rules
@@ -363,12 +363,12 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
     /// keeps the whole file readable, and a name is the only place this can be
     /// caught, since nothing about the posting is wrong once it is written.
     ///
-    /// The parser can never trip this: a name it read out of a matched pair is
-    /// not a real posting's.
+    /// A virtual posting named `(old)` is refused too: the parser books
+    /// `((old))` under the name inside every pair, `old`, as hledger 2.0 does.
     private static func validateAccountNames(_ postings: [Posting]) throws {
-        for posting in postings where posting.kind == .real {
-            let names = [posting.accountName, posting.writtenAccountName].compactMap(\.self)
-            if let name = names.first(where: { Posting.Kind.split($0).kind != .real }) {
+        for posting in postings {
+            let names = [posting.accountName] + (posting.kind == .real ? [posting.writtenAccountName] : [])
+            if let name = names.compactMap(\.self).first(where: { unwrapped($0) != $0 }) {
                 throw LedgerError.unwritableAccountName(name)
             }
         }

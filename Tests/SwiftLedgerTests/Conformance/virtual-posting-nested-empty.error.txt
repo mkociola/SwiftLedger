@@ -1,0 +1,7 @@
+hledger: Error: virtual-posting-nested-empty.journal:3:5:
+  |
+3 |     (([]))   $1
+  |     ^^^^^^
+
+account name "(([]))" has an empty part.
+Account names can't begin or end with :, or contain ::.

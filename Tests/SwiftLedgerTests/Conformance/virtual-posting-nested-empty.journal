@@ -1,0 +1,4 @@
+; A name of nothing but nested delimiters has an empty part.
+2026-01-01 d
+    (([]))   $1
+    expenses  $-1
