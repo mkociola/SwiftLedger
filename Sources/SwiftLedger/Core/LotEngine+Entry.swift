@@ -131,11 +131,16 @@ extension LotEngine {
         for index in postings.indices where postings[index].isElided {
             var posting = postings[index]
             guard posting.costBasis == nil, posting.balanceAssertion == nil else { continue }
-            posting.costBasis = postings.first { other in
+            let lots = postings.filter { other in
                 other.kind == posting.kind && other.costBasis != nil
                     && other.amount.commodity == posting.amount.commodity
                     && (other.amount.quantity < 0) != (posting.amount.quantity < 0)
-            }?.costBasis
+            }
+            // The units the elided line takes are the lot postings' only
+            // when they add up to them: beside `10 USD {$3}` paid in dollars
+            // and a bare `5 USD`, the elided `-5 USD` is the bare one's.
+            guard lots.reduce(Decimal.zero, { $0 + $1.amount.quantity }) == -posting.amount.quantity else { continue }
+            posting.costBasis = lots.first?.costBasis
             if isTracked(posting) { postings[index] = posting }
         }
         return postings
