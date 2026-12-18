@@ -1,0 +1,2 @@
+hledger: Error: in file included from csv-skip-zero-in-table.journal,
+_csv-skip-zero-in-table.csv.rules: could not parse skip value as a positive number: 0

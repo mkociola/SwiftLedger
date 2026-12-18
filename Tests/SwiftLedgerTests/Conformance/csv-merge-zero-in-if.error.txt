@@ -1,0 +1,2 @@
+hledger: Error: in file included from csv-merge-zero-in-if.journal,
+_csv-merge-zero-in-if.csv.rules: could not parse merge value as a positive number: 0

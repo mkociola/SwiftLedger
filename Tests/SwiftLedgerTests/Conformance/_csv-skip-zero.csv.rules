@@ -1,0 +1,4 @@
+# A top-level skip of no records reads every record.
+skip 0
+fields date,amount
+account1 a
