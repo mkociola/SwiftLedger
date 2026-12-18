@@ -1,0 +1,19 @@
+; A lot moved away and back is held as one lot again, and a sale takes it
+; as one posting.
+commodity ABC  ; lots:
+
+2026-01-05 buy
+    assets:a    5 ABC @ $60
+    assets:cash
+
+2026-01-12 move one part to b
+    assets:a    -2 ABC
+    assets:b    2 ABC
+
+2026-01-13 move it back
+    assets:b    -2 ABC
+    assets:a    2 ABC
+
+2026-01-14 sell across both parts
+    assets:a    -4 ABC @ $70
+    assets:cash
