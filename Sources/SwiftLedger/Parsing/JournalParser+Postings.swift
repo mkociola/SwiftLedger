@@ -42,6 +42,7 @@ extension JournalParser {
         /// under, after its aliases.
         func booked(by names: AccountNameRewrites) throws -> RawPosting {
             try Transaction.requireWholeParts(accountName)
+            try names.requireGroups(booking: accountName)
             var posting = self
             posting.accountName = names.booked(accountName)
             if let lot = Transaction.lotSubaccount(of: posting.accountName) {

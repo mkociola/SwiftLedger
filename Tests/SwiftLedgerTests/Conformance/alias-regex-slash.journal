@@ -1,0 +1,7 @@
+; The pattern ends at the first slash no backslash escapes, so this one is
+; `a` followed by `b/` where an `=` should be.
+alias /a/b/=c
+
+2023-01-01
+    a  1
+    c

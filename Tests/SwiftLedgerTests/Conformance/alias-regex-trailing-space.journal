@@ -1,0 +1,7 @@
+; A regular expression alias's replacement runs to the end of the line,
+; a space after it included.
+alias /^a$/=b 
+
+2023-01-01
+    a  1
+    c
