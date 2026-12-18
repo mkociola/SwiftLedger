@@ -46,8 +46,8 @@ extension LotEngine {
         return []
     }
 
-    /// The gain of each of `disposals`, summed per commodity, in the order
-    /// those first appear: what it was sold for, less what its lots cost,
+    /// The gain of each of `disposals`, summed per commodity, sorted by
+    /// symbol: what it was sold for, less what its lots cost,
     /// each in its own commodity, so that a lot bought in euros and sold
     /// for dollars realises a gain in both, as hledger 2.0 books it. A
     /// short lot covered gains what it was sold short for less what covers
@@ -75,7 +75,12 @@ extension LotEngine {
                 }
             }
         }
-        return isPriced ? gains : nil
+        // Sorted by symbol, as hledger 2.0 orders the postings it generates:
+        // by code point, `$` before `EUR`.
+        let symbols = { (lhs: Amount, rhs: Amount) in
+            lhs.commodity.unicodeScalars.lexicographicallyPrecedes(rhs.commodity.unicodeScalars)
+        }
+        return isPriced ? gains.sorted(by: symbols) : nil
     }
 
     /// Checks the gain postings at `written` against `calculated`, per
