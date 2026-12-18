@@ -29,4 +29,13 @@ extension ExampleJournalTests {
         let written = JournalSerializer().serialize(journal)
         #expect(written.contains("\n    Expenses:Food:Restaurants  $25.00\n    Assets:Checking        -$25.00\n"))
     }
+
+    /// The commodity line with no symbol below the D line changes no mark,
+    /// so the tea is read by the dollar's point.
+    @Test
+    func `the example's no-symbol commodity line below D changes no mark`() throws {
+        let journal = try JournalParser().parse(Self.exampleText)
+        let tea = try #require(journal.transactions.first { $0.description == "Tea, written without a symbol" })
+        #expect(tea.postings.first?.amount == Amount(quantity: 4.5, commodity: "$", commodityIsPrefix: true))
+    }
 }

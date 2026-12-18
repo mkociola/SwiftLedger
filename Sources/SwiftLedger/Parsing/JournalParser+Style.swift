@@ -122,7 +122,7 @@ extension JournalParser {
         // worth without a word, where hledger reads straight past it.
         let (field, _) = splitPostingComment(String(argument))
         let sample = field?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        let current = style
+        let current = keyword == "D" ? style : style.withoutDefaultCommodity
         let read = { (text: Substring) in
             try? self.parseShapedAmount(
                 text.trimmingCharacters(in: .whitespaces), lineNumber: 0, in: current, isSample: true,

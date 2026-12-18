@@ -32,6 +32,7 @@ extension ExampleJournalTests {
             "commodity 1.00 CAD  ; alias: C$",
             "commodity 1.00 hrs  ; alias: 60 min",
             "D $1000.00",
+            "commodity 1000,",
             "include sample-include.ledger",
             "alias checking = Assets:Checking",
             "end aliases",
