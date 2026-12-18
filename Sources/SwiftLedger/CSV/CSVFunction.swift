@@ -36,8 +36,13 @@ enum CSVFunction: String, CaseIterable {
             throw failure("\(rawValue) takes \(wanted) \(noun), but was given \(arguments.count)")
         }
         if self == .replace {
-            guard case let .literal(pattern) = arguments[1], (try? Self.regex(pattern)) != nil else {
+            guard case let .literal(pattern) = arguments[1], let regex = try? Self.regex(pattern) else {
                 throw failure("replace's second argument has to be a regular expression in double quotes")
+            }
+            let groups = regex.numberOfCaptureGroups
+            if let group = Self.groupReferences(in: arguments[2]).first(where: { $0 > groups }) {
+                throw failure("replace's replacement refers to match group \\\(group), but the regular expression "
+                    + "has only \(groups) group(s)")
             }
         }
         if self == .substr {
@@ -94,6 +99,13 @@ enum CSVFunction: String, CaseIterable {
         return regex.stringByReplacingMatches(
             in: text, range: NSRange(text.startIndex..., in: text), withTemplate: CSVMatcher.template(template),
         )
+    }
+
+    /// The groups a replacement written as quoted text refers to, `\N` with
+    /// every digit after the backslash, as hledger reads `\10` as group ten.
+    private static func groupReferences(in replacement: CSVExpression) -> [Int] {
+        guard case let .literal(replacement) = replacement else { return [] }
+        return replacement.matches(of: /\\(\d+)/).map { Int($0.output.1) ?? .max }
     }
 
     /// `length` characters from `start`, 1 being the first and -1 the last,

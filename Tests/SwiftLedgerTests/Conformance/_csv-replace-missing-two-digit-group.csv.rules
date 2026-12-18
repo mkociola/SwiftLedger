@@ -1,0 +1,2 @@
+fields date, desc, amount
+description %{replace(%desc, "(coffee)", "\10!")}
