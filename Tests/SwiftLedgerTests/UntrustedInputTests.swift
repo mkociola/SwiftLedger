@@ -126,4 +126,12 @@ import Testing
         #expect(try JournalDate(year: 1, month: 1, day: 1).weekday == 1)
         #expect(try JournalDate(year: 99_999_999_999_999_999, month: 1, day: 1).weekday == 5)
     }
+
+    @Test(.timeLimit(.minutes(1)))
+    func `a rule cut into more periods than a calendar of ten thousand years fails whole`() throws {
+        let rule = "assert none daily from 2000 to 400000  acct:nomatch\n"
+        let ledger = try Ledger(journal: JournalParser().parse(Self.entries + rule))
+        let failures = try ledger.checkAssertRules(today: JournalDate(year: 2026, month: 12, day: 18))
+        #expect(failures.map(\.checkpoints) == [[.init(start: nil, end: nil, rows: [])]])
+    }
 }

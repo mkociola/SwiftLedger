@@ -68,8 +68,10 @@ extension AssertRule {
     func failingCheckpoints(
         in entries: [[QueryPosting]], journalSpan: (start: JournalDate, end: JournalDate)?, today: JournalDate,
     ) -> [AssertRuleFailure.Checkpoint] {
-        // A period hledger cannot work out fails the rule whole.
-        guard period?.isEvaluable ?? true else { return [.init(start: nil, end: nil, rows: [])] }
+        // A period hledger cannot work out fails the rule whole, and so
+        // does one cut into more periods than `PeriodExpression.periodLimit`.
+        let unevaluable = [AssertRuleFailure.Checkpoint(start: nil, end: nil, rows: [])]
+        guard period?.isEvaluable ?? true else { return unevaluable }
         let report = ReportQuery(query)
         let selector = Query.and(report.postings)
         let selected = entries.flatMap { entry in
@@ -79,7 +81,9 @@ extension AssertRule {
         }.map { (date: $0.element.date, account: report.row(of: $0.element.account),
                  amount: $0.element.posting.amount) }
 
-        let periods = checkpoints(report: report, journalSpan: journalSpan, today: today)
+        guard let periods = checkpoints(report: report, journalSpan: journalSpan, today: today) else {
+            return unevaluable
+        }
         var running: [String: Ledger.CommoditySums] = [:]
         var next = selected.startIndex
         var failing: [AssertRuleFailure.Checkpoint] = []
@@ -121,10 +125,11 @@ extension AssertRule {
     /// periods. A check is skipped when a skipped day is among the days it
     /// examines: the period's last for a rule testing balances and no
     /// changes, which is where the balance is tested, and any of its days
-    /// otherwise.
+    /// otherwise. `nil` when the interval cuts the span into more periods
+    /// than `PeriodExpression.periodLimit`.
     private func checkpoints(
         report: ReportQuery, journalSpan: (start: JournalDate, end: JournalDate)?, today: JournalDate,
-    ) -> [(period: AssertRuleFailure.Checkpoint, skipped: Bool)] {
+    ) -> [(period: AssertRuleFailure.Checkpoint, skipped: Bool)]? {
         let spans = ([period].compactMap(\.self) + report.dates).compactMap { try? $0.span(today: today) }
         let start = spans.compactMap(\.start).max()
         let end = spans.compactMap(\.end).min()
@@ -142,6 +147,7 @@ extension AssertRule {
             : PeriodExpression.periods(
                 of: interval, from: start ?? last, to: (start ?? last).adding(.day, 1), adjustingStart: start == nil,
             )
+        guard periods.count <= PeriodExpression.periodLimit else { return nil }
         return periods.map { period in
             let examined = (start: lastDayOnly ? period.end.adding(.day, -1) : period.start, end: period.end)
             let isSkipped = skipped.contains { skip in
