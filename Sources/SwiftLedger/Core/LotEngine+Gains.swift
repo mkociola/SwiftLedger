@@ -80,7 +80,10 @@ extension LotEngine {
 
     /// Checks the gain postings at `written` against `calculated`, per
     /// commodity at the places the entry writes it with, and stores the
-    /// exact gain on the last one of each commodity where they match.
+    /// exact gain on the last one of each commodity where they match. They
+    /// match within half a unit of the last place, a tie included, as
+    /// hledger 2.0 takes them: a gain of $0.625 may be written $0.62 or
+    /// $0.63.
     private mutating func settle(
         _ written: [Int], calculated: [Amount], remainders: [Amount], in entry: Transaction,
         into out: inout [[Posting]],
@@ -91,7 +94,7 @@ extension LotEngine {
                 .reduce(Decimal.zero) { $0 + $1.quantity }
             let gain = calculated.first { $0.commodity == commodity }?.quantity ?? .zero
             let places = places(of: commodity, in: entry)
-            guard Self.rounded(gain, places, .plain) == Self.rounded(total, places, .plain) else {
+            guard abs(gain - total) * 2 <= Decimal(sign: .plus, exponent: -places, significand: 1) else {
                 fail(.wrongGain, "This disposal's realised gain amount is wrong.", in: entry, at: written.first)
                 return
             }

@@ -1,0 +1,12 @@
+; A gain of $0.625 written as $0.635 is more than half a unit of its last
+; place away, and hledger 2.0 reports it wrong.
+commodity ABC  ; lots:
+
+2026-01-10 buy
+    assets:stocks    8 ABC @@ $3
+    assets:cash
+
+2026-02-01 sell
+    assets:stocks    -1 ABC @ $1
+    assets:cash    $1
+    revenues:gain    $-0.635
