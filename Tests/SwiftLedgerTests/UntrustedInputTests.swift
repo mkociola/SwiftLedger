@@ -82,4 +82,13 @@ import Testing
         #expect(!CSVSign.reads("--(5)") && !CSVSign.reads("----5") && !CSVSign.reads("- -5"))
         #expect(CSVSign.reads("(--5)") && CSVSign.reads("-(-(+ 5))") && CSVSign.reads("(-(--(5)))"))
     }
+
+    @Test(.timeLimit(.minutes(1)))
+    func `a whole number in a hundred thousand parentheses is read in a loop`() {
+        let open = Self.repeated("( ", 100_000)
+        #expect(Int(wholeNumber: open + "- 0x1f" + Self.repeated(" )", 100_000)) == -31)
+        #expect(Int(wholeNumber: open + "1") == nil)
+        #expect(Int(wholeNumber: "(") == nil)
+        #expect(Int(wholeNumber: "()") == nil)
+    }
 }
