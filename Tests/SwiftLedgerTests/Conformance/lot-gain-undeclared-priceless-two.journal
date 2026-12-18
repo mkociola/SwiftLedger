@@ -1,0 +1,13 @@
+; Every posting to an account that is no asset, liability or equity is a
+; gain beside a disposal with no price.
+commodity ABC  ; lots:
+
+2026-01-10 buy
+    assets:a    4 ABC @ $50
+    assets:cash
+
+2026-01-20 sell, no price, a gain and a fee written
+    assets:a    -2 ABC
+    assets:cash    $108
+    income:trading    $-10
+    expenses:fees    $2

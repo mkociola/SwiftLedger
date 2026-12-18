@@ -1,0 +1,13 @@
+; A sale with no price guesses no gain where a line is elided: hledger fills
+; the elided line first, the entry then balances, and the zero to
+; income:other stays in it.
+commodity ABC  ; lots:
+
+2026-01-10 buy
+    assets:a    3 ABC @ $50
+    assets:cash
+
+2026-01-21 sell with no price, the cash elided
+    assets:a    -1 ABC {}
+    assets:cash
+    income:other    $0

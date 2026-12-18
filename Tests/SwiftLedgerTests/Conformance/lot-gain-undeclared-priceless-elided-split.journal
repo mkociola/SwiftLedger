@@ -1,0 +1,12 @@
+; An elided line that takes both the units sold and the dollars is read as
+; one posting, and no part of it is a gain.
+commodity ABC  ; lots:
+
+2026-01-05 buy
+    assets:a    2 ABC {$50}
+    assets:cash
+
+2026-01-08 sell with no price, income:other elided
+    assets:a    -2 ABC {$50}
+    income:other
+    assets:cash    $140
