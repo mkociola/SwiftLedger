@@ -52,7 +52,9 @@ extension JournalParser {
         guard gains.indices.count(where: { gains[$0] && amounts[$0] == nil }) <= 1 else {
             throw LedgerError.multipleElidedPostings
         }
-        let priced = lots.balancing(amounts.compactMap(\.self))
+        let priced = lots.balancing(
+            amounts.compactMap(\.self), elided: rawPostings.filter { $0.amount == nil }.map(\.accountName),
+        )
         // An entry holding a lot keeps the lines it elides elided
         // (`Posting.isElided`).
         let writesLot = written.contains { lots.isLotPosting($0) }

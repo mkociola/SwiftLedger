@@ -1,0 +1,12 @@
+; Beside an equity posting written in another commodity, the elided
+; posting takes both the units and that amount.
+
+2024-01-01 o
+    b  1 XYZ {$10}
+    equity:open  $42
+    a
+
+2024-01-02 p
+    b  1 XYZ {$10}
+    expenses:x  $42
+    a

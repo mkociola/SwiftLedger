@@ -136,4 +136,19 @@ extension ExampleJournalTests {
         #expect(replaced)
         #expect(JournalSerializer().serialize(journal).contains("\n    Assets:Funds\n"))
     }
+
+    /// The lots carried over are brought in from equity, which takes the
+    /// units, and open at the cost they name.
+    @Test
+    func `the example's carried-over lots come in from equity`() throws {
+        let ledger = try Ledger(journal: JournalParser().parse(Self.exampleText))
+        let carried = try #require(
+            ledger.transactions().first { $0.description == "Lots carried over from the old broker" },
+        )
+        #expect(carried.postings.map(\.lotType) == [.transferTo, nil])
+        #expect(ledger.balance(for: "Equity:Carried Over") == [Amount(quantity: -2, commodity: "VTI")])
+        let held = ledger.lots().filter { $0.account == "Assets:Retirement" && $0.basis.cost?.quantity == 95 }
+        #expect(held.map(\.amount) == [Amount(quantity: 2, commodity: "VTI")])
+        #expect(ledger.checkLots().isEmpty)
+    }
 }

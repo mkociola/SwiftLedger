@@ -610,6 +610,15 @@ commodity "BRK.B"
     Assets:Retirement      1 VTI {}
     Assets:Funds
 
+; Lots carried over from another broker come in from equity. Beside a
+; posting to an equity account the lot's cost pays for nothing: the elided
+; line takes the units themselves, -2 VTI, as hledger 2.0 reads it, and the
+; lot opens at the date and cost it names.
+
+2024-03-27 Lots carried over from the old broker
+    Assets:Retirement      2 VTI {2023-11-02, $95.00}
+    Equity:Carried Over
+
 ; ── Another name for a commodity ────────────────────────────────────────────
 ; An alias: tag on a commodity line names another symbol for the commodity,
 ; and hledger 2.0 converts every amount written with it, in every file of the
