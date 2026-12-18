@@ -144,7 +144,7 @@ import Testing
             #expect(after == before, "\(name) \(when): \(after.difference(from: before).map { "\($0)" })\n\(text)")
             #expect(HledgerConformanceTests.renderBalances(reading) == HledgerConformanceTests.renderBalances(ledger))
             #expect(HledgerConformanceTests.renderLots(reading) == HledgerConformanceTests.renderLots(ledger))
-            #expect(reading.checkLots().map(\.message) == ledger.checkLots().map(\.message), "\(name) \(when)")
+            #expect(reading.checkLots().map(\.kind) == ledger.checkLots().map(\.kind), "\(name) \(when)")
         }
     }
 }

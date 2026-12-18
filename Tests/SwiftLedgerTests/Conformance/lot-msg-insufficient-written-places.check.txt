@@ -1,0 +1,8 @@
+hledger: Error: lot-msg-insufficient-written-places.journal:9:
+9 | 2026-01-11 sell
+  |     assets:a                                      -4 ABC @ $60
+  |     assets:cash
+
+Insufficient lots for commodity ABC in account assets:a: need 4 but only 3.0 available
+
+Postings were read as: dispose, unclassified.

@@ -1,0 +1,6 @@
+; A price written $50.0 is shown as written, not as $50.
+commodity ABC  ; lots:
+
+2026-01-10 buy
+    assets:a    3 ABC {$49.5} @ $50.0
+    assets:cash

@@ -17,9 +17,10 @@ extension LotEngine {
         if let price = posting.price {
             let paid = price.cost(of: posting.amount.quantity)
             let unit = paid / posting.amount.quantity
-            cost = checkedCost(written, unit, entry, index)
-            total = cost.commodity == paid.commodity && cost == unit ? paid : cost * quantity
             let digits = entry.writtenDigits?.count == entry.postings.count ? entry.writtenDigits?[index] : nil
+            let unitPlaces = if case .perUnit = price { digits?.price } else { Int?.none }
+            cost = checkedCost(written, unit, unitPlaces, entry, index)
+            total = cost.commodity == paid.commodity && cost == unit ? paid : cost * quantity
             if cost != unit {
                 places = written?.places
             } else if case .perUnit = price {
@@ -51,14 +52,17 @@ extension LotEngine {
     /// The cost of a lot `written` with a price costing `unit` apiece: the
     /// price's exact cost, when it rounds to the cost the lot writes at the
     /// places that writes it with, or else the lot's own, reported.
+    /// `unitPlaces` are the places the price was written with, for the
+    /// message.
     private mutating func checkedCost(
-        _ written: CostBasis?, _ unit: Amount, _ entry: Transaction, _ index: Int,
+        _ written: CostBasis?, _ unit: Amount, _ unitPlaces: Int?, _ entry: Transaction, _ index: Int,
     ) -> Amount {
         guard let basisCost = written?.cost, basisCost.commodity == unit.commodity else { return written?.cost ?? unit }
         let places = written?.isTotal == true ? 38 : written?.places ?? Self.places(of: basisCost.quantity)
         guard Self.rounded(unit.quantity, places) != basisCost.quantity else { return unit }
-        fail(.basisDiffersFromCost, "This acquire posting's cost basis (\(basisCost)) differs from its "
-            + "transacted cost (\(unit)).", in: entry, at: index)
+        let basisPlaces = written?.isTotal == true ? nil : written?.places
+        fail(.basisDiffersFromCost, "This acquire posting's cost basis (\(shown(basisCost, places: basisPlaces))) "
+            + "differs from its transacted cost (\(shown(unit, places: unitPlaces))).", in: entry, at: index)
         return basisCost
     }
 
@@ -94,14 +98,15 @@ extension LotEngine {
         let identity = "\(day) \(basis.label ?? "")"
         if let wasNumbered = made[identity] {
             fail(.duplicateLot, wasNumbered && !isNumbered
-                ? "duplicate lot id: \(Self.text(basis)) for commodity \(commodity)"
+                ? "duplicate lot id: \(text(basis)) for commodity \(commodity)"
                 : "lot id is not unique: commodity \(commodity), date \(date), label \"\(basis.label ?? "")\"",
                 in: entry, at: wasNumbered && !isNumbered ? index : nil)
         } else {
             made[identity] = isNumbered
         }
         guard !refusesAverage(cost.map { [$0] } ?? [], into: holding, entry, index) else { return nil }
-        held[holding, default: []].append(HeldLot(basis: basis, quantity: quantity, cost: cost))
+        let places = writtenPlaces(of: [index], in: entry) ?? Self.places(of: quantity)
+        held[holding, default: []].append(HeldLot(basis: basis, quantity: quantity, cost: cost, places: places))
         guard let key = poolKey(of: holding), let cost else { return (basis, false) }
         pools[key] = pools[key].map { Pool(quantity: $0.quantity + quantity, cost: $0.cost + cost) }
             ?? Pool(quantity: quantity, cost: cost)

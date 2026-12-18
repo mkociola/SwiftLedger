@@ -1,0 +1,6 @@
+; A cost a {{}} total divides into repeating digits is shown to eight places.
+commodity ABC  ; lots:
+
+2026-01-10 buy
+    assets:a    3 ABC {{$100}} @ $33.33
+    assets:cash
