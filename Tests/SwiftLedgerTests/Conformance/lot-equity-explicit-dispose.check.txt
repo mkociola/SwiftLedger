@@ -1,0 +1,9 @@
+hledger: Error: lot-equity-explicit-dispose.journal:5:
+  | 2024-01-25 sold
+5 |     equity:a                                     -15 ABC {$5} @ $12
+  |     b
+
+no ABC lots available for disposal from account equity:a on 2024-01-25
+(To record a short position, use a liability account.)
+
+Postings were read as: dispose, unclassified.

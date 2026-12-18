@@ -1,0 +1,11 @@
+hledger: Error: lot-equity-explicit-insufficient.journal:9:
+  | 2024-01-26 sold
+9 |     equity:a                                     -16 ABC {$5} @ $12
+  |     b
+
+Insufficient lots for commodity ABC in account equity:a: need 16 but only 15 available
+Lots matching {$5}:
+  {2024-01-25, $5}  15
+  Total: 15 ABC
+
+Postings were read as: dispose, unclassified.
