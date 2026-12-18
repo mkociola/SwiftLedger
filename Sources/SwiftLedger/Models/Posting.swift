@@ -186,7 +186,7 @@ public struct Posting: Sendable, Codable, Hashable {
     /// the one line of its group that does (`JournalSerializer`). Set by the
     /// parser alone; it takes part in `Posting ==` and is encoded, as
     /// `isElidedGain` is.
-    internal(set) var isElided = false
+    var isElided = false
     /// How hledger 2.0's lot tracking read the posting, in the entries
     /// `Ledger` derives (`Ledger.transactions(from:to:)`), or `nil` for one a
     /// journal holds, which keeps what its file writes (`lotType`).

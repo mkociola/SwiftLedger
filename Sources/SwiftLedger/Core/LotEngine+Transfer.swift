@@ -185,7 +185,6 @@ extension LotEngine {
     /// it writes, which has to say what the units cost.
     private mutating func open(_ index: Int, of postings: [Posting], in entry: Transaction) -> Posting {
         var posting = postings[index]
-        let commodity = posting.amount.commodity
         guard let written = posting.costBasis,
               let cost = written.cost
               ?? posting.price.map({ $0.cost(of: posting.amount.quantity) / posting.amount.quantity })
