@@ -1,0 +1,12 @@
+fields date,description,amt,cur
+amount %amt
+if foo
+ currency 1.000,00 EUR
+if bar
+ currency EUR 1.000
+if baz
+ currency EUR 1.000
+if qux
+ currency 1,000.00 EUR
+if quux
+ currency %cur

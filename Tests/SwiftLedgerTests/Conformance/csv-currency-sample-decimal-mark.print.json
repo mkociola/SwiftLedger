@@ -1,0 +1,197 @@
+[
+  {
+    "date": "2023-01-01",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "foo",
+    "postings": [
+      {
+        "account": "expenses:unknown",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "EUR",
+            "mantissa": 1500,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "income:unknown",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "EUR",
+            "mantissa": -1500,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-01-02",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "bar",
+    "postings": [
+      {
+        "account": "expenses:unknown",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "EUR",
+            "mantissa": 15,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "income:unknown",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "EUR",
+            "mantissa": -15,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-01-03",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "baz",
+    "postings": [
+      {
+        "account": "expenses:unknown",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": 15,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "income:unknown",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -15,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-01-04",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "qux",
+    "postings": [
+      {
+        "account": "expenses:unknown",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "EUR",
+            "mantissa": 1500,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "income:unknown",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "EUR",
+            "mantissa": -1500,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-01-05",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "quux",
+    "postings": [
+      {
+        "account": "expenses:unknown",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "EUR",
+            "mantissa": 1500,
+            "places": 3,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "income:unknown",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "EUR",
+            "mantissa": -1500,
+            "places": 3,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  }
+]

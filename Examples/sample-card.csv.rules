@@ -6,7 +6,9 @@
 # where --(4.00) would be refused. The museum pass is noted against the
 # culture budget alone: a (virtual) account1 takes the whole amount, and
 # account2, which balances the real postings, posts nothing, as hledger 2.0
-# generates such a row.
+# generates such a row. The hotel was paid in euros, and the currency's
+# sample, 1.000,00 EUR, says how the export writes them: hledger 2.0 reads the
+# row's -1.250 by the sample's decimal comma, as -1250 EUR.
 skip 1
 fields date, description, amount
 currency $
@@ -19,3 +21,7 @@ if bakery
 if museum
   account1 (Budget:Culture)
   account2 Expenses:Culture
+
+if hotel
+  account2 Expenses:Travel
+  currency 1.000,00 EUR

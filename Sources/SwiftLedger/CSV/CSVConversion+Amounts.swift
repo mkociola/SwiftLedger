@@ -82,6 +82,7 @@ extension CSVConversion {
         guard CSVSign.reads(text.trimmingCharacters(in: .whitespaces)) else {
             throw LedgerError.invalidAmount(text)
         }
+        let style = readingStyle(currency)
         let field = parser.splitAmountField(CSVSign(text).simplified)
         // A balance assertion is a journal's, which hledger 2.0 never reads
         // in an amount field.
@@ -101,6 +102,19 @@ extension CSVConversion {
             posted.written.price = price.isCalculated ? nil : price.places
         }
         return posted
+    }
+
+    /// The style a record's amounts are read in: the rules' `decimal-mark`,
+    /// or failing that the decimal mark of the `currency` rule's sample
+    /// amount, which hledger 2.0 reads every amount of the record by, in any
+    /// commodity: under `currency 1.000,00 EUR`, `1.500` is fifteen hundred.
+    private func readingStyle(_ currency: String?) -> JournalStyleCollector {
+        guard rules.decimalMark == nil, let currency,
+              let sample = try? parser.parseShapedAmount(currency, lineNumber: 0, isSample: true),
+              let mark = JournalStyleCollector.decimalMark(of: sample.shape) else { return style }
+        var style = style
+        style.declareDecimalMark(mark)
+        return style
     }
 
     /// `amount` in the `currency` rule's commodity when it names none. The
