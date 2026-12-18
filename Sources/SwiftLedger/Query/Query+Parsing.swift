@@ -94,9 +94,29 @@ extension Query {
         return all.count == 1 ? all[0] : .and(all)
     }
 
+    /// How deep a query may nest, in `not:` prefixes or in the parentheses
+    /// of a boolean query. A query is read, checked and matched by functions
+    /// that call themselves once for each level, and an `assert` line in a
+    /// file anyone may have written could nest thousands and run the stack
+    /// out, so one nested deeper than any written by hand is refused.
+    private static let nestingLimit = 50
+
+    private static var nestsTooDeeply: QueryError {
+        QueryError("a query nests more than \(nestingLimit) deep")
+    }
+
     /// One term.
     static func term(_ word: String) throws -> Query {
-        if word.hasPrefix("not:") { return try .not(term(String(word.dropFirst(4)))) }
+        var rest = word[...]
+        var negations = 0
+        while rest.hasPrefix("not:") {
+            rest = rest.dropFirst(4)
+            negations += 1
+            guard negations <= nestingLimit else { throw nestsTooDeeply }
+        }
+        guard negations == 0 else {
+            return try (0 ..< negations).reduce(term(String(rest))) { negated, _ in .not(negated) }
+        }
         if word.hasPrefix("::") { return try find(word.dropFirst(2)) }
         guard let colon = word.firstIndex(of: ":"), let read = prefixed[String(word[..<colon])] else {
             return try .account(Pattern(word))
@@ -171,23 +191,23 @@ extension Query {
     /// it; a query with no term matches everything.
     private static func boolean(_ text: Substring) throws -> Query {
         var tokens = words(text)[...]
-        let query = tokens.first.map { $0 != ")" } ?? false ? try disjunction(&tokens) : .and([])
+        let query = tokens.first.map { $0 != ")" } ?? false ? try disjunction(&tokens, depth: 0) : .and([])
         guard tokens.first.map({ $0 == ")" }) ?? true else {
             throw QueryError("could not parse the boolean query \(text)")
         }
         return query
     }
 
-    private static func disjunction(_ tokens: inout ArraySlice<String>) throws -> Query {
-        var terms = try [conjunction(&tokens)]
+    private static func disjunction(_ tokens: inout ArraySlice<String>, depth: Int) throws -> Query {
+        var terms = try [conjunction(&tokens, depth: depth)]
         while isOperator("or", tokens) {
             tokens.removeFirst()
-            try terms.append(conjunction(&tokens))
+            try terms.append(conjunction(&tokens, depth: depth))
         }
         return terms.count == 1 ? terms[0] : .or(terms)
     }
 
-    private static func conjunction(_ tokens: inout ArraySlice<String>) throws -> Query {
+    private static func conjunction(_ tokens: inout ArraySlice<String>, depth: Int) throws -> Query {
         var terms: [Query] = []
         var group: [Query] = []
         while let token = tokens.first, token != ")", !isOperator("or", tokens) {
@@ -197,7 +217,7 @@ extension Query {
                 terms.append(combine(group))
                 group = []
             } else {
-                try group.append(negation(&tokens))
+                try group.append(negation(&tokens, depth: depth))
             }
         }
         guard !group.isEmpty else { throw QueryError("a boolean query is missing a term") }
@@ -207,15 +227,16 @@ extension Query {
 
     /// `not` takes one term or group and never another `not`, which hledger
     /// refuses.
-    private static func negation(_ tokens: inout ArraySlice<String>) throws -> Query {
+    private static func negation(_ tokens: inout ArraySlice<String>, depth: Int) throws -> Query {
         if isOperator("not", tokens) {
             tokens.removeFirst()
             guard !isOperator("not", tokens) else { throw QueryError("a boolean query negates a negation") }
-            return try .not(negation(&tokens))
+            return try .not(negation(&tokens, depth: depth))
         }
         let token = tokens.removeFirst()
         guard token == "(" else { return try term(token) }
-        let inner = try disjunction(&tokens)
+        guard depth < nestingLimit else { throw nestsTooDeeply }
+        let inner = try disjunction(&tokens, depth: depth + 1)
         guard tokens.first == ")" else { throw QueryError("a boolean query has an unclosed parenthesis") }
         tokens.removeFirst()
         return inner

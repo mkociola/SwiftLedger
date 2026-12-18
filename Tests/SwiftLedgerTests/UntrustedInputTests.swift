@@ -91,4 +91,19 @@ import Testing
         #expect(Int(wholeNumber: "(") == nil)
         #expect(Int(wholeNumber: "()") == nil)
     }
+
+    @Test
+    func `a query nested past fifty levels is refused`() throws {
+        let parentheses = { (depth: Int) in
+            "expr:'" + Self.repeated("(", depth) + "x" + Self.repeated(")", depth) + "'"
+        }
+        #expect(throws: Never.self) { try Query(parsing: Self.repeated("not:", 50) + "x") }
+        #expect(throws: Never.self) { try Query(parsing: parentheses(50)) }
+        #expect(throws: QueryError.self) { try Query(parsing: Self.repeated("not:", 51) + "x") }
+        #expect(throws: QueryError.self) { try Query(parsing: parentheses(51)) }
+        #expect(throws: LedgerError.self) {
+            try JournalParser().parse("assert none  " + Self.repeated("not:", 20000) + "x\n")
+        }
+        #expect(throws: LedgerError.self) { try JournalParser().parse("assert none  " + parentheses(20000) + "\n") }
+    }
 }
