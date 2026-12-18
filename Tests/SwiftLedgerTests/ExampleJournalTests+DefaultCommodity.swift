@@ -48,4 +48,13 @@ extension ExampleJournalTests {
         let reread = try JournalParser().parse(written).transactions.first { $0.description == "Coffee, noted again" }
         #expect(reread?.postings.last?.amount == Amount(quantity: 0, commodity: ""))
     }
+
+    /// The commodity line with no symbol below the D line changes no mark,
+    /// so the tea is read by the dollar's point.
+    @Test
+    func `the example's no-symbol commodity line below D changes no mark`() throws {
+        let journal = try JournalParser().parse(Self.exampleText)
+        let tea = try #require(journal.transactions.first { $0.description == "Tea, written without a symbol" })
+        #expect(tea.postings.first?.amount == Amount(quantity: 4.5, commodity: "$", commodityIsPrefix: true))
+    }
 }

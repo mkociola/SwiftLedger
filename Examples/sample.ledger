@@ -679,6 +679,16 @@ D $1000.00
     Assets:Checking
     (Budget:Food)
 
+; A commodity line with no symbol below the D line changes no mark: hledger
+; 2.0 reads bare numbers by whichever of the two came first, so the 4.50
+; below is still four dollars fifty, and not 450 by the comma the line shows.
+
+commodity 1000,
+
+2024-03-21 Tea, written without a symbol
+    Expenses:Food:Restaurants  4.50
+    Assets:Checking
+
 ; ── Entries kept in another file ────────────────────────────────────────────
 ; An include line reads another journal file where it stands, as hledger
 ; reads it, here sample-include.ledger beside this one, under the directives
