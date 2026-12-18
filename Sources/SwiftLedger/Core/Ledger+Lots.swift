@@ -71,6 +71,8 @@ public struct LotFailure: Sendable, Hashable {
     public let transaction: Transaction?
     /// Which of `transaction.postings` it is in, where it is one posting's.
     public let postingIndex: Int?
+    /// Which error it is, so that an app can tell one from another without
+    /// reading `message`, whose words are hledger's and may change with it.
     public let kind: Kind
     /// What hledger 2.0 says, in its words, the place in the file left out.
     public let message: String

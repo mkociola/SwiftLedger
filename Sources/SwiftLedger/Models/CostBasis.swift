@@ -49,6 +49,12 @@ public struct CostBasis: Sendable, Codable, Hashable {
     /// cost at these places (`places(of:)`).
     var places: Int?
 
+    /// A lot built in code, which no file wrote: `JournalSerializer` writes
+    /// it in hledger's braces, `{2026-01-15, "first", $50}`, or with
+    /// `isTotal` as the posting's units times `cost` in `{{…}}`. `cost` is
+    /// per unit either way. The lot keeps no spelling and no written total,
+    /// so it is not equal to the one a file reads, which keeps both: `==`
+    /// compares how a lot is written as well as which lot it is.
     public init(date: JournalDate? = nil, label: String? = nil, cost: Amount? = nil, isTotal: Bool = false) {
         self.date = date
         self.label = label
