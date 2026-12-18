@@ -22,7 +22,22 @@ struct AccountDeclarations {
     /// (`DetailedAccountType.inferred(from:excluding:)`): those some account
     /// declares while no account declares the base type above them.
     private var declaredSubtypes: Set<DetailedAccountType> = []
-    private var memo: [String: DetailedAccountType?] = [:]
+    /// The types worked out so far, shared by every copy of these
+    /// declarations, which never change once read: a parse hands each
+    /// entry its own copy, and typing an account by its name matches it
+    /// against a pattern per type, so a memo each copy kept for itself
+    /// was filled again for every entry.
+    private let memo = Memo()
+
+    private final class Memo: @unchecked Sendable {
+        private let lock = NSLock()
+        private var types: [String: DetailedAccountType?] = [:]
+
+        subscript(name: String) -> DetailedAccountType?? {
+            get { lock.withLock { types[name] } }
+            set { lock.withLock { types[name] = newValue } }
+        }
+    }
 
     init(journal: Journal) {
         read(journal)
