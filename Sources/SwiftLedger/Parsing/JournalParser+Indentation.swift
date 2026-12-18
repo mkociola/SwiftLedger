@@ -44,7 +44,7 @@ extension JournalParser {
             try requireKnownDirective(lines[index], lineNumber: index + 1)
             return
         }
-        guard let owner = indentedLineOwner(at: index, in: lines) else {
+        guard let owner = indentedLineOwner(at: index, in: lines, scan: &style.blockScan) else {
             throw LedgerError.parseError(
                 line: index + 1,
                 message: "This indented line belongs to no entry or directive above it",
@@ -135,7 +135,7 @@ extension JournalParser {
     /// A dated header is not in the list: `parseTransaction` has taken every
     /// line it owns, so the walk up reaches one only across the line that
     /// ended it.
-    private func blockKeyword(of written: String, acrossWhitespaceLine: Bool) -> String? {
+    func blockKeyword(of written: String, acrossWhitespaceLine: Bool) -> String? {
         let line = Self.directive(written)
         if line.hasPrefix("~") || line.hasPrefix("=") { return acrossWhitespaceLine ? nil : String(line.prefix(1)) }
         if AssertRule.isRule(line) { return acrossWhitespaceLine ? nil : "assert" }

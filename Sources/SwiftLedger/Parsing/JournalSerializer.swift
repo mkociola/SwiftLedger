@@ -107,7 +107,7 @@ public struct JournalSerializer {
         let slot = files.count
         files.append(SerializedFile(file: journal.file, text: "", edited: journal.edited.isSet))
         var walk = start
-        walk.lines = []
+        (walk.lines, walk.declared.blockScan) = ([], JournalParser.BlockScan())
         walk.inBlockComment = false
         for (offset, item) in journal.items.enumerated() {
             files[slot].itemLines.append(walk.lines.count + 1)
