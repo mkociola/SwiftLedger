@@ -80,7 +80,7 @@ extension JournalParser {
         let (accountToken, field) = splitAccountAndAmount(rest)
         let (amountStr, comment) = splitPostingComment(field)
         // A tab inside the name is read as a space, as hledger 2.0 reads it.
-        let (accountName, kind) = Posting.Kind.split(accountToken.replacingOccurrences(of: "\t", with: " "))
+        let (accountName, kind) = Posting.Kind.split(accountToken.spacing("\t"))
         Self.observeLayout(of: line, account: accountToken, field: amountStr, in: &style)
 
         // The amount may be trailed by a price and/or a balance assertion,

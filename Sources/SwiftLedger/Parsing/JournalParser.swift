@@ -364,7 +364,7 @@ public struct JournalParser {
                 // holds no `\r`, which would end its line when written, so the
                 // line is read with a space in its place and kept as it came in
                 // `sourceText`, which an untouched entry writes back.
-                let read = currentLine.replacingOccurrences(of: "\r", with: " ")
+                let read = currentLine.spacing("\r")
                 let posting = try located(line: index + 1, entry: entry) {
                     try parsePosting(read, lineNumber: index + 1, year: year, into: &style)
                         .booked(by: style.accountNames)

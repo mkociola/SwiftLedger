@@ -347,10 +347,10 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
     ///
     /// `AccountDirective.init` puts its two fields through the same test, so
     /// what counts as a break is decided in one place.
-    static func requireOneLine(_ value: String?, at field: String) throws {
+    static func requireOneLine(_ value: String?, at field: @autoclosure () -> String) throws {
         guard let value else { return }
-        guard !value.unicodeScalars.contains(where: { $0 == "\n" || $0 == "\r" }) else {
-            throw LedgerError.lineBreakInField(field)
+        guard !value.utf8.contains(where: { $0 == 0x0A || $0 == 0x0D }) else {
+            throw LedgerError.lineBreakInField(field())
         }
     }
 
@@ -369,9 +369,9 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
     /// `((old))` under the name inside every pair, `old`, as hledger 2.0 does.
     private static func validateAccountNames(_ postings: [Posting]) throws {
         for posting in postings {
-            let names = [posting.accountName] + (posting.kind == .real ? [posting.writtenAccountName] : [])
-            if let name = names.compactMap(\.self).first(where: { unwrapped($0) != $0 }) {
-                throw LedgerError.unwritableAccountName(name)
+            if isWrapped(posting.accountName) { throw LedgerError.unwritableAccountName(posting.accountName) }
+            if posting.kind == .real, let written = posting.writtenAccountName, isWrapped(written) {
+                throw LedgerError.unwritableAccountName(written)
             }
         }
     }
