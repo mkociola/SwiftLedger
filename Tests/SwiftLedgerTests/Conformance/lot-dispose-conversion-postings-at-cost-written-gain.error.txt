@@ -1,0 +1,11 @@
+hledger: Error: lot-dispose-conversion-postings-at-cost-written-gain.journal:5-10:
+5 | 2026-01-03 sell, the gain written beside conversion postings at what it fetched
+  |     assets:stock                                  -4 AAPL {} @ $150
+  |     equity:conversion                              4 AAPL
+  |     equity:conversion                          $-600
+  |     assets:cash                                 $600
+  |     revenues:gain                              $-200
+
+This multi-commodity transaction is unbalanced.
+The real postings' sum should be 0 but is $-200
+  -4 AAPL  +  4 AAPL  +  $-600  +  $600  +  $-200  =  $-200

@@ -1,0 +1,57 @@
+[
+  {
+    "account": "assets:cash",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -60,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:stock",
+    "amounts": [
+      {
+        "commodity": "AAPL",
+        "mantissa": -2,
+        "places": 0
+      },
+      {
+        "commodity": "AAPL",
+        "mantissa": 10,
+        "places": 0
+      },
+      {
+        "commodity": "AAPL",
+        "mantissa": -4,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "equity:conversion",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -940,
+        "places": 0
+      },
+      {
+        "commodity": "AAPL",
+        "mantissa": 6,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "revenues:gain",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -340,
+        "places": 0
+      }
+    ]
+  }
+]
