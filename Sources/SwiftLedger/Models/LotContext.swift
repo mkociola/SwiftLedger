@@ -81,10 +81,16 @@ struct LotContext {
         // Most entries hold no lot, and nothing below changes one of them.
         guard postings.contains(where: { $0.costBasis != nil || lotCommodities.contains($0.amount.commodity) })
         else { return postings }
+        // A priced posting taking from a lot is a disposal, and no side of
+        // a transfer: `10 ABC {$50}` beside `-10 ABC @ $60` buys a lot and
+        // sells one, as hledger 2.0 reads it, and the lot is priced.
+        let disposals = Set(postings.indices.filter { postings[$0].price != nil && reduces(postings[$0]) })
         let netZero = Set(postings.indices.filter { index in
             let (kind, commodity) = (postings[index].kind, postings[index].amount.commodity)
-            return postings.filter { $0.kind == kind && $0.amount.commodity == commodity }
-                .reduce(Decimal.zero) { $0 + $1.amount.quantity } == .zero
+            return postings.indices.filter { other in
+                !disposals.contains(other) && postings[other].kind == kind
+                    && postings[other].amount.commodity == commodity
+            }.reduce(Decimal.zero) { $0 + postings[$1].amount.quantity } == .zero
         })
         let others = postings.filter { $0.costBasis == nil }.map(\.accountName) + elided
         let fromEquity = others.contains { accounts.type(of: $0)?.base == .equity }

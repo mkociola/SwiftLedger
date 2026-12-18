@@ -1,0 +1,7 @@
+commodity ABC ; lots:
+
+2024-01-01 day trade
+    assets:a  10 ABC {$50}
+    assets:a  -10 ABC @ $60
+    assets:cash  $100
+    revenues:gain  $-100
