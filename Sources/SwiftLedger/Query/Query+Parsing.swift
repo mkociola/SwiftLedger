@@ -3,20 +3,52 @@ import Foundation
 extension Query {
     /// Reads a query written as on hledger's command line: terms separated by
     /// spaces, a term holding spaces quoted in `'` or `"`, whole or after its
-    /// prefix (`'desc:x y'`, `desc:'x y'`). A backslash escapes nothing.
+    /// prefix (`'desc:x y'`, `desc:'x y'`). A backslash escapes nothing
+    /// (`terms(_:)`).
     ///
     /// - Throws: `QueryError` for a term hledger refuses: a pattern that is
     ///   no regular expression, an amount, depth, status, type or period it
     ///   cannot read, and `date:`, `balance:` or `change:` where hledger
     ///   does not allow them.
     init(parsing text: some StringProtocol) throws {
-        self = try Self.combine(Self.words(text, splittingParentheses: false).map(Self.term))
+        self = try Self.combine(Self.terms(text).map(Self.term))
         try validate(inOr: false, nested: false)
     }
 
-    /// The words of `text`, quotes taken off what they group. Inside a
-    /// boolean query a parenthesis outside quotes is a word of its own.
-    static func words(_ text: some StringProtocol, splittingParentheses: Bool) -> [String] {
+    /// The terms of `text`, as hledger 2.0 splits a query. A quote opens a
+    /// quoted term only at the start of a term or straight after a query
+    /// prefix, `not:` or not, and only where it is closed; anywhere else it
+    /// is a character of the term, so `desc:a' 'b` is the two terms `desc:a'`
+    /// and `'b`. Text written straight after a closing quote ends the query:
+    /// hledger reads nothing from there on.
+    static func terms(_ text: some StringProtocol) -> [String] {
+        var terms: [String] = []
+        var rest = Substring(text)
+        while true {
+            rest = rest.drop { $0 == " " || $0 == "\t" }
+            guard !rest.isEmpty else { return terms }
+            var prefix = rest.hasPrefix("not:") ? "not:" : ""
+            let name = rest.dropFirst(prefix.count).prefix { $0 != ":" && $0 != " " && $0 != "\t" }
+            if prefixed[String(name)] != nil, rest.dropFirst(prefix.count + name.count).first == ":" {
+                prefix += String(name) + ":"
+            }
+            let quoted = rest.dropFirst(prefix.count)
+            let close = quoted.first.flatMap { "'\"".contains($0) ? quoted.dropFirst().firstIndex(of: $0) : nil }
+            if let close {
+                terms.append(prefix + quoted.dropFirst()[..<close])
+                rest = quoted[quoted.index(after: close)...]
+                guard rest.first.map({ $0 == " " || $0 == "\t" }) ?? true else { return terms }
+            } else {
+                let word = rest.prefix { $0 != " " && $0 != "\t" }
+                terms.append(String(word))
+                rest = rest.dropFirst(word.count)
+            }
+        }
+    }
+
+    /// The words of a boolean query, quotes taken off what they group, and
+    /// a parenthesis outside quotes a word of its own.
+    static func words(_ text: some StringProtocol) -> [String] {
         var words: [String] = []
         var word: String?
         var quote: Character?
@@ -29,7 +61,7 @@ extension Query {
             } else if char == " " || char == "\t" {
                 if let done = word { words.append(done) }
                 word = nil
-            } else if splittingParentheses, char == "(" || char == ")" {
+            } else if char == "(" || char == ")" {
                 if let done = word { words.append(done) }
                 words.append(String(char))
                 word = nil
@@ -133,7 +165,7 @@ extension Query {
     /// parenthesis, is no operator: hledger reads it as an account term, so
     /// `not` alone matches an account named `not`.
     private static func boolean(_ text: Substring) throws -> Query {
-        var tokens = words(text, splittingParentheses: true)[...]
+        var tokens = words(text)[...]
         let query = try disjunction(&tokens)
         guard tokens.isEmpty else { throw QueryError("could not parse the boolean query \(text)") }
         return query
