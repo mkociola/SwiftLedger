@@ -23,7 +23,8 @@ extension JournalParser {
     /// year as `Y 2024` does, and `P2024-01-01 $ 1` is a price. `year` is
     /// read the same way, so `year2024` sets the year too. What follows
     /// is read elsewhere: a `D` or `Y` line that cannot be read is refused by
-    /// `declare`, and a `P`, `N` or `C` line is kept as it came.
+    /// `declare`, and a `P`, `N` or `C` line is kept as it came, once
+    /// `requirePriceDirective` and `requireLedgerDirective` have read it.
     private static let letterDirectives: Set<Character> = ["D", "Y", "P", "N", "C"]
 
     /// A line at the margin with the `!` or `@` in front of it taken off,
@@ -78,6 +79,12 @@ extension JournalParser {
         }
         let words = body.split(whereSeparator: \.isWhitespace)
         try requireBlockKind(of: line, words: words, lineNumber: lineNumber)
+        // hledger wants something after these: a space, never a tab, after
+        // `A` and `bucket`, and a word, a comment at least, after `account`.
+        let isBare = ["A", "bucket"].contains(word) && body.dropFirst(word.count).first != " "
+        if words.first == "account" ? words.count < 2 : isBare {
+            throw LedgerError.parseError(line: lineNumber, message: "'\(words[0])' needs an argument after it")
+        }
         // A `payee` or `tag` line names what it declares, and a payee name
         // opening with `;` is a comment, as hledger reads both.
         let isNaming = words.first == "payee" || words.first == "tag"

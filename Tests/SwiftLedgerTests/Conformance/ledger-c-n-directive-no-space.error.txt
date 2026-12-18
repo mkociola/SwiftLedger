@@ -1,0 +1,5 @@
+hledger: Error: ledger-c-n-directive-no-space.journal:2:2:
+  |
+2 | Nx
+  |  ^
+unexpected 'x'

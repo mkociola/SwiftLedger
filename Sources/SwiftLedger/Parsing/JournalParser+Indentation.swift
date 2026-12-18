@@ -40,6 +40,7 @@ extension JournalParser {
             try declare(from: line, into: &style, year: &year)
             if AssertRule.isRule(line) { _ = try AssertRule(line: line) }
             try requirePriceDirective(line, year: year.current, lineNumber: index + 1, style: style)
+            try requireLedgerDirective(line, lineNumber: index + 1, style: style)
             try requireKnownDirective(lines[index], lineNumber: index + 1)
             return
         }

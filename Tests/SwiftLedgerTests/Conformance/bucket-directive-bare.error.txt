@@ -1,0 +1,6 @@
+hledger: Error: bucket-directive-bare.journal:2:1:
+  |
+2 | bucket
+  | ^
+unexpected 'b'
+expecting end of input or transaction or directive

@@ -1,0 +1,6 @@
+; An N line wants a commodity symbol.
+N 1
+
+2026-01-01 d
+    assets   $1
+    expenses

@@ -2550,18 +2550,17 @@ private extension LedgerError {
         #expect { try JournalParser().parse(text) } throws: { ($0 as? LedgerError)?.line == 1 }
     }
 
+    /// `Comment` opens no block: hledger 2.0 reads it as a ledger-cli `C`
+    /// line with no space after the letter, and refuses it.
     @Test
-    func `the keyword is case-sensitive`() throws {
+    func `the keyword is case-sensitive`() {
         let text = """
         Comment
         2024-01-02 real
             a  $1
             b  $-1
         """
-        let journal = try JournalParser().parse(text)
-        #expect(journal.transactions.map(\.description) == ["real"])
-        #expect(journal.directives == ["Comment"])
-        #expect(JournalSerializer().serialize(journal) == text)
+        #expect { try JournalParser().parse(text) } throws: { ($0 as? LedgerError)?.line == 1 }
     }
 
     @Test

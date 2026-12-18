@@ -38,7 +38,7 @@ extension JournalParser {
     /// A symbol may hold any character but a space, a digit, a sign, a point
     /// and a `;`, so `($2)` is two of `($` and `€,5` five of `€,`, as hledger
     /// reads them.
-    private func requirePrice(_ price: Substring, in line: String, style: JournalStyleCollector) throws {
+    func requirePrice(_ price: Substring, in line: String, style: JournalStyleCollector) throws {
         var rest = price
         if let sign = rest.first, "+-".contains(sign) { rest = rest.dropFirst().drop(while: \.isWhitespace) }
         let symbol = try Self.quotedSymbol(opening: rest, line: line)
@@ -66,7 +66,7 @@ extension JournalParser {
     /// The quoted symbol `text` opens with, quotes included, or `nil` when it
     /// opens with none. A quote with no partner is refused, as hledger
     /// refuses it, where slicing up to a partner that is not there would trap.
-    private static func quotedSymbol(opening text: Substring, line: String) throws -> Substring? {
+    static func quotedSymbol(opening text: Substring, line: String) throws -> Substring? {
         guard text.first == "\"" else { return nil }
         guard let closing = text.dropFirst().firstIndex(of: "\"") else {
             throw LedgerError.unreadableDirective(line, reason: "its quoted commodity symbol has no closing quote")
