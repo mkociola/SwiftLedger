@@ -297,7 +297,8 @@ public struct JournalParser {
     /// hledger 2.0 declares nothing, so the line is kept as one the parser
     /// does not model.
     private func parseAccountDirective(_ line: String, in style: JournalStyleCollector) throws -> AccountDirective? {
-        guard line.lowercased().hasPrefix("account ") else { return nil }
+        // hledger 2.0 reads the keyword in lower case alone, as every other one.
+        guard line.hasPrefix("account ") else { return nil }
         let (mainPart, comment) = splitInlineComment(line)
         let name = String(mainPart.dropFirst("account ".count)).trimmingCharacters(in: .whitespaces)
             .replacingOccurrences(of: "\t", with: " ")

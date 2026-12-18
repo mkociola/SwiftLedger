@@ -1,0 +1,6 @@
+hledger: Error: account-keyword-case.journal:1:1:
+  |
+1 | Account Foo
+  | ^
+unexpected 'A'
+expecting end of input or transaction or directive
