@@ -122,7 +122,25 @@ extension JournalParser {
         // worth without a word, where hledger reads straight past it.
         let (field, _) = splitPostingComment(String(argument))
         let sample = field?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        guard let parsed = try? parseShapedAmount(sample, lineNumber: 0, in: style, isSample: true) else {
+        let current = style
+        let read = { (text: Substring) in
+            try? self.parseShapedAmount(
+                text.trimmingCharacters(in: .whitespaces), lineNumber: 0, in: current, isSample: true,
+            )
+        }
+        // hledger reads the amount a `D` line opens with and passes over
+        // whatever follows it, so `D $1.00 x` names the dollar, unless the
+        // number runs on, as in `D $1.00 2`.
+        let longest = keyword == "D"
+            ? sample.indices.reversed().lazy.compactMap { end in read(sample[..<end]).map { (end, $0) } }.first
+            : nil
+        let opening = longest.flatMap { end, parsed in
+            let numeric = { (char: Character?) in char.map { $0.isNumber || $0 == "." || $0 == "," } ?? false }
+            let runsOn = numeric(sample[..<end].last { !$0.isWhitespace })
+                && numeric(sample[end...].first { !$0.isWhitespace })
+            return runsOn ? nil : parsed
+        }
+        guard let parsed = read(sample[...]) ?? opening else {
             try Self.refuseUnreadableSample(keyword, sample: sample, directive: trimmed, refuses: refuses)
             return
         }
@@ -145,14 +163,13 @@ extension JournalParser {
     /// one hledger stops at, and kept, the style it meant to state was lost
     /// without a word: `commodity xyz abc`, `commodity $1,000.00 x`, `format
     /// xyz` (issue #106), and a `commodity` with nothing after it. A `D` is
-    /// refused with no number in its sample; with one, hledger reads past
-    /// whatever follows the sample, and the line is kept. An indented line,
+    /// refused when it opens with no amount, or with a number that runs on
+    /// past it. An indented line,
     /// `refuses` false, is refused only as a `format` line.
     private static func refuseUnreadableSample(
         _ keyword: String, sample: String, directive: String, refuses: Bool,
     ) throws {
         if keyword == "commodity", namesSymbolAlone(sample) { return }
-        if keyword == "D", sample.contains(where: \.isNumber) { return }
         if refuses || keyword == "format" { throw unreadable(keyword, sample: sample, directive: directive) }
     }
 

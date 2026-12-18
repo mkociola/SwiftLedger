@@ -1,0 +1,5 @@
+hledger: Error: default-commodity-two-decimal-marks.journal:2:9:
+  |
+2 | D 1,0.00.0 USD
+  |         ^
+invalid number (invalid use of separator)

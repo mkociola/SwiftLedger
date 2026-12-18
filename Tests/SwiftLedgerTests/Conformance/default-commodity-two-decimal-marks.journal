@@ -1,0 +1,6 @@
+; Nor is a sample with a mark after its decimals.
+D 1,0.00.0 USD
+
+2024-01-01 x
+    a  1
+    b
