@@ -308,15 +308,6 @@ public extension Transaction {
 }
 
 extension Transaction {
-    /// As `balance(of:formats:)`, by what `lots` says of the journal.
-    static func balance(
-        of postings: [Posting], formats: [String: CommodityFormat]?, lots: LotContext,
-    ) -> (real: BalanceVerdict, bracketed: BalanceVerdict) {
-        TransactionBalancing.verdicts(of: postings, formats: formats, lots: lots)
-    }
-}
-
-extension Transaction {
     /// Throws for the first group that does not balance, real postings first,
     /// so that the message an ordinary mistake produces is the ordinary one.
     /// The commodity named is the first one the group is off in, in the order
