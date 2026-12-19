@@ -218,22 +218,10 @@ public struct JournalParser {
             // model, and falls through to be kept verbatim, and so does an
             // indented one, which is a subdirective of the block above it or
             // belongs to nothing (issue #118); the last branch settles which.
-            let directive = try located(line: index + 1, entry: nil) { try parseAccountDirective(line, in: style) }
-            if let directive {
-                try located(line: index + 1, entry: nil) {
-                    try requireAccountType(at: index, in: lines)
-                    try declareAccountAliases(of: line, below: lines[(index + 1)...], into: &style.accountNames)
-                }
+            if let directive = try readAccountLine(at: index, in: lines, style: &style) {
                 items.append(.item(.accountDirective(directive)))
                 index += 1
                 continue
-            }
-            // A name an alias rewrites to nothing declares nothing, and its
-            // type is still read, as hledger reads it.
-            if line.hasPrefix("account"), [" ", "\t"].contains(line.dropFirst(7).first),
-               !splitInlineComment(line).0.dropFirst(7).allSatisfy(\.isWhitespace)
-            {
-                try located(line: index + 1, entry: nil) { try requireAccountType(at: index, in: lines) }
             }
 
             // Transaction header: a date at the margin. Indented, a dated line
@@ -271,6 +259,28 @@ public struct JournalParser {
     }
 
     // MARK: - account directives
+
+    /// The `account` directive the line at `index` declares, once its type
+    /// and the aliases under it are read, or `nil` when it declares none. A
+    /// name an alias rewrites to nothing declares nothing, and its type is
+    /// still read, as hledger reads it.
+    private func readAccountLine(
+        at index: Int, in lines: [String], style: inout JournalStyleCollector,
+    ) throws -> AccountDirective? {
+        let line = lines[index]
+        return try located(line: index + 1, entry: nil) {
+            if let directive = try parseAccountDirective(line, in: style) {
+                try requireAccountType(at: index, in: lines)
+                try declareAccountAliases(of: line, below: lines[(index + 1)...], into: &style.accountNames)
+                return directive
+            }
+            guard line.hasPrefix("account"), [" ", "\t"].contains(line.dropFirst(7).first) else { return nil }
+            if !splitInlineComment(line).0.dropFirst(7).allSatisfy(\.isWhitespace) {
+                try requireAccountType(at: index, in: lines)
+            }
+            return nil
+        }
+    }
 
     /// Reads an `account NAME` line, with its inline comment split off so the
     /// comment text never becomes part of the declared account name.
