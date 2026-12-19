@@ -70,6 +70,9 @@ extension JournalParser {
     /// share purchase can balance an elided cash leg. A group in which nobody
     /// wrote an amount leaves zero to absorb, in no commodity (`zero`).
     ///
+    /// The `0` an assignment posts when it moves nothing is not one of them,
+    /// as hledger 2.0 balances without it.
+    ///
     /// A group whose written amounts already balance in every commodity leaves
     /// a zero in each of them rather than nothing, still sorted by symbol, so
     /// that the line the user wrote is still a posting and a rebuilt entry
@@ -78,7 +81,7 @@ extension JournalParser {
     /// dropped, which hledger does too.
     func remainders(of group: [RawPosting]) -> [Amount] {
         let written = group.compactMap { raw in
-            raw.amount.map { raw.price?.cost(of: $0.quantity) ?? $0 }
+            raw.movesNothing ? nil : raw.amount.map { raw.price?.cost(of: $0.quantity) ?? $0 }
         }
         guard !written.isEmpty else { return [Self.zero] }
 
@@ -115,6 +118,9 @@ extension JournalParser {
             trailingComments: raw.trailingComments,
         )
         posting.writtenAccountName = raw.writtenAccountName
+        // An amount the posting was given in place of the written one, a
+        // leg of an assignment say, is not the one the line wrote.
+        posting.writtenAmounts = amount == raw.amount ? raw.writtenAmounts : nil
         posting.date2 = raw.date2
         return posting
     }

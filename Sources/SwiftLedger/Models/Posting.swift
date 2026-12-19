@@ -192,6 +192,28 @@ public struct Posting: Sendable, Codable, Hashable {
     /// No query reads it. hledger uses secondary dates only when asked to,
     /// and SwiftLedger does not ask, so it is carried for the app to show.
     public internal(set) var date2: JournalDate?
+    /// The amount field the journal wrote, when a commodity alias converted
+    /// part of it, or `nil` when the posting holds what its line wrote.
+    ///
+    /// Under `commodity 1.00 hrs  ; alias: 60 min` a posting written `10 min`
+    /// is booked as a sixth of an hour, divided as far as a `Decimal` holds,
+    /// as hledger 2.0 reads it. Written back in hours, that sixth has more
+    /// digits than any file holds, and rounded it no longer pays for what the
+    /// entry wrote against it, so `JournalSerializer` writes these instead and
+    /// the line reads back as it did. Like `writtenAccountName`, it is set by
+    /// the parser alone, takes part in `Posting ==` and is encoded. An amount
+    /// whose quantity the conversion changed balances at the places its
+    /// commodity's style shows, not at every digit the division left
+    /// (`TransactionBalancing`), as the parser balanced it.
+    public internal(set) var writtenAmounts: WrittenAmounts?
+
+    /// The amount, price and balance assertion a posting line wrote, before a
+    /// commodity alias converted them (`Posting.writtenAmounts`).
+    public struct WrittenAmounts: Sendable, Codable, Hashable {
+        public let amount: Amount
+        public let price: PostingPrice?
+        public let balanceAssertion: Amount?
+    }
 
     /// What this posting contributes when its transaction is balanced.
     ///
@@ -241,7 +263,7 @@ public struct Posting: Sendable, Codable, Hashable {
 
     /// Decodes a posting, treating a missing `kind`, `trailingComments`,
     /// `price`, `balanceAssertion`, `balanceAssertionOperator`, `date`,
-    /// `date2` or `writtenAccountName` key as absent so that JSON written before those keys existed
+    /// `date2`, `writtenAccountName` or `writtenAmounts` key as absent so that JSON written before those keys existed
     /// still decodes. A
     /// posting with no `kind` is real, which is what every posting written
     /// before virtual ones were modelled was, and one with no operator
@@ -261,6 +283,7 @@ public struct Posting: Sendable, Codable, Hashable {
         trailingComments = try container.decodeIfPresent([String].self, forKey: .trailingComments) ?? []
         date = try container.decodeIfPresent(JournalDate.self, forKey: .date)
         date2 = try container.decodeIfPresent(JournalDate.self, forKey: .date2)
+        writtenAmounts = try container.decodeIfPresent(WrittenAmounts.self, forKey: .writtenAmounts)
     }
 }
 

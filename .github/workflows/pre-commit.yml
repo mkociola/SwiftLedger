@@ -3,6 +3,8 @@ name: ✨ Lint & Format
 on:
   pull_request:
     branches: [ main ]
+    types: [opened, synchronize, reopened, edited]
+    # Runs on `edited` for the reason given in ci.yml.
   push:
     branches: [ main ]
 

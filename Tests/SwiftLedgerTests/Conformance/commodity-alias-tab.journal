@@ -1,0 +1,6 @@
+; A tab after the keyword declares the aliases as a space does.
+commodity	USD 1.00  ; alias: $
+
+2024-01-01 Lunch
+    Expenses:Food  $5
+    Assets:Cash

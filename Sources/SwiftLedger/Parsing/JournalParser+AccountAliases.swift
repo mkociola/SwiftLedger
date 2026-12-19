@@ -3,6 +3,32 @@
 import Foundation
 
 extension JournalParser {
+    /// The `account` directive the line at `index` declares, once its type
+    /// and the aliases under it are read, or `nil` when it declares none. A
+    /// name an alias rewrites to nothing declares nothing, and its type is
+    /// still read, as hledger reads it. The directive keeps the line as
+    /// written, a `!` or `@` in front of the keyword included
+    /// (`directive(_:)`).
+    func readAccountLine(
+        at index: Int, in lines: [String], style: inout JournalStyleCollector,
+    ) throws -> AccountDirective? {
+        let written = lines[index]
+        let line = Self.directive(written)
+        return try located(line: index + 1, entry: nil) {
+            if var directive = try parseAccountDirective(line, in: style) {
+                directive.sourceText = written
+                try requireAccountType(at: index, in: lines)
+                try declareAccountAliases(of: line, below: lines[(index + 1)...], into: &style.accountNames)
+                return directive
+            }
+            guard line.hasPrefix("account"), [" ", "\t"].contains(line.dropFirst(7).first) else { return nil }
+            if !splitInlineComment(line).0.dropFirst(7).allSatisfy(\.isWhitespace) {
+                try requireAccountType(at: index, in: lines)
+            }
+            return nil
+        }
+    }
+
     /// Reads the account aliases the `account` line `line` declares into
     /// `names`, `below` being the lines under it: each `alias:` tag in its
     /// comment and in the indented comment lines straight under it, and each

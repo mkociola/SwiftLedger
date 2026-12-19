@@ -1,0 +1,6 @@
+; The alias: tag is read in any case, `Alias:` included.
+commodity USD 1.00  ; Alias: $
+
+2024-01-01 Lunch
+    Expenses:Food  $5
+    Assets:Cash

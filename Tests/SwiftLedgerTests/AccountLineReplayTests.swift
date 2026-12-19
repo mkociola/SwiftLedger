@@ -11,6 +11,7 @@ import Testing
         "account Assets:Cash\t; petty cash",
         "account Assets:Cash  ;no space after the marker",
         "account   Assets:Cash",
+        "account\tAssets:Cash  ; a tab after the keyword",
         "account Assets:Cash   ",
     ])
     func `an untouched account line goes back byte for byte`(line: String) throws {

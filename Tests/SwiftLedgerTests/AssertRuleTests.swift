@@ -117,4 +117,31 @@ import Testing
         let journal = try JournalParser().parse(text)
         #expect(JournalSerializer().serialize(journal) == text)
     }
+
+    /// A `commodity` line's comment starts at its first `;`, one space in
+    /// front of it or none, as hledger reads the line, so the tags a posting
+    /// inherits from it do not depend on the spacing, a tab after the keyword
+    /// included.
+    @Test(arguments: [
+        "commodity $ ; abroad:", "commodity $;abroad:", "commodity $  ; abroad:", "commodity\t$  ; abroad:",
+    ])
+    func `a commodity line's tags are read from its first semicolon`(declaration: String) throws {
+        let failures = try Self.failures(declaration + "\n\nassert some  tag:abroad\n\n" + Self.entries)
+        #expect(failures.isEmpty)
+    }
+
+    /// A `commodity` line inside a block comment is text, so its tags reach
+    /// no posting.
+    @Test
+    func `a commodity line inside a block comment declares no tags`() throws {
+        let failures = try Self.failures("""
+        comment
+        commodity $  ; abroad:
+        end comment
+
+        assert none  tag:abroad
+
+        """ + Self.entries)
+        #expect(failures.isEmpty)
+    }
 }

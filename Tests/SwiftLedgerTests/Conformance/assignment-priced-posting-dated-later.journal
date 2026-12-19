@@ -1,0 +1,12 @@
+; A priced posting dated after its entry is not in the balance an assignment
+; there measures, so its cost is not taken back either: the assignment
+; clears the opening unit at no cost.
+
+2024-01-01 opening
+    assets:broker  1 XYZ
+    equity:opening
+
+2024-01-02 swap
+    assets:broker  2 XYZ @ €5  ; date:2024-01-03
+    assets:broker  = 0 XYZ
+    income:trading

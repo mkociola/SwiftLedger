@@ -530,7 +530,7 @@ commodity "BRK.B"
 ; and hledger 2.0 converts every amount written with it, in every file of the
 ; journal and above the line as well as below: the C$20.00 below is 20.00
 ; CAD, so the entry balances in one commodity. The file keeps the symbol it
-; wrote, and an entry SwiftLedger rebuilds is written in CAD.
+; wrote, and so does an entry SwiftLedger rebuilds.
 
 commodity 1.00 CAD  ; alias: C$
 
@@ -540,7 +540,9 @@ commodity 1.00 CAD  ; alias: C$
 
 ; An alias with a quantity is a smaller unit: 60 min make one hour. Ten
 ; minutes are a sixth of an hour, divided as far as a number holds, and
-; balance against -0.17 hrs at the two places the commodity line shows.
+; balance against -0.17 hrs at the two places the commodity line shows. A
+; rebuilt entry writes the 10 min back, since a sixth of an hour written in
+; hours has no last digit.
 
 commodity 1.00 hrs  ; alias: 60 min
 

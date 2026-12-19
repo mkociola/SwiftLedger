@@ -45,7 +45,15 @@ struct AccountDeclarations {
     }
 
     private mutating func read(_ journal: Journal) {
+        let parser = JournalParser()
+        var inBlockComment = false
         for (offset, item) in journal.items.enumerated() {
+            // The parser keeps the lines of a block comment as directives,
+            // but they are text: a `commodity` line there declares nothing.
+            if case let .directive(line) = item, inBlockComment || parser.isCommentBlockStart(line) {
+                inBlockComment = !parser.isCommentBlockEnd(line)
+                continue
+            }
             switch item {
             case let .include(included): included.journals.forEach { read($0) }
             case let .accountDirective(directive):
@@ -60,11 +68,13 @@ struct AccountDeclarations {
                 guard let type = coded ?? tagged ?? nil else { continue }
                 declared.insert(type)
                 types[directive.name] = types[directive.name].map { Self.higherRanked($0, type) } ?? type
-            case let .directive(line) where JournalParser.directive(line).hasPrefix("commodity "):
-                let (main, comment) = JournalParser().splitInlineComment(JournalParser.directive(line))
-                let lines = [comment ?? ""] + Self.indentedComments(after: offset, in: journal.items)
-                let commodity = CommodityAliases.commodity(declaredBy: main).name
-                commodityTags[commodity, default: []] += lines.flatMap(Tag.all(in:))
+            case let .directive(written) where JournalParser.directive(written).hasPrefix("commodity")
+                && JournalParser.directive(written).dropFirst("commodity".count).first?.isWhitespace == true:
+                // The keyword ends at a space or a tab, and the comment starts
+                // at the line's first `;`, as the aliases read it, not after
+                // two spaces as an account line's does.
+                let commodity = CommodityAliases.commodity(declaredBy: JournalParser.directive(written)).name
+                commodityTags[commodity, default: []] += CommodityAliases.tags(declaredAt: offset, in: journal)
             default: continue
             }
         }

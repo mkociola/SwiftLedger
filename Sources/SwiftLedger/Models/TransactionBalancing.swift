@@ -71,8 +71,14 @@ enum TransactionBalancing {
         written: [WrittenDigits]?,
         formats: [String: CommodityFormat]?,
     ) -> [String: Int] {
-        func digits(_ amount: Amount, written: Int?) -> Int {
+        func digits(_ amount: Amount, written: Int?, divided: Int? = nil) -> Int {
             if let written { return written }
+            // An amount a unit alias divided counts at the places its style
+            // shows, as the parser counts it. A sixth of an hour has no last
+            // digit of its own, so with no style for its commodity it counts
+            // at the places one unit of the digit the line wrote needs: `10
+            // min` at two places of an hour, which a minute off still shows.
+            if let divided { return formats?[amount.commodity]?.fractionDigits ?? divided }
             let format = formats.map { $0[amount.commodity] ?? .default(for: amount.commodity) }
             return (format ?? CommodityFormat()).writtenFractionDigits(of: amount.quantity)
         }
@@ -81,7 +87,8 @@ enum TransactionBalancing {
         for (index, posting) in postings.enumerated() {
             let amount = posting.amount
             amounts[amount.commodity] = max(
-                amounts[amount.commodity] ?? 0, digits(amount, written: written?[index].amount),
+                amounts[amount.commodity] ?? 0,
+                digits(amount, written: written?[index].amount, divided: posting.unitAliasDigits),
             )
             if let price = posting.price?.amount {
                 prices[price.commodity] = max(
@@ -205,5 +212,19 @@ public extension Transaction {
         formats: [String: CommodityFormat]? = nil,
     ) -> (real: BalanceVerdict, bracketed: BalanceVerdict) {
         TransactionBalancing.verdicts(of: postings, formats: formats)
+    }
+}
+
+extension Posting {
+    /// The places one unit of the last digit the line wrote takes in the
+    /// commodity a unit alias divided it into, or `nil` when no alias
+    /// divided it (`writtenAmounts`): 2 for `10 min` in hours, 3 for `1.5
+    /// min`. A divided amount holds as many digits as a `Decimal` does.
+    var unitAliasDigits: Int? {
+        guard let written = writtenAmounts?.amount, written.quantity != amount.quantity, amount.quantity != 0
+        else { return nil }
+        let ratio = abs(NSDecimalNumber(decimal: written.quantity / amount.quantity).doubleValue)
+        let unit = Int(ceil(log10(ratio) - 1e-9))
+        return CommodityFormat().writtenFractionDigits(of: written.quantity) + max(0, unit)
     }
 }

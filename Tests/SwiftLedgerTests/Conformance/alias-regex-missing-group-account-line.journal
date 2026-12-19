@@ -1,0 +1,8 @@
+; An account line an alias rewrites is refused once the alias names a
+; group its pattern lacks, as a posting line is.
+alias /(a)bc/=\2
+account abc
+
+2023-01-01
+    x  1
+    y

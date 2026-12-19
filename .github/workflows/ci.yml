@@ -3,6 +3,12 @@ name: 🚀 Build & Test
 on:
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, edited]
+    # A pull request stacked on another branch is retargeted to main when the
+    # one below it merges, and GitHub reports that as `edited` with no new
+    # commit. Without `edited` the moved pull request would wait for a push
+    # before it is ever built against main. A title or body edit runs the
+    # jobs again too, which costs runner time but never shows a stale result.
   push:
     branches: [main]
 
