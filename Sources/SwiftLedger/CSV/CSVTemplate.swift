@@ -108,7 +108,7 @@ indirect enum CSVExpression {
         /// `nestingLimit`: a call is read, checked and worked out by a
         /// function that calls itself, and a rules file anyone may have
         /// written could nest thousands and run the stack out.
-        private var depth = 0
+        fileprivate var depth = 0
         private static let nestingLimit = 100
 
         mutating func expression() throws -> CSVExpression {
