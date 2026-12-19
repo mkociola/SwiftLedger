@@ -39,11 +39,25 @@ extension LedgerManager {
     /// A journal that came from no file, decoded from JSON say, has only its
     /// top text to read, where an `include` line names a file nobody can
     /// find. When it holds included journals the reading would be the
-    /// journal without their entries, so it is kept as it is, unread.
+    /// journal without their entries, so it cannot be read at all. It is
+    /// kept as it is when the edit changes how no entry reads, an entry
+    /// renamed or a plain `account` line, say, and the edit is refused with
+    /// `LedgerError.unreadableInclude` otherwise: an `alias` line or the end
+    /// of an `apply account` block would leave the included entries booked
+    /// one way in memory and another way by the saved text.
     static func reloaded(
         _ ledger: Ledger, after items: [JournalItem], writing written: [JournalItem],
     ) throws -> Ledger {
-        guard ledger.journal.file != nil || ledger.journal.files.count == 1 else { return ledger }
+        guard ledger.journal.file != nil || ledger.journal.files.count == 1 else {
+            guard ledger.journal.readsEntriesAlone, Journal(items: items).readsEntriesAlone else {
+                let line = ledger.journal.directives.first { $0.hasPrefix("include") } ?? "include"
+                throw LedgerError.unreadableInclude(
+                    (try? JournalParser.includeArgument(line, lineNumber: 1)) ?? line,
+                    reason: "The journal names no file, so the line cannot be followed to read the edit",
+                )
+            }
+            return ledger
+        }
         let files = JournalSerializer().serializedFiles(ledger.journal)
         let journal: Journal
         if let top = ledger.journal.file {

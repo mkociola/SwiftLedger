@@ -55,6 +55,14 @@ public enum LedgerError: Error, Sendable, Equatable {
     /// Loading the rest of the journal without the file would show balances
     /// that leave out every entry in it, with nothing to say so, so the load
     /// is refused instead, and a caller can match on this to ask for access.
+    ///
+    /// `LedgerManager` throws it too for an edit of a journal that came from
+    /// no file, decoded from JSON say, and holds the entries of included
+    /// files, when the edit changes how entries read: an `alias` line, the
+    /// end of an `apply account` block. The `include` line cannot be followed
+    /// to read the included entries again, and leaving them as they were
+    /// would book them otherwise than the saved text does, so nothing is
+    /// written. A journal loaded from its file takes the edit.
     case unreadableInclude(String, reason: String)
     /// An error found inside a file an `include` line reads, wrapped around
     /// the error found there. The first associated value is the full path of
