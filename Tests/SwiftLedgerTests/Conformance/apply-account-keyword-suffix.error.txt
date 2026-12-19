@@ -1,0 +1,5 @@
+hledger: Error: apply-account-keyword-suffix.journal:1:14:
+  |
+1 | apply accountx Assets
+  |              ^
+unexpected 'x'

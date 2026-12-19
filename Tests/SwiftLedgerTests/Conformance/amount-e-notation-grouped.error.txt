@@ -1,0 +1,6 @@
+hledger: Error: amount-e-notation-grouped.journal:2:8:
+  |
+2 |     a  1_000E3 EUR
+  |        ^^^^^^^
+
+invalid number: digit separators and exponents may not be used together

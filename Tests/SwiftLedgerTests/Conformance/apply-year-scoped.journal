@@ -1,0 +1,38 @@
+Y 2009
+apply year 2010
+
+1/31 The block's year
+    Expenses:Rent       $1.00
+    Assets:Checking
+
+apply year 2011
+
+1/31 An inner block
+    Expenses:Rent       $1.00
+    Assets:Checking
+
+end apply year
+
+3/31 The inner block is over
+    Expenses:Rent       $1.00
+    Assets:Checking
+
+Y 2012
+
+4/30 A Y line inside a block sets the year until the block ends
+    Expenses:Rent       $1.00
+    Assets:Checking
+
+end apply year
+
+2/28 Both are over, and the year before them is back
+    Expenses:Rent       $1.00
+    Assets:Checking
+
+apply year2013 ; no space is needed, and text after the year is passed over
+
+5/31 Written without a space
+    Expenses:Rent       $1.00
+    Assets:Checking
+
+end apply year ; and an end line may carry a comment

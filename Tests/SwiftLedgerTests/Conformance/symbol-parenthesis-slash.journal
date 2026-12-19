@@ -1,0 +1,18 @@
+; hledger 2.0 refuses a bare symbol opening with ( in front of the number
+; and one opening with / behind it. Everything else here still reads.
+
+commodity (A)1.00
+commodity 1.00 /kg
+
+2024-01-01 Bare where 2.0 reads them as symbols
+    Assets:Stock    10 (A)
+    Assets:Stock    /R 10
+    Assets:Stock    10 km/
+    Assets:Stock    10 kg/h
+    Assets:Stock    E(R) 10
+    Equity:Opening
+
+2024-01-02 Quoted
+    Assets:Stock    "(A)" 10
+    Assets:Stock    10 "/kg"
+    Equity:Opening

@@ -1,0 +1,7 @@
+; hledger checks the name a line writes, not what an alias makes of it.
+alias bank = Assets::Bank
+account bank
+
+2024-01-01 Opening
+    bank                $1.00
+    Equity:Opening

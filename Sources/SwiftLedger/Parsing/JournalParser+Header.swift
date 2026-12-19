@@ -17,11 +17,12 @@ extension JournalParser {
 
         // Optional status (* or !)
         var txStatus: ClearingStatus = .unmarked
-        if rest.hasPrefix("*") {
-            txStatus = .cleared
-            rest = String(rest.dropFirst()).trimmingCharacters(in: .whitespaces)
-        } else if rest.hasPrefix("!") {
-            txStatus = .pending
+        // hledger reads a code only after a space, or with no status in
+        // front of it: `*(1) x` is cleared and describes `(1) x`.
+        var mayOpenCode = true
+        if let mark = rest.first, mark == "*" || mark == "!" {
+            txStatus = mark == "*" ? .cleared : .pending
+            mayOpenCode = rest.dropFirst().first?.isWhitespace ?? true
             rest = String(rest.dropFirst()).trimmingCharacters(in: .whitespaces)
         }
 
@@ -30,7 +31,7 @@ extension JournalParser {
         // missing `)` is a typo, and kept, the whole of it became the payee
         // without a word (issue #101).
         var code: String?
-        if rest.hasPrefix("(") {
+        if mayOpenCode, rest.hasPrefix("(") {
             guard let closeIdx = rest.firstIndex(of: ")") else {
                 throw LedgerError.parseError(line: lineNumber, message: "Expected ')' to close the transaction code")
             }

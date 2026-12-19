@@ -1,0 +1,7 @@
+hledger: Error: account-name-empty-brackets.journal:3:5:
+  |
+3 |     []   $1
+  |     ^^
+
+account name "[]" has an empty part.
+Account names can't begin or end with :, or contain ::.

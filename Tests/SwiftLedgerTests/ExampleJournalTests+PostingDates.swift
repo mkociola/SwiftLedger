@@ -43,4 +43,15 @@ extension ExampleJournalTests {
         })
         #expect(reread.postings.map(\.date) == [nil, nil, cleared, cleared])
     }
+
+    /// The bus fare's checking posting carries a `date:` tag with nothing
+    /// after it, which sets no date, as hledger 2.0 reads it, so the posting
+    /// is dated by its entry rather than refusing the file.
+    @Test
+    func `the example's empty date tag leaves the bus fare dated by its entry`() throws {
+        let journal = try JournalParser().parse(Self.exampleText)
+        let fare = try #require(journal.transactions.first { $0.description.hasPrefix("Bus fare") })
+        #expect(fare.postings.map(\.date) == [nil, nil])
+        #expect(fare.postings[1].comment == "date:")
+    }
 }

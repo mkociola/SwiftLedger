@@ -1,0 +1,6 @@
+hledger: Error: comment-block-test-keyword.journal:1:1:
+  |
+1 | test
+  | ^
+unexpected 't'
+expecting end of input or transaction or directive

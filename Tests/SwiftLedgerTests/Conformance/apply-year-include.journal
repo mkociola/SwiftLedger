@@ -1,0 +1,13 @@
+Y 2009
+apply year 2010
+include _apply-year-part.journal
+
+4/30 Back in the including file, still in its own block
+    Expenses:Rent       $1.00
+    Assets:Checking
+
+end apply year
+
+5/31 After the block
+    Expenses:Rent       $1.00
+    Assets:Checking

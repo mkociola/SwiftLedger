@@ -1,0 +1,6 @@
+2024-01-31 Rent
+    Expenses:Rent      $10.00  ; date:
+    Assets:Checking    $-5.00  ; date2:, note: empty
+    Assets:Savings     $-5.00  ; date: , date2:2024-02-03
+    Assets:Savings     $0.00  ; date:	
+    ; date:2024-02-05

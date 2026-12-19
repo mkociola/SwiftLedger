@@ -77,27 +77,36 @@ extension JournalParser {
     /// line at the margin into `names`, and leaves any other line alone.
     ///
     /// hledger refuses an alias with no `=`, one whose pattern does not
-    /// compile, an `apply account` line with no name or with two spaces in
-    /// it, and an `end apply account` with no block open, and so does this,
-    /// with `LedgerError.unreadableDirective`: kept as a line nobody reads,
-    /// each would leave every posting below it booked under a name hledger
-    /// does not book it under. The line itself is kept verbatim like any
-    /// other directive.
+    /// compile, an `apply account` line with no name, with two spaces or
+    /// tabs in a row in it or one after it, or whose name has an empty part, and
+    /// an `end apply account` with no block open, and so does this, with
+    /// `LedgerError.unreadableDirective`: kept as a line nobody reads, each
+    /// would leave every posting below it booked under a name hledger does
+    /// not book it under. The line itself is kept verbatim like any other
+    /// directive. hledger reads `end aliases` and `end apply account` with
+    /// any word run on after the keyword, and so does this.
     func declareAccountNames(from line: String, into names: inout AccountNameRewrites) throws {
         let words = line.split(whereSeparator: \.isWhitespace)
         switch (words.first ?? "", words.dropFirst().first ?? "") {
         case ("alias", _):
             try names.aliases.append(Self.alias(from: line.dropFirst("alias".count), line: line))
-        case ("end", "aliases"):
+        case let ("end", kind) where kind.hasPrefix("aliases"):
             names.aliases = []
         case ("apply", "account"):
-            let parent = line.dropFirst("apply".count).drop(while: \.isWhitespace)
-                .dropFirst("account".count).trimmingCharacters(in: .whitespaces)
-            guard !parent.isEmpty, !parent.contains("  "), !parent.contains("\t") else {
+            var parent = line.dropFirst("apply".count).drop(while: \.isWhitespace)
+                .dropFirst("account".count).drop(while: \.isWhitespace)
+            // hledger 2.0 reads a lone tab in the name as a space.
+            guard !parent.isEmpty, parent.last?.isWhitespace == false,
+                  parent.range(of: #"\s\s"#, options: .regularExpression) == nil
+            else {
                 throw LedgerError.unreadableDirective(line, reason: "it takes one account name")
             }
-            names.parents.append(parent)
-        case ("end", "apply") where words.dropFirst(2).first == "account":
+            parent = Substring(parent.replacingOccurrences(of: "\t", with: " "))
+            guard !Transaction.hasEmptyPart(parent) else {
+                throw LedgerError.unreadableDirective(line, reason: Transaction.emptyPartRule)
+            }
+            names.parents.append(String(parent))
+        case ("end", "apply") where words.dropFirst(2).first?.hasPrefix("account") == true:
             guard names.parents.popLast() != nil else {
                 throw LedgerError.unreadableDirective(line, reason: "no apply account block is open")
             }

@@ -1,0 +1,6 @@
+hledger: Error: directive-end-unknown.journal:1:5:
+  |
+1 | end foo
+  |     ^^^
+unexpected "foo<newline>"
+expecting "apply", "tag", end aliases directive, end apply account directive, end apply year directive, end of input, or end of line

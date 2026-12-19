@@ -67,6 +67,13 @@ import Testing
         Case(comment: "; [-]"),
         Case(comment: "; [2024-02-02 x]"),
         Case(comment: "; [2024-02-02"),
+        // An empty value sets no date, and a later tag of the name still can,
+        // as hledger 2.0 reads it.
+        Case(comment: "; date:"),
+        Case(comment: "; date: \t, note: empty"),
+        Case(comment: "; date2:"),
+        Case(comment: "; date:, date:2024-02-05", date: "2024-02-05"),
+        Case(comment: "; date: , date2:2024-02-03", date2: "2024-02-03"),
     ]
 
     @Test(arguments: readable)
@@ -77,9 +84,8 @@ import Testing
     /// Comments hledger refuses the file over: a `date:` or `date2:` value,
     /// or a bracket that looks like a date, that is not one.
     @Test(arguments: [
-        "; date:", "; date:notadate", "; date:2024-02-30", "; date:24-02-02", "; date:2024-02/02",
-        "; date2:", "; date2:xx", "; [2024-13-45]", "; [1/2=]", "; [2024-02-02-03]", "; [1-2-3]",
-        "; [2024-02/02]",
+        "; date:notadate", "; date:2024-02-30", "; date:24-02-02", "; date:2024-02/02", "; date2:xx",
+        "; [2024-13-45]", "; [1/2=]", "; [2024-02-02-03]", "; [1-2-3]", "; [2024-02/02]",
     ])
     func `a date that is not one refuses the file`(comment: String) {
         #expect(throws: LedgerError.self) { try Self.dates(comment) }

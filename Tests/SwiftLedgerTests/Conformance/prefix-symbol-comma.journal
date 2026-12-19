@@ -1,0 +1,22 @@
+; A comma glued to a symbol in front of the number is part of the symbol,
+; and a comma opening the amount opens a symbol too. After a space or a
+; sign it opens the number.
+
+2024-01-01 Glued
+    Expenses:Rent    €,500
+    Expenses:Rent    ,5
+    Expenses:Rent    E,R10
+    Assets:Checking
+
+2024-01-02 Spaced or signed
+    Expenses:Rent    € ,500
+    Expenses:Rent    €-,5
+    Expenses:Rent    10 ,X
+    Assets:Checking
+
+decimal-mark ,
+
+2024-01-03 Under a declaration as well
+    Expenses:Rent    €,500
+    Expenses:Rent    € ,5
+    Assets:Checking

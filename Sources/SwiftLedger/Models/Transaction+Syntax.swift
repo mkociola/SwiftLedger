@@ -50,11 +50,14 @@ extension Transaction {
             try require(!code.contains(")"), at: "code", rule: "a code runs to the first ')'")
             return
         }
+        // Behind a status the serializer writes such a description against
+        // the mark, `*(1) x`, where no code opens.
+        guard status == .unmarked else { return }
         try require(
             !description.hasPrefix("("), at: "description",
-            rule: "with no code in front of it, a description may not open with '(', which opens a code",
+            rule: "with no code and no status in front of it, a description may not open with '(', "
+                + "which opens a code",
         )
-        guard status == .unmarked else { return }
         try require(
             !description.hasPrefix("*") && !description.hasPrefix("!"), at: "description",
             rule: "with no status and no code in front of it, a description may not open with '*' or '!', "
@@ -62,31 +65,33 @@ extension Transaction {
         )
     }
 
+    /// Whether the description is written right against the status mark,
+    /// `*(note) lunch`: it opens with `(` and no code stands in front of
+    /// it, and hledger opens a code only after a space.
+    var writesDescriptionAgainstMark: Bool {
+        code == nil && status != .unmarked && description.hasPrefix("(")
+    }
+
     /// Refuses a posting field the posting grammar would read as something
     /// other than the field, by the same reasoning as `validateHeaderSyntax`.
     ///
     /// A posting is written `[*|! ]NAME  AMOUNT[  ; COMMENT]`, with a virtual
-    /// name inside its delimiters, and read back by position: `* ` or `! ` at
-    /// the front is the status, the name runs to the first run of two spaces
-    /// or tabs and is trimmed, the rest is the amount and, from the first
-    /// `;`, the comment. A real posting with no status of its own is written
-    /// bare and two spaces follow its name, so a name of `*` alone reads as
-    /// a status too; and a line inside an entry that opens with `;` or `#`
-    /// is a comment line before it is anything else, so a bare name opening
-    /// with either is not a posting at all and the amount on it stops
-    /// counting. A virtual posting's delimiters go in front of its name, so
-    /// there each marker is content. An empty name leaves the amount to be
-    /// read as the name. A run of two spaces or tabs ends a name of any kind,
-    /// and a single tab is content, as it is to the parser.
+    /// name inside its delimiters, and read back by position: a `*` or `!` at
+    /// the front is the status, whatever follows it, the name runs to the
+    /// first run of two spaces or tabs and is trimmed, the rest is the amount
+    /// and, from the first `;`, the comment. A real posting with no status of
+    /// its own is written bare, so a name opening with `*` or `!` reads as a
+    /// status and the rest of the name; and a line inside an entry that opens
+    /// with `;` is a comment line before it is anything else, so a bare name
+    /// opening with one is not a posting at all and the amount on it stops
+    /// counting. Behind a status, and inside a virtual posting's delimiters,
+    /// each marker is content, and so is a `#`, `%` or `|` anywhere, as
+    /// hledger 2.0 reads them. An empty name leaves the amount to be read as
+    /// the name. A run of two spaces or tabs ends a name of any kind, and a
+    /// single tab is read as a space, so neither may stand in one.
     ///
-    /// A file hands the parser none of these, with one corner. The parser
-    /// takes `*` or `!` for a status only when a space follows it, so a
-    /// posting line that is the marker alone, or the marker with a tab
-    /// straight after it and a second space or tab after that, names the
-    /// account `*` or `!`. That name cannot be written back, so such a file
-    /// refuses to load with the name reported. hledger reads the marker as a
-    /// status on both lines and never as a name, so refusing them is the
-    /// lesser divergence.
+    /// A file hands the parser none of these: a marker it read went into the
+    /// status, and a `;` line into the comments.
     static func validatePostingSyntax(_ postings: [Posting]) throws {
         for (index, posting) in postings.enumerated() {
             try validatePostingName(posting.accountName, of: posting, at: "postings[\(index)].accountName")
@@ -101,17 +106,17 @@ extension Transaction {
     /// booked one and the written one alike, since either may be the one
     /// written on the line.
     private static func validatePostingName(_ name: String, of posting: Posting, at field: String) throws {
-        try validateAccountName(name, at: field)
+        try validateAccountName(name, at: field, trimmed: posting.kind == .real)
         if posting.kind == .real, (posting.status ?? .unmarked) == .unmarked {
             try require(
-                name != "*" && name != "!" && !name.hasPrefix("* ") && !name.hasPrefix("! "), at: field,
-                rule: "with no status of its own, a real posting's name may not be '*' or '!' "
-                    + "or open with '* ' or '! ', which mark a status",
+                !name.hasPrefix("*") && !name.hasPrefix("!"), at: field,
+                rule: "with no status of its own, a real posting's name may not open with '*' or '!', "
+                    + "which mark a status",
             )
             try require(
-                !name.hasPrefix(";") && !name.hasPrefix("#"), at: field,
-                rule: "with no status of its own, a real posting's name may not open with ';' or '#', "
-                    + "which mark a comment line",
+                !name.hasPrefix(";"), at: field,
+                rule: "with no status of its own, a real posting's name may not open with ';', "
+                    + "which marks a comment line",
             )
         }
     }
@@ -183,11 +188,14 @@ extension Transaction {
     }
 
     /// What every account name is held to, a posting's or a directive's: it
-    /// is trimmed, not empty, and holds no run of two spaces or tabs, which
-    /// would end it on the line.
-    static func validateAccountName(_ name: String, at field: String) throws {
-        try requireTrimmed(name, at: field)
+    /// is trimmed, not empty, holds no tab, which the parser reads as a
+    /// space, and holds no run of two spaces, which would end it on the line.
+    /// A virtual posting's name may have spaces at either end, since its
+    /// delimiters keep them (`validatePostingName`).
+    static func validateAccountName(_ name: String, at field: String, trimmed: Bool = true) throws {
+        if trimmed { try requireTrimmed(name, at: field) }
         try require(!name.isEmpty, at: field, rule: "an account name may not be empty")
+        try require(!name.contains("\t"), at: field, rule: "the parser reads a tab in an account name as a space")
         try require(
             !containsWhitespaceRun(name), at: field,
             rule: "two spaces or tabs in a row end an account name",

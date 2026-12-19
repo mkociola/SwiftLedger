@@ -1,0 +1,32 @@
+[
+  {
+    "account": "Assets:Card",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -200,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:Cash",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -300,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Food",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 500,
+        "places": 2
+      }
+    ]
+  }
+]

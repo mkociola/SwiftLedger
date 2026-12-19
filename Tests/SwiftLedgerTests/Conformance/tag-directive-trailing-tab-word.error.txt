@@ -1,0 +1,6 @@
+hledger: Error: tag-directive-trailing-tab-word.journal:1:9:
+  |
+1 | tag t   1
+  |         ^
+unexpected '1'
+expecting end of input or newline

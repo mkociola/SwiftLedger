@@ -1,0 +1,6 @@
+hledger: Error: payee-directive-empty.journal:6:7:
+  |
+6 | payee 
+  |       ^
+unexpected newline
+expecting '"'

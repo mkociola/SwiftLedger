@@ -24,10 +24,13 @@ extension JournalParser {
 
         /// This posting booked under the name the `alias` and `apply account`
         /// lines in force give the one it wrote, which it keeps when the two
-        /// differ.
-        func booked(by names: AccountNameRewrites) -> RawPosting {
+        /// differ, or refused at its line when hledger 2.0 refuses either
+        /// name (`Transaction.validateAccountNameParts`).
+        func booked(by names: AccountNameRewrites) throws -> RawPosting {
+            try Transaction.requireWholeParts(accountName)
             var posting = self
             posting.accountName = names.booked(accountName)
+            try Transaction.requireLotNameIfBraced(posting.accountName)
             if posting.accountName != accountName { posting.writtenAccountName = accountName }
             return posting
         }
@@ -40,8 +43,9 @@ extension JournalParser {
     ) throws -> RawPosting {
         var rest = line.trimmingCharacters(in: .whitespaces)
 
-        // Optional status (* or !)
-        let postingStatus: ClearingStatus? = rest.hasPrefix("* ") ? .cleared : rest.hasPrefix("! ") ? .pending : nil
+        // Optional status: a leading `*` or `!`, whatever follows it, as
+        // hledger reads it, so `*Expenses` is a cleared posting on `Expenses`.
+        let postingStatus = rest.first.flatMap { ClearingStatus(rawValue: String($0)) }
         if postingStatus != nil { rest = String(rest.dropFirst()).trimmingCharacters(in: .whitespaces) }
 
         // Account name ends at 2+ spaces, or at end of line. The token is kept
@@ -52,7 +56,8 @@ extension JournalParser {
         // against is the one with the comment already gone.
         let (accountToken, field) = splitAccountAndAmount(rest)
         let (amountStr, comment) = splitPostingComment(field)
-        let (accountName, kind) = Posting.Kind.split(accountToken)
+        // A tab inside the name is read as a space, as hledger 2.0 reads it.
+        let (accountName, kind) = Posting.Kind.split(accountToken.replacingOccurrences(of: "\t", with: " "))
         style.observeIndent(String(line.prefix { $0 == " " || $0 == "\t" }))
         if let amountStr, let start = Self.amountColumn(in: line, after: accountToken) {
             style.observeAmountField(start: start, end: start + amountStr.count)

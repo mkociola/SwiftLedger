@@ -1,0 +1,6 @@
+hledger: Error: whitespace-last-line-after-commodity-sample.journal:2:2:
+  |
+2 |  
+  |  ^
+unexpected end of input
+expecting newline

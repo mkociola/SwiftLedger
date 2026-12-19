@@ -24,6 +24,13 @@ public enum LedgerError: Error, Sendable, Equatable {
     indirect case inJournal(line: Int, entry: String?, underlying: LedgerError)
     case invalidDate(String)
     case invalidAmount(String)
+    /// An amount hledger 2.0 refuses for a reason that has a name, worded
+    /// close to hledger's: a number that divides by the other mark than a
+    /// `decimal-mark` line declares, or writes the declared one twice, and a
+    /// bare symbol that would open an amount expression. The first
+    /// associated value is the amount as the file writes it; `reason` says
+    /// in words what is wrong with it.
+    case unreadableAmount(String, reason: String)
     case multipleElidedPostings
     /// An elided amount has nothing to balance against. An elided posting
     /// spanning several commodities is not this error: it absorbs the
@@ -70,6 +77,17 @@ public enum LedgerError: Error, Sendable, Equatable {
     /// the whole file unloadable. Virtual and balanced virtual postings are
     /// unaffected: their delimiters are added on top of whatever the name is.
     case unwritableAccountName(String)
+    /// An account name hledger 2.0 refuses to read: one with an empty part,
+    /// `a::b`, `:a` or `a:`, or a posting's account whose final part is in
+    /// braces and is not a lot name, `Assets:{foo}`, since hledger 2.0
+    /// reserves that part for lot subaccounts. The first associated value is
+    /// the name; `reason` says which rule it broke.
+    ///
+    /// hledger 1 read both as plain names. hledger 2.0 is the reference, so
+    /// a file holding one is refused at the line, and a name built in code
+    /// is refused by `Transaction.init` or `AccountDirective.init`, since the
+    /// next parse would refuse the line it is written on (issue #151).
+    case invalidAccountName(String, reason: String)
 
     /// A field a journal has to write on one line contains a line break. The
     /// associated value is the path of the field on the transaction, spelled
@@ -129,6 +147,8 @@ extension LedgerError: LocalizedError {
             "Invalid date: '\(string)'"
         case let .invalidAmount(string):
             "Invalid amount: '\(string)'"
+        case let .unreadableAmount(string, reason):
+            "Invalid amount '\(string)': \(reason)"
         case .multipleElidedPostings:
             "A transaction may have at most one posting with an elided amount"
         case .cannotResolveElision:
@@ -146,6 +166,8 @@ extension LedgerError: LocalizedError {
         case let .unwritableAccountName(name):
             "Account name '\(name)' cannot be written: a real posting's name may not be "
                 + "a matched pair of parentheses or brackets"
+        case let .invalidAccountName(name, reason):
+            "Account name '\(name)' cannot be read: \(reason)"
         case let .lineBreakInField(field):
             "Field '\(field)' contains a line break and cannot be written on one line"
         case let .syntaxInField(field, rule):

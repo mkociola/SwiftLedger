@@ -15,9 +15,12 @@ import Foundation
 ///   year a `Y` or `year` line sets (see `consumeDates`)
 /// - Amount formats: `$100`, `-$50`, `$-50`, `100 USD`, `100.00 EUR`, `£500`.
 ///   The number is ASCII digits, at most one decimal mark and any number of
-///   digit-group marks, and nothing else: `$1e5`, `$0x10`, `$1_000`, `$1x2y`
-///   and `1 000 EUR` are `LedgerError.invalidAmount` rather than the 100000,
-///   0, 1, 1 and 1 that keeping the longest numeric prefix would make of them.
+///   digit-group marks, and nothing else: `$1e5`, `$0x10`, `$1x2y` and
+///   `1  000 EUR` are `LedgerError.invalidAmount` rather than the 100000, 0,
+///   1 and 1 that keeping the longest numeric prefix would make of them. A
+///   group mark is `.` or `,`, whichever does not divide, or `_`, `'` or one
+///   space between digits, as hledger 2.0 reads them: `$1_000`, `CHF
+///   1'000.00` and `1 000 EUR` are all a thousand.
 ///   Digits followed by letters still name a commodity, as `10AAPL` does in
 ///   both tools, but an unquoted commodity symbol carries no digit of its own
 ///   there or here, so a bare `1e5` is invalid too rather than one unit of a
@@ -42,7 +45,9 @@ import Foundation
 ///   follows it, as hledger reads it, so `€12,50` is twelve fifty, `€0,750`
 ///   three quarters and `$1,000` one dollar; ledger-cli would read the last
 ///   as a thousand, and a file written for it says so with a `commodity` or
-///   `decimal-mark` line.
+///   `decimal-mark` line. Below a `decimal-mark` line a number that divides
+///   by the other mark, or writes the declared one twice, is refused, as
+///   hledger 2.0 refuses it (`LedgerError.unreadableAmount`).
 /// - A posting amount may be followed by a price (`@` per unit, `@@` total)
 ///   and/or a balance assertion (`=`, `==`, `=*` or `==*`), in that order,
 ///   each written in either commodity style: `10 AAPL @ $150.00 = 30 AAPL`.
@@ -53,21 +58,25 @@ import Foundation
 ///   counted the way the assertion would be checked, over every entry dated
 ///   before it in every file (`finish(_:)`); what each operator clears
 ///   besides is described on `assigned(_:operator:to:in:)`.
-/// - Status: `*` = cleared, `!` = pending
+/// - Status: `*` = cleared, `!` = pending, on a posting with or without a
+///   space after it
 /// - Code: `(CODE)` after the status, running to the first `)` wherever on
 ///   the line that is, as hledger reads it. A `(` there with no `)` after it
 ///   on the line refuses the file, as hledger refuses it: `(CHQ1 Rent` is a
 ///   typo, not a payee.
-/// - Comments: `;`, `#`, `*`, `%` or `|` at line start; inline `  ;` after
-///   2+ spaces. On a posting line the two-space rule ends the account name
-///   rather than the amount, so once a name has ended, a `;` opens the
-///   posting's comment however few spaces come before it: `$66.00 ; an
-///   expense` is an amount and a comment, as it is in ledger and hledger. A
-///   posting that writes no amount has no field for that to apply to, so its
-///   `;` still needs the two spaces.
-/// - A `comment` or `test` line at column 0 opens a block comment, anything
-///   after the keyword being ignored, and the block runs to the next
-///   `end comment` or `end test` line at column 0, or to the end of the file.
+/// - Comments: `;`, `#` or `*` at line start between entries, `;` alone
+///   inside one, as hledger 2.0 reads them; inline `  ;` after 2+ spaces. On
+///   a posting line the two-space rule ends the account name rather than the
+///   amount, so once a name has ended, a `;` opens the posting's comment
+///   however few spaces come before it: `$66.00 ; an expense` is an amount
+///   and a comment, as it is in ledger and hledger. A posting that writes no
+///   amount has no field for that to apply to, so its `;` still needs the
+///   two spaces. Comment lines directly above an entry belong to it, as
+///   hledger 2.0 attaches them (`Transaction.precedingComments`).
+/// - A `comment` line at column 0 opens a block comment, and the block runs
+///   to the next `end comment` line at column 0, or to the end of the file.
+///   As in hledger 2.0, either keyword with anything but spaces after it is
+///   refused, and so is ledger's `test` block.
 ///   Everything between the two, the keyword lines included, is kept verbatim
 ///   and none of it is interpreted: a transaction written there is text, not
 ///   data.
@@ -166,11 +175,14 @@ public struct JournalParser {
         let (lines, lineEnding) = Self.lines(of: text)
         // On the scalars, since `"\r\n"` is one `Character` and not `"\n"`.
         let endsInNewline = text.unicodeScalars.last == "\n"
+        try Self.requireNewline(after: lines, endsInNewline: endsInNewline)
+        try requireNewline(afterWhitespaceLineOf: lines, endsInNewline: endsInNewline)
         var items: [ParsedItem] = []
         // Watches how the file writes each commodity, so that a transaction
         // the caller later rebuilds is written the same way.
         var style = context.style
-        // The year the last `Y` or `year` line set, for a date that leaves it out.
+        // The year a date that leaves it out is read in, and the years the
+        // `apply year` blocks open here put aside.
         var year = context.year
         var index = 0
 
@@ -218,7 +230,7 @@ public struct JournalParser {
             // is a subdirective or an orphan, like an `account` line.
             if startsWithDate(line) {
                 let (entry, consumed) = try located(line: index + 1, entry: Self.entryHeader(line)) {
-                    try parseTransaction(lines: lines, from: index, year: year, into: &style)
+                    try parseTransaction(lines: lines, from: index, year: year.current, into: &style)
                 }
                 items.append(entry)
                 index += consumed
@@ -264,7 +276,8 @@ public struct JournalParser {
     /// twice, the second time with nothing posted to it. A `\r` anywhere else
     /// on the line is not a line ending, and the name or comment it lands in
     /// is one no journal can write, so `AccountDirective.init` refuses it and
-    /// the file does not load, as it does not for a transaction's field.
+    /// the file does not load, as it does not for a transaction's field. A
+    /// tab inside the name is read as a space, as hledger reads it.
     ///
     /// The account is declared under the name the `alias` and `apply
     /// account` lines in force give it, as hledger declares it, and the name
@@ -273,13 +286,14 @@ public struct JournalParser {
         guard line.lowercased().hasPrefix("account ") else { return nil }
         let (mainPart, comment) = splitInlineComment(line)
         let name = String(mainPart.dropFirst("account ".count)).trimmingCharacters(in: .whitespaces)
+            .replacingOccurrences(of: "\t", with: " ")
         guard !name.isEmpty else { return nil }
-        var directive = try AccountDirective(
-            name: style.accountNames.booked(name),
+        let booked = style.accountNames.booked(name)
+        return try AccountDirective(
+            name: booked,
             comment: comment?.trimmingCharacters(in: .whitespaces),
+            writtenName: booked == name ? nil : name,
         )
-        directive.writtenName = directive.name == name ? nil : name
-        return directive
     }
 
     // MARK: - Transaction parsing
@@ -327,9 +341,9 @@ public struct JournalParser {
                 }
             } else {
                 let posting = try located(line: index + 1, entry: entry) {
-                    try parsePosting(currentLine, lineNumber: index + 1, into: &style)
+                    try parsePosting(currentLine, lineNumber: index + 1, into: &style).booked(by: style.accountNames)
                 }
-                rawPostings.append(posting.booked(by: style.accountNames))
+                rawPostings.append(posting)
             }
             index += 1
         }

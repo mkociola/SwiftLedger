@@ -1,0 +1,7 @@
+hledger: Error: apply-account-empty-part.journal:1:15:
+  |
+1 | apply account Assets::
+  |               ^^^^^^^^
+
+account name "Assets::" has an empty part.
+Account names can't begin or end with :, or contain ::.

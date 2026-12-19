@@ -1,0 +1,6 @@
+hledger: Error: apply-account-end-of-file.journal:6:16:
+  |
+6 | apply account p
+  |                ^
+unexpected end of input
+expecting newline

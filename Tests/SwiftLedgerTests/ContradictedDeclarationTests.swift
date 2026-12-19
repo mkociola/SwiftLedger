@@ -15,9 +15,10 @@ import Testing
     /// is twelve hundred and fifty. The two rules a number settles itself by
     /// where nothing is declared, that a mark with anything but three digits
     /// after it divides and that nothing groups a zero, are not consulted
-    /// under one. A mark with nothing after it divides under either
-    /// declaration, since there is nothing to its right to group, and read as
-    /// a group mark it would have been no number at all. An amount written
+    /// under one. A mark with nothing after it divides under a `commodity` or
+    /// `D` line, since there is nothing to its right to group, and is refused
+    /// under a `decimal-mark` line that declares the other one
+    /// (`DecimalMarkDirectiveTests`). An amount written
     /// against the declaration is most likely a typo, and reading it as the
     /// number says loads a figure a hundred times apart from hledger's.
     @Test(arguments: ContradictedDeclarationTests.contradictedAmounts)
@@ -90,7 +91,7 @@ import Testing
         ContradictedAmount(directive: "decimal-mark .", amount: "€0,500", quantity: 500),
         ContradictedAmount(directive: "commodity $1,000.00", amount: "$1,50", quantity: 150),
         ContradictedAmount(directive: "D €1.000,00", amount: "$12.50", quantity: 1250),
-        ContradictedAmount(directive: "decimal-mark ,", amount: "€5.", quantity: 5),
-        ContradictedAmount(directive: "decimal-mark .", amount: "EUR 5,", quantity: 5),
+        ContradictedAmount(directive: "commodity €1.000,00", amount: "€5.", quantity: 5),
+        ContradictedAmount(directive: "D 1,000.00 EUR", amount: "EUR 5,", quantity: 5),
     ]
 }

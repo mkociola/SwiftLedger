@@ -1,0 +1,52 @@
+[
+  {
+    "account": " a",
+    "amounts": [
+      {
+        "commodity": "",
+        "mantissa": 2,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": " c ",
+    "amounts": [
+      {
+        "commodity": "",
+        "mantissa": 4,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "a:b ",
+    "amounts": [
+      {
+        "commodity": "",
+        "mantissa": 3,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "a ",
+    "amounts": [
+      {
+        "commodity": "",
+        "mantissa": 1,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "c",
+    "amounts": [
+      {
+        "commodity": "",
+        "mantissa": -4,
+        "places": 0
+      }
+    ]
+  }
+]

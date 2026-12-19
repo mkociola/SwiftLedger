@@ -1,0 +1,5 @@
+hledger: Error: default-commodity-number-runs-on.journal:2:9:
+  |
+2 | D $1.00 2
+  |         ^
+invalid number (excessive trailing digits)

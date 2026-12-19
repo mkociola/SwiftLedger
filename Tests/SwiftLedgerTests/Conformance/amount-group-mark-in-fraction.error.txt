@@ -1,0 +1,6 @@
+hledger: Error: amount-group-mark-in-fraction.journal:2:29:
+  |
+2 |     Assets:Savings    1.000_1 EUR
+  |                             ^
+unexpected '1'
+expecting end of input or newline

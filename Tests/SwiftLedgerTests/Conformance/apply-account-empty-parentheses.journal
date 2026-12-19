@@ -1,0 +1,5 @@
+; An apply account line naming an empty pair of parentheses is refused.
+apply account ()
+2026-01-01 d
+    assets   $1
+    expenses  $-1

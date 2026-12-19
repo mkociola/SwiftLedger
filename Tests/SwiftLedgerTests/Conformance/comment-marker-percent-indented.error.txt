@@ -1,0 +1,6 @@
+hledger: Error: comment-marker-percent-indented.journal:1:3:
+  |
+1 |   % an indented note
+  |   ^
+unexpected '%'
+expecting newline

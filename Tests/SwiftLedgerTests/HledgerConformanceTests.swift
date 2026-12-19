@@ -28,14 +28,12 @@ import Testing
         // as hledger 2.0 reads them only once the later layers of the
         // hledger 2.0 work land (issue #151).
         "account-directive-stray-cr",
+        "account-name-lot-booked",
         "amount-stray-cr",
         "apply-account-nested",
         "balance-assignment-operators",
-        "decimal-mark-leading-mark",
-        "decimal-mark-trailing-mark",
         "directive-assert-ledger",
         "elided-virtual-commodity",
-        "posting-status-tabs",
     ]
 
     /// The corpus, read from the repository rather than bundled, so that

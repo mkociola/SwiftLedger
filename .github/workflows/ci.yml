@@ -56,3 +56,8 @@ jobs:
           echo "committed with: $(git show HEAD:Tests/SwiftLedgerTests/Conformance/hledger-version.txt)"
           echo "regenerated with: $(cat Tests/SwiftLedgerTests/Conformance/hledger-version.txt)"
           git diff --exit-code -- Tests/SwiftLedgerTests/Conformance ':!Tests/SwiftLedgerTests/Conformance/hledger-version.txt'
+
+      # The example is what the README points a reader at, so hledger has to
+      # open it too, not only SwiftLedger.
+      - name: 📒 Check the example journal with hledger
+        run: hledger -f Examples/sample.ledger check

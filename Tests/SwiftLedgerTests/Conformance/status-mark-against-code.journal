@@ -1,0 +1,13 @@
+; A code opens only after a space, or where no status stands: right
+; against the mark, the parenthesis is the description's.
+2024-01-01 *(1) x
+    a  $5
+    b
+
+2024-01-02 !(2)4y
+    a  $5
+    b
+
+2024-01-03 * (3) z
+    a  $5
+    b

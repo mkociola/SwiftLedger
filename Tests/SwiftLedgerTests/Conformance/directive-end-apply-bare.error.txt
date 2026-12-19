@@ -1,0 +1,6 @@
+hledger: Error: directive-end-apply-bare.journal:1:1:
+  |
+1 | end apply
+  | ^
+hledger needs the kind of apply block here:
+end apply account, end apply fixed, end apply tag, or end apply year

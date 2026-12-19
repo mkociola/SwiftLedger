@@ -1,0 +1,6 @@
+2024-01-01 x
+    a  1
+    b
+
+; A payee name opening with a semicolon is a comment.
+payee ;x
