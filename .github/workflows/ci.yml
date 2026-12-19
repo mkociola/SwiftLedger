@@ -2,9 +2,9 @@ name: 🚀 Build & Test
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, release/1.x]
   push:
-    branches: [main]
+    branches: [main, release/1.x]
 
 jobs:
   ci:
@@ -30,21 +30,37 @@ jobs:
   hledger-fixtures:
     name: hledger fixtures are current
     runs-on: macos-latest
+    env:
+      HLEDGER_VERSION: 1.52.4
     steps:
       - name: 📥 Checkout code
         uses: actions/checkout@v6
 
-      - name: 📦 Install hledger
-        run: brew install hledger jq
+      # This branch reads journals the way hledger 1.x does, while Homebrew
+      # installs the newest hledger, which is 2.x and reads some of the
+      # journals differently. The release binary of the version that wrote
+      # the committed fixtures is installed instead, so the comparison below
+      # tests this branch against the hledger it targets.
+      - name: 📦 Install hledger ${{ env.HLEDGER_VERSION }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          brew install jq
+          mkdir -p "$RUNNER_TEMP/hledger"
+          gh release download "$HLEDGER_VERSION" -R simonmichael/hledger \
+            -p hledger-mac-arm64.tar.gz -O - | tar -xz -C "$RUNNER_TEMP/hledger"
+          bin=$(find "$RUNNER_TEMP/hledger" -type f -name hledger | head -1)
+          chmod +x "$bin"
+          dirname "$bin" >> "$GITHUB_PATH"
+
+      - name: 🔍 Check the hledger version
+        run: grep -q "^hledger $HLEDGER_VERSION," <<< "$(hledger --version)"
 
       - name: 🔁 Regenerate fixtures
         run: Scripts/hledger-fixtures.sh
 
-      # The fixtures are the contract, not the patch release that wrote them:
-      # Homebrew on the runner may lag or lead the hledger that produced the
-      # committed files, and a different version that reads every journal the
-      # same way is not a failure. The version is printed so that a real diff
-      # below can be traced to it.
+      # The version is printed so that a real diff below can be traced to the
+      # hledger that produced it.
       - name: 🔍 Compare with the committed fixtures
         run: |
           echo "committed with: $(git show HEAD:Tests/SwiftLedgerTests/Conformance/hledger-version.txt)"
