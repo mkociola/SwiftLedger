@@ -1,0 +1,2 @@
+; A CSV matcher with a group opening with (? is refused.
+include _csv-matcher-icu-group.csv

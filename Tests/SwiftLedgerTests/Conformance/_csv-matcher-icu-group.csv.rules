@@ -1,0 +1,4 @@
+fields date, desc, amount
+account1 assets:bank
+if %desc (?i)ABC
+  account2 expenses:x

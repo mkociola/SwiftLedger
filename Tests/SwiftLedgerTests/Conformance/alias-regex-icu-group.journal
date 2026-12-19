@@ -1,0 +1,6 @@
+; A group opening with (?, which ICU reads and POSIX does not, is refused.
+alias /(?i)ASSETS/ = x
+
+2026-01-01 d
+    assets   $1
+    expenses

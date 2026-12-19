@@ -1,0 +1,3 @@
+# substr counts its position from 1.
+fields date,amount,d
+description %{substr(%d, 0, 2)}

@@ -1,0 +1,32 @@
+[
+  {
+    "account": "assets:bank",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 90,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "equity",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -100,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "expenses:misc",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 10,
+        "places": 0
+      }
+    ]
+  }
+]

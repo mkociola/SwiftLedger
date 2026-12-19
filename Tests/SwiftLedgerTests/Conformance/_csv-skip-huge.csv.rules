@@ -1,0 +1,5 @@
+skip 1
+fields date, desc, amount
+account1 assets:bank
+if shop
+  skip 9223372036854775806

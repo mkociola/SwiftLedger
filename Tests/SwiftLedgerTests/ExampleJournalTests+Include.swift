@@ -27,7 +27,7 @@ extension ExampleJournalTests {
         #expect(pass.postings.map(\.accountName) == ["Expenses:Transport", "Assets:Checking"])
         #expect(pass.postings.first?.amount == Amount(quantity: 45, commodity: "$", commodityIsPrefix: true))
         let included = journal.items.compactMap { if case let .include(files) = $0 { files } else { nil } }
-        #expect(included.map(\.line) == ["include sample-include.ledger"])
+        #expect(included.map(\.line) == ["include sample-include.ledger", "include sample-card.csv"])
         let part = try #require(included.first?.journals.first?.file)
         #expect(part.lastPathComponent == "sample-include.ledger")
         let texts = try [Self.exampleText, String(contentsOf: part, encoding: .utf8)]

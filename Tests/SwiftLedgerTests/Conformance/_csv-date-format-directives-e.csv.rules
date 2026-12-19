@@ -1,0 +1,3 @@
+date-format %Y-%m-%d %H:%M:%S%Q
+fields date, description, amount
+account1 assets:bank

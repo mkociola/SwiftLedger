@@ -1,0 +1,52 @@
+[
+  {
+    "account": "assets:bank",
+    "amounts": [
+      {
+        "commodity": "",
+        "mantissa": 5,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:reserve",
+    "amounts": [
+      {
+        "commodity": "",
+        "mantissa": -2,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "budget:food",
+    "amounts": [
+      {
+        "commodity": "",
+        "mantissa": -5,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "income:misc",
+    "amounts": [
+      {
+        "commodity": "",
+        "mantissa": -5,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "savings",
+    "amounts": [
+      {
+        "commodity": "",
+        "mantissa": 2,
+        "places": 0
+      }
+    ]
+  }
+]

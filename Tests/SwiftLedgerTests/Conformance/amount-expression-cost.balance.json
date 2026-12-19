@@ -1,0 +1,57 @@
+[
+  {
+    "account": "assets:broker",
+    "amounts": [
+      {
+        "commodity": "AAPL",
+        "mantissa": 3,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:cash",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -455375,
+        "places": 3
+      }
+    ]
+  },
+  {
+    "account": "assets:eur",
+    "amounts": [
+      {
+        "commodity": "EUR",
+        "mantissa": -33771929825,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "assets:gbp",
+    "amounts": [
+      {
+        "commodity": "GBP",
+        "mantissa": 3,
+        "places": 0
+      },
+      {
+        "commodity": "GBP",
+        "mantissa": 1,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:usd",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 5000,
+        "places": 3
+      }
+    ]
+  }
+]

@@ -44,17 +44,17 @@ indirect enum Query {
 /// A case-insensitive regular expression, matched anywhere in the text
 /// unless written with anchors, as hledger matches one.
 ///
-/// hledger's regular expressions are POSIX extended ones; the ICU syntax
-/// `NSRegularExpression` reads is a superset of what a journal writes in
-/// practice, `\b` and the like included.
+/// hledger's regular expressions are POSIX extended ones, written in the
+/// ICU dialect `NSRegularExpression` reads before they are compiled
+/// (`icu(posix:)`).
 struct Pattern {
     let regex: NSRegularExpression
 
     init(_ source: some StringProtocol, whole: Bool = false) throws {
         // An empty pattern matches anything, and `NSRegularExpression` reads
         // an empty group as one.
-        let source = source.isEmpty ? "(?:)" : String(source)
         do {
+            let source = source.isEmpty ? "(?:)" : try Self.icu(posix: String(source))
             regex = try NSRegularExpression(
                 pattern: whole ? "^(?:\(source))$" : source, options: .caseInsensitive,
             )
@@ -90,6 +90,8 @@ struct AmountTest {
         var rest = Substring(text)
         comparison = Comparison.allCases.first { rest.hasPrefix($0.rawValue) } ?? .equal
         if rest.hasPrefix(comparison.rawValue) { rest = rest.dropFirst(comparison.rawValue.count) }
+        // A second operator, `==` or `<>`, is no symbol.
+        let isOperator = rest.first.map { "<>=".contains($0) } ?? false
         func take(_ predicate: (Character) -> Bool) -> Substring {
             let taken = rest.prefix(while: predicate)
             rest = rest.dropFirst(taken.count)
@@ -105,12 +107,13 @@ struct AmountTest {
         let written = before.isEmpty ? after : String(before)
         let symbol = written.trimmingCharacters(in: ["\""])
         // The number is digits with at most one decimal mark between them,
-        // and a mark outside quotes is no symbol, so `.5` and `5.` are
-        // refused, as hledger refuses them.
+        // and a mark, `@`, `*`, `{`, `}` or `=` outside quotes is no symbol,
+        // so `.5`, `5.` and `1=` are refused, as hledger refuses them.
         let parts = number.split(separator: ".", omittingEmptySubsequences: false)
-        guard sign.count <= 1, parts.count <= 2, !parts.contains(where: \.isEmpty),
+        guard !isOperator, sign.count <= 1, parts.count <= 2, !parts.contains(where: \.isEmpty),
               let value = Decimal(string: String(number)), before.isEmpty || after.isEmpty,
-              !symbol.contains(where: { $0.isNumber || isSign($0) }), written.first == "\"" || !written.contains(".")
+              !symbol.contains(where: { $0.isNumber || isSign($0) }),
+              written.first == "\"" || !written.contains(where: { ".@*{}=".contains($0) })
         else {
             throw QueryError(
                 "could not parse \"\(text)\": expected a comparison operator followed by an "

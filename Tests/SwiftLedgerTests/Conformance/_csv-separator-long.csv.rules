@@ -1,0 +1,7 @@
+# A separator of more than one character splits on its first: the data
+# below has an empty field between each two it holds.
+separator ;;
+skip 1
+fields date, , description, , amount
+account1 assets:bank
+account2 expenses:rent

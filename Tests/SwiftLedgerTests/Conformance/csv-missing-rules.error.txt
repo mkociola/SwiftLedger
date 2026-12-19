@@ -1,0 +1,2 @@
+hledger: Error: in file included from csv-missing-rules.journal,
+_csv-missing-rules.csv.rules: openFile: does not exist (No such file or directory)

@@ -1,0 +1,2 @@
+; A negative top-level skip skips nothing.
+include _csv-skip-negative.csv

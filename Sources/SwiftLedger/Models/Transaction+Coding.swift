@@ -1,0 +1,56 @@
+// MARK: - Encoding and decoding a transaction
+
+import Foundation
+
+public extension Transaction {
+    /// The encoded shape of a transaction. `sourceText` is deliberately absent:
+    /// it describes one file's layout, not the event, and a decoded transaction
+    /// is meant to be formatted rather than to replay lines from elsewhere.
+    private enum CodingKeys: String, CodingKey {
+        case id, date, auxDate, status, code, description, postings, comment, leadingComments
+        /// Present, and true, only for a transaction no journal line can
+        /// write, which only CSV data generates (`requireWritable()`).
+        case unwritable
+    }
+
+    /// Decodes a transaction through `init`, so that a document SwiftLedger
+    /// did not write is held to the rules a transaction built in code is held
+    /// to, and refused with the same `LedgerError`. A missing
+    /// `leadingComments` key is no comments, so that JSON written before the
+    /// key existed still decodes.
+    ///
+    /// One encoded as `unwritable`, an entry generated from CSV data with a
+    /// line break or other syntax in a field, is spared the syntax checks,
+    /// so that a journal including such data decodes as it encoded.
+    /// `LedgerManager` still refuses to write it into a file.
+    init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        try self.init(
+            id: container.decode(UUID.self, forKey: .id),
+            date: container.decode(JournalDate.self, forKey: .date),
+            auxDate: container.decodeIfPresent(JournalDate.self, forKey: .auxDate),
+            status: container.decode(ClearingStatus.self, forKey: .status),
+            code: container.decodeIfPresent(String.self, forKey: .code),
+            description: container.decode(String.self, forKey: .description),
+            postings: container.decode([Posting].self, forKey: .postings),
+            comment: container.decodeIfPresent(String.self, forKey: .comment),
+            leadingComments: container.decodeIfPresent([String].self, forKey: .leadingComments) ?? [],
+            written: nil,
+            checkingSyntax: !(container.decodeIfPresent(Bool.self, forKey: .unwritable) ?? false),
+        )
+    }
+
+    func encode(to encoder: any Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(id, forKey: .id)
+        try container.encode(date, forKey: .date)
+        try container.encodeIfPresent(auxDate, forKey: .auxDate)
+        try container.encode(status, forKey: .status)
+        try container.encodeIfPresent(code, forKey: .code)
+        try container.encode(description, forKey: .description)
+        try container.encode(postings, forKey: .postings)
+        try container.encodeIfPresent(comment, forKey: .comment)
+        try container.encode(leadingComments, forKey: .leadingComments)
+        if (try? requireWritable()) == nil { try container.encode(true, forKey: .unwritable) }
+    }
+}

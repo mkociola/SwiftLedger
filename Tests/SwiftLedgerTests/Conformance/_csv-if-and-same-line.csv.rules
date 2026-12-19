@@ -1,0 +1,4 @@
+fields date, description, amount
+account1 assets:bank
+if %description shop && %amount 2
+  account2 expenses:two

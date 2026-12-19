@@ -1,3 +1,5 @@
+import Foundation
+
 /// Manages a `Ledger` and optional persistence.
 public final class LedgerManager {
     private var ledger: Ledger
@@ -44,10 +46,12 @@ public final class LedgerManager {
     ///
     /// - Returns: `true` if a matching item was found and removed;
     ///   `false` if no match exists.
-    /// - Throws: Any error raised by the store's `save` method, or by the
-    ///   parser for a directive line the file needs.
+    /// - Throws: `LedgerError.generatedEntry` for an entry generated from
+    ///   CSV data, any error raised by the store's `save` method, or one
+    ///   raised by the parser for a directive line the file needs.
     @discardableResult
     public func remove(_ item: JournalItem) throws -> Bool {
+        try requireEditable(item)
         var updated = ledger
         guard updated.remove(item) else { return false }
         let reloaded = try Self.reloaded(updated, after: [item])
@@ -70,8 +74,11 @@ public final class LedgerManager {
     ///
     /// - Returns: `true` if a matching item was found and replaced;
     ///   `false` if no match exists, in which case nothing was written.
+    /// - Throws: `LedgerError.generatedEntry` for an entry generated from
+    ///   CSV data, before anything is written.
     @discardableResult
     public func replace(_ item: JournalItem, with replacement: JournalItem) throws -> Bool {
+        try requireEditable(item)
         var updated = ledger
         guard updated.replace(item, with: replacement) else { return false }
         try requireReloadable(replacement, formats: formats(replacing: item))
@@ -79,6 +86,15 @@ public final class LedgerManager {
         try store?.save(updated)
         ledger = reloaded
         return true
+    }
+
+    /// Refuses to change an entry generated from CSV data
+    /// (`Journal.isGenerated(_:)`) with `LedgerError.generatedEntry`: the
+    /// CSV and its rules make it afresh on every load, so an edit would be
+    /// lost on the next one, and nothing is written.
+    private func requireEditable(_ item: JournalItem) throws {
+        guard let origin = ledger.journal.file(holding: item), let rules = origin.csvRules else { return }
+        throw LedgerError.generatedEntry((origin.file ?? rules).path)
     }
 
     /// Refuses an item the serializer would write as lines the next parse,
@@ -90,7 +106,10 @@ public final class LedgerManager {
     /// replayed verbatim and was checked when it was read, so it passes: that
     /// is what lets a removed entry be put back exactly as it was. One built
     /// in code is held to the digits that file writes it in, with the
-    /// balance error `Transaction.init` throws.
+    /// balance error `Transaction.init` throws. One generated from CSV data
+    /// carries no lines either, and is held to the syntax checks `init`
+    /// spared it (`Transaction.requireWritable()`): a line break or a `*` it
+    /// kept from the CSV would be written as other lines, or as a status.
     ///
     /// A `.directive` holding `\n` is refused for the reason
     /// `JournalItem.directive` gives (issue #72), and so is an `.include`
@@ -112,6 +131,7 @@ public final class LedgerManager {
         case let .include(included):
             if included.line.unicodeScalars.contains("\n") { throw LedgerError.lineBreakInField("directive") }
         case let .transaction(transaction) where transaction.sourceText == nil:
+            try transaction.requireWritable()
             try Transaction.requireBalanced(transaction.postings, formats: formats)
         default:
             break
@@ -158,7 +178,7 @@ public final class LedgerManager {
             uniquingKeysWith: { first, _ in first },
         )
         let journal = try JournalParser().parse(fileAt: top) { file in
-            try texts[file.path] ?? String(contentsOf: file, encoding: .utf8)
+            try texts[file.path].map { Data($0.utf8) } ?? Data(contentsOf: file)
         }
         return Ledger(journal: journal.identified(like: ledger.journal))
     }

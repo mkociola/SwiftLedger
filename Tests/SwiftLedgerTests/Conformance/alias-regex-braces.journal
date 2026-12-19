@@ -1,0 +1,15 @@
+; A brace that opens no interval is the character, and an escaped slash
+; is part of the pattern.
+alias /a{b/=c
+alias /^{in/=d
+alias /x}/=e
+alias /f{1}$/=g
+alias /h\/i/=j
+
+2023-01-01
+    a{b  1
+    {in  1
+    x}  1
+    f  1
+    h/i  1
+    k

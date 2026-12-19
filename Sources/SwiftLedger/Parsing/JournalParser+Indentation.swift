@@ -32,12 +32,15 @@ extension JournalParser {
     func declare(
         at index: Int, in lines: [String], into style: inout JournalStyleCollector, year: inout YearScope,
     ) throws {
-        let line = lines[index]
-        guard let first = line.unicodeScalars.first, first == " " || first == "\t" else {
+        let line = Self.directive(lines[index])
+        // A `!` or `@` at the margin keeps the line at the margin, so `! Y
+        // 2021` under an `account` line is refused, as hledger refuses it,
+        // rather than read as a subdirective.
+        guard let first = lines[index].unicodeScalars.first, first == " " || first == "\t" else {
             try declare(from: line, into: &style, year: &year)
             if AssertRule.isRule(line) { _ = try AssertRule(line: line) }
             try requirePriceDirective(line, year: year.current, lineNumber: index + 1, style: style)
-            try requireKnownDirective(line, lineNumber: index + 1)
+            try requireKnownDirective(lines[index], lineNumber: index + 1)
             return
         }
         guard let owner = indentedLineOwner(at: index, in: lines) else {
@@ -103,7 +106,8 @@ extension JournalParser {
         for line in lines[..<index].reversed() {
             if line.isEmpty { return nil }
             guard let first = line.unicodeScalars.first, first == " " || first == "\t" else {
-                return blockKeyword(of: line, acrossWhitespaceLine: crossedWhitespaceLine).map { ($0, line) }
+                let keyword = blockKeyword(of: line, acrossWhitespaceLine: crossedWhitespaceLine)
+                return keyword.map { ($0, Self.directive(line)) }
             }
             if line.trimmingCharacters(in: .whitespaces).isEmpty { crossedWhitespaceLine = true }
         }
@@ -125,7 +129,8 @@ extension JournalParser {
     /// A dated header is not in the list: `parseTransaction` has taken every
     /// line it owns, so the walk up reaches one only across the line that
     /// ended it.
-    private func blockKeyword(of line: String, acrossWhitespaceLine: Bool) -> String? {
+    private func blockKeyword(of written: String, acrossWhitespaceLine: Bool) -> String? {
+        let line = Self.directive(written)
         if line.hasPrefix("~") || line.hasPrefix("=") { return acrossWhitespaceLine ? nil : String(line.prefix(1)) }
         if AssertRule.isRule(line) { return acrossWhitespaceLine ? nil : "assert" }
         // Ledger's `python` takes the code indented under it, which hledger

@@ -1,0 +1,6 @@
+# A symbol followed by a lone decimal point names the symbol alone.
+skip 1
+fields date, amount
+currency Rs.
+account1 assets:bank
+account2 income:misc

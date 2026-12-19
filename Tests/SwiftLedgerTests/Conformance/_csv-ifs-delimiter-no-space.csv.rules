@@ -1,0 +1,8 @@
+fields date, desc, amount
+account1 assets:bank
+
+ifs| account2
+food|expenses:food
+
+ifs!comment1
+food!note:x

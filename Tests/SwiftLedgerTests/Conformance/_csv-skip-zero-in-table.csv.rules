@@ -1,0 +1,4 @@
+# And in an ifs table.
+fields date,amount
+ifs | skip
+5 | 0

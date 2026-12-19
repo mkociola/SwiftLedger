@@ -1,0 +1,16 @@
+; hledger reads a query's regular expression as POSIX does: a backslash makes
+; the next character literal, so \d is the letter d, and inside brackets a
+; backslash is itself. Each rule below holds there, and ICU fails the first
+; two and cannot read the third.
+2024-01-01 Opening
+    assets:d1     1
+    assets:x9     1
+    assets:back\slash  1
+    equity
+
+assert none  acct:x\d
+assert some  acct:[\d]1
+assert some  acct:[\]s
+assert some  acct:[[:digit:]]$
+assert some  acct:\<x
+assert none  acct:\`x

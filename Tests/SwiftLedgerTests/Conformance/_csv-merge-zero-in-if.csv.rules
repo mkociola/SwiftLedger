@@ -1,0 +1,4 @@
+# Under a condition too.
+fields date,amount
+if 5
+ merge 0

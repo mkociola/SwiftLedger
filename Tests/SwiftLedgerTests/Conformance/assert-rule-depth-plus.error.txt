@@ -1,0 +1,6 @@
+hledger: Error: assert-rule-depth-plus.journal:2:14:
+  |
+2 | assert some  depth:+1
+  |              ^^^^^^^^
+
+could not parse depth "+1": it should be a whole number, 0 or more, optionally preceded by ACCTREGEX=

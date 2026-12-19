@@ -25,6 +25,14 @@ public enum BalanceVerdict: Sendable, Equatable {
 struct WrittenDigits {
     var amount: Int?
     var price: Int?
+    /// A balance assertion's, which counts toward the places its entry
+    /// rounds a calculated amount to when the posting is an assignment
+    /// (`JournalParser.roundingCalculated(_:)`), and toward nothing else.
+    var assertion: Int?
+    /// Whether the amount is an amount expression's result, which until
+    /// its entry rounds it holds every digit it came to, `amount` being the
+    /// places its expression counts toward the entry's.
+    var isCalculated = false
 }
 
 /// The one place that decides whether postings balance. `Transaction.init`,

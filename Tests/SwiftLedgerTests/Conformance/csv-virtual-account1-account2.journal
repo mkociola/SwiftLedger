@@ -1,0 +1,4 @@
+; Beside a (virtual) account1, account2 gets no share of the amount and
+; balances the real postings, which is to say it posts nothing.
+
+include _csv-virtual-account1-account2.csv

@@ -1,0 +1,4 @@
+skip 1
+fields date, desc, amount
+description %{substr(%desc, 2, 9223372036854775807)}
+account1 assets:bank

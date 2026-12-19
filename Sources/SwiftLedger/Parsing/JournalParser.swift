@@ -30,6 +30,11 @@ import Foundation
 ///   in it is written with the quotes back on. Written bare, such a symbol
 ///   is no amount here either: `100 E R` and `E*R100` refuse the file, as
 ///   they do in hledger (`isBareSymbol`).
+/// - Amount expressions: a posting's amount or cost may be arithmetic, as
+///   hledger 2.0 reads it, `$50.20 + $16.54` or `($92.00 + $15.00) / 3`, and
+///   only the result is kept, a posting's rounded to its entry's places
+///   (`calculatedAmount`, `roundingCalculated`). An entry nobody edits writes
+///   its expressions back as they were written.
 /// - Decimal marks: both marks are written `.` or `,` depending on where the
 ///   file comes from, so which is which is read out of the number, as hledger
 ///   reads it. Two different marks make the last one the decimal mark, so
@@ -219,12 +224,7 @@ public struct JournalParser {
             // model, and falls through to be kept verbatim, and so does an
             // indented one, which is a subdirective of the block above it or
             // belongs to nothing (issue #118); the last branch settles which.
-            let directive = try located(line: index + 1, entry: nil) { try parseAccountDirective(line, in: style) }
-            if let directive {
-                try located(line: index + 1, entry: nil) {
-                    try requireAccountType(at: index, in: lines)
-                    try declareAccountAliases(of: line, below: lines[(index + 1)...], into: &style.accountNames)
-                }
+            if let directive = try accountDirective(at: index, in: lines, style: &style) {
                 items.append(.item(.accountDirective(directive)))
                 index += 1
                 continue
@@ -271,6 +271,23 @@ public struct JournalParser {
         return ParsedFile(items: items, style: style, lineEnding: lineEnding, file: context.file)
     }
 
+    /// The `account` line at `index` as a directive, with the aliases it
+    /// declares read into `style`, or `nil` for a line that is none. The
+    /// directive keeps the line as written, a `!` or `@` in front of the
+    /// keyword included (`directive(_:)`).
+    private func accountDirective(
+        at index: Int, in lines: [String], style: inout JournalStyleCollector,
+    ) throws -> AccountDirective? {
+        let line = lines[index]
+        return try located(line: index + 1, entry: nil) {
+            guard var directive = try parseAccountDirective(Self.directive(line), in: style) else { return nil }
+            directive.sourceText = line
+            try requireAccountType(at: index, in: lines)
+            try declareAccountAliases(of: Self.directive(line), below: lines[(index + 1)...], into: &style.accountNames)
+            return directive
+        }
+    }
+
     /// How many lines the entry whose header is at `index` spans: the header
     /// and the indented lines under it, up to a blank line or one of nothing
     /// but spaces.
@@ -293,10 +310,9 @@ public struct JournalParser {
     /// in a CRLF file, the `\r` would land in the name, or in the comment when
     /// there is one, and `Ledger.accounts` would list the declared account
     /// twice, the second time with nothing posted to it. A `\r` anywhere else
-    /// on the line is not a line ending, and the name or comment it lands in
-    /// is one no journal can write, so `AccountDirective.init` refuses it and
-    /// the file does not load, as it does not for a transaction's field. A
-    /// tab inside the name is read as a space, as hledger reads it.
+    /// on the line is not a line ending, and hledger reads it as a space, so
+    /// the parser does too, and the same for a tab inside the name. The line itself is kept as it came
+    /// (`AccountDirective.sourceText`), so the `\r` goes back into the file.
     ///
     /// The account is declared under the name the `alias` and `apply
     /// account` lines in force give it, as hledger declares it, and the name
@@ -308,7 +324,7 @@ public struct JournalParser {
         // hledger 2.0 reads the keyword in lower case alone, as every other
         // one, and a tab after it as it reads a space.
         guard line.hasPrefix("account"), [" ", "\t"].contains(line.dropFirst(7).first) else { return nil }
-        let (mainPart, comment) = splitInlineComment(line)
+        let (mainPart, comment) = splitInlineComment(line.replacingOccurrences(of: "\r", with: " "))
         let name = String(mainPart.dropFirst("account ".count)).trimmingCharacters(in: .whitespaces)
             .replacingOccurrences(of: "\t", with: " ")
         guard !name.isEmpty else { return nil }
@@ -319,11 +335,13 @@ public struct JournalParser {
         }
         let booked = style.accountNames.booked(name)
         guard !booked.isEmpty else { return nil }
-        return try AccountDirective(
+        var directive = try AccountDirective(
             name: booked,
             comment: comment?.trimmingCharacters(in: .whitespaces),
             writtenName: booked == name ? nil : name,
         )
+        directive.sourceText = line
+        return directive
     }
 
     // MARK: - Transaction parsing
@@ -377,14 +395,14 @@ public struct JournalParser {
                 // `sourceText`, which an untouched entry writes back.
                 let read = currentLine.spacing("\r")
                 let posting = try located(line: index + 1, entry: entry) {
-                    try style.commodityAliases.converted(
-                        parsePosting(read, lineNumber: index + 1, into: &style).booked(by: style.accountNames),
-                    )
+                    try parsePosting(read, lineNumber: index + 1, into: &style)
+                        .booked(by: style.accountNames)
                 }
                 rawPostings.append(posting)
             }
             index += 1
         }
+        rawPostings = Self.roundingCalculated(rawPostings).map(style.commodityAliases.converted)
 
         for raw in rawPostings {
             try requireUndatedAssignment(raw, year: header.date.year, entry: entry)

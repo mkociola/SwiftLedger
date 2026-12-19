@@ -1,0 +1,6 @@
+hledger: Error: directive-prefix-comment.journal:2:2:
+  |
+2 | !comment
+  |  ^^^^^^^^
+unexpected "comment<newline>not rea"
+expecting "--", "A ", "account", "alias", "apply fixed", "apply tag", "bucket ", "capture", "check", "commodity", or other valid values (23 more)

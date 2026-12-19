@@ -1,0 +1,6 @@
+fields date, description, amount
+account1 assets:bank
+if pending
+  skip
+if totals
+  end

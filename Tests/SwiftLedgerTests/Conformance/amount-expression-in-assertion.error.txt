@@ -1,0 +1,6 @@
+hledger: Error: amount-expression-in-assertion.journal:3:19:
+  |
+3 |     a    $10 = $5 + $5
+  |                   ^
+unexpected '+'
+expecting end of input, newline, or transaction price

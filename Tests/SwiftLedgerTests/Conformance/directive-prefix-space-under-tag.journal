@@ -1,0 +1,6 @@
+tag t
+@ apply tag t
+
+2024-01-01 x
+    assets:cash  1
+    equity:other

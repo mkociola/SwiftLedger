@@ -1,0 +1,2 @@
+; A skip count with a plus sign is no number.
+include _csv-skip-plus.csv

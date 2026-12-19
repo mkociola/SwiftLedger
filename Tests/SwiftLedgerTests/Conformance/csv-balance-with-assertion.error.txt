@@ -1,0 +1,22 @@
+hledger: Error: _csv-balance-with-assertion.csv:1:
+1 | 2019-01-02,x,5,10 == 10
+
+While converting this record with rules file _csv-balance-with-assertion.csv.rules:
+could not parse "10 == 10" as balance1 amount
+record: 2019-01-02,x,5,10 == 10
+  %1 date         2019-01-02
+  %2 description  x
+  %3 amount       5
+  %4 balance      10 == 10
+hledger field assignment rules:
+  amount:      %3                            (_csv-balance-with-assertion.csv.rules:1)
+  balance:     %4                            (_csv-balance-with-assertion.csv.rules:1)
+  date:        %1                            (_csv-balance-with-assertion.csv.rules:1)
+  description: %2                            (_csv-balance-with-assertion.csv.rules:1)
+
+the parse error is:      1:4:
+  |
+1 | 10 == 10
+  |    ^
+unexpected '='
+expecting end of input

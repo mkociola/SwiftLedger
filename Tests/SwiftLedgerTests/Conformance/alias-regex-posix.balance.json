@@ -1,0 +1,32 @@
+[
+  {
+    "account": "assets:cash",
+    "amounts": [
+      {
+        "commodity": "",
+        "mantissa": -2,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "expenses:matched",
+    "amounts": [
+      {
+        "commodity": "",
+        "mantissa": 1,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "expenses:x9",
+    "amounts": [
+      {
+        "commodity": "",
+        "mantissa": 1,
+        "places": 0
+      }
+    ]
+  }
+]

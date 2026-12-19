@@ -1,0 +1,7 @@
+hledger: Error: in file included from csv-matcher-icu-group.journal,
+_csv-matcher-icu-group.csv.rules:4:1:
+  |
+4 |   account2 expenses:x
+  | ^
+CSV parser: This regular expression is invalid or unsupported, please correct it: %desc (?i)ABC
+CSV parser: This regular expression is invalid or unsupported, please correct it: (?i)ABC

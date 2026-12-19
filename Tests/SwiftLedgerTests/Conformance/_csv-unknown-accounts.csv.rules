@@ -1,0 +1,4 @@
+fields date, description, amount1, amount2
+if balance only
+  balance1 0
+  account2 assets:cash

@@ -1,0 +1,4 @@
+fields date, description, in, out
+amount-in %in
+amount-out %out
+account1 assets:bank

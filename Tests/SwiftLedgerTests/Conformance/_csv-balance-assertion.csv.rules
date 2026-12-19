@@ -1,0 +1,5 @@
+fields date, description, amount, balance
+account1 assets:bank
+account2 expenses:misc
+currency $
+balance-type ==

@@ -1,0 +1,7 @@
+hledger: Error: in file included from csv-bad-quote.journal,
+_csv-bad-quote.csv:1:14:
+  |
+1 | 2024-01-02,Sh"op,1
+  |              ^
+unexpected '"'
+expecting ',', end of input, end of line, or unescaped character

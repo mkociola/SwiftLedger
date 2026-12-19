@@ -21,6 +21,8 @@ extension ExampleJournalTests {
             "assert some every 15th day to 2024-03-15  Income:Salary",
             "apply year 2024",
             "end apply year",
+            "!apply year 2024",
+            "end apply year",
             "commodity €1.000,00",
             // The line of four spaces under the car wash is kept as it came.
             "    ",
@@ -36,6 +38,7 @@ extension ExampleJournalTests {
             "D $1000.00",
             "commodity 1000,",
             "include sample-include.ledger",
+            "include sample-card.csv",
             "alias checking = Assets:Checking",
             "end aliases",
             "apply account Expenses",

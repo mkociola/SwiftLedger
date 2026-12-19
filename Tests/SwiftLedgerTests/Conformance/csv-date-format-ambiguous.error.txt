@@ -1,0 +1,13 @@
+hledger: Error: _csv-date-format-ambiguous.csv:1:
+1 | 201911-02,x,1
+
+While converting this record with rules file _csv-date-format-ambiguous.csv.rules:
+could not parse "201911-02" as a date using date format "%Y%-m-%d"
+record: 201911-02,x,1
+  %1 date         201911-02
+  %2 description  x
+  %3 amount       1
+the date rule is:   %1                       (_csv-date-format-ambiguous.csv.rules:2)
+the date-format is: %Y%-m-%d
+you may need to change your date rule, change your date-format rule, or add a skip rule
+for m/d/y or d/m/y dates, use date-format %-m/%-d/%Y or date-format %-d/%-m/%Y

@@ -1,0 +1,6 @@
+fields date, payee, amount
+description %{capitalize(lower(%payee))} %{upper(substr(%payee, 1, 3))} %{default(%payee, "none")} %{replace(%payee, "s[a-z]+e", "x")}|%{concat("a", %amount)}|%{join("-", "a", %payee, "b")}|%{trim(%payee)}
+account1 assets:bank
+amount1 %{negate(%amount)}
+amount2 %{abs(%amount)}
+account2 expenses:misc

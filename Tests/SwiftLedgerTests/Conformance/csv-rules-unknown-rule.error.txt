@@ -1,0 +1,7 @@
+hledger: Error: in file included from csv-rules-unknown-rule.journal,
+_csv-rules-unknown-rule.csv.rules:2:1:
+  |
+2 | account assets:bank
+  | ^
+unexpected 'a'
+expecting blank or comment line, directive, end of input, field assignment, field name list, if rule, or ifs table

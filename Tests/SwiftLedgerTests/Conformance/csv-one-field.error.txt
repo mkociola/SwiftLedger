@@ -1,0 +1,7 @@
+hledger: Error: in file included from csv-one-field.journal,
+_csv-one-field.csv:2:
+2 | lonely
+
+While converting this record with rules file _csv-one-field.csv.rules:
+This CSV record has less than two fields.
+Perhaps the separator is wrong (it can be set with a separator rule).

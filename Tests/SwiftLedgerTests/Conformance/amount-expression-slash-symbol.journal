@@ -1,0 +1,4 @@
+; A slash right behind a symbol is part of it, so this is ten of EUR/ and a stray 4.
+2026-01-01 x
+    a    10 EUR/4
+    b

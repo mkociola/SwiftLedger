@@ -1,0 +1,11 @@
+hledger: Error: _csv-status-invalid.csv:1:
+1 | 2024-01-02,x,Bad,1
+
+While converting this record with rules file _csv-status-invalid.csv.rules:
+could not parse status value "x" (should be *, ! or empty)
+the parse error is:      1:1:
+  |
+1 | x
+  | ^
+unexpected 'x'
+expecting end of input

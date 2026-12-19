@@ -1,0 +1,2 @@
+include _csv-uppercase-extension.CSV
+include csv:_csv-uppercase-extension.dat

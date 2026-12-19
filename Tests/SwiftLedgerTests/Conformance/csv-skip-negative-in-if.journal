@@ -1,0 +1,2 @@
+; A skip in an if rule takes no negative count.
+include _csv-skip-negative-in-if.csv

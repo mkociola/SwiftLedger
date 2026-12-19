@@ -1,0 +1,7 @@
+; A brace in an assert rule's pattern is the character too.
+2023-01-01
+    a{b  1
+    c
+
+assert some  a{b
+assert none  bala}nce

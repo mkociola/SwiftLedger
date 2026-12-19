@@ -1,0 +1,5 @@
+skip 1
+fields date, value, description
+account1 assets:stocks
+amount1 %value
+account2 assets:cash
