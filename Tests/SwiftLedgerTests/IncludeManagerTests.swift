@@ -154,4 +154,25 @@ import Testing
         #expect(try manager.replace(.transaction(inner), with: .transaction(edited)))
         #expect(manager.currentJournal.transactions.map(\.description) == ["Edited", "Rent"])
     }
+
+    /// An edit that changes how the included entries read cannot be checked
+    /// against a reading of a journal from no file, so it is refused rather
+    /// than leave them booked as they were while the saved text says
+    /// otherwise.
+    @Test
+    func `a journal from no file refuses an edit that rebooks its included entries`() throws {
+        let files = try JournalFiles([
+            "top.journal": "apply account Top\ninclude part.journal\n",
+            "part.journal": "2024-01-01 In\n    a  $1.00\n    b\n",
+        ])
+        defer { files.remove() }
+        let read = try JournalParser().parse(fileAt: files.url("top.journal"))
+        let journal = try JSONDecoder().decode(Journal.self, from: JSONEncoder().encode(read))
+        let manager = try LedgerManager(store: InMemoryLedgerStore(ledger: Ledger(journal: journal)))
+        let reason = "The journal names no file, so the line cannot be followed to read the edit"
+        #expect(throws: LedgerError.unreadableInclude("part.journal", reason: reason)) {
+            try manager.remove(.directive("apply account Top"))
+        }
+        #expect(manager.currentJournal == journal)
+    }
 }
