@@ -27,4 +27,25 @@ import Testing
         #expect(written.contains("Time:Project  10 min @ $1 = 10 min\n"))
         #expect(try JournalParser().parse(written).transactions.first?.postings == entry.postings)
     }
+
+    @Test
+    func `an entry built from amounts a unit alias divided balances to a minute`() throws {
+        let text = """
+        commodity 1.00 hrs  ; alias: 60 min
+
+        2024-01-01 Work
+            Time:Project  10 min
+            Time:Other  -5 min
+            Time:Rest  -5 min
+
+        """
+        let entry = try #require(try JournalParser().parse(text).transactions.first)
+        let date = entry.date
+        #expect(throws: LedgerError.self) {
+            try Transaction(date: date, description: "Off by five minutes", postings: Array(entry.postings.prefix(2)))
+        }
+        #expect(throws: Never.self) {
+            try Transaction(date: date, description: "Whole", postings: entry.postings)
+        }
+    }
 }
