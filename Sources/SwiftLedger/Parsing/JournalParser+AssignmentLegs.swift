@@ -34,10 +34,10 @@ extension JournalParser {
     /// wrote. `posted` counts the postings `legs` index, which are the
     /// transaction's unless an elided line was filled in more than one.
     static func requireNoExchange(
-        within legs: [[Int]], of transaction: Transaction, posted: Int,
+        within legs: [[Int]], of transaction: Transaction, posted: Int, lots: LotContext,
     ) throws {
         let legs = legs.filter { $0.count > 1 }.joined()
-        let verdict = Transaction.balance(of: transaction.postings).real
+        let verdict = Transaction.balance(of: transaction.postings, formats: nil, lots: lots).real
         guard !legs.isEmpty, posted == transaction.postings.count, case let .exchange(from, _) = verdict,
               legs.contains(where: { transaction.postings[$0].amount.commodity == from.commodity })
         else { return }

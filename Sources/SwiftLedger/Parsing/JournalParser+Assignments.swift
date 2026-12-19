@@ -277,7 +277,7 @@ extension JournalParser {
         var assigned = entry
         assigned.rawPostings = postings
         let transaction = try transaction(of: assigned)
-        try Self.requireNoExchange(within: legs, of: transaction, posted: postings.count)
+        try Self.requireNoExchange(within: legs, of: transaction, posted: postings.count, lots: entry.lots)
         running = before
         for posting in transaction.postings {
             Ledger.accumulate(posting.amount, into: &running[posting.measuredAccount, default: [:]])
