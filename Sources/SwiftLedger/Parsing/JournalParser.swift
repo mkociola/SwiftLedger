@@ -236,13 +236,6 @@ public struct JournalParser {
                 index += 1
                 continue
             }
-            // A name an alias rewrites to nothing declares nothing, and its
-            // type is still read, as hledger reads it.
-            if line.hasPrefix("account"), [" ", "\t"].contains(line.dropFirst(7).first),
-               !splitInlineComment(line).0.dropFirst(7).allSatisfy(\.isWhitespace)
-            {
-                try located(line: index + 1, entry: nil) { try requireAccountType(at: index, in: lines) }
-            }
 
             // Transaction header: a date at the margin. Indented, a dated line
             // is a subdirective or an orphan, like an `account` line.
@@ -278,23 +271,6 @@ public struct JournalParser {
         return ParsedFile(items: items, style: style, lineEnding: lineEnding, file: context.file)
     }
 
-    /// The `account` line at `index` as a directive, with the aliases it
-    /// declares read into `style`, or `nil` for a line that is none. The
-    /// directive keeps the line as written, a `!` or `@` in front of the
-    /// keyword included (`directive(_:)`).
-    private func accountDirective(
-        at index: Int, in lines: [String], style: inout JournalStyleCollector,
-    ) throws -> AccountDirective? {
-        let line = lines[index]
-        return try located(line: index + 1, entry: nil) {
-            guard var directive = try parseAccountDirective(Self.directive(line), in: style) else { return nil }
-            directive.sourceText = line
-            try requireAccountType(at: index, in: lines)
-            try declareAccountAliases(of: Self.directive(line), below: lines[(index + 1)...], into: &style.accountNames)
-            return directive
-        }
-    }
-
     /// How many lines the entry whose header is at `index` spans: the header
     /// and the indented lines under it, up to a blank line or one of nothing
     /// but spaces.
@@ -327,19 +303,8 @@ public struct JournalParser {
     /// alias that rewrites the name to nothing leaves nothing to declare, and
     /// hledger 2.0 declares nothing, so the line is kept as one the parser
     /// does not model.
-    private func parseAccountDirective(_ line: String, in style: JournalStyleCollector) throws -> AccountDirective? {
-        // hledger 2.0 reads the keyword in lower case alone, as every other
-        // one, and a tab after it as it reads a space.
-        guard line.hasPrefix("account"), [" ", "\t"].contains(line.dropFirst(7).first) else { return nil }
-        let (mainPart, comment) = splitInlineComment(line.replacingOccurrences(of: "\r", with: " "))
-        let name = String(mainPart.dropFirst("account ".count)).trimmingCharacters(in: .whitespaces)
-            .replacingOccurrences(of: "\t", with: " ")
-        guard !name.isEmpty else { return nil }
-        // A bracket or a parenthesis opening the name marks a posting's
-        // kind, which hledger 2.0 refuses on an `account` line.
-        if let first = name.first, "([".contains(first) {
-            throw LedgerError.unreadableDirective(line, reason: "it takes an account name without brackets")
-        }
+    func parseAccountDirective(_ line: String, in style: JournalStyleCollector) throws -> AccountDirective? {
+        guard let (name, comment) = accountName(in: line) else { return nil }
         let booked = style.accountNames.booked(name)
         guard !booked.isEmpty else { return nil }
         var directive = try AccountDirective(
