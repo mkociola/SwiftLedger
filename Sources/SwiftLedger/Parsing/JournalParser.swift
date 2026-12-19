@@ -300,6 +300,7 @@ public struct JournalParser {
         if let first = name.first, "([".contains(first) {
             throw LedgerError.unreadableDirective(line, reason: "it takes an account name without brackets")
         }
+        try style.accountNames.requireGroups(booking: name)
         let booked = style.accountNames.booked(name)
         guard !booked.isEmpty else { return nil }
         return try AccountDirective(
