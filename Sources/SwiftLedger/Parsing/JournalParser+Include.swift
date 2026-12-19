@@ -20,6 +20,10 @@ extension JournalParser {
         /// Whether the parse only looks for commodity aliases, and reads no
         /// entry beyond its extent (`withCommodityAliases(_:)`).
         var findingAliases = false
+        /// Whether that parse also reads each entry's amounts for the places
+        /// they show, still building no transaction, for a journal whose
+        /// entries balance only once their aliases are converted.
+        var observingAmounts = false
     }
 
     /// The journal `read` parses from `context`, with the commodity aliases
@@ -31,7 +35,8 @@ extension JournalParser {
     /// entry, since an entry may balance only once its amounts are
     /// converted, and then a third time with them. That reading also tells
     /// the places a `commodity` or `D` line declares from the places the
-    /// amounts show.
+    /// amounts show. A journal refused the first time is read once more,
+    /// for the places its amounts show, before the reading with the aliases.
     func withCommodityAliases(_ context: ParseContext, _ read: (ParseContext) throws -> ParsedFile) throws -> Journal {
         let plain = Result { try finish(read(context)) }
         if case let .success(journal) = plain, try CommodityAliases(journal: journal).isEmpty { return journal }
@@ -41,9 +46,14 @@ extension JournalParser {
         let declared = try finish(read(scan))
         full.style.commodityAliases = try CommodityAliases(journal: declared)
         guard !full.style.commodityAliases.isEmpty else { return try plain.get() }
+        // A refused plain reading shows no places, and the scan above reads
+        // only the directives, so the places the amounts show come from a
+        // reading of the amounts alone, where hledger takes them as well.
+        var observing = scan
+        observing.observingAmounts = true
+        let observed = try (try? plain.get()) ?? finish(read(observing))
         full.style.commodityAliases.learnPlaces(
-            declared: declared.commodityFormats,
-            observed: (try? plain.get().commodityFormats) ?? declared.commodityFormats,
+            declared: declared.commodityFormats, observed: observed.commodityFormats,
         )
         return try finish(read(full))
     }
@@ -120,7 +130,7 @@ extension JournalParser {
             }
             let child = ParseContext(
                 file: url, read: read, chain: context.chain + [url], style: style.declarations, year: year,
-                findingAliases: context.findingAliases,
+                findingAliases: context.findingAliases, observingAmounts: context.observingAmounts,
             )
             do {
                 let parsed = try parse(text, in: child)

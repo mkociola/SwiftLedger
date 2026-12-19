@@ -232,7 +232,15 @@ public struct JournalParser {
             // Transaction header: a date at the margin. Indented, a dated line
             // is a subdirective or an orphan, like an `account` line.
             if startsWithDate(line) {
-                guard !context.findingAliases else { index += Self.entryLength(at: index, in: lines); continue }
+                guard !context.findingAliases else {
+                    // An entry refused here is refused again by the reading
+                    // with the aliases, which has the error to show for it.
+                    if context.observingAmounts {
+                        _ = try? parseTransaction(lines: lines, from: index, year: year.current, into: &style)
+                    }
+                    index += Self.entryLength(at: index, in: lines)
+                    continue
+                }
                 let (entry, consumed) = try located(line: index + 1, entry: Self.entryHeader(line)) {
                     try parseTransaction(lines: lines, from: index, year: year.current, into: &style)
                 }
