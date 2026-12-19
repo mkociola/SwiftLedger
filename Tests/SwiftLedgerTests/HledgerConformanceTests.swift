@@ -23,20 +23,10 @@ import Testing
 /// by the suite.
 @Suite("hledger conformance") struct HledgerConformanceTests {
     /// Journals SwiftLedger does not yet read the way hledger does.
-    ///
-    /// `account-directive-stray-cr` is there by choice rather than by delay:
-    /// hledger folds a `\r` stranded inside an `account` line into a space,
-    /// where SwiftLedger refuses the file by the rule it applies to a
-    /// transaction's fields, since the name is one no journal can write back.
-    /// `amount-stray-cr` is the same choice made for a `\r` stranded behind a
-    /// posting's amount: only the `\r` that ends a line is a line ending.
-    /// `elided-virtual-commodity` is a gap: hledger reads an elided
-    /// parenthesised posting as a zero in no commodity, where SwiftLedger
-    /// gives it the entry's first commodity (`zeroAmount(matching:)`).
-    /// `apply-account-nested`, `balance-assignment-operators` and the
-    /// `decimal-mark-` and `directive-assert-` journals are what hledger 2.0
-    /// changed and SwiftLedger still reads as hledger 1 did (issue #151).
     static let knownDivergences: Set<String> = [
+        // The fixtures were written by hledger 2.0, and these journals read
+        // as hledger 2.0 reads them only once the later layers of the
+        // hledger 2.0 work land (issue #151).
         "account-directive-stray-cr",
         "amount-stray-cr",
         "apply-account-nested",
