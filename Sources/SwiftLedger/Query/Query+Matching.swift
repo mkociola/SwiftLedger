@@ -118,7 +118,6 @@ extension Query {
         case let .depth(pattern, depth):
             return pattern.map { !$0.matches(item.account) } ?? false
                 || item.account.split(separator: ":", omittingEmptySubsequences: false).count <= depth
-        case .balance, .change: return true
         default: return matchesFields(of: item)
         }
     }
