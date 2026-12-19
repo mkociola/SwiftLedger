@@ -1,0 +1,7 @@
+hledger: Error: auto-rule-posting-date-yearless.journal:4:27:
+  |
+4 |     (budget)   *1  ; date:01-05
+  |                           ^^^^^
+
+This partial date can not be parsed because the current year is unknown.
+Please make it a full date, or add a default year directive.

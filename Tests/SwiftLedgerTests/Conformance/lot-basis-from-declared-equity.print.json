@@ -1,0 +1,54 @@
+[
+  {
+    "date": "2024-01-04",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "e",
+    "postings": [
+      {
+        "account": "assets:broker:{2024-01-04, $10}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "XYZ",
+            "mantissa": 10,
+            "places": 0,
+            "cost": {
+              "total": true,
+              "commodity": "$",
+              "mantissa": 100,
+              "places": 0
+            },
+            "basis": {
+              "date": null,
+              "label": null,
+              "commodity": "$",
+              "mantissa": 10,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "acquire"
+      },
+      {
+        "account": "opening",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -100,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  }
+]

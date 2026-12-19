@@ -1,0 +1,54 @@
+[
+  {
+    "date": "2026-01-10",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "buy 3 units at @@ $10 with a wide declared display style for $",
+    "postings": [
+      {
+        "account": "assets:stocks:{2026-01-10, $3.3333333333}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ABC",
+            "mantissa": 3,
+            "places": 0,
+            "cost": {
+              "total": true,
+              "commodity": "$",
+              "mantissa": 10,
+              "places": 0
+            },
+            "basis": {
+              "date": null,
+              "label": null,
+              "commodity": "$",
+              "mantissa": 33333333333,
+              "places": 10
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "acquire"
+      },
+      {
+        "account": "assets:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -10,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  }
+]

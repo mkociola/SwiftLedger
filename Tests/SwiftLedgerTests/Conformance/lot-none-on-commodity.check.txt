@@ -1,0 +1,7 @@
+hledger: Error: lot-none-on-commodity.journal:1:
+1 | commodity ABC  ; lots: NONE
+
+lots: NONE is not supported on commodity declarations.
+To disable lot tracking of this commodity in particular accounts,
+add a lots: NONE tag to those accounts' declarations instead;
+to disable it everywhere, remove the commodity's lots: tag.

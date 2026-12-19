@@ -48,6 +48,13 @@ extension ExampleJournalTests {
             "end aliases",
             "end apply account",
             "end aliases",
+            "~    monthly until 2025  Rent",
+            "    Expenses:Rent          $1200.00  ; date:1/5",
+            "    Assets:Checking",
+            "P 2024-03-29 16:00 VTI $96.50",
+            "P 2024-03-29 16:00:59+0100 \"BRK.B\" $401.25",
+            "python",
+            "    print(\"never run\")",
             "decimal-mark .",
             "decimal-mark ,",
         ])

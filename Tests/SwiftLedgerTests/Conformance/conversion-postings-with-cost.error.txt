@@ -1,0 +1,7 @@
+hledger: Error: conversion-postings-with-cost.journal:1-3
+Conversion postings must not have a cost:
+    equity:conversion:a                          $10 @ 2 EUR
+
+2024-01-16 e
+    equity:conversion:a                          $10 @ 2 EUR
+    equity:conversion:b                          -20 EUR

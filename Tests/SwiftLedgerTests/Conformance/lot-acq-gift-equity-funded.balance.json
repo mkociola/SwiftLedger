@@ -1,0 +1,22 @@
+[
+  {
+    "account": "assets:stocks",
+    "amounts": [
+      {
+        "commodity": "ABC",
+        "mantissa": 10,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "equity:gifts received",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -500,
+        "places": 0
+      }
+    ]
+  }
+]

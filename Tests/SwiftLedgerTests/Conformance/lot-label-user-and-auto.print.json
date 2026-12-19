@@ -1,0 +1,82 @@
+[
+  {
+    "date": "2026-01-10",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "buy with a user label and one without",
+    "postings": [
+      {
+        "account": "assets:stocks:{2026-01-10, \"0001\", $50}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ABC",
+            "mantissa": 10,
+            "places": 0,
+            "cost": {
+              "total": false,
+              "commodity": "$",
+              "mantissa": 50,
+              "places": 0
+            },
+            "basis": {
+              "date": null,
+              "label": "0001",
+              "commodity": "$",
+              "mantissa": 50,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "acquire"
+      },
+      {
+        "account": "assets:stocks:{2026-01-10, $60}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ABC",
+            "mantissa": 10,
+            "places": 0,
+            "cost": {
+              "total": false,
+              "commodity": "$",
+              "mantissa": 60,
+              "places": 0
+            },
+            "basis": {
+              "date": null,
+              "label": null,
+              "commodity": "$",
+              "mantissa": 60,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "acquire"
+      },
+      {
+        "account": "assets:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -1100,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  }
+]

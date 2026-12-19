@@ -1,0 +1,17 @@
+; A lot written after the amount fills in what a lot subaccount's name leaves
+; out, and the name gives the rest.
+2026-01-10 the label after the amount
+    assets:stocks:{2026-01-10, $50}  10 ABC {"y"}
+    assets:cash
+
+2026-01-11 nothing in the braces after the amount
+    assets:stocks:{2026-01-11, $50}  10 ABC {}
+    assets:cash
+
+2026-01-12 a Ledger date and label after the amount
+    assets:stocks:{2026-01-12, $50}  10 ABC [2026-01-12] (z)
+    assets:cash
+
+2026-01-13 the name's label kept beside a cost that agrees
+    assets:stocks:{2026-01-13, "x", $50}  10 ABC {$50}
+    assets:cash

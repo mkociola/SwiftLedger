@@ -1,0 +1,13 @@
+commodity ABC  ; lots: AVERAGE
+
+2026-01-10 buy
+    assets:stocks      1 ABC @ $10
+    assets:cash
+
+2026-01-20 buy
+    assets:stocks      2 ABC @ $11
+    assets:cash
+
+2026-02-01 dispose: the average $32/3 does not terminate
+    assets:stocks      -1 ABC @ $20
+    assets:cash

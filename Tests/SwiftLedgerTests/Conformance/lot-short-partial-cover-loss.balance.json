@@ -1,0 +1,37 @@
+[
+  {
+    "account": "assets:broker:cash",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 450,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "liabilities:broker:XYZ",
+    "amounts": [
+      {
+        "commodity": "XYZ",
+        "mantissa": -10,
+        "places": 0
+      },
+      {
+        "commodity": "XYZ",
+        "mantissa": 5,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "revenues:gain",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 50,
+        "places": 0
+      }
+    ]
+  }
+]

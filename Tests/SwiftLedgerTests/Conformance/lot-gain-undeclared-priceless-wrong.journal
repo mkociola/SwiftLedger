@@ -1,0 +1,11 @@
+; A gain guessed beside a disposal with no price is checked like any other.
+commodity ABC  ; lots:
+
+2026-01-10 buy
+    assets:a    4 ABC @ $50
+    assets:cash
+
+2026-01-20 sell, no price, wrong gain written to an account not typed G
+    assets:a    -2 ABC
+    assets:cash    $110
+    income:trading    $-5

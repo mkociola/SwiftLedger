@@ -1,0 +1,6 @@
+hledger: Error: ledger-c-directive-second-amount.journal:2:10:
+  |
+2 | C 1 a = b
+  |          ^
+unexpected newline
+expecting number

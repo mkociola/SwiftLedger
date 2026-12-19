@@ -42,9 +42,9 @@ extension JournalParser {
     /// line was refused over a quote with no partner.
     func splitAmountField(_ field: String) -> AmountField {
         guard let operatorIndex = field.firstIndex(outsideQuotes: { $0 == "@" || $0 == "=" }) else {
-            return AmountField(amount: trimmedField(field), price: nil, priceIsTotal: false)
+            return AmountField(amount: AmountField.trimmed(field), price: nil, priceIsTotal: false)
         }
-        let amount = trimmedField(field[..<operatorIndex])
+        let amount = AmountField.trimmed(field[..<operatorIndex])
         let rest = field[operatorIndex...]
         if rest.first == "=" {
             var field = AmountField(amount: amount, price: nil, priceIsTotal: false)
@@ -56,9 +56,10 @@ extension JournalParser {
         let isTotal = price.first == "@"
         if isTotal { price = price.dropFirst() }
         guard let assertionIndex = price.firstIndex(outsideQuotes: { $0 == "=" }) else {
-            return AmountField(amount: amount, price: trimmedField(price), priceIsTotal: isTotal)
+            return AmountField(amount: amount, price: AmountField.trimmed(price), priceIsTotal: isTotal)
         }
-        var field = AmountField(amount: amount, price: trimmedField(price[..<assertionIndex]), priceIsTotal: isTotal)
+        let cost = AmountField.trimmed(price[..<assertionIndex])
+        var field = AmountField(amount: amount, price: cost, priceIsTotal: isTotal)
         field.readAssertion(price[assertionIndex...])
         return field
     }
@@ -91,13 +92,7 @@ extension JournalParser.AmountField {
         assertionCost = Self.trimmed(cost)
     }
 
-    private static func trimmed(_ text: some StringProtocol) -> String {
-        String(text).trimmingCharacters(in: .whitespaces)
-    }
-}
-
-extension JournalParser {
-    private func trimmedField(_ text: some StringProtocol) -> String {
+    fileprivate static func trimmed(_ text: some StringProtocol) -> String {
         String(text).trimmingCharacters(in: .whitespaces)
     }
 }

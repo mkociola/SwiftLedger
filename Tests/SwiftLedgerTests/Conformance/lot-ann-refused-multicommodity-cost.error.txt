@@ -1,0 +1,5 @@
+hledger: Error: lot-ann-refused-multicommodity-cost.journal:2:37:
+  |
+2 |     assets:stocks      10 ABC {$50, 2 EUR}
+  |                                     ^
+invalid number (excessive trailing digits)

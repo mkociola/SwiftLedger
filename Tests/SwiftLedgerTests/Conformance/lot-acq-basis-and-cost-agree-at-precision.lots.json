@@ -1,0 +1,22 @@
+[
+  {
+    "account": "assets:cash",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -50004,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "assets:stocks:{2026-01-15, $50.004}",
+    "amounts": [
+      {
+        "commodity": "ABC",
+        "mantissa": 10,
+        "places": 0
+      }
+    ]
+  }
+]

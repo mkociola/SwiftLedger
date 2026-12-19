@@ -1,0 +1,8 @@
+2026-01-10 buy
+    assets:brokerA      10 ABC {$50}
+    assets:brokerA      10 ABC {$60}
+    assets:cash
+
+2026-02-01 transfer: a selector on the source and the destination elided
+    assets:brokerA     -10 ABC {"0002"}
+    assets:brokerB

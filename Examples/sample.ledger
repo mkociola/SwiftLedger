@@ -306,6 +306,14 @@ end apply year
 2024-03-02 Reserve reviewed, nothing moved
     (Reserve:Capital)
 
+; ── A name in more than one pair ────────────────────────────────────────────
+; A name in further parentheses or brackets is booked under the name inside
+; every pair, as hledger 2.0 books it: the line below is a virtual posting to
+; Reserve:Capital, and the file keeps the pairs it wrote.
+
+2024-03-02 Reserve topped up, the name written in two pairs
+    ((Reserve:Capital))    $10.00
+
 ; ── A total price with a sign of its own ────────────────────────────────────
 ; A sign written on a total price is kept, and the sign of the amount it
 ; prices is applied on top of it, as hledger weighs it: €100,00 @@ -$110.00
@@ -314,6 +322,19 @@ end apply year
 2024-03-02 Euros booked against a negative total
     Assets:EuroAccount     €100,00 @@ -$110.00
     Assets:Checking        $110.00
+
+; ── A cost beside the conversion postings that record it ────────────────────
+; A cost can be written beside the equity conversion postings that record the
+; same exchange, as the hledger manual's Variant 5 does: two postings to a
+; Conversion account, next to one another, giving the euros and taking their
+; cost. hledger 2.0 balances the entry by those two, so the cost is not
+; counted twice.
+
+2024-03-02 Euros bought with conversion postings
+    Assets:Checking        -$135.00
+    Equity:Conversion      $135.00
+    Equity:Conversion      -€100,00
+    Assets:EuroAccount     €100,00 @ $1.35
 
 ; ── Amounts written as sums ─────────────────────────────────────────────────
 ; An amount can be written as arithmetic, as hledger 2.0 reads it, and only
@@ -367,6 +388,12 @@ end apply year
 2024-03-11 Shares moved to another broker
     Assets:Brokerage:Old   - 4 VTI
     Assets:Brokerage:New   4 VTI
+
+; Empty quotes in front of a number name no commodity, and the sign after them
+; is the number's own: "" -3 is the bare number -3, as hledger 2.0 reads it.
+2024-03-11 Tokens counted with no commodity named
+    Assets:Tokens          "" -3
+    Assets:Tokens:Spent    3
 
 ; ── An elided line with nothing left to absorb ──────────────────────────────
 ; When the written postings already net to zero in every commodity, the
@@ -525,6 +552,104 @@ end comment
 
 commodity "BRK.B"
 
+; ── The lot a purchase adds to ──────────────────────────────────────────────
+; A purchase may name the lot its units join after the amount, in hledger
+; 2.0's spelling, {DATE, "LABEL", COST}, or in Ledger's, {COST} [DATE]
+; (LABEL), every part optional. With no @ price the units are paid for at
+; the lot's cost, so the first entry takes $302.00 from checking. The second
+; names its lot in the account instead, a lot subaccount, and is booked under
+; Assets:Funds, as hledger books it. An entry SwiftLedger rebuilds writes
+; each lot the way the file wrote it, and nothing it was not given.
+
+2024-03-21 Bought fund shares by the lot
+    Assets:Funds           2 VTI {2024-03-21, "first", $100.00}
+    Assets:Funds           1 VTI {$102.00} [2024-03-21] (second)
+    Assets:Checking
+
+2024-03-22 Bought into a lot by its name
+    Assets:Funds:{2024-03-22, $101.00}  1 VTI
+    Assets:Checking
+
+; A cost in double braces is the whole lot's, divided among its units as
+; hledger divides it. The elided leg pays the total, $100.00, and not three
+; times a third of it, and a rebuilt entry writes the total back.
+
+2024-03-22 Bought three shares for a round sum
+    Assets:Funds           3 VTI {{$100.00}}
+    Assets:Checking
+
+; A sale takes units from a lot at its @ price, and what it makes over the
+; lot's cost is a gain, left out of the balance. With no account typed G
+; (gain), hledger 2.0 takes every posting to an account that is no asset,
+; liability or equity together as the gain, when the rest balances without
+; them, so the $10.00 split over two income accounts below is one gain.
+
+2024-03-23 Sold a share from the first lot
+    Assets:Funds           -1 VTI {2024-03-21, "first", $100.00} @ $110.00
+    Assets:Checking        $110.00
+    Income:Trading         -$8.00
+    Income:Bonus           -$2.00
+
+; A sale may leave its gain unwritten: hledger 2.0 takes the units from the
+; oldest lot, works the gain out from what that lot cost, and generates a
+; posting for it to a gain account, revenues:gain where no line declares one.
+; Ledger's balances count the generated posting, and the file keeps the
+; entry as written here.
+
+2024-03-24 Sold a share, the gain left to the ledger
+    Assets:Funds           -1 VTI {} @ $112.00
+    Assets:Checking        $112.00
+
+; Units moved between two asset accounts, with no price, are a transfer:
+; they keep their lot, its date, label and cost, and realise no gain. The
+; share of the lot labelled second leaves Assets:Funds, and Assets:Retirement
+; holds it as bought on 2024-03-21 for $102.00.
+
+2024-03-25 Moved the second lot to retirement
+    Assets:Funds           -1 VTI {$102.00}
+    Assets:Retirement      1 VTI
+
+; The units a transfer moves may be left to an elided line, as any amount
+; may, and empty braces on the line they go to take whichever lot comes
+; first: below, the share leaves Assets:Funds from its oldest lot, the one
+; numbered 0001. hledger 2.0 reads an entry holding a lot by which of its
+; lines are elided, so an entry SwiftLedger rebuilds writes the line elided
+; again.
+
+2024-03-26 Moved the oldest share to retirement
+    Assets:Retirement      1 VTI {}
+    Assets:Funds
+
+; Lots carried over from another broker come in from equity. Beside a
+; posting to an equity account the lot's cost pays for nothing: the elided
+; line takes the units themselves, -2 VTI, as hledger 2.0 reads it, and the
+; lot opens at the date and cost it names.
+
+2024-03-27 Lots carried over from the old broker
+    Assets:Retirement      2 VTI {2023-11-02, $95.00}
+    Equity:Carried Over
+
+; A sale may be written with the conversion postings that record its price,
+; as the exchange above is. hledger 2.0 balances the entry by them, and the
+; @ price still decides the gain: the share cost $95.00 and fetched $120.00,
+; and the $25.00 is generated, as it is for any sale that leaves it unwritten.
+
+2024-03-28 Sold a carried-over share with conversion postings
+    Assets:Retirement      -1 VTI {2023-11-02, $95.00} @ $120.00
+    Equity:Conversion      1 VTI
+    Equity:Conversion      -$120.00
+    Assets:Checking        $120.00
+
+; A purchase and a sale of as many units in one entry are no transfer, though
+; the units net to nothing: the purchase opens a lot at the cost it names, and
+; the sale takes it at its @ price, as hledger 2.0 reads a share bought and
+; sold the same day. The dollar it makes is the gain, generated as above.
+
+2024-03-30 Bought a share and sold it the same day
+    Assets:Trading         1 VTI {$97.00}
+    Assets:Trading         -1 VTI {$97.00} @ $98.00
+    Assets:Checking        $1.00
+
 ; ── Another name for a commodity ────────────────────────────────────────────
 ; An alias: tag on a commodity line names another symbol for the commodity,
 ; and hledger 2.0 converts every amount written with it, in every file of the
@@ -648,15 +773,35 @@ end apply account
 ; An alias: tag on an account line declares a short name for the account, as
 ; an alias line written just below it would, and hledger 2.0 books the
 ; entries below it under the full name: the bakery run is paid from
-; Assets:Wallet. The end aliases line forgets the short name again.
+; Assets:Wallet. hledger reads the tag's name in any case, Alias: included.
+; The end aliases line forgets the short name again.
 
-account Assets:Wallet  ; alias: wallet
+account Assets:Wallet  ; Alias: wallet
 
 2024-03-23 Bakery, paid from the wallet by its short name
     Expenses:Food:Groceries  $6.00
     wallet
 
 end aliases
+
+; ── Lines kept for other reports ────────────────────────────────────────────
+; A ~ line opens a periodic rule, which hledger 2.0 reads to forecast entries
+; and SwiftLedger keeps as written. Any number of spaces may follow the ~,
+; until ends the period as to does, and a date: tag on the rule's posting may
+; leave out the year. A P line gives a commodity's price, with a time of day
+; and a zone where the source had one. Ledger's python directive takes the
+; code indented under it, which hledger reads past, and so does SwiftLedger:
+; none of it is run.
+
+~    monthly until 2025  Rent
+    Expenses:Rent          $1200.00  ; date:1/5
+    Assets:Checking
+
+P 2024-03-29 16:00 VTI $96.50
+P 2024-03-29 16:00:59+0100 "BRK.B" $401.25
+
+python
+    print("never run")
 
 ; ── An account line kept as written ─────────────────────────────────────────
 ; An account line nobody changed is written back exactly as the file wrote

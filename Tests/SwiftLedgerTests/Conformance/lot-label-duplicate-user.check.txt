@@ -1,0 +1,7 @@
+hledger: Error: lot-label-duplicate-user.journal:1:
+1 | 2026-01-10 buy two lots with the same user label on one date
+  |     assets:stocks                                 10 ABC {"x", $50} @ $50
+  |     assets:stocks                                 10 ABC {"x", $60} @ $60
+  |     assets:cash                               $-1100
+
+lot id is not unique: commodity ABC, date 2026-01-10, label "x"

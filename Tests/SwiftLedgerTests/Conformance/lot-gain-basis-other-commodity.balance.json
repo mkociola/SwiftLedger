@@ -1,0 +1,52 @@
+[
+  {
+    "account": "assets:a",
+    "amounts": [
+      {
+        "commodity": "ABC",
+        "mantissa": -5,
+        "places": 0
+      },
+      {
+        "commodity": "ABC",
+        "mantissa": 10,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:cash",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 350,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:eur",
+    "amounts": [
+      {
+        "commodity": "EUR",
+        "mantissa": -500,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "revenues:gain",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -350,
+        "places": 0
+      },
+      {
+        "commodity": "EUR",
+        "mantissa": 250,
+        "places": 0
+      }
+    ]
+  }
+]

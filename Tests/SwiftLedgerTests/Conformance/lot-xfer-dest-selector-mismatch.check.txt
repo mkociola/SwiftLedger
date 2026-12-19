@@ -1,0 +1,10 @@
+hledger: Error: lot-xfer-dest-selector-mismatch.journal:5:
+5 | 2026-02-01 transfer: the destination annotation names a different basis
+  |     assets:brokerA                               -10 ABC {}
+  |     assets:brokerB                                10 ABC {$60}
+
+Destination lot info {$60} does not match the source lot {2026-01-10, $50}.
+Transfers must preserve the source lot's identity.
+Remove the destination lot annotation, or make it match the source lot's info.
+
+Postings were read as: transfer-from, transfer-to.

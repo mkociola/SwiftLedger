@@ -1,0 +1,3 @@
+2026-01-20=2026-01-10 buy with a secondary date: the lot date is the primary date
+    assets:stocks      10 ABC {$50}
+    assets:cash

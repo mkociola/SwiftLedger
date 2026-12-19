@@ -1,0 +1,175 @@
+[
+  {
+    "date": "2026-01-08",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "buy at $50",
+    "postings": [
+      {
+        "account": "assets:a:{2026-01-08, $50.00}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ABC",
+            "mantissa": 2,
+            "places": 0,
+            "cost": {
+              "total": false,
+              "commodity": "$",
+              "mantissa": 50,
+              "places": 0
+            },
+            "basis": {
+              "date": null,
+              "label": null,
+              "commodity": "$",
+              "mantissa": 50,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "acquire"
+      },
+      {
+        "account": "assets:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -100,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2026-01-09",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "buy at $50.01",
+    "postings": [
+      {
+        "account": "assets:a:{2026-01-09, $50.01}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ABC",
+            "mantissa": 2,
+            "places": 0,
+            "cost": {
+              "total": false,
+              "commodity": "$",
+              "mantissa": 5001,
+              "places": 2
+            },
+            "basis": {
+              "date": null,
+              "label": null,
+              "commodity": "$",
+              "mantissa": 5001,
+              "places": 2
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "acquire"
+      },
+      {
+        "account": "assets:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -10002,
+            "places": 2,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2026-01-20",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "sell, selecting $50.01, which both lots round to",
+    "postings": [
+      {
+        "account": "assets:a:{2026-01-08, $50.00}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ABC",
+            "mantissa": -2,
+            "places": 0,
+            "cost": {
+              "total": false,
+              "commodity": "$",
+              "mantissa": 80,
+              "places": 0
+            },
+            "basis": {
+              "date": "2026-01-08",
+              "label": null,
+              "commodity": "$",
+              "mantissa": 50,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "dispose"
+      },
+      {
+        "account": "assets:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": 160,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "revenues:gain",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -60,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null,
+        "generated": true,
+        "ptype": "gain"
+      }
+    ]
+  }
+]

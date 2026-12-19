@@ -1,0 +1,12 @@
+2026-01-15 annotation: every Ledger style form is accepted, one lot per posting
+    assets:stocks      10 ABC {$50} [2026-01-10] (first lot)
+    assets:stocks      10 ABC [2026-01-11] (second lot) {$51}
+    assets:stocks      10 ABC {=$52}
+    assets:stocks      10 ABC {{=$530}}
+    assets:stocks      10 ABC {$54} ("quoted")
+    assets:stocks      10 ABC (note) @ $55
+    assets:stocks      10 ABC [2026-01-12] @ $56
+    assets:stocks      10 ABC {$57} (($60))
+    assets:stocks      10 ABC {$58} (@) $58
+    assets:stocks      10 ABC {$59} @ $59 [2026-01-13]
+    assets:cash

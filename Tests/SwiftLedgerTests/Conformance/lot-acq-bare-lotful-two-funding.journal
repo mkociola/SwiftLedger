@@ -1,0 +1,6 @@
+commodity ABC  ; lots:
+
+2026-01-15 acquire: a bare lotful posting funded by cash and a fee expense
+    assets:stocks      10 ABC
+    assets:cash     -$505
+    expenses:fees       $5

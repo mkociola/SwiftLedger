@@ -1,0 +1,6 @@
+; A unit cost that rounds to another whole dollar differs from the total
+; cost basis.
+
+2024-01-11 bought
+    assets:broker  10 ABC {{$100}} @ $10.6
+    assets:cash  $-106

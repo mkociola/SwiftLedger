@@ -83,7 +83,7 @@ public struct JournalSerializer {
     /// the store to tell which included files to write.
     func serializedFiles(_ journal: Journal) -> [SerializedFile] {
         var files: [SerializedFile] = []
-        var walk = FileWalk()
+        var walk = FileWalk(lots: LotContext(journal: journal))
         // The aliases count throughout the tree, as the parser reads them.
         walk.declared.commodityAliases = (try? CommodityAliases(journal: journal, locatingErrors: false)) ?? .init()
         write(journal, from: walk, into: &files)
@@ -162,35 +162,11 @@ public struct JournalSerializer {
             walk.lines.append(contentsOf: serializeTransaction(
                 transaction,
                 formats: journal.commodityFormats,
-                declared: walk.declared,
+                walk: &walk,
                 alignment: journal.amountAlignment ?? Self.defaultAlignment,
                 indent: journal.postingIndent ?? Self.defaultIndent,
             ))
         }
-    }
-
-    /// Reads what the directive line just written declares into `walk`. A
-    /// line inside a `comment` block is text the parser reads nothing from,
-    /// and a line it would refuse declares nothing either, since the file it
-    /// is in does not load.
-    private func declare(_ raw: String, in walk: inout FileWalk) {
-        let parser = JournalParser()
-        if walk.inBlockComment {
-            walk.inBlockComment = !parser.isCommentBlockEnd(raw)
-        } else if parser.isCommentBlockStart(raw) {
-            walk.inBlockComment = true
-        } else {
-            try? parser.declare(at: walk.lines.count - 1, in: walk.lines, into: &walk.declared, year: &walk.year)
-        }
-    }
-
-    /// An `account` line as the file wrote it, or else its name spelled the
-    /// way the `alias` and `apply account` lines in force book the account.
-    private func accountLine(_ directive: AccountDirective, declared: JournalStyleCollector) -> String {
-        if let source = directive.sourceText { return source }
-        let name = declared.accountNames.spelling(of: directive.name, written: directive.writtenName)
-        guard let comment = directive.comment else { return "account \(name)" }
-        return "account \(name)  ; \(comment)"
     }
 
     // MARK: - Comments
@@ -241,10 +217,11 @@ public struct JournalSerializer {
     private func serializeTransaction(
         _ transaction: Transaction,
         formats: [String: CommodityFormat],
-        declared: JournalStyleCollector,
+        walk: inout FileWalk,
         alignment: AmountAlignment,
         indent: String,
     ) -> [String] {
+        let declared = walk.declared
         // Parsed and untouched: hand back the user's own lines. Formatting them
         // would rewrite the whole file on any edit, which is exactly what a
         // plain-text journal kept in version control cannot afford.
@@ -272,24 +249,24 @@ public struct JournalSerializer {
         lines.append(header)
 
         // Comment lines written before the first posting
-        for comment in transaction.leadingComments {
-            lines.append(transactionCommentLine(comment))
-        }
+        lines += transaction.leadingComments.map(transactionCommentLine)
 
         // Posting lines, each followed by the comment lines written below it
-        for posting in transaction.postings {
-            var line = serializePosting(
-                posting, formats: formats, declared: declared, alignment: alignment, indent: indent,
-            )
+        for (index, posting) in transaction.postings.enumerated() {
+            let leg = Self.elidedLeg(at: index, of: transaction.postings)
+            guard leg != .continued else { lines += posting.trailingComments.map(transactionCommentLine); continue }
+            let elided = leg == .first || Self.writesElided(posting, among: transaction.postings, declared: declared)
+                || walk.lots.writesElided(posting, among: transaction.postings)
+            var line = elided
+                ? Self.elidedLine(posting, declared: declared, indent: indent)
+                : serializePosting(posting, formats: formats, declared: declared, alignment: alignment, indent: indent)
             // A leg of a split elided line may hold a date its own comments
             // do not write, and the next parse reads dates from comments alone.
             if let tags = posting.unwrittenDateTags(year: transaction.date.year) {
                 line += (posting.comment.map { $0.isEmpty ? "" : ", " } ?? "  ; ") + tags
             }
             lines.append(line)
-            for comment in posting.trailingComments {
-                lines.append(transactionCommentLine(comment))
-            }
+            lines += posting.trailingComments.map(transactionCommentLine)
         }
 
         return lines
@@ -311,15 +288,17 @@ public struct JournalSerializer {
         let name = declared.accountNames.spelling(of: posting.accountName, written: posting.writtenAccountName)
         line += posting.kind.delimited(name)
 
-        let amountStr = formatPostingAmount(posting, formats: formats, declared: declared)
+        let amountStr = formatPostingAmount(posting, name: name, formats: formats, declared: declared)
         // Pad to the journal's own margin — two spaces at minimum, since one
         // is not enough to separate an account name from an amount.
         let padding: Int = switch alignment {
         case let .start(column): column - line.count
         case let .end(column): column - line.count - amountStr.count
         }
-        line += String(repeating: " ", count: max(2, padding))
-        line += amountStr
+        if !amountStr.isEmpty {
+            line += String(repeating: " ", count: max(2, padding))
+            line += amountStr
+        }
 
         if let comment = posting.comment {
             line += "  ; \(comment)"
@@ -328,25 +307,35 @@ public struct JournalSerializer {
         return line
     }
 
-    /// The whole amount field of a posting: the amount, then whatever price
-    /// and balance assertion it carries, in the order ledger writes them —
-    /// `AMOUNT @ PRICE = ASSERTION`, canonically spaced, with the assertion's
-    /// own operator.
+    /// The whole amount field of a posting: the amount, then whatever lot,
+    /// price and balance assertion it carries, in the order ledger writes
+    /// them, `AMOUNT {LOT} @ PRICE = ASSERTION`, canonically spaced, with
+    /// the assertion's own operator. A gain posting that elided its amount
+    /// writes none (`Posting.isElidedGain`).
     private func formatPostingAmount(
-        _ posting: Posting, formats: [String: CommodityFormat], declared: JournalStyleCollector,
+        _ posting: Posting, name: String, formats: [String: CommodityFormat], declared: JournalStyleCollector,
     ) -> String {
+        guard !posting.isElidedGain else { return "" }
         let format = { formatAmount($0, formats: formats, declared: declared) }
+        if let assigned = Self.assignedField(posting, format: format) { return assigned }
         // What a commodity alias converted goes back as the line wrote it,
         // while the journal's aliases still read it back to the same posting
         // (`Posting.writtenAmounts`). Without the alias `10 min` would read
         // as a commodity of its own, so the converted amount goes instead.
         let written = posting.writtenAmounts.flatMap { declared.commodityAliases.reads($0, as: posting) ? $0 : nil }
         var field = format(written?.amount ?? posting.amount)
+        let account = declared.accountNames.booked(name)
+        let lot = lotAnnotation(of: posting, booking: account, format: format)
+        // A Ledger label `(@)` in front of a cost is read as its virtual
+        // cost, so a lot that writes one goes after the cost, where it read.
+        let lotAfterCost = lot.map { $0.contains("(@)") || $0.contains("(@@)") } ?? false
+        if let lot, !lotAfterCost { field += " \(lot)" }
         switch written.map(\.price) ?? posting.price {
         case nil: break
         case let .perUnit(price): field += " @ \(format(price))"
         case let .total(price): field += " @@ \(format(price))"
         }
+        if let lot, lotAfterCost { field += " \(lot)" }
         if let assertion = written.map(\.balanceAssertion) ?? posting.balanceAssertion {
             field += " \(posting.balanceAssertionOperator.rawValue) \(format(assertion))"
         }
@@ -364,7 +353,7 @@ public struct JournalSerializer {
     /// an amount carrying more digits than the house style keeps all of them.
     /// Rounding here would change what the journal says and could leave a
     /// transaction that no longer balances.
-    private func formatAmount(
+    func formatAmount(
         _ amount: Amount, formats: [String: CommodityFormat], declared: JournalStyleCollector,
     ) -> String {
         var format = formats[amount.commodity] ?? .default(for: amount.commodity)

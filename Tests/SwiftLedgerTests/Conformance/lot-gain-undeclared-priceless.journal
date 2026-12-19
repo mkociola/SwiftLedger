@@ -1,0 +1,13 @@
+; A disposal with no price beside a posting to an account typed no gain:
+; hledger 2.0 still reads that posting as the gain and leaves it out of the
+; price it infers.
+commodity ABC  ; lots:
+
+2026-01-10 buy
+    assets:a    4 ABC @ $50
+    assets:cash
+
+2026-01-20 sell, no price, gain written to an account not typed G
+    assets:a    -2 ABC
+    assets:cash    $110
+    income:trading    $-10

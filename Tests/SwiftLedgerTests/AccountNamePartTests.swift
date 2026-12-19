@@ -2,12 +2,13 @@ import Foundation
 @testable import SwiftLedger
 import Testing
 
-/// hledger 2.0 refuses an account name with an empty part, and a posting's
-/// account whose final part is in braces and is not a lot name, where hledger
-/// 1 read both as plain names. The conformance corpus pins the verdicts on a
+/// hledger 2.0 refuses an account name with an empty part, where hledger 1
+/// read it as a plain name. The conformance corpus pins the verdicts on a
 /// file; these pin where the parser says so, and that a name built in code is
 /// refused before it is written on a line the next parse would refuse
-/// (issue #151).
+/// (issue #151). A posting's account whose final part is in braces and is not
+/// a lot name is a lot error hledger skips under `-I`, so it loads and
+/// `Ledger.checkLots()` reports it.
 @Suite("account names hledger 2.0 refuses") struct AccountNamePartTests {
     private static func dollars(_ quantity: Decimal) -> Amount {
         Amount(quantity: quantity, commodity: "$", commodityIsPrefix: true)
@@ -20,7 +21,7 @@ import Testing
 
     @Test(arguments: [
         "2024-01-01 x\n    a  $1\n    Assets::Cash", "2024-01-01 x\n    a  $1\n    b  $-1\n    (:Cash)  $1",
-        "account Assets:", "2024-01-01 x\n    a  $1\n    Assets:{foo}",
+        "account Assets:",
     ])
     func `the file is refused at the line that writes the name`(text: String) {
         #expect {
@@ -30,7 +31,7 @@ import Testing
         }
     }
 
-    @Test(arguments: ["Assets::Cash", ":Assets", "Assets:", "Assets:{foo}", "Assets:{2024-01-01}"])
+    @Test(arguments: ["Assets::Cash", ":Assets", "Assets:"])
     func `a posting built in code with a name hledger refuses is refused`(name: String) {
         #expect {
             try Transaction(
@@ -65,8 +66,40 @@ import Testing
         #expect(journal.accountDirectives.map(\.name) == ["Assets:{foo}"])
     }
 
-    /// A complete lot name keeps its plain reading here until lots are
-    /// modelled; what counts as complete is hledger 2.0's.
+    /// Every kind of posting is checked, after its `alias` and `apply
+    /// account` lines, and an `account` line is not.
+    @Test
+    func `a posting booked to a braced part that is no lot name loads and is reported`() throws {
+        let journal = try JournalParser().parse("""
+        account Assets:{foo}
+        alias broker = Broker:{foo}
+
+        2024-01-01 x
+            Assets:{2024-01-01}  1 AAPL
+            (Assets:{bar})  1 AAPL
+            broker  -1 AAPL
+            Assets:{2024-01-01, $5}  -1 AAPL
+            Assets:{foo}:Cash  1 AAPL
+            Assets:Cash
+        """)
+        let failures = Ledger(journal: journal).checkLots().filter { $0.kind == .invalidLotName }
+        #expect(failures.map(\.postingIndex) == [0, 1, 2])
+        #expect(failures.compactMap { failure in
+            failure.postingIndex.flatMap { failure.transaction?.postings[$0].accountName }
+        } == [
+            "Assets:{2024-01-01}", "Assets:{bar}", "Broker:{foo}",
+        ])
+        let built = try Transaction(
+            date: JournalDate(year: 2024, month: 1, day: 1), description: "x",
+            postings: [
+                Posting(accountName: "Assets:{foo}", amount: Self.dollars(1)),
+                Posting(accountName: "b", amount: Self.dollars(-1)),
+            ],
+        )
+        #expect(Ledger(journal: Journal(items: [.transaction(built)])).checkLots().count == 1)
+    }
+
+    /// What counts as a lot name is hledger 2.0's.
     @Test(arguments: [
         ("2026-01-15, $50", true), ("2026-01-15,$50", true), (" 2026-01-15, \"lbl\", $50 ", true),
         ("2026-01-15, \"x\" $50", true), ("2026-01-15, 50", true), ("2026-01-15, $50,", true),
@@ -76,6 +109,6 @@ import Testing
         ("2026-01-15, $50, \"lbl\"", false), ("2026-01-15,, $50", false), ("2026-01-15, lbl, $50", false),
     ])
     func `a lot name is a date, an optional label and a cost`(text: String, isLotName: Bool) {
-        #expect(Transaction.isLotName(text[...]) == isLotName)
+        #expect((Transaction.lotSubaccount(of: "Assets:{\(text)}") != nil) == isLotName)
     }
 }

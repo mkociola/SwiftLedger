@@ -1,0 +1,7 @@
+; Written to the dollar, the same conversion posting records a cost of
+; $135.04.
+2026-01-01 x
+    assets:dollars      $-135
+    equity:conversion    $135
+    equity:conversion   €-100
+    assets:euros         €100 @ $1.3504

@@ -1,0 +1,16 @@
+; A lot moved out of an AVERAGE pool takes the pool's cost with it, and its
+; name in an account that does not average shows that cost.
+commodity ABC  ; lots:
+account assets:avg  ; lots: AVERAGE
+
+2026-01-09 buy at $50 into the pool
+    assets:avg    2 ABC @ $50
+    assets:cash
+
+2026-01-10 buy at $70 into the pool
+    assets:avg    2 ABC @ $70
+    assets:cash
+
+2026-01-12 move the first lot out of the pool
+    assets:avg    -2 ABC
+    assets:b       2 ABC

@@ -1,0 +1,13 @@
+; A transfer with a fee of as many units as it receives: hledger 2.0 shows
+; what was sent at the most places the transfer writes, the fee and the
+; destination included.
+commodity ABC  ; lots:
+
+2026-01-05 buy
+    assets:a    10 ABC @ $50
+    assets:cash
+
+2026-01-23 transfer with a fee
+    assets:a    -1 ABC
+    assets:b    0.50 ABC
+    expenses:fees    0.5 ABC

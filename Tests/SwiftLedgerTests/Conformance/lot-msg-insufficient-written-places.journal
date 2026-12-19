@@ -1,0 +1,11 @@
+; The units left are shown with the places the postings that moved them
+; wrote: 3.0, as the lot was bought.
+commodity ABC  ; lots:
+
+2026-01-10 buy
+    assets:a    3.0 ABC @ $50.0
+    assets:cash
+
+2026-01-11 sell
+    assets:a    -4 ABC @ $60
+    assets:cash

@@ -1,0 +1,14 @@
+hledger: Error: lot-xfer-two-entries-wrong-order.journal:7:
+7 | 2026-01-03 receive from wallet B, written before the send on the same date
+  |     assets:transfers                              -0.10 ETH
+  |     assets:wallet A                                0.10 ETH
+
+no ETH lots available for transfer from account assets:transfers on 2026-01-03
+Lots of ETH in other accounts:
+  assets:wallet B: 1 ETH in 1 lot
+
+A later entry on the same date adds ETH to assets:transfers:
+  lot-xfer-two-entries-wrong-order.journal:11 2026-01-03 send to wallet A
+Same-date entries are processed in the order they are read; perhaps that entry should come first.
+
+Postings were read as: transfer-from, transfer-to.

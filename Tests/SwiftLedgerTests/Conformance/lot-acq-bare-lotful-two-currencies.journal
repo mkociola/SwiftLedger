@@ -1,0 +1,6 @@
+commodity ABC  ; lots:
+
+2026-01-15 acquire: a bare lotful posting funded in two commodities
+    assets:stocks      10 ABC
+    assets:cash     -$300
+    assets:euro     -200 EUR

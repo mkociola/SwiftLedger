@@ -1,0 +1,14 @@
+; AVERAGE pools short lots per account, and a cover takes the pool's cost.
+commodity XYZ  ; lots: AVERAGE
+
+2026-01-02 short
+    liabilities:broker    -10 XYZ @ $100
+    assets:cash
+
+2026-01-03 short more
+    liabilities:broker    -10 XYZ @ $120
+    assets:cash
+
+2026-02-02 cover
+    liabilities:broker     5 XYZ @ $90
+    assets:cash

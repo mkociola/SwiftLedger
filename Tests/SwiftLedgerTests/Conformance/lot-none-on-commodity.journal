@@ -1,0 +1,5 @@
+commodity ABC  ; lots: NONE
+
+2026-01-10 buy, NONE on a commodity
+    assets:stocks      10 ABC @ $50
+    assets:cash

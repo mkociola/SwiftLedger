@@ -1,0 +1,7 @@
+2026-01-10 buy into an explicit lot subaccount
+    assets:stocks:{2026-01-10, $50}      10 ABC
+    assets:cash                       -$500
+
+2026-02-01 balance assignment on the explicit lot subaccount
+    assets:stocks:{2026-01-10, $50}      = 4 ABC
+    assets:cash                        $420

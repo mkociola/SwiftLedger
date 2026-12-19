@@ -1,0 +1,8 @@
+hledger: Error: lot-label-auto-later-user.journal:11:
+   | 2026-01-20 buy with a user label equal to an automatic one on that earlier date
+11 |     assets:stocks                                 10 ABC {2026-01-10, "0002", $55}
+   |     assets:cash
+
+duplicate lot id: {2026-01-10, "0002", $55} for commodity ABC
+
+Postings were read as: acquire, unclassified.

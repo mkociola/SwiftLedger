@@ -1,0 +1,6 @@
+hledger: Error: default-commodity-sample-bracket-in-number.journal:1:8:
+  |
+1 | D $1,0[0.00
+  |        ^^^^
+
+This is not a valid date, please fix it.

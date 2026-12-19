@@ -1,0 +1,6 @@
+commodity $0.0000000000
+commodity ABC  ; lots:
+
+2026-01-10 buy 3 units at @@ $10 with a wide declared display style for $
+    assets:stocks      3 ABC @@ $10
+    assets:cash

@@ -1,0 +1,4 @@
+2026-01-10 buy two commodities on one date: labels are per commodity
+    assets:stocks      10 ABC {$50}
+    assets:stocks      10 DEF {$60}
+    assets:cash

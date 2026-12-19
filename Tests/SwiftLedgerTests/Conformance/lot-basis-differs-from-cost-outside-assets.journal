@@ -1,0 +1,15 @@
+2024-01-01 e
+    equity:x  10 XYZ {$10} @ $11
+    assets:cash
+
+2024-01-02 f
+    equity:conversion  10 XYZ {$10} @ $11
+    assets:cash
+
+2024-01-03 g
+    expenses:x  10 XYZ {$10} @ $11
+    assets:cash
+
+2024-01-04 h
+    revenues:x  10 XYZ {$10} @ $11
+    assets:cash

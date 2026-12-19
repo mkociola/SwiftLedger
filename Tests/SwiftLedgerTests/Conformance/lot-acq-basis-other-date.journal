@@ -1,0 +1,3 @@
+2026-01-20 acquire: nominal acquisition date earlier than the entry date
+    assets:stocks      10 ABC {2026-01-10, $50}
+    assets:cash     -$500

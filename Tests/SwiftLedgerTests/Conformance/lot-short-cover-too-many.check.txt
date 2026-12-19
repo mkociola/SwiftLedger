@@ -1,0 +1,8 @@
+hledger: Error: lot-short-cover-too-many.journal:7:
+7 | 2026-02-02 cover more than the short position
+  |     liabilities:broker:XYZ                        12 XYZ @ $90
+  |     assets:broker:cash
+
+Insufficient lots for commodity XYZ in account liabilities:broker:XYZ: need 12 but only 10 available
+
+Postings were read as: dispose, unclassified.

@@ -1,0 +1,11 @@
+commodity ABC ; lots:
+account liabilities:short ; type: L
+
+2024-01-01 short
+    liabilities:short  -10 ABC
+    assets:cash  $500
+
+2024-02-01 cover
+    liabilities:short  5 ABC {$50} @ $40
+    assets:cash  $-200
+    revenues:gain

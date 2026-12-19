@@ -1,0 +1,11 @@
+hledger: Error: lot-gain-beside-untyped-disposal.journal:4:
+4 | 2026-01-20 sell
+  |     stock:a                                       -2 ABC
+  |     assets:cash                                 $110
+  |     income:trading                              $-10
+
+This disposal's realised gain amount is wrong.
+  written:    $-10
+  calculated: 0
+
+Postings were read as: unclassified, unclassified, gain.

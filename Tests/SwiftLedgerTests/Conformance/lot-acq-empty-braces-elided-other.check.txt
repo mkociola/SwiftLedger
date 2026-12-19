@@ -1,0 +1,8 @@
+hledger: Error: lot-acq-empty-braces-elided-other.journal:3:
+  | 2026-01-15 acquire: empty braces with the funding posting elided
+  |     assets:stocks                                 10 ABC {}
+3 |     assets:cash
+
+no ABC lots available for transfer from account assets:cash on 2026-01-15
+
+Postings were read as: transfer-to, transfer-from.

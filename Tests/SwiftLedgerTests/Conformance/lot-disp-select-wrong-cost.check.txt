@@ -1,0 +1,11 @@
+hledger: Error: lot-disp-select-wrong-cost.journal:6:
+  | 2026-02-01 dispose: date matches but cost does not
+6 |     assets:stocks                                 -5 ABC {2026-01-10, $55} @ $70
+  |     assets:cash                                 $350
+
+no lots matching {2026-01-10, $55} for commodity ABC in account assets:stocks on 2026-02-01
+Available lots in this account:
+  {2026-01-10, $50}  10
+  Total: 10 ABC
+
+Postings were read as: dispose, unclassified.

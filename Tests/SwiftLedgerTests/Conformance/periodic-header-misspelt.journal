@@ -1,0 +1,8 @@
+; A misspelt interval is no period expression.
+~ monthy from 2024-01
+    a  1
+    b
+
+2024-01-01 x
+    a  1
+    b

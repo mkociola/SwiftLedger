@@ -1,0 +1,17 @@
+; A budget line beside the sale of as many units shows no price; beside
+; the sale of more it shows the lot's cost as its price.
+commodity ABC  ; lots:
+
+2026-01-05 buy
+    assets:a    2 ABC @ $50
+    assets:cash
+
+2026-01-08 sell with a virtual lot posting beside it
+    assets:a    -1 ABC @ $100
+    assets:cash
+    (budget:ABC)    1 ABC {$5}
+
+2026-01-09 sell one, budget two
+    assets:a    -1 ABC @ $100
+    assets:cash
+    (budget:ABC)    2 ABC {$5}

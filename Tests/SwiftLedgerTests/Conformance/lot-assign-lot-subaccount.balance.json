@@ -1,0 +1,27 @@
+[
+  {
+    "account": "assets:cash",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -80,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:stocks",
+    "amounts": [
+      {
+        "commodity": "ABC",
+        "mantissa": -6,
+        "places": 0
+      },
+      {
+        "commodity": "ABC",
+        "mantissa": 10,
+        "places": 0
+      }
+    ]
+  }
+]

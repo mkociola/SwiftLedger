@@ -1,0 +1,6 @@
+; A C line wants an amount after =.
+C 1 a = b
+
+2026-01-01 d
+    assets   $1
+    expenses

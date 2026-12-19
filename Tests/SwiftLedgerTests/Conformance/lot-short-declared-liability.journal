@@ -1,0 +1,10 @@
+account debts:margin  ; type: L
+commodity XYZ  ; lots:
+
+2026-01-02 sell short in an account declared type L with an unconventional name
+    debts:margin    -10 XYZ @ $100
+    assets:broker:cash
+
+2026-02-02 cover
+    debts:margin     10 XYZ @ $90
+    assets:broker:cash

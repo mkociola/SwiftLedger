@@ -1,0 +1,12 @@
+; A gain of $0.625 written to the cent may round either way: $0.63 is
+; within half a cent of it, and hledger 2.0 takes it.
+commodity ABC  ; lots:
+
+2026-01-10 buy
+    assets:stocks    8 ABC @@ $3
+    assets:cash
+
+2026-02-01 sell
+    assets:stocks    -1 ABC @ $1
+    assets:cash    $1
+    revenues:gain    $-0.63

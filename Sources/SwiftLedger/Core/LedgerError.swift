@@ -70,6 +70,15 @@ public enum LedgerError: Error, Sendable, Equatable {
     /// to be written, and `LedgerManager` refuses one rather than drop it on
     /// the next load.
     case generatedEntry(String)
+    /// A replacement leaves out a lot the entry it replaces wrote, after an
+    /// amount, `10 AAPL {$50}`, or in a lot subaccount's name, which the
+    /// associated value quotes. The lot decides what the units cost and
+    /// which disposal they answer, and nothing else in the entry records
+    /// it, so `LedgerManager.replace(_:with:)` refuses the edit rather than
+    /// write the entry without it. A replacement that carries the lot over,
+    /// as `Posting.costBasis` or under the same account name, or puts
+    /// another lot in its place, is written.
+    case droppedCostBasis(String)
 
     // MARK: - Transaction
 
@@ -87,12 +96,12 @@ public enum LedgerError: Error, Sendable, Equatable {
     /// unaffected: their delimiters are added on top of whatever the name is.
     case unwritableAccountName(String)
     /// An account name hledger 2.0 refuses to read: one with an empty part,
-    /// `a::b`, `:a` or `a:`, or a posting's account whose final part is in
-    /// braces and is not a lot name, `Assets:{foo}`, since hledger 2.0
-    /// reserves that part for lot subaccounts. The first associated value is
-    /// the name; `reason` says which rule it broke.
+    /// `a::b`, `:a` or `a:`. The first associated value is the name;
+    /// `reason` says which rule it broke. A posting's account whose final
+    /// part is in braces and is not a lot name is a lot error hledger skips
+    /// under `-I`, reported by `Ledger.checkLots()` instead.
     ///
-    /// hledger 1 read both as plain names. hledger 2.0 is the reference, so
+    /// hledger 1 read it as a plain name. hledger 2.0 is the reference, so
     /// a file holding one is refused at the line, and a name built in code
     /// is refused by `Transaction.init` or `AccountDirective.init`, since the
     /// next parse would refuse the line it is written on (issue #151).
@@ -170,6 +179,8 @@ extension LedgerError: LocalizedError {
             "In \(path): \(underlying.localizedDescription)"
         case let .generatedEntry(path):
             "This entry is generated from the CSV data in \(path) and has no lines of its own to change"
+        case let .droppedCostBasis(lot):
+            "The replacement leaves out the lot \(lot) the entry writes"
         case let .unbalancedTransaction(commodity, imbalance):
             "Transaction is unbalanced in \(commodity.isEmpty ? "its bare numbers" : commodity): off by \(imbalance)"
         case let .unbalancedBracketedPostings(commodity, imbalance):

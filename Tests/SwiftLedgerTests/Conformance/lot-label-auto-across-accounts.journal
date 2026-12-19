@@ -1,0 +1,7 @@
+2026-01-10 buy at broker A
+    assets:brokerA      10 ABC {$50}
+    assets:cash
+
+2026-01-10 buy at broker B on the same date: automatic labels are unique across accounts
+    assets:brokerB      10 ABC {$60}
+    assets:cash

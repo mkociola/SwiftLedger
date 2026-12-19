@@ -1,0 +1,9 @@
+2026-01-10 buy
+    assets:stocks      10 ABC {$50}
+    assets:cash
+
+2026-02-01 dispose: an undeclared gain account plus a fee breaks the heuristic
+    assets:stocks      -5 ABC {} @ $70
+    assets:cash       $345
+    expenses:fees       $5
+    income:trading   $-100

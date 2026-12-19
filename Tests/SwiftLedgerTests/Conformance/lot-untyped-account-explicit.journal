@@ -1,0 +1,7 @@
+; hledger tracks lots in asset and liability accounts. In an account no
+; declaration or name types, a lot written explicitly opens a lot
+; subaccount, but its cost basis is not compared with the price.
+
+2024-01-25 bought
+    holding  15 ABC {$5} @ $12
+    b

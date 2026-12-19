@@ -1,0 +1,9 @@
+hledger: Error: lot-date-posting-date-processing.journal:6:
+  | 2026-01-10 dispose dated between the posting date and the entry date
+6 |     assets:stocks                                 -5 ABC {} @ $70
+  |     assets:cash
+
+no ABC lots available for disposal from account assets:stocks on 2026-01-10
+(To record a short position, use a liability account.)
+
+Postings were read as: dispose, unclassified.

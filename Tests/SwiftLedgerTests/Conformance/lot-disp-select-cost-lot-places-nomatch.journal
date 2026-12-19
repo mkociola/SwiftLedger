@@ -1,0 +1,11 @@
+; A lot bought at $50.0 is written to one place, and {$50.4} does not round
+; to it there, nor it to {$50.4}.
+commodity ABC  ; lots:
+
+2026-01-10 buy at a cost written with one decimal
+    assets:a    2 ABC @ $50.0
+    assets:cash
+
+2026-02-01 sell, selecting by a cost that names no lot
+    assets:a    -1 ABC {$50.4} @ $70
+    assets:cash

@@ -81,22 +81,52 @@ public extension Ledger {
     /// writes, are what a rule sees.
     internal func queryPostings() -> [[QueryPosting]] {
         var declarations = AccountDeclarations(journal: journal)
-        return journal.transactions.map { transaction in
+        var lots = LotContext(journal: journal)
+        return entries.map { transaction in
             let entryTags = Tag.all(
                 in: ([transaction.comment ?? ""] + transaction.leadingComments).joined(separator: "\n"),
             )
-            return transaction.postings.map { posting in
+            let conversion = lots.conversionTags(of: transaction.postings)
+            let places = QueryPosting.displayedPlaces(of: transaction)
+            return transaction.postings.enumerated().map { index, posting in
+                let hidden: [Tag] = conversion.conversions.contains(index) ? Self.hiddenTag("conversion-posting")
+                    : conversion.cost == index ? Self.hiddenTag("cost-posting") : []
                 let ownTags = Tag.all(in: ([posting.comment ?? ""] + posting.trailingComments).joined(separator: "\n"))
+                let tags: [Tag] = declarations.tags(of: posting.accountName)
+                    + (declarations.commodityTags[posting.amount.commodity] ?? []) + entryTags + ownTags
+                    + Self.lotTags(of: posting) + hidden
                 return QueryPosting(
                     transaction: transaction,
                     posting: posting,
-                    tags: declarations.tags(of: posting.accountName)
-                        + declarations.tags(ofCommodity: posting.amount.commodity) + entryTags + ownTags,
+                    account: Self.lotAccount(of: posting, formats: journal.commodityFormats),
+                    tags: tags,
                     type: declarations.type(of: posting.accountName),
-                    amountText: QueryPosting.displayed(posting, formats: journal.commodityFormats),
+                    amountText: QueryPosting.displayed(
+                        posting, formats: journal.commodityFormats, written: places[index],
+                    ),
                 )
             }
         }
+    }
+
+    /// The tags hledger 2.0's lot tracking gives `posting`, each under its
+    /// own name and hidden, `_`-prefixed, as `print -a` shows them and a
+    /// query matches them, as it matches `conversion-posting` and
+    /// `cost-posting` (`LotContext.conversionTags(of:)`): how it read the posting, `ptype:`, and whether it
+    /// generated it, split it per lot, or split it off a transfer as a fee.
+    private static func lotTags(of posting: Posting) -> [Tag] {
+        guard let reading = posting.lotReading, let type = reading.type else { return [] }
+        let isFee = reading.isGenerated && type == .dispose
+        let marks = [("generated-posting", reading.isGenerated), ("lotsplit-posting", reading.isSplit),
+                     ("feesplit-posting", isFee)]
+        let tags = [Tag(name: "ptype", value: type.rawValue)] + marks.filter(\.1).map { Tag(name: $0.0, value: "") }
+        return tags.flatMap { hiddenTag($0.name, value: $0.value) }
+    }
+
+    /// A tag hledger 2.0 adds and hides, which a query matches by its name
+    /// with the `_` and without it.
+    private static func hiddenTag(_ name: String, value: String = "") -> [Tag] {
+        [Tag(name: name, value: value), Tag(name: "_" + name, value: value)]
     }
 
     /// Every rule of the file tree in reading order, with the `skip` lines

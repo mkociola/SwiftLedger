@@ -1,0 +1,7 @@
+hledger: Error: lot-assert-rule-generated-gain.journal:4:
+4 | assert none  revenues:gain
+
+This assert directive failed (checked over the whole journal).
+These postings matched:
+  2026-02-01  sell, gain generated  revenues:gain  $-100
+To see the report: hledger reg -I revenues:gain

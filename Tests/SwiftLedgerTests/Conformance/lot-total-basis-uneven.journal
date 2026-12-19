@@ -1,0 +1,7 @@
+; A total cost basis that does not divide evenly into units is compared
+; with the transacted cost at every place the quotient takes, so $33.33 a
+; unit differs from what {{$100}} gives three units.
+
+2024-01-11 bought
+    assets:broker  3 ABC {{$100}} @ $33.33
+    assets:cash  $-99.99

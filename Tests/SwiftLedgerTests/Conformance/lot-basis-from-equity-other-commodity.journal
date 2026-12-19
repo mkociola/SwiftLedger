@@ -1,0 +1,4 @@
+; A lot bought from equity paying in another commodity is an acquisition.
+2024-01-04 e
+    assets:broker  10 XYZ {$10}
+    equity:opening  -$100

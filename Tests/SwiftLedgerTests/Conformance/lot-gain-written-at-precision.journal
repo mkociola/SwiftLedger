@@ -1,0 +1,10 @@
+account revenues:gain  ; type: G
+
+2026-01-10 buy
+    assets:stocks      3 ABC {{$100}}
+    assets:cash
+
+2026-02-01 dispose: a written gain of $-6.67 matches $-6.666 at entry precision 2
+    assets:stocks      -1 ABC {} @ $40.00
+    assets:cash       $40.00
+    revenues:gain     $-6.67

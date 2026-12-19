@@ -1,0 +1,14 @@
+hledger: Error: lot-xfer-fee-equals-received.journal:9:
+9 | 2026-01-23 transfer with a fee as large as what arrives
+  |     assets:a                                      -2 ABC
+  |     assets:b                                       1 ABC
+  |     expenses:fees                                  1 ABC
+
+Mismatched transfer quantities for lot-tracked commodity ABC: 2 transferred out but 1 received.
+If the difference is a fee, you can either
+- record the fee expense in the lot-tracked commodity, with posting(s)
+  adding up to the missing quantity
+- or split the sending posting into a transfer part and fee part(s)
+  matching the fee expense(s).
+
+Postings were read as: transfer-from, transfer-to, unclassified; and generated: transfer-from.

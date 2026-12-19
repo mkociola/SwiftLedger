@@ -1,0 +1,10 @@
+hledger: Error: lot-label-auto-skips-user.journal:4:
+  | 2026-01-10 buy two unlabelled lots and then one with the user label 0001
+  |     assets:stocks                                 10 ABC {$60}
+  |     assets:stocks                                 10 ABC {$70}
+4 |     assets:stocks                                 10 ABC {"0001", $80}
+  |     assets:cash
+
+duplicate lot id: {2026-01-10, "0001", $80} for commodity ABC
+
+Postings were read as: acquire, acquire, acquire, unclassified.

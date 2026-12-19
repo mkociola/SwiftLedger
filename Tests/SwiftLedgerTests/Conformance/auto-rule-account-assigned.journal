@@ -1,0 +1,14 @@
+; A balance assignment to an account an automated rule posts to is
+; refused, with or without --auto: the rule would change the balance the
+; assignment is computed from.
+
+= expenses
+    (budget)  *-1
+
+2024-01-01 groceries
+    expenses:food  $20
+    assets:cash
+
+2024-01-31 budget top-up
+    budget  = $100
+    equity:budget

@@ -1,0 +1,6 @@
+hledger: Error: ledger-c-directive-no-equals.journal:2:7:
+  |
+2 | C 1 a 2 b
+  |       ^
+unexpected '2'
+expecting '='

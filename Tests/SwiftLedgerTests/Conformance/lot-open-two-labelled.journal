@@ -1,0 +1,6 @@
+commodity AAPL ; lots:
+
+2024-01-03 opening balances
+    assets:broker  10 AAPL {2023-01-01, "a", $60}
+    assets:broker  10 AAPL {2023-06-01, "b", $61}
+    equity:opening

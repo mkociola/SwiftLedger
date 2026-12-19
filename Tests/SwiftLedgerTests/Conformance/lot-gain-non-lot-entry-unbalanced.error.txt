@@ -1,0 +1,9 @@
+hledger: Error: lot-gain-non-lot-entry-unbalanced.journal:3-6:
+3 | 2026-02-01 a gain posting in an entry with no lots is not excluded from balancing
+  |     assets:cash                                 $100
+  |     assets:other                               $-100
+  |     revenues:gain                                $-5
+
+This transaction is unbalanced.
+The real postings' sum should be 0 but is $-5
+  $100  +  $-100  +  $-5  =  $-5

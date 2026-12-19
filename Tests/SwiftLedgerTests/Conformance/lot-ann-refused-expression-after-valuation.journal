@@ -1,0 +1,3 @@
+2026-01-15 annotation: a valuation expression ends the amount, an operator after it is refused
+    assets:stocks      10 ABC ((1)) * 2
+    assets:cash

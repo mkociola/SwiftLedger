@@ -1,0 +1,3 @@
+2026-01-15 annotation: a semicolon inside the label is not a comment
+    assets:stocks      10 ABC {2026-01-15, "a;b", $50}  ; c
+    assets:cash     -$500

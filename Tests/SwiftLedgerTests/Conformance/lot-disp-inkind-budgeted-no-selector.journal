@@ -1,0 +1,14 @@
+; Without a lot named, the same disposal into an elided line needs no
+; price, budget line or not.
+account revenues:gain  ; type: G
+commodity ABC  ; lots:
+
+2026-01-05 buy
+    assets:a    1 ABC @ $50
+    assets:cash
+
+2026-01-06 sell with no price, the receiver elided
+    assets:a    -0.5 ABC
+    income:capital-gains
+    assets:cash    $25
+    (budget:ABC)    1 ABC {$5}

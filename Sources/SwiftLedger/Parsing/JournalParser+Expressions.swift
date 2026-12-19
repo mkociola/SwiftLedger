@@ -18,21 +18,6 @@ extension JournalParser {
         /// The amounts it was written with, for the style collector: the
         /// amount itself, or each of an expression's that names a commodity.
         var written: [(raw: String, shaped: ShapedAmount)]
-
-        /// `raw` read as an amount alone.
-        init(plain: ShapedAmount, raw: String, places: Int? = nil) {
-            amount = plain.amount
-            self.places = places ?? plain.shape.fractionDigits
-            isCalculated = false
-            written = [(raw, plain)]
-        }
-
-        init(amount: Amount, places: Int, written: [(raw: String, shaped: ShapedAmount)]) {
-            self.amount = amount
-            self.places = places
-            isCalculated = true
-            self.written = written
-        }
     }
 
     /// `raw` read as hledger 2.0 reads a posting's amount or cost.
@@ -128,21 +113,13 @@ extension JournalParser {
             var posting = raw
             let scale = places[amount.commodity] ?? 0
             posting.amount = Amount(
-                quantity: rounded(amount.quantity, scale: scale),
+                quantity: LotEngine.rounded(amount.quantity, scale),
                 commodity: amount.commodity,
                 commodityIsPrefix: amount.commodityIsPrefix,
             )
             posting.written.amount = scale
             return posting
         }
-    }
-
-    /// `quantity` rounded half to even at `scale` decimal places.
-    static func rounded(_ quantity: Decimal, scale: Int) -> Decimal {
-        var value = quantity
-        var result = Decimal()
-        NSDecimalRound(&result, &value, scale, .bankers)
-        return result
     }
 
     /// Whether `raw` is a number with no commodity symbol written beside it,
@@ -154,5 +131,15 @@ extension JournalParser {
         let number = String(text)
         guard let first = number.first, opensNumber(first) else { return false }
         return endOfNumber(in: number) == number.endIndex
+    }
+}
+
+extension JournalParser.CalculatedAmount {
+    /// `raw` read as an amount alone.
+    init(plain: JournalParser.ShapedAmount, raw: String, places: Int? = nil) {
+        self.init(
+            amount: plain.amount, places: places ?? plain.shape.fractionDigits, isCalculated: false,
+            written: [(raw, plain)],
+        )
     }
 }

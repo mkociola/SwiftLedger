@@ -1,0 +1,6 @@
+hledger: Error: default-commodity-sample-cost-then-brace.journal:1:15:
+  |
+1 | D $1.00 @ $2 {
+  |               ^
+unexpected newline
+expecting '=', '{', '}', amount, or digit

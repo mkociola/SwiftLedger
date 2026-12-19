@@ -1,0 +1,5 @@
+2026-01-10 a bracket after a bare number opens the commodity, as a parenthesis does
+    assets:jar         1 [q]
+    assets:jar         -10 )(]E(R)
+    equity:other       -1 [q]
+    equity:other       10 )(]E(R)

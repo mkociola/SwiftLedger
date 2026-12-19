@@ -1,0 +1,10 @@
+2026-01-15 annotation: every hledger style form with a cost is accepted, one lot per posting
+    assets:stocks      10 ABC {2026-01-10, "first", $50}
+    assets:stocks      10 ABC{2026-01-11,"second",$51}@$51
+    assets:stocks      10 ABC {$52}
+    assets:stocks      10 ABC {} @ $53
+    assets:stocks      10 ABC {{$540}}
+    assets:stocks      10 ABC @ $55 {$55}
+    assets:stocks      10 ABC {2026-01-12, "a;b", $56}  ; c
+    assets:stocks      10 ABC {2026-01-13, $57}
+    assets:cash

@@ -119,6 +119,35 @@ struct CommodityAliases {
         }
     }
 
+    /// Every `commodity` line of `journal`'s file tree in the order hledger
+    /// reads them, with the tags its comment and the indented comment lines
+    /// straight under it write.
+    ///
+    /// The keyword ends at a space or a tab, and a line inside a block
+    /// comment is text, as `read(_:locate:lines:)` reads them.
+    static func commodityLines(of journal: Journal) -> [(line: String, tags: [Tag])] {
+        let parser = JournalParser()
+        var inBlockComment = false
+        return journal.items.indices.flatMap { offset -> [(line: String, tags: [Tag])] in
+            let item = journal.items[offset]
+            if case let .directive(line) = item, inBlockComment || parser.isCommentBlockStart(line) {
+                inBlockComment = !inBlockComment || !parser.isCommentBlockEnd(line)
+                return []
+            }
+            switch item {
+            case let .include(included):
+                return included.journals.flatMap(commodityLines)
+            case let .directive(written):
+                let line = JournalParser.directive(written)
+                guard line.hasPrefix("commodity"), line.dropFirst("commodity".count).first?.isWhitespace == true
+                else { return [] }
+                return [(line, tags(declaredAt: offset, in: journal))]
+            default:
+                return []
+            }
+        }
+    }
+
     /// The tags the `commodity` line at `offset` in `journal` writes in its
     /// comment and the indented comment lines straight under it.
     static func tags(declaredAt offset: Int, in journal: Journal) -> [Tag] {
@@ -134,7 +163,7 @@ struct CommodityAliases {
     /// The commodity a `commodity` line declares, and its sample amount
     /// when it writes one.
     static func commodity(declaredBy line: String) -> (name: String, sample: Amount?) {
-        let sample = split(line).sample
+        let sample = JournalParser.sampleAmount(split(line).sample)
         let declared = try? JournalParser().parseShapedAmount(sample, lineNumber: 0).amount
         return (declared?.commodity ?? unquoted(sample), declared)
     }
@@ -221,7 +250,10 @@ struct CommodityAliases {
     /// $10`. An amount whose quantity changed balances at the places its
     /// commodity's style shows, as hledger 2.0 balances it, since the digits
     /// the line wrote were the alias's: `10 min` pays for `-0.17 hrs` under
-    /// `commodity 1.00 hrs`.
+    /// `commodity 1.00 hrs`. A lot's cost written after the amount is per
+    /// unit of the alias, and is scaled the same way; one a lot subaccount's
+    /// name writes is per unit of the commodity already, as hledger reads it,
+    /// and is kept.
     func converted(_ posting: JournalParser.RawPosting) -> JournalParser.RawPosting {
         var result = convertedAmounts(posting)
         // What the line wrote is kept for the serializer to write back
@@ -263,19 +295,24 @@ struct CommodityAliases {
         if let price = posting.price?.amount, (aliases[price.commodity]?.quantity ?? 1) != 1 {
             result.written.price = nil
         }
+        let units = posting.amount.flatMap { aliases[$0.commodity]?.quantity } ?? 1
+        result.costBasis = posting.costBasis.map { basis in
+            guard basis.written != nil else { return basis }
+            let cost = basis.cost.map { converted($0) * units }
+            var scaled = CostBasis(date: basis.date, label: basis.label, cost: cost, isTotal: basis.isTotal)
+            scaled.written = basis.written
+            scaled.total = basis.total.map(converted)
+            scaled.units = basis.units.map { $0 / units }
+            return scaled
+        }
         guard let amount = posting.amount else { return result }
         let canonical = converted(amount)
         result.amount = canonical
-        let quantity = aliases[amount.commodity]?.quantity ?? 1
-        guard quantity != 1 else { return result }
+        guard units != 1 else { return result }
         result.written.amount = places[canonical.commodity] ?? 0
         if case let .perUnit(price) = result.price {
-            let exact = canonical.quantity * quantity == amount.quantity
-            let factor = exact ? quantity : abs(amount.quantity)
-            let cost = Amount(
-                quantity: price.quantity * factor, commodity: price.commodity,
-                commodityIsPrefix: price.commodityIsPrefix,
-            )
+            let exact = canonical.quantity * units == amount.quantity
+            let cost = price * (exact ? units : abs(amount.quantity))
             result.price = exact ? .perUnit(cost) : .total(cost)
             result.written.price = nil
         }

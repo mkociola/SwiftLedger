@@ -1,0 +1,12 @@
+; A user label on a later date equal to an earlier automatic label is a
+; duplicate lot id.
+commodity ABC  ; lots:
+
+2026-01-10 buy
+    assets:stocks      10 ABC
+    assets:stocks      10 ABC
+    assets:cash       $-1000
+
+2026-01-20 buy with a user label equal to an automatic one on that earlier date
+    assets:stocks      10 ABC {2026-01-10, "0002", $55}
+    assets:cash

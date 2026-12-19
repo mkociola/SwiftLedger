@@ -1,0 +1,11 @@
+hledger: Error: lot-disp-selector-lot-too-small.journal:10:
+   | 2026-02-01 dispose: a date selector for 12 units from a 10 unit lot
+10 |     assets:stocks                                -12 ABC {2026-01-10} @ $70
+   |     assets:cash                                 $840
+
+Insufficient lots for commodity ABC in account assets:stocks: need 12 but only 10 available
+Lots matching {2026-01-10}:
+  {2026-01-10, $50}  10
+  Total: 10 ABC
+
+Postings were read as: dispose, unclassified.

@@ -1,0 +1,7 @@
+2026-01-10 buy
+    assets:stocks      3 ABC {{$100}}
+    assets:cash
+
+2026-02-01 dispose: the gain on a $100/3 basis rounds to the entry precision of 2
+    assets:stocks      -1 ABC {} @ $40.00
+    assets:cash       $40.00

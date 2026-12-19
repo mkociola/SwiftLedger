@@ -1,0 +1,11 @@
+hledger: Error: lot-msg-selector-subaccount-spaced.journal:9:
+9 | 2026-01-11 sell
+  |     assets:a:{2026-01-10, EUR 52}                 -1 ABC {2026-01-10, EUR 52} @ EUR 60
+  |     assets:cash
+
+no lots matching {2026-01-10, EUR 52} for commodity ABC in account assets:a on 2026-01-11
+Available lots in this account:
+  {2026-01-10, EUR 50}  3
+  Total: 3 ABC
+
+Postings were read as: dispose, unclassified.

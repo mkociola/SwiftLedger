@@ -19,6 +19,8 @@ extension JournalParser {
         /// locates one found while reading it.
         var lineNumber: Int
         var headerLine: String
+        /// What the file tree declares that the entry balances by.
+        var lots = LotContext()
     }
 
     /// What `parse(_:in:)` makes of one line or block: a finished item, an
@@ -50,7 +52,7 @@ extension JournalParser {
 
     /// The transaction `entry` reads as, its elided amounts resolved.
     func transaction(of entry: RawEntry) throws -> Transaction {
-        let resolved = try resolveElisions(entry.rawPostings, year: entry.header.date.year)
+        let resolved = try resolveElisions(entry.rawPostings, year: entry.header.date.year, lots: entry.lots)
         let transaction = try Transaction(
             date: entry.header.date,
             auxDate: entry.header.auxDate,
@@ -62,6 +64,7 @@ extension JournalParser {
             leadingComments: entry.leadingComments,
             written: resolved.written,
             checkingSyntax: entry.source != nil,
+            lots: entry.lots,
         )
         // Keep the lines this came from, so that a transaction nobody edits is
         // written back exactly as the user wrote it.
@@ -115,6 +118,14 @@ extension JournalParser {
         // hledger 2.0 counts a balance without its costs throughout once the
         // file tree declares a commodity alias.
         let keepsCosts = file.style.commodityAliases.isEmpty
+        let ruleAccounts = Self.ruleAccounts(file)
+        for entry in entries {
+            do {
+                try Self.requireNoAssignmentToRuleAccount(entry.entry, ruleAccounts: ruleAccounts)
+            } catch let error as LedgerError {
+                throw entry.locate(error)
+            }
+        }
 
         // By ordinal, which is document order, since the replay below meets
         // the entries in date order and `journal(of:taking:next:)` takes
@@ -127,7 +138,7 @@ extension JournalParser {
         for index in byDate {
             switch steps[index].step {
             case let .posting(posting):
-                Ledger.accumulate(posting.amount, into: &running[posting.accountName, default: [:]])
+                Ledger.accumulate(posting.amount, into: &running[posting.measuredAccount, default: [:]])
             case let .entry(ordinal):
                 do {
                     resolved[ordinal] = try assign(entries[ordinal].entry, running: &running, keepingCosts: keepsCosts)
@@ -137,6 +148,14 @@ extension JournalParser {
             }
         }
         return journal(of: file, taking: resolved.compactMap(\.self), next: &next)
+    }
+
+    /// The accounts the automated rules of `file` and the files it includes
+    /// post to.
+    private static func ruleAccounts(_ file: ParsedFile) -> Set<String> {
+        file.items.reduce(into: file.style.ruleAccounts) { accounts, item in
+            if case let .include(_, _, files) = item { files.forEach { accounts.formUnion(ruleAccounts($0)) } }
+        }
     }
 
     /// Whether `file` or a file it includes holds an entry still to finish.
@@ -215,7 +234,7 @@ extension JournalParser {
         for (raw, date) in zip(entry.rawPostings, dates) {
             guard Self.isAssignment(raw), let asserted = raw.balanceAssertion else {
                 if let amount = raw.amount, isMeasured(date) {
-                    Ledger.accumulate(amount, into: &running[raw.accountName, default: [:]])
+                    Ledger.accumulate(amount, into: &running[raw.measuredAccount, default: [:]])
                 }
                 if isPriced(raw), isMeasured(date) { priced.append(raw) }
                 postings.append(raw)
@@ -227,7 +246,7 @@ extension JournalParser {
             let cost = raw.assertionCost
             var amounts = Self.assigned(
                 cost == nil ? asserted : asserted * 0,
-                operator: raw.balanceAssertionOperator, to: raw.accountName, in: running, priced: priced,
+                operator: raw.balanceAssertionOperator, to: raw.measuredAccount, in: running, priced: priced,
             )
             if cost != nil { amounts = amounts.filter { $0.amount.quantity != .zero } + [(asserted, cost)] }
             // Every leg is the line's, so each has the secondary date its
@@ -244,6 +263,9 @@ extension JournalParser {
             for (index, (amount, price)) in amounts.enumerated() {
                 var leg = raw
                 leg.amount = amount
+                // A lot subaccount's name gives no lot to an amount assigned
+                // to it, as hledger 2.0 reads it, any more than to an elided one.
+                leg.costBasis = nil
                 leg.balanceAssertion = index == amounts.count - 1 ? asserted : nil
                 leg.price = price
                 leg.comment = index == 0 ? raw.comment : nil
@@ -251,7 +273,7 @@ extension JournalParser {
                 leg.movesNothing = amount == Self.zero
                 leg.trailingComments = index == amounts.count - 1 ? raw.trailingComments : []
                 postings.append(leg)
-                Ledger.accumulate(amount, into: &running[raw.accountName, default: [:]])
+                Ledger.accumulate(amount, into: &running[raw.measuredAccount, default: [:]])
                 // A cost this leg takes back is gone for the next assignment,
                 // which hledger 2.0 has post nothing more for it.
                 if isPriced(leg) { priced.append(leg) }
@@ -260,10 +282,10 @@ extension JournalParser {
         var assigned = entry
         assigned.rawPostings = postings
         let transaction = try transaction(of: assigned)
-        try Self.requireNoExchange(within: legs, of: transaction, posted: postings.count)
+        try Self.requireNoExchange(within: legs, of: transaction, posted: postings.count, lots: entry.lots)
         running = before
         for posting in transaction.postings {
-            Ledger.accumulate(posting.amount, into: &running[posting.accountName, default: [:]])
+            Ledger.accumulate(posting.amount, into: &running[posting.measuredAccount, default: [:]])
         }
         return transaction
     }
@@ -318,7 +340,7 @@ extension JournalParser {
         // with their costs, and the costless remainder is what is left.
         let cleared = Set(measured.keys).filter { kind.isTotal || $0 == asserted.commodity }
         var backed: [(amount: Amount, price: PostingPrice)] = []
-        for item in priced where counts(item.accountName) {
+        for item in priced where counts(item.measuredAccount) {
             guard let amount = item.amount, let price = item.price, cleared.contains(amount.commodity) else { continue }
             posted[amount.commodity]?.quantity += amount.quantity
             let index = backed.firstIndex { $0.amount.commodity == amount.commodity && goBack($0.price, price) }
@@ -333,28 +355,6 @@ extension JournalParser {
             return (amount.isZero ? [] : [(amount, nil)]) + costed.map { ($0.amount, Optional($0.price)) }
         }
         return legs.isEmpty ? [(Amount(quantity: .zero, commodity: ""), nil)] : legs
-    }
-
-    /// Whether amounts priced `lhs` and `rhs` go back as one amount, as
-    /// hledger 2.0 sums them: at the same unit price, or at any total price
-    /// in the same commodity.
-    private static func goBack(_ lhs: PostingPrice, _ rhs: PostingPrice) -> Bool {
-        guard case let .total(left) = lhs, case let .total(right) = rhs else { return lhs == rhs }
-        return left.commodity == right.commodity
-    }
-
-    /// Two amounts taken back together (`goBack`), as one. A total price is
-    /// the cost of the whole amount, so the costs add, each with the sign of
-    /// its quantity, as hledger 2.0 adds them: `2 X @@ €10` and `3 X @@ €10`
-    /// go back as `-5 X @@ €20`, `2 X @@ €10` and `-1 X @@ €10` as
-    /// `-1 X @@ €0`, and `2 X @@ €10` and `3 X @@ €12` as `-5 X @@ €22`.
-    private static func merged(
-        _ lhs: (amount: Amount, price: PostingPrice), with rhs: (amount: Amount, price: PostingPrice),
-    ) -> (amount: Amount, price: PostingPrice) {
-        let amount = lhs.amount + rhs.amount
-        guard case .total = lhs.price else { return (amount, lhs.price) }
-        let cost = lhs.price.cost(of: lhs.amount.quantity) + rhs.price.cost(of: rhs.amount.quantity)
-        return (amount, .total(amount.quantity < 0 ? cost * -1 : cost))
     }
 
     /// `file` as a `Journal`, each unfinished entry replaced by its

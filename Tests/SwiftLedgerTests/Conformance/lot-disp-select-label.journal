@@ -1,0 +1,8 @@
+2026-01-10 buy a
+    assets:stocks      10 ABC {"a", $50}
+    assets:stocks      10 ABC {"b", $60}
+    assets:cash
+
+2026-02-01 dispose: label selector picks lot b
+    assets:stocks      -5 ABC {"b"} @ $70
+    assets:cash      $350

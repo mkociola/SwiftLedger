@@ -63,6 +63,11 @@ import Foundation
 ///   counted the way the assertion would be checked, over every entry dated
 ///   before it in every file (`finish(_:)`); what each operator clears
 ///   besides is described on `assigned(_:operator:to:in:)`.
+/// - The lot an amount belongs to may follow it, before or after the price:
+///   `10 AAPL {2026-01-15, "first", $150.00}` or Ledger's `{$150.00}
+///   [2026-01-15] (first)` (`readAnnotation(_:year:lineNumber:in:)`), or
+///   end the account's name, `Assets:Broker:{2026-01-15, $150.00}`, which is
+///   booked under its parent (`Posting.costBasis`).
 /// - Status: `*` = cleared, `!` = pending, on a posting with or without a
 ///   space after it
 /// - Code: `(CODE)` after the status, running to the first `)` wherever on
@@ -213,7 +218,9 @@ public struct JournalParser {
             }
 
             // Full-line comment — stored verbatim so indentation survives a round-trip.
-            if isFullLineComment(line.trimmingCharacters(in: .whitespaces)) {
+            let trimmed = line.trimmingCharacters(in: .whitespaces)
+            if isFullLineComment(trimmed) {
+                try located(line: index + 1, entry: nil) { try requireRulePostingComment(at: index, in: lines) }
                 items.append(.item(.comment(line)))
                 index += 1
                 continue
@@ -261,56 +268,6 @@ public struct JournalParser {
         }
 
         return ParsedFile(items: items, style: style, lineEnding: lineEnding, file: context.file)
-    }
-
-    // MARK: - account directives
-
-    /// Reads an `account NAME` line, with its inline comment split off so the
-    /// comment text never becomes part of the declared account name.
-    ///
-    /// Returns `nil` when the line is not an `account` directive, names no
-    /// account at all, or is indented: hledger reads an indented `account`
-    /// line as a subdirective under an `account` or `commodity` block and
-    /// refuses it outside every block, where the parser used to declare the
-    /// account wherever the line stood (issue #118).
-    ///
-    /// The line arrives without its line ending, as every line does. Left on
-    /// in a CRLF file, the `\r` would land in the name, or in the comment when
-    /// there is one, and `Ledger.accounts` would list the declared account
-    /// twice, the second time with nothing posted to it. A `\r` anywhere else
-    /// on the line is not a line ending, and hledger reads it as a space, so
-    /// the parser does too, and the same for a tab inside the name. The line itself is kept as it came
-    /// (`AccountDirective.sourceText`), so the `\r` goes back into the file.
-    ///
-    /// The account is declared under the name the `alias` and `apply
-    /// account` lines in force give it, as hledger declares it, and the name
-    /// the line wrote is kept for the serializer (`AccountNameRewrites`). An
-    /// alias that rewrites the name to nothing leaves nothing to declare, and
-    /// hledger 2.0 declares nothing, so the line is kept as one the parser
-    /// does not model.
-    func parseAccountDirective(_ line: String, in style: JournalStyleCollector) throws -> AccountDirective? {
-        // hledger 2.0 reads the keyword in lower case alone, as every other
-        // one, and a tab after it as it reads a space.
-        guard line.hasPrefix("account"), [" ", "\t"].contains(line.dropFirst(7).first) else { return nil }
-        let (mainPart, comment) = splitInlineComment(line.replacingOccurrences(of: "\r", with: " "))
-        let name = String(mainPart.dropFirst("account ".count)).trimmingCharacters(in: .whitespaces)
-            .replacingOccurrences(of: "\t", with: " ")
-        guard !name.isEmpty else { return nil }
-        // A bracket or a parenthesis opening the name marks a posting's
-        // kind, which hledger 2.0 refuses on an `account` line.
-        if let first = name.first, "([".contains(first) {
-            throw LedgerError.unreadableDirective(line, reason: "it takes an account name without brackets")
-        }
-        try style.accountNames.requireGroups(booking: name)
-        let booked = style.accountNames.booked(name)
-        guard !booked.isEmpty else { return nil }
-        var directive = try AccountDirective(
-            name: booked,
-            comment: comment?.trimmingCharacters(in: .whitespaces),
-            writtenName: booked == name ? nil : name,
-        )
-        directive.sourceText = line
-        return directive
     }
 
     // MARK: - Transaction parsing
@@ -364,7 +321,7 @@ public struct JournalParser {
                 // `sourceText`, which an untouched entry writes back.
                 let read = currentLine.spacing("\r")
                 let posting = try located(line: index + 1, entry: entry) {
-                    try parsePosting(read, lineNumber: index + 1, into: &style)
+                    try parsePosting(read, lineNumber: index + 1, year: year, into: &style)
                         .booked(by: style.accountNames)
                 }
                 rawPostings.append(posting)
@@ -383,6 +340,7 @@ public struct JournalParser {
             source: lines[start ..< index].joined(separator: "\n"),
             lineNumber: lineNumber,
             headerLine: entry,
+            lots: style.lots,
         )
         // An entry with a balance assignment is finished by `finish(_:)`,
         // once every entry its assignment depends on has been read.

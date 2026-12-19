@@ -1,0 +1,32 @@
+[
+  {
+    "account": "assets:cash",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -30000,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:wallet2",
+    "amounts": [
+      {
+        "commodity": "ETH",
+        "mantissa": 10001,
+        "places": 3
+      }
+    ]
+  },
+  {
+    "account": "expenses:fees",
+    "amounts": [
+      {
+        "commodity": "ETH",
+        "mantissa": -1,
+        "places": 3
+      }
+    ]
+  }
+]

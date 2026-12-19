@@ -1,0 +1,14 @@
+; FIFOALL with a cost selector naming an older lot in another account fails.
+commodity ABC  ; lots: FIFOALL
+
+2026-01-10 buy in a
+    assets:a    7 ABC @ $50
+    assets:cash
+
+2026-01-11 buy in b at the same cost
+    assets:b    7 ABC @ $50
+    assets:cash
+
+2026-01-22 sell from b, selecting by the cost both lots share
+    assets:b    -7 ABC {$50} @ $40
+    assets:cash

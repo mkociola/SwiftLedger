@@ -1,0 +1,5 @@
+hledger: Error: periodic-header-empty.journal:2:2:
+  |
+2 | ~
+  |  ^
+unexpected newline

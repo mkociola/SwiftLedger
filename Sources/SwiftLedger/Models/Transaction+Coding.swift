@@ -47,6 +47,8 @@ public extension Transaction {
             leadingComments: container.decodeIfPresent([String].self, forKey: .leadingComments) ?? [],
             written: nil,
             checkingSyntax: !(container.decodeIfPresent(Bool.self, forKey: .unwritable) ?? false),
+            lots: Self.decoding.lots ?? LotContext(),
+            checkingBalance: Self.decoding.lots != nil,
         )
         if try container.decodeIfPresent(Bool.self, forKey: .undatedByComments) == true {
             for (index, posting) in postings.enumerated() {
@@ -63,13 +65,39 @@ public extension Transaction {
         try container.encode(status, forKey: .status)
         try container.encodeIfPresent(code, forKey: .code)
         try container.encode(description, forKey: .description)
-        try container.encode(postings, forKey: .postings)
+        try container.encode(asWritten.postings, forKey: .postings)
         try container.encodeIfPresent(comment, forKey: .comment)
         try container.encode(leadingComments, forKey: .leadingComments)
         if (try? requireWritable()) == nil { try container.encode(true, forKey: .unwritable) }
-        let redated = postings.map { (try? $0.datedByComments(year: date.year)) ?? $0 }
-        if zip(postings, redated).contains(where: { $0.date != $1.date || $0.date2 != $1.date2 }) {
+        let written = asWritten.postings
+        let redated = written.map { (try? $0.datedByComments(year: date.year)) ?? $0 }
+        if zip(written, redated).contains(where: { $0.date != $1.date || $0.date2 != $1.date2 }) {
             try container.encode(true, forKey: .undatedByComments)
         }
     }
+}
+
+extension Transaction {
+    /// What a transaction being decoded balances by. Alone, it is held to
+    /// what its postings say; in a journal, to what the journal's file tree
+    /// declares about lots (`LotContext`), which only the whole journal
+    /// tells, so `Journal.init(from:)` reads its items once to learn that,
+    /// with the balance left unchecked, and again by it.
+    enum DecodingBalance {
+        case alone
+        case unchecked
+        case declared(LotContext)
+
+        /// The declarations to balance by, or `nil` to leave the balance
+        /// unchecked.
+        var lots: LotContext? {
+            switch self {
+            case .alone: LotContext()
+            case .unchecked: nil
+            case let .declared(lots): lots
+            }
+        }
+    }
+
+    @TaskLocal static var decoding = DecodingBalance.alone
 }

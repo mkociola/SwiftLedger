@@ -1,0 +1,9 @@
+; Once an account is declared Conversion, `equity:conversion` is plain
+; equity, and the declared account's subaccounts record the cost.
+account eq:fx  ; type: V
+
+2022-01-01 x
+    assets:dollars      $-135
+    eq:fx:a              $135
+    eq:fx:b             €-100
+    assets:euros         €100 @ $1.35

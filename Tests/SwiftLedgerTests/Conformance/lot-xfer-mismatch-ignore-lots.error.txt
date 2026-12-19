@@ -1,0 +1,8 @@
+hledger: Error: lot-xfer-mismatch-ignore-lots.journal:7-9:
+7 | 2026-02-01 transfer: destination receives more than the source sends, no third posting
+  |     assets:brokerA                                -9 ABC
+  |     assets:brokerB                                10 ABC
+
+This transaction is unbalanced.
+The real postings' sum should be 0 but is 1 ABC
+  -9 ABC  +  10 ABC  =  1 ABC

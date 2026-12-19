@@ -1,0 +1,7 @@
+; A conversion posting written to more places than the cost matches does
+; not record it.
+2022-01-01 x
+    assets:euros         €100 @ $1.35
+    equity:conversion   €-100
+    equity:conversion    $135.004
+    assets:dollars      $-135.004

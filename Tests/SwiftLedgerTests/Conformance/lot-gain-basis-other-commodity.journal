@@ -1,0 +1,9 @@
+; A lot costed in EUR and sold for $ realises one gain posting per commodity.
+
+2026-01-10 buy in EUR
+    assets:a      10 ABC {50 EUR}
+    assets:eur
+
+2026-02-01 sell for dollars
+    assets:a      -5 ABC {} @ $70
+    assets:cash

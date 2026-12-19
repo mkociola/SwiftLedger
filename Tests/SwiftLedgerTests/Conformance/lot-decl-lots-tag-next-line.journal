@@ -1,0 +1,14 @@
+commodity ABC
+    ; lots: LIFO
+
+2026-01-10 buy, the lots tag is on a comment line under the directive
+    assets:stocks      10 ABC @ $50
+    assets:cash
+
+2026-01-20 buy
+    assets:stocks      10 ABC @ $60
+    assets:cash
+
+2026-02-01 dispose
+    assets:stocks      -5 ABC @ $70
+    assets:cash

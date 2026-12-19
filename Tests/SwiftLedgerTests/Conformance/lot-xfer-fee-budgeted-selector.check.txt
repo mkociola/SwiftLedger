@@ -1,0 +1,10 @@
+hledger: Error: lot-xfer-fee-budgeted-selector.journal:9:
+9 | 2026-01-29 transfer with an unpriced fee and a virtual lot posting beside it
+  |     assets:a                                      -2 ABC {2026-01-10}
+  |     assets:b                                       1.9 ABC
+  |     expenses:fees                                  0.1 ABC
+  |     (budget:ABC)                                   1 ABC {$5}
+
+dispose posting has no transacted price (selling price) for ABC
+
+Postings were read as: transfer-from, transfer-to, unclassified, unclassified; and generated: dispose.

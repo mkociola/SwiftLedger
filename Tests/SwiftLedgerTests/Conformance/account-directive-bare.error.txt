@@ -1,0 +1,5 @@
+hledger: Error: account-directive-bare.journal:2:8:
+  |
+2 | account
+  |        ^
+unexpected newline

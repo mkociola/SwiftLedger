@@ -1,0 +1,11 @@
+account income:trading  ; type: G
+
+2026-01-10 buy
+    assets:stocks      10 ABC {$50}
+    assets:cash
+
+2026-02-01 dispose: the same with the gain account declared G
+    assets:stocks      -5 ABC {} @ $70
+    assets:cash       $345
+    expenses:fees       $5
+    income:trading   $-100

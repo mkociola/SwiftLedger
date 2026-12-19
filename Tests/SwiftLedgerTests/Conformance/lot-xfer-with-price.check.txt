@@ -1,0 +1,8 @@
+hledger: Error: lot-xfer-with-price.journal:7:
+7 | 2026-02-01 transfer: both transfer postings carry a price
+  |     assets:brokerA                               -10 ABC @ $70
+  |     assets:brokerB                                10 ABC @ $70
+
+transfer-from posting for ABC has no matching transfer-to posting
+
+Postings were read as: transfer-from, acquire.

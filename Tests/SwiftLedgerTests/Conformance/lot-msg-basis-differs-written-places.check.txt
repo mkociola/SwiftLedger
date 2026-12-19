@@ -1,0 +1,12 @@
+hledger: Error: lot-msg-basis-differs-written-places.journal:5:
+  | 2026-01-10 buy
+5 |     assets:a                                       3 ABC {$49.5} @ $50.0
+  |     ^^^^^^^^
+  |     assets:cash
+
+This acquire posting's cost basis ($49.5) differs from its transacted cost ($50.0).
+Options:
+  - drop {} or {{}} so basis is inferred from the transacted cost
+  - drop @ or @@ so transacted cost is inferred from the basis
+  - use {{TotalCost}} or write the per-unit basis at higher precision
+  - if the difference is real (gift, NSO, RSU, etc.), fund it via a separate posting

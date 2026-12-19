@@ -1,0 +1,8 @@
+; A periodic rule needs a period expression.
+~
+    a  1
+    b
+
+2023-01-01 x
+    a  1
+    b

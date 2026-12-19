@@ -1,0 +1,9 @@
+hledger: Error: lot-xfer-elided-paying-out.journal:9:
+9 | 2026-01-20 units out, a liability paid, cash elided
+  |     assets:a                                      -1 ABC
+  |     liabilities:loan                             $70
+  |     assets:cash
+
+transfer-from posting for ABC has no matching transfer-to posting
+
+Postings were read as: transfer-from, unclassified, dispose.

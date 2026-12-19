@@ -6,7 +6,13 @@ import Foundation
 /// enumeration, and transaction filtering. Accounts are inferred automatically
 /// from posting names — no pre-registration is required.
 public struct Ledger: Sendable {
-    public private(set) var journal: Journal
+    public private(set) var journal: Journal {
+        didSet { lotCache = LotCache() }
+    }
+
+    /// The entries the journal's lots make of it, worked out when first
+    /// asked for (`Ledger+Lots.swift`).
+    var lotCache = LotCache()
 
     public init(journal: Journal = Journal()) {
         self.journal = journal
@@ -65,7 +71,7 @@ public struct Ledger: Sendable {
     /// that gives none.
     public var accounts: [Account] {
         var names = Set(journal.accountDirectives.map(\.name))
-        for transaction in journal.transactions {
+        for transaction in entries {
             names.formUnion(transaction.postings.map(\.accountName))
         }
         for name in names {
@@ -122,7 +128,7 @@ public struct Ledger: Sendable {
         // window, then advanced day by day through the window itself.
         var running: CommoditySums = [:]
         var window: [(date: JournalDate, amount: Amount)] = []
-        for transaction in journal.transactions {
+        for transaction in entries {
             for posting in transaction.postings where Self.isInSubtree(posting.accountName, prefix: prefix) {
                 let date = posting.date ?? transaction.date
                 if date < from {
@@ -171,7 +177,7 @@ public struct Ledger: Sendable {
         var declarations = AccountDeclarations(journal: journal)
         var revenueSums = [CommoditySums](repeating: [:], count: bucketStarts.count)
         var expenseSums = revenueSums
-        for transaction in journal.transactions {
+        for transaction in entries {
             for posting in transaction.postings {
                 let date = posting.date ?? transaction.date
                 guard date >= firstStart, date <= to,
@@ -290,7 +296,7 @@ public struct Ledger: Sendable {
     /// stable, so the document index is carried through the comparison rather
     /// than assumed to survive it.
     private func filteredTransactions(_ predicate: (Transaction) -> Bool) -> [Transaction] {
-        journal.transactions
+        entries
             .enumerated()
             .filter { predicate($0.element) }
             .sorted { lhs, rhs in
@@ -309,11 +315,13 @@ public struct Ledger: Sendable {
     /// assertions and lists a register in, so a posting dated past its
     /// transaction moves past the entries in between. `sorted(by:)` is not
     /// guaranteed stable, so the file position is carried through the
-    /// comparison.
+    /// comparison. `transactions` are the entries to replay, the ones
+    /// `Ledger` derives with lots tracked unless others are given.
     func postingsByDate(
         from: JournalDate? = nil, to: JournalDate? = nil, // swiftlint:disable:this identifier_name
+        of transactions: [Transaction]? = nil,
     ) -> [(transaction: Transaction, index: Int)] {
-        let all = journal.transactions.flatMap { transaction in
+        let all = (transactions ?? entries).flatMap { transaction in
             transaction.postings.indices.map { (transaction: transaction, index: $0) }
         }
         let dates = all.map { $0.transaction.postings[$0.index].date ?? $0.transaction.date }
@@ -335,7 +343,7 @@ public struct Ledger: Sendable {
 
     /// Every posting dated on or before `asOf`, in no particular order.
     private func postingsInRange(asOf: JournalDate?) -> [Posting] {
-        journal.transactions.flatMap { transaction in
+        entries.flatMap { transaction in
             transaction.postings.filter { posting in asOf.map { (posting.date ?? transaction.date) <= $0 } ?? true }
         }
     }

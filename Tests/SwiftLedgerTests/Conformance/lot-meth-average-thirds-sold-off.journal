@@ -1,0 +1,23 @@
+; An AVERAGE pool at $32 for three sold off a unit at a time: the gains
+; add up to what the sales fetched less the $32, exactly.
+commodity ABC  ; lots: AVERAGE
+
+2026-01-10 buy
+    assets:a    1 ABC @ $10
+    assets:cash
+
+2026-01-11 buy
+    assets:a    2 ABC @ $11
+    assets:cash
+
+2026-02-01 sell
+    assets:a    -1 ABC @ $40
+    assets:cash
+
+2026-02-02 sell
+    assets:a    -1 ABC @ $40
+    assets:cash
+
+2026-02-03 sell
+    assets:a    -1 ABC @ $40
+    assets:cash

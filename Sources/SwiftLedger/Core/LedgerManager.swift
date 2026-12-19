@@ -26,6 +26,7 @@ public final class LedgerManager {
     /// refuse where it lands is refused with the parser's own error (issue
     /// #130).
     public func add(_ item: JournalItem) throws {
+        let item = item.asWritten
         var updated = ledger
         updated.add(item)
         try requireReloadable(item, formats: ledger.journal.commodityFormats)
@@ -51,6 +52,7 @@ public final class LedgerManager {
     ///   raised by the parser for a directive line the file needs.
     @discardableResult
     public func remove(_ item: JournalItem) throws -> Bool {
+        let item = item.asWritten
         try requireEditable(item)
         var updated = ledger
         guard updated.remove(item) else { return false }
@@ -70,17 +72,25 @@ public final class LedgerManager {
     ///
     /// A replacement built in code is refused the way `add` refuses one, before
     /// anything is written. An original that is not in the journal is reported
-    /// first: `false`, whatever the replacement is.
+    /// first: `false`, whatever the replacement is. An entry `Ledger`
+    /// derived by tracking lots, as `transactions(from:to:)` lists them,
+    /// finds the entry it was derived from and is written as that one.
     ///
     /// - Returns: `true` if a matching item was found and replaced;
     ///   `false` if no match exists, in which case nothing was written.
     /// - Throws: `LedgerError.generatedEntry` for an entry generated from
-    ///   CSV data, before anything is written.
+    ///   CSV data, before anything is written, and
+    ///   `LedgerError.droppedCostBasis` for a replacement that leaves out a
+    ///   lot the original wrote (`Transaction.requireKeepsLots(of:)`).
     @discardableResult
     public func replace(_ item: JournalItem, with replacement: JournalItem) throws -> Bool {
+        let (item, replacement) = (item.asWritten, replacement.asWritten)
         try requireEditable(item)
         var updated = ledger
         guard updated.replace(item, with: replacement) else { return false }
+        if case let .transaction(original) = item, case let .transaction(rebuilt) = replacement {
+            try rebuilt.requireKeepsLots(of: original)
+        }
         try requireReloadable(replacement, formats: formats(replacing: item))
         let reloaded = try Self.reloaded(updated, after: [item, replacement])
         try store?.save(updated)
@@ -124,6 +134,10 @@ public final class LedgerManager {
     /// the journal as it would be saved knows all of that, so
     /// `reloaded(_:after:)` writes and reads `updated` once before the store
     /// sees it (issue #130).
+    ///
+    /// An entry that holds a lot balances by what the journal declares, a
+    /// Gain account or a commodity tagged `lots:`, wherever it declares it
+    /// (`LotContext`), as it would when the file is next read.
     private func requireReloadable(_ item: JournalItem, formats: [String: CommodityFormat]) throws {
         switch item {
         case let .directive(text):
@@ -132,7 +146,9 @@ public final class LedgerManager {
             if included.line.unicodeScalars.contains("\n") { throw LedgerError.lineBreakInField("directive") }
         case let .transaction(transaction) where transaction.sourceText == nil:
             try transaction.requireWritable()
-            try Transaction.requireBalanced(transaction.postings, formats: formats)
+            try Transaction.requireBalanced(
+                transaction.postings, formats: formats, lots: LotContext(journal: ledger.journal),
+            )
         default:
             break
         }
@@ -192,12 +208,15 @@ public final class LedgerManager {
     /// that balances at `-1 USD` can be off once the file says `-1.00 USD`.
     /// The digits are those of the file the entry lands in: the top file for
     /// a new entry, and for a replacement the file holding the original,
-    /// which for an entry read from an included file is that file.
+    /// which for an entry read from an included file is that file. An entry
+    /// that holds a lot is balanced by what the journal declares
+    /// (`LotContext`).
     public func balance(
         of postings: [Posting],
         replacing original: JournalItem? = nil,
     ) -> (real: BalanceVerdict, bracketed: BalanceVerdict) {
-        Transaction.balance(of: postings, formats: formats(replacing: original))
+        let lots = LotContext(journal: ledger.journal)
+        return Transaction.balance(of: postings, formats: formats(replacing: original), lots: lots)
     }
 
     /// The styles of the file an item lands in: the one holding `original`,

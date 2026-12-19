@@ -1,0 +1,9 @@
+commodity ABC  ; lots:
+
+2026-01-10 buy
+    assets:stocks      10 ABC @ $50
+    assets:cash
+
+2026-02-01 balance assignment on the lot parent account
+    assets:stocks      = 4 ABC
+    assets:cash       $420
