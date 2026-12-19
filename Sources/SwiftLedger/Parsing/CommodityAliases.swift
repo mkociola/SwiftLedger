@@ -74,7 +74,15 @@ struct CommodityAliases {
     private mutating func read(
         _ journal: Journal, locate: @escaping (LedgerError) -> LedgerError, lines: inout [String: Declaration],
     ) throws {
+        let parser = JournalParser()
+        var inBlockComment = false
         for (offset, item) in journal.items.enumerated() {
+            // A `commodity` line between `comment` and `end comment` is text,
+            // and hledger converts nothing for an alias it names.
+            if case let .directive(line) = item, inBlockComment || parser.isCommentBlockStart(line) {
+                inBlockComment = !inBlockComment || !parser.isCommentBlockEnd(line)
+                continue
+            }
             // The line of an item is counted only for an error, as the
             // serializer writes the file, which an unedited file it replays.
             let here = { (error: LedgerError) in
