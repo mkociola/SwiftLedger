@@ -45,7 +45,15 @@ struct AccountDeclarations {
     }
 
     private mutating func read(_ journal: Journal) {
+        let parser = JournalParser()
+        var inBlockComment = false
         for (offset, item) in journal.items.enumerated() {
+            // The parser keeps the lines of a block comment as directives,
+            // but they are text: a `commodity` line there declares nothing.
+            if case let .directive(line) = item, inBlockComment || parser.isCommentBlockStart(line) {
+                inBlockComment = !parser.isCommentBlockEnd(line)
+                continue
+            }
             switch item {
             case let .include(included): included.journals.forEach { read($0) }
             case let .accountDirective(directive):
@@ -61,10 +69,10 @@ struct AccountDeclarations {
                 declared.insert(type)
                 types[directive.name] = types[directive.name].map { Self.higherRanked($0, type) } ?? type
             case let .directive(line) where line.hasPrefix("commodity "):
-                let (main, comment) = JournalParser().splitInlineComment(line)
-                let lines = [comment ?? ""] + Self.indentedComments(after: offset, in: journal.items)
-                let commodity = CommodityAliases.commodity(declaredBy: main).name
-                commodityTags[commodity, default: []] += lines.flatMap(Tag.all(in:))
+                // The comment starts at the line's first `;`, as the aliases
+                // read it, not after two spaces as an account line's does.
+                let commodity = CommodityAliases.commodity(declaredBy: line).name
+                commodityTags[commodity, default: []] += CommodityAliases.tags(declaredAt: offset, in: journal)
             default: continue
             }
         }

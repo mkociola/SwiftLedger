@@ -100,7 +100,7 @@ struct CommodityAliases {
 
     /// The tags the `commodity` line at `offset` in `journal` writes in its
     /// comment and the indented comment lines straight under it.
-    private static func tags(declaredAt offset: Int, in journal: Journal) -> [Tag] {
+    static func tags(declaredAt offset: Int, in journal: Journal) -> [Tag] {
         guard case let .directive(line) = journal.items[offset] else { return [] }
         let below = journal.items[(offset + 1)...].prefix {
             if case let .comment(text) = $0 { text.isIndentedTagLine } else { false }
