@@ -83,7 +83,10 @@ public struct JournalSerializer {
     /// the store to tell which included files to write.
     func serializedFiles(_ journal: Journal) -> [SerializedFile] {
         var files: [SerializedFile] = []
-        write(journal, from: FileWalk(), into: &files)
+        var walk = FileWalk()
+        // The aliases count throughout the tree, as the parser reads them.
+        walk.declared.commodityAliases = (try? CommodityAliases(journal: journal, locatingErrors: false)) ?? .init()
+        write(journal, from: walk, into: &files)
         return files
     }
 
@@ -331,8 +334,10 @@ public struct JournalSerializer {
     ) -> String {
         let format = { formatAmount($0, formats: formats, declared: declared) }
         // What a commodity alias converted goes back as the line wrote it,
-        // which reads back to the same posting (`Posting.writtenAmounts`).
-        let written = posting.writtenAmounts
+        // while the journal's aliases still read it back to the same posting
+        // (`Posting.writtenAmounts`). Without the alias `10 min` would read
+        // as a commodity of its own, so the converted amount goes instead.
+        let written = posting.writtenAmounts.flatMap { declared.commodityAliases.reads($0, as: posting) ? $0 : nil }
         var field = format(written?.amount ?? posting.amount)
         switch written.map(\.price) ?? posting.price {
         case nil: break

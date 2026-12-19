@@ -29,6 +29,28 @@ import Testing
     }
 
     @Test
+    func `a rebuilt entry writes the converted amount once no alias converts what the line wrote`() throws {
+        let text = """
+        commodity USD 1.00  ; alias: $
+
+        2024-01-01 Lunch
+            Expenses:Food  $5
+            Assets:Cash  -5 USD
+
+        """
+        var journal = try JournalParser().parse(text)
+        let entry = try #require(journal.transactions.first)
+        journal.items.removeFirst()
+        let rebuilt = try Transaction(date: entry.date, description: "Edited", postings: entry.postings)
+        let replaced = journal.replace(.transaction(entry), with: .transaction(rebuilt))
+        #expect(replaced)
+        let written = JournalSerializer().serialize(journal)
+        #expect(!written.contains("$"))
+        let reread = try #require(try JournalParser().parse(written).transactions.first)
+        #expect(reread.postings.map(\.amount) == entry.postings.map(\.amount))
+    }
+
+    @Test
     func `an entry built from amounts a unit alias divided balances to a minute`() throws {
         let text = """
         commodity 1.00 hrs  ; alias: 60 min

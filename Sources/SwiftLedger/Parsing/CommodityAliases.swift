@@ -29,6 +29,9 @@ struct CommodityAliases {
     /// The decimal places each commodity's style shows, which an amount
     /// converted into it from a smaller unit is balanced at (`learnPlaces`).
     private var places: [String: Int] = [:]
+    /// Whether an error is located at its line, which takes writing the
+    /// file out (`init(journal:locatingErrors:)`).
+    private var locatesErrors = true
 
     var isEmpty: Bool {
         aliases.isEmpty
@@ -46,8 +49,11 @@ struct CommodityAliases {
     ///   error (`LedgerError.inJournal`, and `LedgerError.inIncludedFile` in
     ///   an included file). hledger names the first line declaring an alias
     ///   two commodities share, and the line declaring an alias for a
-    ///   commodity that is an alias itself.
-    init(journal: Journal) throws {
+    ///   commodity that is an alias itself. With `locatingErrors` false the
+    ///   error is not located, which is how `JournalSerializer` asks, since
+    ///   locating it writes the file out again.
+    init(journal: Journal, locatingErrors: Bool = true) throws {
+        locatesErrors = locatingErrors
         var lines: [String: Declaration] = [:]
         try read(journal, locate: { $0 }, lines: &lines)
         for (alias, declaration) in lines {
@@ -75,6 +81,7 @@ struct CommodityAliases {
         _ journal: Journal, locate: @escaping (LedgerError) -> LedgerError, lines: inout [String: Declaration],
     ) throws {
         let parser = JournalParser()
+        let locates = locatesErrors
         var inBlockComment = false
         for (offset, item) in journal.items.enumerated() {
             // A `commodity` line between `comment` and `end comment` is text,
@@ -86,6 +93,7 @@ struct CommodityAliases {
             // The line of an item is counted only for an error, as the
             // serializer writes the file, which an unedited file it replays.
             let here = { (error: LedgerError) in
+                guard locates else { return error }
                 let line = JournalSerializer().serializedFiles(journal)[0].itemLines[offset]
                 return locate(.inJournal(line: line, entry: nil, underlying: error))
             }
@@ -228,6 +236,18 @@ struct CommodityAliases {
         )
         if now != written { result.writtenAmounts = written }
         return result
+    }
+
+    /// Whether a line writing `written` reads as `posting`'s amounts with
+    /// these aliases, so that the serializer may write it back: not once the
+    /// alias that converted it is gone, or the posting's amount has changed.
+    func reads(_ written: Posting.WrittenAmounts, as posting: Posting) -> Bool {
+        let read = convertedAmounts(JournalParser.RawPosting(
+            accountName: "", kind: .real, amount: written.amount, price: written.price,
+            balanceAssertion: written.balanceAssertion, lineNumber: 0,
+        ))
+        return read.amount == posting.amount && read.price == posting.price
+            && read.balanceAssertion == posting.balanceAssertion
     }
 
     private func convertedAmounts(_ posting: JournalParser.RawPosting) -> JournalParser.RawPosting {
