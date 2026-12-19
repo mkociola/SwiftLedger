@@ -53,8 +53,13 @@ jobs:
           chmod +x "$bin"
           dirname "$bin" >> "$GITHUB_PATH"
 
+      # The release binary may print a build suffix after the version, so
+      # anything but a further digit or dot is accepted after it.
       - name: 🔍 Check the hledger version
-        run: grep -q "^hledger $HLEDGER_VERSION," <<< "$(hledger --version)"
+        run: |
+          version=$(hledger --version)
+          echo "$version"
+          [[ "$version " == "hledger $HLEDGER_VERSION"[!0-9.]* ]]
 
       - name: 🔁 Regenerate fixtures
         run: Scripts/hledger-fixtures.sh
