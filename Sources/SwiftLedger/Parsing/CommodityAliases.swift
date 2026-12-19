@@ -107,8 +107,8 @@ struct CommodityAliases {
             switch journal.items[offset] {
             case let .include(included):
                 included.journals.flatMap(commodityLines)
-            case let .directive(line) where line.hasPrefix("commodity "):
-                [(line, tags(declaredAt: offset, in: journal))]
+            case let .directive(line) where JournalParser.directive(line).hasPrefix("commodity "):
+                [(JournalParser.directive(line), tags(declaredAt: offset, in: journal))]
             default:
                 []
             }
