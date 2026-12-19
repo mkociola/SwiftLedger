@@ -118,6 +118,9 @@ extension JournalParser {
             trailingComments: raw.trailingComments,
         )
         posting.writtenAccountName = raw.writtenAccountName
+        // An amount the posting was given in place of the written one, a
+        // leg of an assignment say, is not the one the line wrote.
+        posting.writtenAmounts = amount == raw.amount ? raw.writtenAmounts : nil
         posting.date2 = raw.date2
         return posting
     }

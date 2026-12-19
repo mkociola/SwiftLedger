@@ -63,9 +63,13 @@ enum TransactionBalancing {
         written: [WrittenDigits]?,
         formats: [String: CommodityFormat]?,
     ) -> [String: Int] {
-        func digits(_ amount: Amount, written: Int?) -> Int {
+        func digits(_ amount: Amount, written: Int?, divided: Bool = false) -> Int {
             if let written { return written }
             let format = formats.map { $0[amount.commodity] ?? .default(for: amount.commodity) }
+            // An amount a unit alias divided counts at the places its style
+            // shows, as the parser counts it, and adds none of its own to an
+            // entry built in code: a sixth of an hour has no last digit.
+            if divided { return format?.fractionDigits ?? 0 }
             return (format ?? CommodityFormat()).writtenFractionDigits(of: amount.quantity)
         }
         var amounts: [String: Int] = [:]
@@ -73,7 +77,8 @@ enum TransactionBalancing {
         for (index, posting) in postings.enumerated() {
             let amount = posting.amount
             amounts[amount.commodity] = max(
-                amounts[amount.commodity] ?? 0, digits(amount, written: written?[index].amount),
+                amounts[amount.commodity] ?? 0,
+                digits(amount, written: written?[index].amount, divided: posting.isDividedByUnitAlias),
             )
             if let price = posting.price?.amount {
                 prices[price.commodity] = max(
@@ -197,5 +202,13 @@ public extension Transaction {
         formats: [String: CommodityFormat]? = nil,
     ) -> (real: BalanceVerdict, bracketed: BalanceVerdict) {
         TransactionBalancing.verdicts(of: postings, formats: formats)
+    }
+}
+
+extension Posting {
+    /// Whether a unit alias divided the amount the line wrote, so that it
+    /// holds as many digits as a `Decimal` does (`writtenAmounts`).
+    var isDividedByUnitAlias: Bool {
+        writtenAmounts.map { $0.amount.quantity != amount.quantity } ?? false
     }
 }

@@ -215,6 +215,22 @@ struct CommodityAliases {
     /// the line wrote were the alias's: `10 min` pays for `-0.17 hrs` under
     /// `commodity 1.00 hrs`.
     func converted(_ posting: JournalParser.RawPosting) -> JournalParser.RawPosting {
+        var result = convertedAmounts(posting)
+        // What the line wrote is kept for the serializer to write back
+        // (`Posting.writtenAmounts`). A line with no amount is a balance
+        // assignment, whose amounts the parser makes.
+        guard let amount = posting.amount else { return result }
+        let written = Posting.WrittenAmounts(
+            amount: amount, price: posting.price, balanceAssertion: posting.balanceAssertion,
+        )
+        let now = Posting.WrittenAmounts(
+            amount: result.amount ?? amount, price: result.price, balanceAssertion: result.balanceAssertion,
+        )
+        if now != written { result.writtenAmounts = written }
+        return result
+    }
+
+    private func convertedAmounts(_ posting: JournalParser.RawPosting) -> JournalParser.RawPosting {
         guard !aliases.isEmpty else { return posting }
         var result = posting
         result.balanceAssertion = posting.balanceAssertion.map(converted)

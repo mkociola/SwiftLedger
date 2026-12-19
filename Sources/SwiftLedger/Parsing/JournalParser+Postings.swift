@@ -29,6 +29,9 @@ extension JournalParser {
         /// posting balances, where a `0` the line writes counts as a zero in
         /// no commodity (`remainders(of:)`).
         var movesNothing = false
+        /// What the line wrote, when a commodity alias converted it
+        /// (`Posting.writtenAmounts`).
+        var writtenAmounts: Posting.WrittenAmounts?
         /// The secondary date the line's comments write, for a leg of a
         /// balance assignment that does not carry the comment
         /// (`assign(_:running:keepingCosts:)`).

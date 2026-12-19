@@ -330,13 +330,16 @@ public struct JournalSerializer {
         _ posting: Posting, formats: [String: CommodityFormat], declared: JournalStyleCollector,
     ) -> String {
         let format = { formatAmount($0, formats: formats, declared: declared) }
-        var field = format(posting.amount)
-        switch posting.price {
+        // What a commodity alias converted goes back as the line wrote it,
+        // which reads back to the same posting (`Posting.writtenAmounts`).
+        let written = posting.writtenAmounts
+        var field = format(written?.amount ?? posting.amount)
+        switch written.map(\.price) ?? posting.price {
         case nil: break
         case let .perUnit(price): field += " @ \(format(price))"
         case let .total(price): field += " @@ \(format(price))"
         }
-        if let assertion = posting.balanceAssertion {
+        if let assertion = written.map(\.balanceAssertion) ?? posting.balanceAssertion {
             field += " \(posting.balanceAssertionOperator.rawValue) \(format(assertion))"
         }
         return field
