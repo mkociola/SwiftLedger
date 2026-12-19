@@ -1,0 +1,42 @@
+[
+  {
+    "account": "assets:broker",
+    "amounts": [
+      {
+        "commodity": "XYZ",
+        "mantissa": 0,
+        "places": 0
+      },
+      {
+        "commodity": "XYZ",
+        "mantissa": 2,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "equity:opening",
+    "amounts": [
+      {
+        "commodity": "XYZ",
+        "mantissa": -1,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "income:trading",
+    "amounts": [
+      {
+        "commodity": "XYZ",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "€",
+        "mantissa": -10,
+        "places": 0
+      }
+    ]
+  }
+]
