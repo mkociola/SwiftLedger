@@ -226,4 +226,22 @@ import Testing
         #expect(ledger.checkLots().isEmpty)
         #expect(ledger.lots().isEmpty)
     }
+
+    /// A lot opened from equity keeps the places its cost was written with,
+    /// as a lot bought does, so `{$50.4}` names no lot written `{$50.0}`.
+    @Test
+    func `an opened lot is named by its cost at the places it was written with`() throws {
+        let ledger = try Ledger(journal: JournalParser().parse("""
+        2024-01-01 Opened
+            assets:a  2 ABC {$50.0}
+            equity:opening
+
+        2024-02-01 Sold
+            assets:a  -2 ABC {$50.4} @ $60
+            assets:cash  $120
+            income:gains
+
+        """))
+        #expect(ledger.checkLots().map(\.kind) == [.noLotsMatching])
+    }
 }

@@ -268,7 +268,10 @@ extension LotEngine {
             return posting
         }
         let quantity = abs(posting.amount.quantity)
-        let basis = CostBasis(date: written.date ?? entry.date, label: written.label, cost: cost)
+        var basis = CostBasis(date: written.date ?? entry.date, label: written.label, cost: cost)
+        // The places the cost was written with decide which selectors name
+        // the lot (`matches`), as they do for a lot bought.
+        basis.places = written.places
         let total = written.total(of: quantity) ?? cost * quantity
         guard let lot = newLot(basis, costing: total, for: posting, entry, index, isOpening: true) else {
             return posting
