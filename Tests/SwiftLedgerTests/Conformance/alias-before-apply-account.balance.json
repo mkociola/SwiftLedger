@@ -1,0 +1,52 @@
+[
+  {
+    "account": "Expenses:Assets:Cash",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -8000,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Travel",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 8000,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Personal:Wallet",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 1000,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Personal:Income:Gifts",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -1400,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Personal:Shared:food",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 400,
+        "places": 2
+      }
+    ]
+  }
+]

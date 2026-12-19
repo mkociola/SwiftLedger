@@ -22,15 +22,16 @@ struct AccountNameRewrites {
     enum Alias {
         /// `alias OLD = NEW`: the name `OLD`, and every name under it.
         case name(old: String, new: String)
-        /// `alias /PATTERN/ = NEW`, with `NEW` already turned into a template.
-        case pattern(NSRegularExpression, template: String)
+        /// `alias /PATTERN/ = NEW`, with `NEW` already turned into a template,
+        /// and the first group `NEW` names that the pattern does not have.
+        case pattern(NSRegularExpression, template: String, missingGroup: Int?)
 
         func rewrite(_ name: String) -> String {
             switch self {
             case let .name(old, new):
                 if name == old { return new }
                 return name.hasPrefix(old + ":") ? new + name.dropFirst(old.count) : name
-            case let .pattern(regex, template):
+            case let .pattern(regex, template, _):
                 let range = NSRange(name.startIndex..., in: name)
                 return regex.stringByReplacingMatches(in: name, range: range, withTemplate: template)
             }
@@ -42,15 +43,40 @@ struct AccountNameRewrites {
     /// The names of the `apply account` blocks open here, the outermost first.
     var parents: [String] = []
 
-    /// The account a name written here is booked under, as hledger reads it:
-    /// the open blocks' names go in front, outermost first, and then every
-    /// alias rewrites the result of the one before it, the latest first.
-    /// This runs on every posting a file parses, and most files hold neither
-    /// directive, so a name with nothing in force is handed back untouched
-    /// rather than joined into a copy of itself.
+    /// The account a name written here is booked under, as hledger 2.0 reads
+    /// it: every alias rewrites the name the line wrote, the latest first and
+    /// each one the result of the one before it, and then the open blocks'
+    /// names go in front, outermost first. hledger 1 put the names in front
+    /// first and let the aliases see them, so an alias inside a block had to
+    /// name the prefixed account; 2.0 reads such a file differently, and is
+    /// the reference (issue #151). An alias that rewrites the name to nothing
+    /// leaves the blocks' names alone, with no `:` after them, and no name at
+    /// all outside a block, as hledger 2.0 books both. A name in parentheses
+    /// or brackets, whether the line wrote it inside a virtual posting's,
+    /// `((x))`, or an alias wrapped it, `alias a=(x)`, is the bare name inside
+    /// every pair, the aliases rewriting the bare one, as hledger 2.0 books
+    /// it, the posting keeping the kind its line wrote.
     func booked(_ name: String) -> String {
-        guard !aliases.isEmpty || !parents.isEmpty else { return name }
-        return aliases.reversed().reduce((parents + [name]).joined(separator: ":")) { $1.rewrite($0) }
+        let bare = Transaction.unwrapped(name)
+        let aliased = aliases.isEmpty ? bare : Transaction.unwrapped(aliases.reversed().reduce(bare) { $1.rewrite($0) })
+        guard !parents.isEmpty else { return aliased }
+        return (parents + (aliased.isEmpty ? [] : [aliased])).joined(separator: ":")
+    }
+
+    /// Refuses `name` when an alias that rewrites it names a group its
+    /// pattern does not have, as hledger 2.0 refuses it once the alias
+    /// applies, and not before: an alias that rewrites nothing does no harm.
+    func requireGroups(booking name: String) throws {
+        var current = Transaction.unwrapped(name)
+        for alias in aliases.reversed() {
+            let range = NSRange(current.startIndex..., in: current)
+            if case let .pattern(regex, _, missing?) = alias, regex.firstMatch(in: current, range: range) != nil {
+                throw LedgerError.invalidAccountName(
+                    current, reason: "an account alias applied to it names group \\\(missing), which its pattern lacks",
+                )
+            }
+            current = alias.rewrite(current)
+        }
     }
 
     /// What to write here for an account booked as `name`: the name the file
@@ -83,8 +109,10 @@ extension JournalParser {
     /// `LedgerError.unreadableDirective`: kept as a line nobody reads, each
     /// would leave every posting below it booked under a name hledger does
     /// not book it under. The line itself is kept verbatim like any other
-    /// directive. hledger reads `end aliases` and `end apply account` with
-    /// any word run on after the keyword, and so does this.
+    /// directive. One colon after the block's name is dropped, as hledger
+    /// 2.0 drops it, so `apply account Assets:` puts `Assets` in front and
+    /// not an empty part. hledger reads `end aliases` and `end apply
+    /// account` with any word run on after the keyword, and so does this.
     func declareAccountNames(from line: String, into names: inout AccountNameRewrites) throws {
         let words = line.split(whereSeparator: \.isWhitespace)
         switch (words.first ?? "", words.dropFirst().first ?? "") {
@@ -101,7 +129,9 @@ extension JournalParser {
             else {
                 throw LedgerError.unreadableDirective(line, reason: "it takes one account name")
             }
-            parent = Substring(parent.replacingOccurrences(of: "\t", with: " "))
+            // A `\r` inside it too, as in an `account` line.
+            parent = Substring(parent.replacing(/[\t\r]/, with: " "))
+            if parent.last == ":" { parent = parent.dropLast() }
             guard !Transaction.hasEmptyPart(parent) else {
                 throw LedgerError.unreadableDirective(line, reason: Transaction.emptyPartRule)
             }
@@ -116,29 +146,42 @@ extension JournalParser {
     }
 
     /// Reads what follows the `alias` keyword: `OLD = NEW`, or `/PATTERN/ =
-    /// NEW`, where the pattern ends at the first `/` an `=` follows, so that
-    /// a `/` or an `=` inside it is the pattern's.
+    /// NEW`, where the pattern ends at the first `/` no backslash escapes,
+    /// as hledger 2.0 ends it, so `/a/b/=c` is refused.
     private static func alias(from rest: Substring, line: String) throws -> AccountNameRewrites.Alias {
         let rest = rest.drop { $0 == " " || $0 == "\t" }
         let unreadable = { LedgerError.unreadableDirective(line, reason: $0) }
         if rest.first == "/" {
             let body = rest.dropFirst()
-            let close = body.indices.first {
-                body[$0] == "/" && body[body.index(after: $0)...].drop { $0 == " " || $0 == "\t" }.first == "="
+            // The pattern ends at the first `/` no backslash escapes, and an
+            // `=` has to follow it.
+            var close = body.startIndex
+            while close < body.endIndex, body[close] != "/" {
+                let escapes = body[close] == "\\" && body.index(after: close) < body.endIndex
+                close = body.index(close, offsetBy: escapes ? 2 : 1)
             }
-            guard let close else { throw unreadable("it takes /PATTERN/ = NEW") }
-            let replacement = body[body.index(after: close)...].drop { $0 != "=" }.dropFirst()
+            let after = close < body.endIndex ? body[body.index(after: close)...].drop { $0 == " " || $0 == "\t" } : ""
+            guard after.first == "=" else { throw unreadable("it takes /PATTERN/ = NEW") }
             guard let regex = try? NSRegularExpression(pattern: String(body[..<close]), options: .caseInsensitive)
             else { throw unreadable("its pattern is not a regular expression") }
-            // hledger writes a group `\1`, where a template writes `$1` and
-            // reads `\` and `$` as its own, so both are escaped first.
-            let template = NSRegularExpression.escapedTemplate(for: replacement.trimmingCharacters(in: .whitespaces))
-                .replacingOccurrences(of: #"\\\\(\d)"#, with: "\\$$1", options: .regularExpression)
-            return .pattern(regex, template: template)
+            // The replacement runs to the end of the line, spaces after it
+            // included. hledger writes a group `\1`, where a template writes
+            // `$1` and reads `\` and `$` as its own, so both are escaped first.
+            // The group is every digit after the backslash, as hledger reads
+            // `\10`: a number past the pattern's groups, or past `Int`, is
+            // refused, and one within them is a group the template's `$10`
+            // reads whole too.
+            let replacement = after.dropFirst().drop { $0 == " " || $0 == "\t" }
+            let groups = replacement.matches(of: /\\(\d+)/).map { Int($0.output.1) ?? .max }
+            let template = NSRegularExpression.escapedTemplate(for: String(replacement))
+                .replacingOccurrences(of: #"\\\\(\d+)"#, with: "\\$$1", options: .regularExpression)
+            return .pattern(regex, template: template, missingGroup: groups.first { $0 > regex.numberOfCaptureGroups })
         }
         let equals = rest.firstIndex(of: "=")
-        let old = rest[..<(equals ?? rest.startIndex)].trimmingCharacters(in: .whitespaces)
+        // hledger takes a `\r` off either end of both names, as it takes a
+        // space off.
+        let old = rest[..<(equals ?? rest.startIndex)].trimmingCharacters(in: .whitespacesAndNewlines)
         guard let equals, !old.isEmpty else { throw unreadable("it takes OLD = NEW") }
-        return .name(old: old, new: rest[rest.index(after: equals)...].trimmingCharacters(in: .whitespaces))
+        return .name(old: old, new: rest[rest.index(after: equals)...].trimmingCharacters(in: .whitespacesAndNewlines))
     }
 }

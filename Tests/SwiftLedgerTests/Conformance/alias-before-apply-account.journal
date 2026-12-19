@@ -1,0 +1,25 @@
+apply account Personal
+alias Personal:cash = Assets:Cash
+alias cash = Wallet
+account cash
+
+2024-01-01 The alias rewrites the written name, then the prefix goes on
+    cash                $10.00
+    Income:Gifts
+
+alias /^Personal:/ = Shared:
+
+2024-01-02 A pattern sees the written name, without the prefix
+    Personal:food       $4.00
+    Income:Gifts
+
+end aliases
+end apply account
+alias trip = Travel
+apply account Expenses
+
+2024-01-03 An alias written above the block applies inside it too
+    trip                $80.00
+    Assets:Cash
+
+end apply account

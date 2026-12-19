@@ -60,9 +60,9 @@ extension BalanceAssignmentTests {
         #expect(pay.postings.first?.balanceAssertion == Self.dollars(15))
     }
 
-    /// hledger measures an inclusive assignment against the subtree but keeps
-    /// only what the account itself holds in other commodities, so `=*` also
-    /// clears a commodity held by a subaccount alone.
+    /// hledger 2.0 measures an inclusive assignment against the subtree and
+    /// posts only the commodity it names, so the pounds the subaccount holds
+    /// stay where they are.
     @Test
     func `an inclusive assignment counts the subaccounts`() throws {
         let journal = try JournalParser().parse("""
@@ -78,9 +78,8 @@ extension BalanceAssignmentTests {
 
         """)
         let pay = try #require(journal.transactions.last)
-        let pounds = { (quantity: Decimal) in Amount(quantity: quantity, commodity: "GBP") }
-        #expect(pay.postings.map(\.amount) == [Self.dollars(3), pounds(-3), Self.dollars(-3), pounds(3)])
-        #expect(pay.postings.map(\.balanceAssertionOperator) == [.single, .singleInclusive, .single, .single])
+        #expect(pay.postings.map(\.amount) == [Self.dollars(3), Self.dollars(-3)])
+        #expect(pay.postings.map(\.balanceAssertionOperator) == [.singleInclusive, .single])
     }
 
     @Test

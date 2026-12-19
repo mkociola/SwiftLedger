@@ -1,0 +1,7 @@
+2024-01-01 Assertions with costs
+    (a)  $1 @ EUR1 = $1 @ EUR1
+    b  1 X @ $1 = 1 X @@ $5
+    c
+
+2024-01-02 Assertion with a cost after an elided amount
+    (d)  $1 == $1 @ EUR2

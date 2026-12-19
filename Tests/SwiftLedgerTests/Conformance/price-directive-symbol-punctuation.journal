@@ -1,0 +1,10 @@
+; A price directive's commodity may hold parentheses, a slash and a
+; comma, as hledger reads it.
+P 2024-01-01 A( $10
+P 2024-01-01 / $10
+P 2024-01-01 A,B $10
+P 2024-01-01 [ $10
+
+2024-01-01 x
+    a  $1
+    b

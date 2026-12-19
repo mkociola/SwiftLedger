@@ -1,0 +1,6 @@
+; A number alone names no symbol for an alias.
+commodity 1.00 hrs  ; alias: 60
+
+2026-01-01 d
+    assets   1 hrs
+    expenses

@@ -1,0 +1,5 @@
+hledger: Error: commodity-format-keyword-run-on.journal:2:11:
+  |
+2 |     format5 $1,000.00
+  |           ^
+unexpected '5'

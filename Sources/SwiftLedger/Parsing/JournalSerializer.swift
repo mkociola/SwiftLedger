@@ -83,7 +83,10 @@ public struct JournalSerializer {
     /// the store to tell which included files to write.
     func serializedFiles(_ journal: Journal) -> [SerializedFile] {
         var files: [SerializedFile] = []
-        write(journal, from: FileWalk(), into: &files)
+        var walk = FileWalk()
+        // The aliases count throughout the tree, as the parser reads them.
+        walk.declared.commodityAliases = (try? CommodityAliases(journal: journal, locatingErrors: false)) ?? .init()
+        write(journal, from: walk, into: &files)
         return files
     }
 
@@ -92,25 +95,8 @@ public struct JournalSerializer {
         var file: URL?
         var text: String
         var edited: Bool
-    }
-
-    /// Where the walk over one file stands: the lines written so far, and
-    /// the directives in force at that point, read as `JournalParser` reads
-    /// them. `Journal.commodityFormats` carries one mark per commodity for
-    /// the whole file, and a `decimal-mark`, `commodity` or `D` line speaks
-    /// from where it stands to the next one, so a rebuilt entry is written
-    /// by the line above it rather than by the file as a whole (issue #80).
-    /// They are read through the parser's own `declare(at:in:into:year:)`,
-    /// over the lines written so far, so that an indented `format` line
-    /// declares a style only where the next parse reads one, under a
-    /// `commodity` block. Read wherever it stood, one under an `account`
-    /// block gave its commodity a mark the parser does not read it by, and a
-    /// rebuilt `4.50 EUR` came back as 450 EUR.
-    private struct FileWalk {
-        var lines: [String] = []
-        var declared = JournalStyleCollector()
-        var year = JournalParser.YearScope()
-        var inBlockComment = false
+        /// The line each of the journal's items starts on, counting from 1.
+        var itemLines: [Int] = []
     }
 
     /// Writes `journal` as one file, starting from the directives `walk`
@@ -126,8 +112,10 @@ public struct JournalSerializer {
         var walk = start
         walk.lines = []
         walk.inBlockComment = false
-        for item in journal.items {
+        for (offset, item) in journal.items.enumerated() {
+            files[slot].itemLines.append(walk.lines.count + 1)
             write(item, of: journal, walk: &walk, files: &files)
+            if case .accountDirective = item { declareAccountAliases(below: journal.items[(offset + 1)...], in: &walk) }
         }
         // hledger refuses a file that ends on a block comment's line with no
         // newline after it (issue #66), and an edit can leave one last.
@@ -345,13 +333,18 @@ public struct JournalSerializer {
         _ posting: Posting, formats: [String: CommodityFormat], declared: JournalStyleCollector,
     ) -> String {
         let format = { formatAmount($0, formats: formats, declared: declared) }
-        var field = format(posting.amount)
-        switch posting.price {
+        // What a commodity alias converted goes back as the line wrote it,
+        // while the journal's aliases still read it back to the same posting
+        // (`Posting.writtenAmounts`). Without the alias `10 min` would read
+        // as a commodity of its own, so the converted amount goes instead.
+        let written = posting.writtenAmounts.flatMap { declared.commodityAliases.reads($0, as: posting) ? $0 : nil }
+        var field = format(written?.amount ?? posting.amount)
+        switch written.map(\.price) ?? posting.price {
         case nil: break
         case let .perUnit(price): field += " @ \(format(price))"
         case let .total(price): field += " @@ \(format(price))"
         }
-        if let assertion = posting.balanceAssertion {
+        if let assertion = written.map(\.balanceAssertion) ?? posting.balanceAssertion {
             field += " \(posting.balanceAssertionOperator.rawValue) \(format(assertion))"
         }
         return field

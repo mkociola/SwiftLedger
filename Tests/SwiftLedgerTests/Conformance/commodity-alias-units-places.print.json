@@ -1,0 +1,41 @@
+[
+  {
+    "date": "2024-01-01",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "Work",
+    "postings": [
+      {
+        "account": "Time:Project",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "hrs",
+            "mantissa": 1666666667,
+            "places": 10,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "Time:Budget",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "hrs",
+            "mantissa": -17,
+            "places": 2,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  }
+]

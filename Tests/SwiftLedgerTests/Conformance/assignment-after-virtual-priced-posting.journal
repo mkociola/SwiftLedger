@@ -1,0 +1,7 @@
+; A virtual priced posting cleared by a ==* assignment leaves the real
+; postings unbalanced by the cost, which hledger refuses.
+
+2024-01-01 x
+    (a)  2 X @ $2
+    a  ==* $12
+    b  $-12

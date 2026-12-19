@@ -1,0 +1,5 @@
+hledger: Error: commodity-format-other-symbol.journal:4:10:
+  |
+4 |   format USD 1,00,00,000.00
+  |          ^
+commodity directive symbol "INR" and format directive symbol "USD" should be the same

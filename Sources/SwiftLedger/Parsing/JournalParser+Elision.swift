@@ -16,15 +16,15 @@ extension JournalParser {
     /// and a pound leg and lets one `equity:opening balances` line absorb both.
     /// Since `Posting` carries one amount, such a line expands here into one
     /// posting per commodity with something left to absorb (or a zero in each
-    /// commodity when none has, see `remainders(of:in:)`), sorted by
+    /// commodity when none has, see `remainders(of:)`), sorted by
     /// commodity symbol, sitting where the elided line was. That is what
     /// ledger and hledger infer, and it is the order hledger prints the entry
     /// back in.
     ///
     /// A parenthesised posting takes part in no balance, so there is nothing to
     /// infer its amount from and any number of them may elide one: each reads
-    /// as zero, exactly as if the user had written it, which is also how an
-    /// elision with nothing to balance against has always been read here.
+    /// as zero in no commodity, exactly as if the user had written `0`, which
+    /// is also how an elision with nothing to balance against is read here.
     /// hledger is the tool followed on this point; ledger-cli would hand a lone
     /// null-amount posting the real remainder instead.
     ///
@@ -42,7 +42,7 @@ extension JournalParser {
             let group = rawPostings.filter { $0.kind == kind }
             let elided = group.count(where: { $0.amount == nil })
             guard elided <= 1 else { throw LedgerError.multipleElidedPostings }
-            if elided == 1 { fills[kind] = try remainders(of: group, in: rawPostings) }
+            if elided == 1 { fills[kind] = remainders(of: group) }
         }
 
         // An amount the parser inferred was written by nobody, so it brings
@@ -50,7 +50,7 @@ extension JournalParser {
         let resolved = try rawPostings.flatMap { raw -> [(Posting, WrittenDigits)] in
             if let amount = raw.amount { return [(Self.posting(from: raw, amount: amount), raw.written)] }
             if raw.kind == .virtual {
-                return try [(Self.posting(from: raw, amount: zeroAmount(matching: rawPostings)), WrittenDigits())]
+                return [(Self.posting(from: raw, amount: Self.zero), WrittenDigits())]
             }
             guard let fill = fills[raw.kind], !fill.isEmpty else {
                 throw LedgerError.cannotResolveElision
@@ -68,8 +68,10 @@ extension JournalParser {
     /// entry wrote them in plays no part. A
     /// priced posting contributes what it cost, not what it moved, so that a
     /// share purchase can balance an elided cash leg. A group in which nobody
-    /// wrote an amount leaves zero to absorb, in the first commodity the entry
-    /// writes (see `zeroAmount(matching:)`, which is where file order decides).
+    /// wrote an amount leaves zero to absorb, in no commodity (`zero`).
+    ///
+    /// The `0` an assignment posts when it moves nothing is not one of them,
+    /// as hledger 2.0 balances without it.
     ///
     /// A group whose written amounts already balance in every commodity leaves
     /// a zero in each of them rather than nothing, still sorted by symbol, so
@@ -77,11 +79,11 @@ extension JournalParser {
     /// writes the `$0` and `0 EUR` lines `hledger print -x` writes. Only when
     /// some commodity leaves something over are the ones that net out
     /// dropped, which hledger does too.
-    func remainders(of group: [RawPosting], in transaction: [RawPosting]) throws -> [Amount] {
+    func remainders(of group: [RawPosting]) -> [Amount] {
         let written = group.compactMap { raw in
-            raw.amount.map { raw.price?.cost(of: $0.quantity) ?? $0 }
+            raw.movesNothing ? nil : raw.amount.map { raw.price?.cost(of: $0.quantity) ?? $0 }
         }
-        guard !written.isEmpty else { return try [zeroAmount(matching: transaction)] }
+        guard !written.isEmpty else { return [Self.zero] }
 
         var sums: [String: (quantity: Decimal, isPrefix: Bool)] = [:]
         for amount in written {
@@ -95,29 +97,13 @@ extension JournalParser {
         return leftOver.isEmpty ? remainders : leftOver
     }
 
-    /// Zero in the first commodity the entry writes, **in file order**: the
-    /// amount of the first posting that wrote one, whichever group it belongs
-    /// to, and the amount it moved rather than what a price on it says that
-    /// cost.
-    ///
-    /// An entry of `$` amounts should not sprout a `USD` one because a
-    /// parenthesised leg left its amount off — the balance would read `0 USD`
-    /// and a rebuild would write `0 USD` into a dollar journal. In an entry
-    /// written in one commodity that is simply the entry's commodity. In one
-    /// written in two it is a document-order answer and nothing better is
-    /// available: a posting in no balancing group has no commodity of its own,
-    /// so moving the postings around can move which commodity its zero is in.
-    /// Only an entry in which nobody wrote an amount at all has nothing to
-    /// take a commodity from, and that falls back to `parseAmount`, so a
-    /// written `0` and an elided one still produce the very same amount.
-    func zeroAmount(matching rawPostings: [RawPosting]) throws -> Amount {
-        guard let written = rawPostings.compactMap(\.amount).first else {
-            return try parseAmount("0", lineNumber: 0)
-        }
-        return Amount(
-            quantity: .zero, commodity: written.commodity, commodityIsPrefix: written.commodityIsPrefix,
-        )
-    }
+    /// What an elided amount with nothing to balance against reads as: zero
+    /// in no commodity, the amount a written `0` is where no `D` line stands
+    /// above it. hledger reads it so whatever the entry's other amounts are
+    /// written in and whatever a `D` line names, since a `D` line reaches a
+    /// number the file wrote and this one it did not (issue #148). A rebuilt
+    /// entry writes it `0`, as `hledger print -x` does.
+    static let zero = Amount(quantity: .zero, commodity: "")
 
     static func posting(from raw: RawPosting, amount: Amount) -> Posting {
         var posting = Posting(
@@ -132,6 +118,10 @@ extension JournalParser {
             trailingComments: raw.trailingComments,
         )
         posting.writtenAccountName = raw.writtenAccountName
+        // An amount the posting was given in place of the written one, a
+        // leg of an assignment say, is not the one the line wrote.
+        posting.writtenAmounts = amount == raw.amount ? raw.writtenAmounts : nil
+        posting.date2 = raw.date2
         return posting
     }
 

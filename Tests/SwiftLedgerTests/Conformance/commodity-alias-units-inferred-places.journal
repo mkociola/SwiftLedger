@@ -1,0 +1,12 @@
+; With no places on the commodity line, the most an amount in hours shows
+; anywhere in the journal counts: at three places, -0.2 hrs is a thirtieth of
+; an hour short of ten minutes.
+commodity hrs  ; alias: 60 min
+
+2024-01-01 Work
+    Time:Project  10 min
+    Time:Budget   -0.2 hrs
+
+2024-01-02 Planning
+    Time:Project  1.000 hrs
+    Time:Budget

@@ -1,0 +1,17 @@
+; A posting dated after its entry is no part of the balance an assignment
+; in the entry measures, though it counts toward every later one; one
+; dated before the entry, or on its day, is part of it.
+
+2024-01-08 deposit cleared later
+    assets:bank  $4  ; date:2024-01-28
+    assets:bank  = $7
+    income:salary
+
+2024-01-10 deposit dated earlier
+    assets:cash  $4  ; date:2024-01-02
+    assets:cash  = $7
+    income:salary
+
+2024-02-01 statement
+    assets:bank  = $20
+    income:salary

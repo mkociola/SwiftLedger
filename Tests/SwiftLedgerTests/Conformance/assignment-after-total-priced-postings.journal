@@ -1,0 +1,25 @@
+; Amounts the account took at a total cost clear together at the sum
+; of their costs: the assignment posts -5 XYZ @@ €20, not @@ €10.
+
+2024-01-07 swap
+    assets:broker  2 XYZ @@ €10
+    assets:broker  3 XYZ @@ €10
+    assets:broker  = 0 XYZ
+    income:trading
+
+; The costs add with the signs of their quantities: a unit bought for €10 and
+; one sold for €10 leave the remaining unit to clear at no cost.
+2024-01-08 swap back
+    assets:fund  2 XYZ @@ €10
+    assets:fund  -1 XYZ @@ €10
+    assets:fund  = 0 XYZ
+    income:trading
+
+; Any total costs in the same commodity go back as one, however much each
+; was: 2, 3 and -1 units at €10, €12 and €10 go back as -4 XYZ @@ €12.
+2024-01-09 swap again
+    assets:pension  2 XYZ @@ €10
+    assets:pension  3 XYZ @@ €12
+    assets:pension  -1 XYZ @@ €10
+    assets:pension  = 0 XYZ
+    income:trading

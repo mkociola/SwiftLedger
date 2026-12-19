@@ -1,0 +1,8 @@
+apply account Assets:
+account Bank
+
+2024-01-01 The trailing colon of the parent is dropped
+    Bank                $10.00
+    Cash
+
+end apply account

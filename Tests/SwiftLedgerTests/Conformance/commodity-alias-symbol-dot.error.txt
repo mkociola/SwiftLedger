@@ -1,0 +1,7 @@
+hledger: Error: commodity-alias-symbol-dot.journal:2:21:
+  |
+2 | commodity 1.00 hrs  ; alias: a.b
+  |                     ^
+could not parse commodity alias "a.b".
+Each alias: tag should contain one commodity symbol, optionally with a positive quantity,
+the number of alias units equal to one hrs. Eg: alias: $, alias: 100 cents

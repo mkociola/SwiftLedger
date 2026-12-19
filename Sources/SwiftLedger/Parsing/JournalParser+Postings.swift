@@ -13,6 +13,9 @@ extension JournalParser {
         var price: PostingPrice?
         var balanceAssertion: Amount?
         var balanceAssertionOperator = BalanceAssertionOperator.single
+        /// The cost written after the assertion's amount, which a balance
+        /// assignment gives the amount it posts.
+        var assertionCost: PostingPrice?
         var status: ClearingStatus?
         var comment: String?
         /// Full-line comments written below this posting, verbatim.
@@ -21,6 +24,18 @@ extension JournalParser {
         var written = WrittenDigits()
         /// The line's 1-based number, for an error about the posting alone.
         var lineNumber: Int
+        /// Whether this is the `0` a balance assignment posts when it moves
+        /// nothing. hledger 2.0 prints it and leaves it out of what an elided
+        /// posting balances, where a `0` the line writes counts as a zero in
+        /// no commodity (`remainders(of:)`).
+        var movesNothing = false
+        /// What the line wrote, when a commodity alias converted it
+        /// (`Posting.writtenAmounts`).
+        var writtenAmounts: Posting.WrittenAmounts?
+        /// The secondary date the line's comments write, for a leg of a
+        /// balance assignment that does not carry the comment
+        /// (`assign(_:running:keepingCosts:)`).
+        var date2: JournalDate?
 
         /// This posting booked under the name the `alias` and `apply account`
         /// lines in force give the one it wrote, which it keeps when the two
@@ -28,6 +43,7 @@ extension JournalParser {
         /// name (`Transaction.validateAccountNameParts`).
         func booked(by names: AccountNameRewrites) throws -> RawPosting {
             try Transaction.requireWholeParts(accountName)
+            try names.requireGroups(booking: accountName)
             var posting = self
             posting.accountName = names.booked(accountName)
             try Transaction.requireLotNameIfBraced(posting.accountName)
@@ -57,7 +73,7 @@ extension JournalParser {
         let (accountToken, field) = splitAccountAndAmount(rest)
         let (amountStr, comment) = splitPostingComment(field)
         // A tab inside the name is read as a space, as hledger 2.0 reads it.
-        let (accountName, kind) = Posting.Kind.split(accountToken.replacingOccurrences(of: "\t", with: " "))
+        let (accountName, kind) = Posting.Kind.split(accountToken.spacing("\t"))
         style.observeIndent(String(line.prefix { $0 == " " || $0 == "\t" }))
         if let amountStr, let start = Self.amountColumn(in: line, after: accountToken) {
             style.observeAmountField(start: start, end: start + amountStr.count)
@@ -71,26 +87,27 @@ extension JournalParser {
         var price: PostingPrice?
         var balanceAssertion: Amount?
         var assertionOperator = BalanceAssertionOperator.single
+        var assertionCost: PostingPrice?
         var written = WrittenDigits()
         if let rawAmount = amountStr {
             let field = splitAmountField(rawAmount)
             if !field.amount.isEmpty {
-                let parsed = try parseShapedAmount(field.amount, lineNumber: lineNumber, in: style)
-                style.observe(field.amount, shape: parsed.shape, as: parsed.amount, posted: true)
+                let parsed = try observed(field.amount, lineNumber: lineNumber, in: &style, posted: true)
                 amount = parsed.amount
                 written.amount = parsed.shape.fractionDigits
             }
             if let rawPrice = field.price, !rawPrice.isEmpty {
-                let priced = try parseShapedAmount(rawPrice, lineNumber: lineNumber, in: style)
-                style.observe(rawPrice, shape: priced.shape, as: priced.amount, posted: false)
+                let priced = try observed(rawPrice, lineNumber: lineNumber, in: &style)
                 price = field.priceIsTotal ? .total(priced.amount) : .perUnit(priced.amount)
                 written.price = priced.shape.fractionDigits
             }
             if let rawAssertion = field.assertion, !rawAssertion.isEmpty {
-                let asserted = try parseShapedAmount(rawAssertion, lineNumber: lineNumber, in: style)
-                style.observe(rawAssertion, shape: asserted.shape, as: asserted.amount, posted: false)
-                balanceAssertion = asserted.amount
+                balanceAssertion = try observed(rawAssertion, lineNumber: lineNumber, in: &style).amount
                 assertionOperator = field.assertionOperator
+            }
+            if let rawCost = field.assertionCost {
+                let cost = try observed(rawCost, lineNumber: lineNumber, in: &style).amount
+                assertionCost = field.assertionCostIsTotal ? .total(cost) : .perUnit(cost)
             }
         }
 
@@ -101,10 +118,21 @@ extension JournalParser {
             price: price,
             balanceAssertion: balanceAssertion,
             balanceAssertionOperator: assertionOperator,
+            assertionCost: assertionCost,
             status: postingStatus,
             comment: comment?.trimmingCharacters(in: .whitespaces),
             written: written,
             lineNumber: lineNumber,
         )
+    }
+
+    /// One amount of a posting line read, and shown to the style collector
+    /// as the file wrote it.
+    private func observed(
+        _ raw: String, lineNumber: Int, in style: inout JournalStyleCollector, posted: Bool = false,
+    ) throws -> ShapedAmount {
+        let parsed = try parseShapedAmount(raw, lineNumber: lineNumber, in: style)
+        style.observe(raw, shape: parsed.shape, as: parsed.amount, posted: posted)
+        return parsed
     }
 }

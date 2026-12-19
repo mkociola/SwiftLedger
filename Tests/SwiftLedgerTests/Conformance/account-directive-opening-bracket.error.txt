@@ -1,0 +1,6 @@
+hledger: Error: account-directive-opening-bracket.journal:1:9:
+  |
+1 | account [x
+  |         ^
+unexpected '['
+expecting account name without brackets

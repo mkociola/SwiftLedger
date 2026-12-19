@@ -1,0 +1,5 @@
+commodity USD  ; alias: $
+
+2024-01-01 Groceries
+    Expenses:Food  $5
+    Assets:Checking

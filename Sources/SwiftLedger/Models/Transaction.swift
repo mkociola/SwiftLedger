@@ -126,7 +126,7 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
     ///   not sum to zero for any commodity,
     ///   `LedgerError.unbalancedBracketedPostings` if the balanced virtual ones
     ///   do not sum to zero among themselves,
-    ///   `LedgerError.unwritableAccountName` if a real posting is named a
+    ///   `LedgerError.unwritableAccountName` if a posting is named a
     ///   matched pair of parentheses or brackets,
     ///   `LedgerError.invalidAccountName` if a posting's name has an empty
     ///   part or a final part in braces that is no lot name, by the rules
@@ -345,10 +345,10 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
     ///
     /// `AccountDirective.init` puts its two fields through the same test, so
     /// what counts as a break is decided in one place.
-    static func requireOneLine(_ value: String?, at field: String) throws {
+    static func requireOneLine(_ value: String?, at field: @autoclosure () -> String) throws {
         guard let value else { return }
-        guard !value.unicodeScalars.contains(where: { $0 == "\n" || $0 == "\r" }) else {
-            throw LedgerError.lineBreakInField(field)
+        guard !value.utf8.contains(where: { $0 == 0x0A || $0 == 0x0D }) else {
+            throw LedgerError.lineBreakInField(field())
         }
     }
 
@@ -363,13 +363,13 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
     /// keeps the whole file readable, and a name is the only place this can be
     /// caught, since nothing about the posting is wrong once it is written.
     ///
-    /// The parser can never trip this: a name it read out of a matched pair is
-    /// not a real posting's.
+    /// A virtual posting named `(old)` is refused too: the parser books
+    /// `((old))` under the name inside every pair, `old`, as hledger 2.0 does.
     private static func validateAccountNames(_ postings: [Posting]) throws {
-        for posting in postings where posting.kind == .real {
-            let names = [posting.accountName, posting.writtenAccountName].compactMap(\.self)
-            if let name = names.first(where: { Posting.Kind.split($0).kind != .real }) {
-                throw LedgerError.unwritableAccountName(name)
+        for posting in postings {
+            if isWrapped(posting.accountName) { throw LedgerError.unwritableAccountName(posting.accountName) }
+            if posting.kind == .real, let written = posting.writtenAccountName, isWrapped(written) {
+                throw LedgerError.unwritableAccountName(written)
             }
         }
     }

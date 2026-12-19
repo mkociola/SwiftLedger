@@ -94,9 +94,13 @@ extension Transaction {
     /// status, and a `;` line into the comments.
     static func validatePostingSyntax(_ postings: [Posting]) throws {
         for (index, posting) in postings.enumerated() {
-            try validatePostingName(posting.accountName, of: posting, at: "postings[\(index)].accountName")
+            // A name an `alias` booked is never written: the line writes the
+            // name it wrote, and the alias may book that to anything, to
+            // nothing or to `new  USD` with two spaces, as hledger 2.0 books it.
             if let written = posting.writtenAccountName {
                 try validatePostingName(written, of: posting, at: "postings[\(index)].writtenAccountName")
+            } else {
+                try validatePostingName(posting.accountName, of: posting, at: "postings[\(index)].accountName")
             }
             try requireTrimmed(posting.comment, at: "postings[\(index)].comment")
         }
@@ -105,16 +109,18 @@ extension Transaction {
     /// The rules `validatePostingSyntax` holds a posting's name to, the
     /// booked one and the written one alike, since either may be the one
     /// written on the line.
-    private static func validatePostingName(_ name: String, of posting: Posting, at field: String) throws {
-        try validateAccountName(name, at: field, trimmed: posting.kind == .real)
+    private static func validatePostingName(
+        _ name: String, of posting: Posting, at field: @autoclosure () -> String,
+    ) throws {
+        try validateAccountName(name, at: field(), trimmed: posting.kind == .real)
         if posting.kind == .real, (posting.status ?? .unmarked) == .unmarked {
             try require(
-                !name.hasPrefix("*") && !name.hasPrefix("!"), at: field,
+                !name.hasPrefix("*") && !name.hasPrefix("!"), at: field(),
                 rule: "with no status of its own, a real posting's name may not open with '*' or '!', "
                     + "which mark a status",
             )
             try require(
-                !name.hasPrefix(";"), at: field,
+                !name.hasPrefix(";"), at: field(),
                 rule: "with no status of its own, a real posting's name may not open with ';', "
                     + "which marks a comment line",
             )
@@ -192,12 +198,14 @@ extension Transaction {
     /// space, and holds no run of two spaces, which would end it on the line.
     /// A virtual posting's name may have spaces at either end, since its
     /// delimiters keep them (`validatePostingName`).
-    static func validateAccountName(_ name: String, at field: String, trimmed: Bool = true) throws {
-        if trimmed { try requireTrimmed(name, at: field) }
-        try require(!name.isEmpty, at: field, rule: "an account name may not be empty")
-        try require(!name.contains("\t"), at: field, rule: "the parser reads a tab in an account name as a space")
+    static func validateAccountName(
+        _ name: String, at field: @autoclosure () -> String, trimmed: Bool = true,
+    ) throws {
+        if trimmed { try requireTrimmed(name, at: field()) }
+        try require(!name.isEmpty, at: field(), rule: "an account name may not be empty")
+        try require(!name.contains("\t"), at: field(), rule: "the parser reads a tab in an account name as a space")
         try require(
-            !containsWhitespaceRun(name), at: field,
+            !containsWhitespaceRun(name), at: field(),
             rule: "two spaces or tabs in a row end an account name",
         )
     }
@@ -211,7 +219,22 @@ extension Transaction {
     /// Whether `value` holds two spaces or tabs in a row, which is what ends
     /// an account name.
     private static func containsWhitespaceRun(_ value: String) -> Bool {
-        whitespacePairs.contains { value.contains($0) }
+        // The bytes are asked first: a run needs two of them side by side,
+        // and nearly no name has that.
+        hasAdjacentBytes(value) { $0 == 0x20 || $0 == 0x09 } && whitespacePairs.contains { value.contains($0) }
+    }
+
+    /// Whether two bytes of `value` in a row are ones `matches` takes: a
+    /// cheap test that has to pass before a pair of ASCII characters can
+    /// be found in it.
+    static func hasAdjacentBytes(_ value: some StringProtocol, _ matches: (UInt8) -> Bool) -> Bool {
+        var previous = false
+        for byte in value.utf8 {
+            let current = matches(byte)
+            if current, previous { return true }
+            previous = current
+        }
+        return false
     }
 
     /// Throws `LedgerError.syntaxInField(field, rule:)` unless `holds`. The

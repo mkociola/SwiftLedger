@@ -1,0 +1,6 @@
+hledger: Error: alias-regex-slash.journal:3:10:
+  |
+3 | alias /a/b/=c
+  |          ^
+unexpected 'b'
+expecting '='

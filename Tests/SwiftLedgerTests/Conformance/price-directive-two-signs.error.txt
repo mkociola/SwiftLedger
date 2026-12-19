@@ -1,0 +1,6 @@
+hledger: Error: price-directive-two-signs.journal:1:17:
+  |
+1 | P 2024-01-01 X --2 $
+  |                 ^
+unexpected '-'
+expecting amount

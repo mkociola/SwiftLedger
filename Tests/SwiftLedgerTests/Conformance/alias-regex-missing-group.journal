@@ -1,0 +1,7 @@
+; A replacement naming a group the pattern lacks is refused once the alias
+; rewrites a name.
+alias /a/=\2
+
+2023-01-01
+    a  1
+    c

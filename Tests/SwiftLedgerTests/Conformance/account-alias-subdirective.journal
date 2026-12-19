@@ -1,0 +1,18 @@
+; An indented alias line, anywhere in the block, and an alias: tag on a comment
+; line straight under the account line, declare one too.
+account Assets:Checking
+  ; alias: ck
+  alias chk
+  ; alias: ignored
+
+2024-01-01 Groceries
+    Expenses:Food  $5
+    chk
+
+2024-01-02 Snack
+    Expenses:Food  $1
+    ck
+
+2024-01-03 Tea
+    Expenses:Food  $1
+    ignored

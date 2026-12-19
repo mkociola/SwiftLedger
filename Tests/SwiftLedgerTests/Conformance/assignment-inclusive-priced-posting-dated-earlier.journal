@@ -1,0 +1,5 @@
+; The same for a subaccount under an inclusive assignment.
+2024-01-14 x
+    assets  =* $-1
+    assets:cash:wallet  $2 @@ 3 EUR  ; date:2024-01-08
+    expenses

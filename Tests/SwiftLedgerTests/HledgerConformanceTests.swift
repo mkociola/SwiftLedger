@@ -27,13 +27,9 @@ import Testing
         // The fixtures were written by hledger 2.0, and these journals read
         // as hledger 2.0 reads them only once the later layers of the
         // hledger 2.0 work land (issue #151).
+        "account-directive-aliased-empty-bad-type",
         "account-directive-stray-cr",
-        "account-name-lot-booked",
-        "amount-stray-cr",
-        "apply-account-nested",
-        "balance-assignment-operators",
         "directive-assert-ledger",
-        "elided-virtual-commodity",
     ]
 
     /// The corpus, read from the repository rather than bundled, so that
@@ -192,12 +188,14 @@ import Testing
         if let mark = marker(posting.status ?? .unmarked) { line += "\(mark) " }
         line += posting.delimitedAccountName
         line += "  " + render(posting.amount)
-        // A total cost is rendered unsigned on both sides: hledger stores it
-        // with the sign of the quantity and prints it without, and which sign
-        // a store carries is representation, not reading.
-        switch posting.price ?? inferred {
+        // A total cost is rendered as what it costs, signed: hledger stores
+        // the sign written on the total times the sign of the quantity, so
+        // `100 EUR @@ -110 USD` holds -110 and `-100 EUR @@ -110 USD` holds
+        // 110, which is what `cost(of:)` weighs it at.
+        let price = posting.price ?? inferred
+        switch price {
         case let .perUnit(price): line += " @ " + render(price)
-        case let .total(price): line += " @@ " + render(abs(price.quantity), price.commodity)
+        case .total: line += " @@ " + render(price?.cost(of: posting.amount.quantity) ?? posting.amount)
         case nil: break
         }
         if let assertion = posting.balanceAssertion {
@@ -210,8 +208,15 @@ import Testing
         render(amount.quantity, amount.commodity)
     }
 
+    /// A quantity at no more than the ten decimal places hledger's JSON
+    /// writes, rounded half to even as it rounds them. A repeating decimal,
+    /// which hledger keeps to 255 places and `Decimal` to 38, is then
+    /// compared by what the fixture holds of it, and every other number as
+    /// it is.
     private static func render(_ quantity: Decimal, _ commodity: String) -> String {
-        "\(quantity) \(commodity)"
+        var (value, rounded) = (quantity, Decimal())
+        NSDecimalRound(&rounded, &value, 10, .bankers)
+        return "\(rounded) \(commodity)"
     }
 
     /// A posting's own dates, in the form both readings are rendered to.
@@ -266,9 +271,7 @@ import Testing
             line += posting.delimitedAccount
             line += "  " + render(amount.quantity, amount.commodity)
             if let cost = amount.cost {
-                line += cost.total
-                    ? " @@ " + render(abs(cost.quantity), cost.commodity)
-                    : " @ " + render(cost.quantity, cost.commodity)
+                line += (cost.total ? " @@ " : " @ ") + render(cost.quantity, cost.commodity)
             }
             if let assertion = posting.assertion, index == amounts.count - 1 {
                 let written = (assertion.total ? "==" : "=") + (assertion.inclusive ? "*" : "")

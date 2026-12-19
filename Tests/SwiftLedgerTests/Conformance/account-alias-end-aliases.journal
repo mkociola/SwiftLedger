@@ -1,0 +1,10 @@
+account Assets:Checking  ; alias: checking
+
+2024-01-01 Groceries
+    Expenses:Food  $5
+    checking
+end aliases
+
+2024-01-02 Snack
+    Expenses:Food  $1
+    checking
