@@ -11,6 +11,10 @@ public extension Transaction {
         /// Present, and true, only for a transaction no journal line can
         /// write, which only CSV data generates (`requireWritable()`).
         case unwritable
+        /// Present, and true, only for a transaction whose posting dates are
+        /// not the ones its comments write, which only CSV data generates
+        /// (`datedAsCSVData`).
+        case undatedByComments
     }
 
     /// Decodes a transaction through `init`, so that a document SwiftLedger
@@ -23,8 +27,14 @@ public extension Transaction {
     /// line break or other syntax in a field, is spared the syntax checks,
     /// so that a journal including such data decodes as it encoded.
     /// `LedgerManager` still refuses to write it into a file.
+    ///
+    /// One encoded as `undatedByComments` keeps the posting dates it encoded
+    /// rather than the ones `init` reads from its comments, so that a CSV
+    /// posting commented `[2024-02-02=2024-03-03]` still has no secondary
+    /// date, as hledger 2.0 reads it in CSV data.
     init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
+        let postings = try container.decode([Posting].self, forKey: .postings)
         try self.init(
             id: container.decode(UUID.self, forKey: .id),
             date: container.decode(JournalDate.self, forKey: .date),
@@ -32,12 +42,17 @@ public extension Transaction {
             status: container.decode(ClearingStatus.self, forKey: .status),
             code: container.decodeIfPresent(String.self, forKey: .code),
             description: container.decode(String.self, forKey: .description),
-            postings: container.decode([Posting].self, forKey: .postings),
+            postings: postings,
             comment: container.decodeIfPresent(String.self, forKey: .comment),
             leadingComments: container.decodeIfPresent([String].self, forKey: .leadingComments) ?? [],
             written: nil,
             checkingSyntax: !(container.decodeIfPresent(Bool.self, forKey: .unwritable) ?? false),
         )
+        if try container.decodeIfPresent(Bool.self, forKey: .undatedByComments) == true {
+            for (index, posting) in postings.enumerated() {
+                (self.postings[index].date, self.postings[index].date2) = (posting.date, posting.date2)
+            }
+        }
     }
 
     func encode(to encoder: any Encoder) throws {
@@ -52,5 +67,9 @@ public extension Transaction {
         try container.encodeIfPresent(comment, forKey: .comment)
         try container.encode(leadingComments, forKey: .leadingComments)
         if (try? requireWritable()) == nil { try container.encode(true, forKey: .unwritable) }
+        let redated = postings.map { (try? $0.datedByComments(year: date.year)) ?? $0 }
+        if zip(postings, redated).contains(where: { $0.date != $1.date || $0.date2 != $1.date2 }) {
+            try container.encode(true, forKey: .undatedByComments)
+        }
     }
 }
