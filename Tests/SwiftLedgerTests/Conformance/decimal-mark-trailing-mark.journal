@@ -1,5 +1,5 @@
 decimal-mark ,
 
-2024-01-04 A trailing mark divides, and it is not the declared one
+2024-01-04 A trailing mark divides, and is refused when it is not the declared one
     Expenses:Rent    €5.
     Assets:Checking
