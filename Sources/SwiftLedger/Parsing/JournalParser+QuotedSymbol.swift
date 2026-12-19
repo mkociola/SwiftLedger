@@ -34,9 +34,11 @@ extension JournalParser {
     /// `100 E R`, `E*R100` and `100 E-R` are no amount, as they are none in
     /// hledger, and a rebuilt amount writes such a symbol in quotes (issue
     /// #112). Every other character is the symbol's own in both tools:
-    /// `E(R)`, `E!R`, `E/R`, `E:R`, `E'R` and `E,R` read bare, the last
-    /// behind the number alone, since a comma opens a number in front of one
-    /// here. The `;` is not in the list because the comment has opened
+    /// `E(R)`, `E!R`, `E/R`, `E:R`, `E'R` and `E,R` read bare on either side
+    /// of the number, except that hledger 2.0 refuses a bare symbol opening
+    /// `(` in front of the number and one opening `/` behind it, which the
+    /// amount parser checks where it knows the side. The `;` is not in the
+    /// list because the comment has opened
     /// before a symbol is read, and a stray `\r` is left in for
     /// `Transaction.init` to refuse by name, as it refuses one in every
     /// field, which says more than an invalid amount would.
@@ -49,14 +51,15 @@ extension JournalParser {
     /// The symbol as a posting line writes it: in double quotes when a bare
     /// symbol could not hold it, bare otherwise.
     ///
-    /// The comma is quoted as well, since it opens a number here where
-    /// hledger reads it as part of a bare symbol. Quoting a symbol hledger
-    /// would write bare costs nothing, since it reads the quoted form the
-    /// same, where a bare symbol it does not read leaves a file it refuses.
-    /// A symbol holding a quote or a `;` is one no quoting writes;
-    /// `Transaction.init` refuses it before it gets here.
+    /// A symbol opening `(` or `/` is quoted on either side of the number,
+    /// since hledger 2.0 reads the one in front as opening an expression and
+    /// the one behind as dividing by what follows (`(A)`, `/kg`). Quoting a
+    /// symbol hledger would write bare costs nothing, since it reads the
+    /// quoted form the same, where a bare symbol it does not read leaves a
+    /// file it refuses. A symbol holding a quote or a `;` is one no quoting
+    /// writes; `Transaction.init` refuses it before it gets here.
     static func written(symbol: String) -> String {
-        isBareSymbol(symbol) && !symbol.contains(",") ? symbol : "\"\(symbol)\""
+        isBareSymbol(symbol) && symbol.first != "(" && symbol.first != "/" ? symbol : "\"\(symbol)\""
     }
 }
 

@@ -282,7 +282,7 @@ extension JournalParser {
                 items.append(.transaction(resolved[next]))
                 next += 1
             case let .include(line, _, files):
-                let journals = files.map { journal(of: $0, taking: resolved, next: &next) }
+                let journals = files.map { self.journal(of: $0, taking: resolved, next: &next) }
                 items.append(.include(IncludedFiles(line: line, journals: journals)))
             }
         }

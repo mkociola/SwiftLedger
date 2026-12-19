@@ -21,4 +21,19 @@ extension ExampleJournalTests {
             [JournalDate(year: 2024, month: 3, day: 7), JournalDate(year: 2024, month: 3, day: 8)],
         ])
     }
+
+    /// The parking entry leaves out its year and takes the block's, and
+    /// rebuilt, it is written with the year in full.
+    @Test
+    func `the example's apply year block dates the entry inside it`() throws {
+        var journal = try JournalParser().parse(Self.exampleText)
+        let parking = try #require(journal.transactions.first { $0.description == "Parking at the station" })
+        #expect(try parking.date == JournalDate(year: 2024, month: 3, day: 8))
+        let rebuilt = try Transaction(
+            id: parking.id, date: parking.date, description: parking.description, postings: parking.postings,
+        )
+        let replaced = journal.replace(.transaction(parking), with: .transaction(rebuilt))
+        #expect(replaced)
+        #expect(JournalSerializer().serialize(journal).contains("\n2024-03-08 Parking at the station\n"))
+    }
 }

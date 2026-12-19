@@ -1,0 +1,14 @@
+; A commodity directive declares a mark without holding numbers to it the
+; way decimal-mark does: these all read under hledger 2.0.
+
+commodity €1.000,00
+
+2024-01-01 A leading and a trailing point divide
+    Expenses:Rent    €.500
+    Expenses:Rent    €5.
+    Assets:Checking
+
+2024-01-02 Two marks, the last divides whatever is declared
+    Expenses:Rent    €1,000.5
+    Expenses:Rent    €1,2,3
+    Assets:Checking

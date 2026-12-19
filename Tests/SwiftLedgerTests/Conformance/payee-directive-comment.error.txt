@@ -1,0 +1,6 @@
+hledger: Error: payee-directive-comment.journal:6:7:
+  |
+6 | payee ;x
+  |       ^
+unexpected ';'
+expecting '"'

@@ -1,0 +1,6 @@
+hledger: Error: symbol-slash-suffix.journal:2:27:
+  |
+2 |     Assets:Stock    10 /kg
+  |                           ^
+unexpected newline
+expecting number

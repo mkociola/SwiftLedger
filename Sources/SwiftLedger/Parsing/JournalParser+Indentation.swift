@@ -27,7 +27,9 @@ extension JournalParser {
     /// skips what it does not know, `format` included, and so does the
     /// parser; read there, a `format` line under an `account` block declared
     /// that account's commodity style (issue #111).
-    func declare(at index: Int, in lines: [String], into style: inout JournalStyleCollector, year: inout Int?) throws {
+    func declare(
+        at index: Int, in lines: [String], into style: inout JournalStyleCollector, year: inout YearScope,
+    ) throws {
         let line = lines[index]
         guard let first = line.unicodeScalars.first, first == " " || first == "\t" else {
             try declare(from: line, into: &style, year: &year)
@@ -41,6 +43,16 @@ extension JournalParser {
             )
         }
         if owner == "commodity" { try declareFormat(from: line, into: &style) }
+    }
+
+    /// Refuses a file whose last line holds nothing but spaces and has no
+    /// newline after it, as hledger 2.0 refuses it, unless the line is under
+    /// an `account`, `commodity`, `payee` or `tag` block, whose reading of
+    /// subdirectives takes it.
+    func requireNewline(afterWhitespaceLineOf lines: [String], endsInNewline: Bool) throws {
+        guard !endsInNewline, let last = lines.last, !last.isEmpty, last.allSatisfy(\.isWhitespace) else { return }
+        if let owner = indentedLineOwner(at: lines.count - 1, in: lines), !["~", "="].contains(owner) { return }
+        throw LedgerError.parseError(line: lines.count, message: "unexpected end of input, expecting newline")
     }
 
     /// The keyword of the block that owns the indented line at `index`, read
@@ -81,6 +93,9 @@ extension JournalParser {
     /// ended it.
     private func blockKeyword(of line: String, acrossWhitespaceLine: Bool) -> String? {
         if line.hasPrefix("~") || line.hasPrefix("=") { return acrossWhitespaceLine ? nil : String(line.prefix(1)) }
+        // Ledger's `python` takes the code indented under it, which hledger
+        // reads past.
+        if line.hasPrefix("python"), line.dropFirst(6).first?.isWhitespace != false { return "python" }
         guard let keyword = ["account", "commodity", "payee", "tag"].first(where: {
             line.hasPrefix($0) && [" ", "\t"].contains(line.dropFirst($0.count).first)
         }) else { return nil }

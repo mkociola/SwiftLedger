@@ -1,0 +1,6 @@
+hledger: Error: amount-group-figure-space.journal:2:10:
+  |
+2 |     a  1 000.50 EUR
+  |          ^
+unexpected '0'
+expecting end of input or newline

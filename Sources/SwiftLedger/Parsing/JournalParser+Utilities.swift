@@ -3,13 +3,17 @@
 import Foundation
 
 extension JournalParser {
-    /// The markers that make a line outside a transaction a full-line comment.
+    /// The markers that make a line outside a transaction a full-line comment,
+    /// at the margin or indented.
     ///
-    /// ledger and hledger read all five this way. `JournalSerializer` writes a
-    /// comment back untouched when it starts with one of them, so the two
-    /// lists have to say the same thing: widening one without the other would
-    /// turn a parsed `% note` into `; % note` on the way out.
-    static let fullLineCommentMarkers: Set<Character> = [";", "#", "*", "%", "|"]
+    /// These three are the ones hledger 2.0 reads. ledger also takes `%` and
+    /// `|`, and hledger refuses a file holding either, so the parser refuses
+    /// it too (`requireKnownDirective`) rather than load a file hledger will
+    /// not open. `JournalSerializer` writes a comment back untouched when it
+    /// starts with one of these, so the two lists have to say the same thing:
+    /// widening one without the other would turn a parsed `# note` into
+    /// `; # note` on the way out, or write a `% note` the next parse refuses.
+    static let fullLineCommentMarkers: Set<Character> = [";", "#", "*"]
 
     /// Whether a line outside a transaction is a full-line comment.
     ///
@@ -20,51 +24,41 @@ extension JournalParser {
         return Self.fullLineCommentMarkers.contains(first)
     }
 
-    /// Whether `line` opens a block comment: `comment` or `test` at column 0.
+    /// Whether `line` opens a block comment: `comment` at column 0, with
+    /// nothing after it but spaces or tabs.
     ///
-    /// Read as ledger reads it, which is by the line's first word: anything
-    /// after the keyword is ignored, so `comment draft entries` opens a block
-    /// just as a bare `comment` does. hledger is stricter and takes only the
-    /// bare keyword, rejecting the rest outright, so no hledger journal
-    /// contains a line this reading treats differently from hledger's. Getting
-    /// it the other way round is what issue #17 is about: a ledger user's
-    /// parked entries would be read as data and booked.
+    /// hledger 2.0 takes only the bare keyword: it refuses `comment draft`
+    /// and `comment ; note`, and refuses ledger's `test` blocks outright, so
+    /// those lines open no block here either and are refused as directives
+    /// hledger does not read. Refusing them still keeps a ledger user's
+    /// parked entries from being booked, which is what issue #17 is about.
     ///
     /// The keyword is case-sensitive and must start the line: `Comment`,
-    /// `comments` and an indented `  comment` are all something else.
+    /// `comments` and an indented `  comment` are all something else. The
+    /// line is one `parse` has taken the line ending off: with the `\r` of a
+    /// Windows ending still on it, `comment\r` would open no block and the
+    /// entries parked under it would be booked, which is issue #48.
     func isCommentBlockStart(_ line: String) -> Bool {
-        ["comment", "test"].contains { startsWithKeyword(line, keyword: $0) }
+        isBareKeyword(line, "comment")
     }
 
-    /// Whether `line` closes a block comment, read the same way as the opening
-    /// keyword. Either keyword closes either kind of block, as in ledger, and
-    /// an indented `  end comment` is block content rather than its end.
+    /// Whether `line` closes a block comment: `end comment` at column 0,
+    /// read the same way as the opening keyword. An indented `  end comment`
+    /// is block content rather than its end, and so is `end test`, which
+    /// hledger 2.0 does not take as closing anything.
     func isCommentBlockEnd(_ line: String) -> Bool {
-        ["end comment", "end test"].contains { startsWithKeyword(line, keyword: $0) }
+        isBareKeyword(line, "end comment")
     }
 
-    /// Whether `line` is `keyword` at column 0, standing alone (trailing
-    /// spaces or tabs aside) or followed by whitespace and anything at all.
-    /// The whitespace is what keeps `comments` from reading as `comment`.
-    ///
-    /// The line is one `parse` has taken the line ending off. With the `\r`
-    /// of a Windows ending still on it, a bare keyword would read `comment\r`,
-    /// and a `\r` is neither the end of the line nor a space: the keyword
-    /// would open no block and the entries parked under it would be booked,
-    /// which is issue #48.
-    private func startsWithKeyword(_ line: String, keyword: String) -> Bool {
-        guard line.hasPrefix(keyword) else { return false }
-        let rest = line.dropFirst(keyword.count)
-        guard let next = rest.first else { return true }
-        return next == " " || next == "\t"
+    private func isBareKeyword(_ line: String, _ keyword: String) -> Bool {
+        line.hasPrefix(keyword) && line.dropFirst(keyword.count).allSatisfy { $0 == " " || $0 == "\t" }
     }
 
     /// Reads the block comment opening at `start` and returns one item per
     /// line it spans, the opening and closing keyword lines included.
     ///
-    /// The block runs to the first `end comment` or `end test` at column 0, or
-    /// to the end of the file when nothing closes it, as in ledger and
-    /// hledger. Its lines are kept verbatim as directives so the file goes
+    /// The block runs to the first `end comment` at column 0, or to the end
+    /// of the file when nothing closes it, as in hledger. Its lines are kept verbatim as directives so the file goes
     /// back byte for byte, a whitespace-only line among them included; only
     /// an empty line becomes `.blank`, exactly as it would at the top level.
     ///
@@ -79,6 +73,13 @@ extension JournalParser {
         var index = start + 1
         while index < lines.count {
             let line = lines[index]
+            // hledger reads a line opening `end comment` as the end of the
+            // block, and refuses it when anything but spaces follows.
+            if line.hasPrefix("end comment"), !isCommentBlockEnd(line) {
+                throw LedgerError.parseError(
+                    line: index + 1, message: "Expected nothing after end comment, got '\(Self.entryHeader(line))'",
+                )
+            }
             items.append(line.isEmpty ? .blank : .directive(line))
             index += 1
             if isCommentBlockEnd(line) { break }
@@ -95,12 +96,12 @@ extension JournalParser {
     /// Whether an indented line inside a transaction is a full-line comment
     /// rather than a posting.
     ///
-    /// Only `;` and `#` mark a comment here: a leading `*` or `!` inside a
-    /// transaction is a posting status marker, unlike at the top level where
-    /// `*` starts a comment too (see `fullLineCommentMarkers`).
+    /// Only `;` marks a comment here, as hledger reads it: a leading `*` or
+    /// `!` is a posting's status, and a line opening with `#`, `%` or `|` is
+    /// a posting on an account of that name, where at the top level `#` and
+    /// `*` start a comment too (see `fullLineCommentMarkers`).
     func isTransactionComment(_ line: String) -> Bool {
-        let trimmed = line.trimmingCharacters(in: .whitespaces)
-        return trimmed.hasPrefix(";") || trimmed.hasPrefix("#")
+        line.trimmingCharacters(in: .whitespaces).hasPrefix(";")
     }
 
     /// Splits the inline comment off an `account` directive: two or more

@@ -21,7 +21,7 @@ import Testing
         Tail(text: "comment\n2026-01-01 Parked\n    Expenses:Rent    $1.00\n    Assets:Checking", lastLine: 8),
         Tail(text: "comment", lastLine: 5),
         Tail(text: "comment\nnotes\nend comment", lastLine: 7),
-        Tail(text: "test\nnotes\nend test  ", lastLine: 7),
+        Tail(text: "comment\nnotes\nend comment  ", lastLine: 7),
         Tail(text: "comment\nnotes\n  \t", lastLine: 7),
         Tail(text: "comment\r\nnotes\r", lastLine: 6),
         Tail(text: "comment\nnotes\n\r", lastLine: 7),

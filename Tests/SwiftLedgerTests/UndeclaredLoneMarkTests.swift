@@ -37,13 +37,16 @@ import Testing
         #expect(try DecimalMarkDirectiveTests.quantities(in: text) == [row.quantity, -row.quantity])
     }
 
-    /// The one undeclared shape still refused: a leading comma with three
-    /// digits after it, which hledger reads as a commodity called `€,`
-    /// holding five hundred. Refusing it is the lesser error, as before.
-    @Test
-    func `a leading comma before three digits is still refused`() {
-        let text = "2024-01-01 rent\n    expenses:rent    €,500\n    assets:bank"
-        #expect(throws: LedgerError.self) { try JournalParser().parse(text) }
+    /// A comma glued to a symbol in front of the number is part of the
+    /// symbol, as hledger reads it, so `€,500` is five hundred of `€,`, with
+    /// or without a declaration (issue #82), rather than half a euro under
+    /// `decimal-mark ,`, a thousandfold off.
+    @Test(arguments: ["", "decimal-mark ,\n"])
+    func `a comma glued to a symbol in front belongs to the symbol`(directive: String) throws {
+        let text = "\(directive)2024-01-01 rent\n    expenses:rent    €,500\n    assets:bank"
+        let posting = try #require(JournalParser().parse(text).transactions.first?.postings.first)
+        #expect(posting.amount.commodity == "€,")
+        #expect(posting.amount.quantity == 500)
     }
 
     /// A sample with that shape is read the same way, so `D 1,000 EUR`

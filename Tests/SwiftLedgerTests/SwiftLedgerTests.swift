@@ -629,7 +629,6 @@ private func reread(_ transaction: Transaction) throws -> Transaction {
     @Test(arguments: [
         (HeaderFields(code: "a)b", description: "Lunch"), "code"),
         (HeaderFields(description: "(note) lunch"), "description"),
-        (HeaderFields(status: .cleared, description: "(note) lunch"), "description"),
         (HeaderFields(description: "(note lunch"), "description"),
         (HeaderFields(description: "* Lunch"), "description"),
         (HeaderFields(description: "! Lunch"), "description"),
@@ -650,8 +649,8 @@ private func reread(_ transaction: Transaction) throws -> Transaction {
 
     /// Every posting value whose line would read back as another posting, and
     /// the field named. A real posting with no status of its own is written
-    /// bare, so a name that is `*` or `!` or opens `* ` or `! ` is read as the
-    /// status, and one opening `;` or `#` makes the whole line a comment;
+    /// bare, so a name opening `*` or `!` is read as the status, and one
+    /// opening `;` makes the whole line a comment;
     /// a run of two spaces or tabs ends the name whatever the kind;
     /// a name the parser would trim, or an empty one, is not what a reload
     /// returns; and a comment is trimmed on the way back in.
@@ -661,10 +660,12 @@ private func reread(_ transaction: Transaction) throws -> Transaction {
         (Posting(accountName: "*", amount: usd(5)), "postings[0].accountName"),
         (Posting(accountName: "* Expenses:Food", amount: usd(5), status: .unmarked), "postings[0].accountName"),
         (Posting(accountName: ";Expenses:Food", amount: usd(5)), "postings[0].accountName"),
-        (Posting(accountName: "#Expenses:Food", amount: usd(5)), "postings[0].accountName"),
+        (Posting(accountName: "*Expenses:Food", amount: usd(5)), "postings[0].accountName"),
+        (Posting(accountName: "*\tExpenses", amount: usd(5)), "postings[0].accountName"),
         (Posting(accountName: ";Expenses:Food", amount: usd(5), status: .unmarked), "postings[0].accountName"),
         (Posting(accountName: "Expenses:Food  Drinks", amount: usd(5)), "postings[0].accountName"),
         (Posting(accountName: "Expenses:Food\t\tDrinks", amount: usd(5)), "postings[0].accountName"),
+        (Posting(accountName: "Expenses:Food\tDrinks", amount: usd(5)), "postings[0].accountName"),
         (Posting(accountName: "Reserve  capital", kind: .virtual, amount: usd(5)), "postings[0].accountName"),
         (Posting(accountName: "Expenses:Food ", amount: usd(5)), "postings[0].accountName"),
         (Posting(accountName: " Expenses:Food", amount: usd(5)), "postings[0].accountName"),
@@ -687,6 +688,9 @@ private func reread(_ transaction: Transaction) throws -> Transaction {
     /// and comes back from a reload as the entry that was built.
     @Test(arguments: try [
         HeaderFields(status: .cleared, description: "* Lunch"),
+        // Written against the mark, `*(note) lunch`, where hledger opens no
+        // code.
+        HeaderFields(status: .cleared, description: "(note) lunch"),
         HeaderFields(status: .pending, description: "! Lunch"),
         HeaderFields(code: "CHQ", description: "* Lunch"),
         HeaderFields(code: "CHQ", description: "(note) lunch"),
@@ -712,8 +716,9 @@ private func reread(_ transaction: Transaction) throws -> Transaction {
 
     /// A posting's status is written before its name, and a virtual name goes
     /// inside its delimiters, so each of these reads back as the posting that
-    /// was built. A single tab inside a name is content: only a run of two
-    /// ends the name.
+    /// was built. A virtual name keeps spaces at either end inside its
+    /// delimiters. A `#`, `%` or `|` is content anywhere, as hledger 2.0
+    /// reads it inside an entry.
     @Test(arguments: [
         Posting(accountName: "* Expenses:Food", amount: usd(5), status: .cleared),
         Posting(accountName: "! Expenses:Food", amount: usd(5), status: .pending),
@@ -722,8 +727,11 @@ private func reread(_ transaction: Transaction) throws -> Transaction {
         Posting(accountName: ";Expenses:Food", amount: usd(5), status: .cleared),
         Posting(accountName: "#Expenses:Food", amount: usd(5), status: .pending),
         Posting(accountName: ";Reserve", kind: .virtual, amount: usd(5)),
-        Posting(accountName: "Expenses:Food\tDrinks", amount: usd(5)),
-        Posting(accountName: "*\tExpenses", amount: usd(5)),
+        Posting(accountName: " Reserve ", kind: .virtual, amount: usd(5)),
+        Posting(accountName: "#Expenses:Food", amount: usd(5)),
+        Posting(accountName: "% Expenses", amount: usd(5)),
+        Posting(accountName: "| Expenses", amount: usd(5)),
+        Posting(accountName: "*Expenses", amount: usd(5), status: .cleared),
         Posting(accountName: "Exp;enses ; Food", amount: usd(5)),
         Posting(accountName: "Expenses:Food", amount: usd(5), comment: "a ; inside  ; the comment"),
     ])
@@ -760,19 +768,35 @@ private func reread(_ transaction: Transaction) throws -> Transaction {
         #expect(error.errorDescription == "Field 'code' would not read back as written: a code may not contain ')'")
     }
 
-    /// The lines a file can hand `init` that it refuses. The parser takes a
-    /// marker for a status only when a space follows it, so the marker alone,
-    /// or with a tab straight after it and a second space or tab after that,
-    /// names the account `*` or `!`, which would be written back as a status.
-    /// The file refuses to load naming the field, rather than reading an
-    /// entry that cannot be written as itself. hledger reads the marker as a
-    /// status every time; `posting-status-tabs` and `posting-status-alone` in
-    /// the conformance suite record what it makes of each.
-    @Test(arguments: ["*\t\t$5", "!\t $5", "*", "!"])
-    func `a posting whose marker no space follows refuses to load by name`(line: String) throws {
+    /// A marker at the front of a posting line is its status whatever
+    /// follows it, as hledger reads it (issue #67): a tab, two, or the name
+    /// itself. What is left after it is the name, and the marker alone
+    /// leaves none, which refuses the file naming the field, as
+    /// `posting-status-tabs` and `posting-status-alone` in the conformance
+    /// suite record.
+    @Test(arguments: [
+        ("*\t\t$5", ClearingStatus.cleared, "$5"),
+        ("!\t Expenses:Food  $5", .pending, "Expenses:Food"),
+        ("*Expenses:Food  $5", .cleared, "Expenses:Food"),
+        ("!Expenses:Food  $5", .pending, "Expenses:Food"),
+    ])
+    func `a posting's marker is its status whatever follows it`(
+        line: String, status: ClearingStatus, account: String,
+    ) throws {
+        let text = "2024-01-01 Lunch\n    \(line)\n    Assets:Cash  $-5"
+        let posting = try #require(JournalParser().parse(text).transactions.first?.postings.first)
+        #expect(posting.status == status)
+        #expect(posting.accountName == account)
+    }
+
+    @Test(arguments: ["*", "!"])
+    func `a posting line holding its marker alone refuses its empty account name`(line: String) throws {
         let text = "2024-01-01 Lunch\n    \(line)\n    Assets:Cash  $-5"
         let error = try #require(throws: LedgerError.self) { try JournalParser().parse(text) }
-        #expect(syntaxField(of: error.withoutLocation) == "postings[0].accountName")
+        guard case .invalidAccountName("", _) = error.withoutLocation else {
+            Issue.record("expected an empty account name, got \(error)")
+            return
+        }
     }
 
     /// Every string of up to three of these characters, the ones the two
@@ -905,12 +929,10 @@ private func reread(_ transaction: Transaction) throws -> Transaction {
     @Test
     func `removing a transaction leaves all other items untouched`() throws {
         let transaction = try makeTx(date: makeDate(2024, 1, 1))
-        var journal = Journal(items: [.comment("keep"), .transaction(transaction), .blank])
+        var journal = Journal(items: [.comment("keep"), .blank, .transaction(transaction), .blank])
         let removed = journal.remove(.transaction(transaction))
         #expect(removed)
-        #expect(journal.items.count == 2)
-        #expect(journal.items[0] == .comment("keep"))
-        #expect(journal.items[1] == .blank)
+        #expect(journal.items == [.comment("keep"), .blank, .blank])
     }
 }
 
@@ -1111,8 +1133,8 @@ private func oneLineTexts(of transaction: Transaction) -> [String] {
             format $1,000.00
         alias Chk=Assets:Checking
         D $1,000.00
-        year 2024
         apply account Personal
+        year 2024
         """
         let journal = try JournalParser().parse(text)
         #expect(journal.items.allSatisfy { if case .directive = $0 { true } else { false } })
@@ -1252,7 +1274,7 @@ private func oneLineTexts(of transaction: Transaction) -> [String] {
 
 /// `parseAmount` used to strip every `,` and hand the rest to
 /// `Decimal(string:)`, which keeps the longest prefix that parses and drops
-/// the rest without a word. A journal of `$1e5` and `€12,50` therefore loaded,
+/// the rest without a word. A journal of `$1x2y` and `€12,50` therefore loaded,
 /// balanced, and reported figures nobody had written (issue #18). The number
 /// is validated here instead, and which of its marks divides the fraction is
 /// read out of the number itself.
@@ -1263,7 +1285,7 @@ private func oneLineTexts(of transaction: Transaction) -> [String] {
 
     /// The rows of the issue's table that were read as a number they are not.
     @Test(arguments: [
-        "$1x2y", "$-1x2y", "$1e5", "$-1e5", "$1_000", "$-1_000", "$0x10", "$-0x10", "$.",
+        "$1x2y", "$-1x2y", "$1E2.5", "$-1e5x", "$1__000", "$-1__000", "$0x10", "$-0x10", "$.",
     ])
     func `an amount that is not a number is refused`(raw: String) throws {
         #expect(throws: LedgerError.invalidAmount(raw)) {
@@ -1323,14 +1345,14 @@ private func oneLineTexts(of transaction: Transaction) -> [String] {
         #expect(try value("1,5") == Decimal(string: "1.5"))
         #expect(try value("1,0000") == 1)
         #expect(try value(".5") == Decimal(string: "0.5"))
-        #expect(try value(",5") == Decimal(string: "0.5"))
+        #expect(try value("€ ,5") == Decimal(string: "0.5"))
         #expect(try value("5.") == 5)
         #expect(try value("5,") == 5)
     }
 
     /// A group mark needs a digit on each side, and every group mark has to be
     /// the same character.
-    @Test(arguments: [",000", "1,,000", "1,000,", "1,.5", "1.000,000.00", "."])
+    @Test(arguments: ["1 ,000", "1,,000", "1,000,", "1,.5", "1.000,000.00", "."])
     func `a number whose marks do not add up is refused`(raw: String) throws {
         #expect(throws: LedgerError.invalidAmount(raw)) {
             try JournalParser().parseAmount(raw, lineNumber: 1)
@@ -1340,7 +1362,7 @@ private func oneLineTexts(of transaction: Transaction) -> [String] {
     /// Nothing that is not a digit or a mark belongs in a number. With the
     /// commodity in front, the whole of the rest of the text is the number, so
     /// there is nowhere for the stray characters to hide.
-    @Test(arguments: ["$1e5", "$0x10", "$1_000", "$1x2y", "$1 000", "$1-2", "$100 USD"])
+    @Test(arguments: ["$1E2.5", "$0x10", "$1__000", "$1x2y", "$1  000", "$1-2", "$100 USD"])
     func `a number carrying anything else is refused`(raw: String) throws {
         #expect(throws: LedgerError.invalidAmount(raw)) {
             try JournalParser().parseAmount(raw, lineNumber: 1)
@@ -1382,7 +1404,7 @@ private func oneLineTexts(of transaction: Transaction) -> [String] {
     /// `e5` or of `x2y`. The number also has to stop of its own accord: text
     /// beginning where the digits could have carried on means it was cut
     /// short, not that the commodity began.
-    @Test(arguments: ["1e5", "0x10", "1_000", "1x2y", "1 000 EUR", "1-2"])
+    @Test(arguments: ["1E2.5", "0x10", "1__000", "1x2y", "1  000 EUR", "1-2"])
     func `a bare number that runs into its commodity is refused`(raw: String) throws {
         #expect(throws: LedgerError.invalidAmount(raw)) {
             try JournalParser().parseAmount(raw, lineNumber: 1)
@@ -1649,21 +1671,21 @@ private let badEntries: [BadEntry] = [
     ),
     BadEntry(
         text: """
-        2026-02-01 A space in the number
-            Expenses:Food       $1 000
+        2026-02-01 Two spaces in the number
+            Expenses:Food      $1  000
             Assets:Checking  $-1000.00
         """,
         line: 38,
-        cause: .invalidAmount("$1 000"),
+        cause: .invalidAmount("$1  000"),
     ),
     BadEntry(
         text: """
-        2026-02-01 An exponent in the number
-            Expenses:Food         $1e5
+        2026-02-01 A fraction in the exponent
+            Expenses:Food       $1E2.5
             Assets:Checking   $-100000
         """,
         line: 38,
-        cause: .invalidAmount("$1e5"),
+        cause: .invalidAmount("$1E2.5"),
     ),
     BadEntry(
         text: """
@@ -1728,9 +1750,9 @@ private extension LedgerError {
     /// the header alone would send the reader to the right entry and the wrong
     /// line. It is named too, not instead.
     @Test(arguments: [
-        ("    Assets:Savings       $1 000", "$1 000"),
+        ("    Assets:Savings       $1x000", "$1x000"),
         ("    Assets:Brokerage     10 AAPL @ $1x", "$1x"),
-        ("    Assets:Savings       $10.00 = $1 000", "$1 000"),
+        ("    Assets:Savings       $10.00 = $1x000", "$1x000"),
     ])
     func `a bad amount, price or assertion reports the posting's own line`(
         posting: String, raw: String,
@@ -2060,15 +2082,15 @@ private extension LedgerError {
     }
 
     @Test
-    func `tab indentation and the hash marker are preserved verbatim`() throws {
+    func `tab and deep indentation are preserved verbatim`() throws {
         let text = "2026-03-01 Rent\n"
             + "\t; tab-indented note\n"
             + "    Assets:Checking  -1200.00 EUR\n"
-            + "        # deeply indented, hash-marked\n"
+            + "        ; deeply indented\n"
             + "    Expenses:Rent  1200.00 EUR"
         let transaction = try #require(try JournalParser().parse(text).transactions.first)
         #expect(transaction.leadingComments == ["\t; tab-indented note"])
-        #expect(transaction.postings[0].trailingComments == ["        # deeply indented, hash-marked"])
+        #expect(transaction.postings[0].trailingComments == ["        ; deeply indented"])
     }
 
     @Test
@@ -2467,53 +2489,19 @@ private extension LedgerError {
         #expect(JournalSerializer().serialize(journal) == text)
     }
 
-    @Test
-    func `text after the keyword is ignored, as ledger ignores it`() throws {
-        // ledger matches the first word of the line, so `comment notes` opens
-        // a block. Reading it as a directive instead would book the entry
-        // below it, which is the bug this suite is about.
-        let text = """
-        comment notes
-        2024-01-02 parked
-            a  $1
-            b  $-1
-        """ + "\n"
-        let journal = try JournalParser().parse(text)
-        #expect(journal.transactions.isEmpty)
-        #expect(journal.directives == text.components(separatedBy: "\n").dropLast())
-        #expect(JournalSerializer().serialize(journal) == text)
+    /// hledger 2.0 takes the bare `comment` keyword alone and has no `test`
+    /// block, so ledger's spellings refuse the file rather than open a block.
+    /// Refused, the entry parked below them is not booked either.
+    @Test(arguments: [("comment notes", 1), ("comment ; note", 1), ("test", 1), ("end comment", 1)])
+    func `a block opener hledger does not read refuses the file`(opener: String, line: Int) {
+        let text = opener + "\n2024-01-02 parked\n    a  $1\n    b  $-1\nend test\n"
+        #expect { try JournalParser().parse(text) } throws: { ($0 as? LedgerError)?.line == line }
     }
 
     @Test
-    func `a test line opens a block the same way comment does`() throws {
-        let text = """
-        test
-        2024-01-01 not a transaction
-            a  $1
-            b  $-1
-        end test
-
-        2024-01-02 real
-            a  $1
-            b  $-1
-        """
-        let journal = try JournalParser().parse(text)
-        #expect(journal.transactions.map(\.description) == ["real"])
-        #expect(Ledger(journal: journal).balance(for: "a") == [Self.oneDollar])
-        #expect(journal.directives == [
-            "test",
-            "2024-01-01 not a transaction",
-            "    a  $1",
-            "    b  $-1",
-            "end test",
-        ])
-        #expect(JournalSerializer().serialize(journal) == text)
-    }
-
-    @Test
-    func `either end keyword closes either kind of block`() throws {
-        // ledger reads one list of closing keywords, whichever keyword opened
-        // the block, so a file that crosses them still parks its contents.
+    func `end test and test are text inside a comment block`() throws {
+        // hledger 2.0 closes a block with `end comment` alone, so ledger's
+        // `test` keywords inside one are part of its text.
         let crossed = """
         comment
         2024-01-01 not a transaction
@@ -2539,25 +2527,12 @@ private extension LedgerError {
         #expect(JournalSerializer().serialize(journal) == crossed)
     }
 
-    @Test
-    func `an end keyword closes the block whatever follows it`() throws {
-        let text = """
-        comment
-        2024-01-01 not a transaction
-        end comment  ; back to real entries
-
-        2024-01-02 real
-            a  $1
-            b  $-1
-        """
-        let journal = try JournalParser().parse(text)
-        #expect(journal.transactions.map(\.description) == ["real"])
-        #expect(journal.directives == [
-            "comment",
-            "2024-01-01 not a transaction",
-            "end comment  ; back to real entries",
-        ])
-        #expect(JournalSerializer().serialize(journal) == text)
+    /// hledger reads a line opening `end comment` as the block's end and
+    /// refuses it when anything but spaces follows, a comment included.
+    @Test(arguments: ["end comment  ; back to real entries", "end comments", "end commentx"])
+    func `text after the end keyword refuses the file`(closer: String) {
+        let text = "comment\n2024-01-01 not a transaction\n\(closer)\n\n2024-01-02 real\n    a  $1\n    b  $-1\n"
+        #expect { try JournalParser().parse(text) } throws: { ($0 as? LedgerError)?.line == 3 }
     }
 
     @Test
@@ -2662,25 +2637,6 @@ private extension LedgerError {
         ])
         #expect(JournalSerializer().serialize(journal) == text)
     }
-
-    @Test
-    func `percent and pipe lines are comments, not directives`() throws {
-        let text = """
-        % a note in the hledger style
-        | another one
-        2024-01-02 real
-            a  $1
-            b  $-1
-        """
-        let journal = try JournalParser().parse(text)
-        #expect(Array(journal.items.prefix(2)) == [
-            .comment("% a note in the hledger style"),
-            .comment("| another one"),
-        ])
-        #expect(journal.directives.isEmpty)
-        #expect(journal.transactions.map(\.description) == ["real"])
-        #expect(JournalSerializer().serialize(journal) == text)
-    }
 }
 
 /// The same blocks in a journal saved on Windows. Split on `\n` alone, the
@@ -2691,8 +2647,9 @@ private extension LedgerError {
 @Suite("comment blocks with windows line endings") struct CommentBlockLineEndingTests {
     /// The entry after the block is there for the closing line: left
     /// unrecognised, it would let the block run on and swallow it.
-    @Test(arguments: ["comment", "test"])
-    func `a block in a journal with windows line endings is text, not data`(keyword: String) throws {
+    @Test
+    func `a block in a journal with windows line endings is text, not data`() throws {
+        let keyword = "comment"
         let text = """
         2026-01-01 Opening
             Assets:Checking    $100.00
@@ -3061,7 +3018,7 @@ private extension LedgerError {
             ; paid in cash
             Expenses:Transport                              18.75 EUR
             ; TODO: split into Expenses:Misc:Fees later?
-            # hash-marked comments survive too
+            ;no space after the marker survives too
             Assets:Checking                                 -18.75 EUR
 
         2026-08-15 ! (REF-1) Groceries
@@ -3082,7 +3039,7 @@ private extension LedgerError {
             + "2026-08-14 * Day trip — outbound\n"
             + "\t; tab-indented, before the first posting\n"
             + "  Expenses:Transport  18.75 EUR\n"
-            + "      # oddly indented, hash-marked\n"
+            + "      ; oddly indented\n"
             + "  Assets:Checking\n"
         let serializer = JournalSerializer()
         let parser = JournalParser()
@@ -3091,7 +3048,7 @@ private extension LedgerError {
         #expect(once == twice)
         // The comment lines keep their own indentation and marker.
         #expect(once.contains("\t; tab-indented, before the first posting"))
-        #expect(once.contains("      # oddly indented, hash-marked"))
+        #expect(once.contains("      ; oddly indented"))
     }
 
     @Test
@@ -5026,8 +4983,8 @@ private func decodeTransaction(editing edit: (inout [String: Any]) throws -> Voi
 
     /// A journal that ends inside the block `opener` opens, with the final
     /// newline hledger requires after a block's last line (issue #66).
-    private static func journalEndingInBlock(_ opener: String = "comment") -> String {
-        "\(opening)\n\(opener)\n\(parkedEntry)\n"
+    private static func journalEndingInBlock() -> String {
+        "\(opening)\ncomment\n\(parkedEntry)\n"
     }
 
     private static func meal(_ description: String, day: Int, costing quantity: Decimal) throws -> JournalItem {
@@ -5097,11 +5054,11 @@ private func decodeTransaction(editing edit: (inout [String: Any]) throws -> Voi
         #expect(fresh.transactions().map(\.description) == ["Opening"])
     }
 
-    /// Either closing keyword closes either kind of block, so neither journal
-    /// here ends inside one and the item goes where it always went.
-    @Test(arguments: ["end comment", "end test"])
-    func `an item appended after a closed block is the last item`(closer: String) throws {
-        var journal = try JournalParser().parse("\(Self.journalEndingInBlock())\(closer)\n")
+    /// The journal here does not end inside a block, so the item goes where
+    /// it always went.
+    @Test
+    func `an item appended after a closed block is the last item`() throws {
+        var journal = try JournalParser().parse("\(Self.journalEndingInBlock())end comment\n")
         let lunch = try Self.lunch()
         journal.append(lunch)
 
@@ -5126,14 +5083,6 @@ private func decodeTransaction(editing edit: (inout [String: Any]) throws -> Voi
 
         #expect(journal.items.prefix(2) == [lunch, .directive("comment")])
         #expect(try Self.reparsed(journal).transactions.map(\.description) == ["Lunch"])
-    }
-
-    @Test
-    func `a block opened by test is stepped over like one opened by comment`() throws {
-        var journal = try JournalParser().parse(Self.journalEndingInBlock("test"))
-        try journal.append(Self.lunch())
-
-        #expect(try Self.reparsed(journal).transactions.map(\.description) == ["Opening", "Lunch"])
     }
 
     @Test
@@ -6009,24 +5958,27 @@ private let mixedMarginRows = [
         #expect(transaction.postings[0].accountName == "Assets:Car (old)")
     }
 
-    @Test
-    func `an empty pair of delimiters is an ordinary name`() throws {
-        let transaction = try #require(
-            JournalParser().parse("2026-01-01 empty\n    ()  $0").transactions.first,
-        )
-        #expect(transaction.postings[0].kind == .real)
-        #expect(transaction.postings[0].accountName == "()")
+    /// hledger 2.0 reads an empty pair of delimiters as a name with an
+    /// empty part, and refuses it.
+    @Test(arguments: ["()", "[]"])
+    func `an empty pair of delimiters is refused`(name: String) {
+        #expect { try JournalParser().parse("2026-01-01 empty\n    \(name)  $0") } throws: {
+            ($0 as? LedgerError)?.line == 2
+        }
     }
 
+    /// hledger 2.0 keeps the spaces just inside the delimiters in the name,
+    /// so a rebuilt entry writes them back rather than post to another
+    /// account.
     @Test
-    func `space inside the delimiters is padding, not part of the name`() throws {
+    func `space inside the delimiters is part of the name`() throws {
         var journal = try JournalParser().parse("2026-01-01 padded\n    ( Reserve:capital )  $5.00")
         let transaction = try #require(journal.transactions.first)
         #expect(transaction.postings[0].kind == .virtual)
-        #expect(transaction.postings[0].accountName == "Reserve:capital")
+        #expect(transaction.postings[0].accountName == " Reserve:capital ")
 
         try renaming(transaction, to: "padded, then rebuilt", in: &journal)
-        #expect(JournalSerializer().serialize(journal).contains("(Reserve:capital)"))
+        #expect(JournalSerializer().serialize(journal).contains("( Reserve:capital )"))
     }
 
     @Test

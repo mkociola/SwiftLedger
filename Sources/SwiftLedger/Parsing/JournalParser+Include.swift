@@ -16,7 +16,7 @@ extension JournalParser {
         /// to refuse a file that includes one of its own includers.
         var chain: [URL] = []
         var style = JournalStyleCollector()
-        var year: Int?
+        var year = YearScope()
     }
 
     /// The reader formats hledger reads through `include` besides the
@@ -65,7 +65,7 @@ extension JournalParser {
         at index: Int,
         in lines: [String],
         style: inout JournalStyleCollector,
-        year: inout Int?,
+        year: inout YearScope,
         context: ParseContext,
     ) throws -> ParsedItem {
         try declare(at: index, in: lines, into: &style, year: &year)
@@ -146,8 +146,10 @@ extension JournalParser {
     /// A component holding `*`, `?` or `[` is matched against the names in
     /// each directory reached so far with `fnmatch`, `FNM_PERIOD` keeping
     /// `*` off dotfiles as a shell does, and `**` stands for that directory
-    /// and every one below it. A directory is never a match.
+    /// and every one below it. A directory is never a match, and nor is
+    /// anything a path ending in `/` names, which names a directory.
     static func includeMatches(_ path: String, from directory: URL) -> [URL] {
+        guard !path.hasSuffix("/") else { return [] }
         var candidates = [path.hasPrefix("/") ? URL(fileURLWithPath: "/") : directory]
         let manager = FileManager.default
         for component in path.split(separator: "/").map(String.init) {

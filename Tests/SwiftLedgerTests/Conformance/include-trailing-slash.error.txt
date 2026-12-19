@@ -1,0 +1,5 @@
+hledger: Error: include-trailing-slash.journal:1:1:
+  |
+1 | include _include-trailing-slash.journal/
+  | ^
+No files were matched by: _include-trailing-slash.journal/

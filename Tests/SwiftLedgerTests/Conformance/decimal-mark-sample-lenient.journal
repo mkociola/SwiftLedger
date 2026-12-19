@@ -1,0 +1,15 @@
+; A directive's own sample may name a bare symbol opening ( or /, and under
+; decimal-mark it may divide by the other mark, as hledger 2.0 reads it:
+; these lines load, and the amounts below them are still held to the
+; declared comma.
+
+commodity (A)1.00
+commodity 1.00 /kg
+decimal-mark ,
+commodity 1,000.00 EUR
+D 5. USD
+
+2024-01-01 Read by the declared comma
+    Expenses:Rent    1.000,50 EUR
+    Expenses:Rent    2,5
+    Assets:Checking

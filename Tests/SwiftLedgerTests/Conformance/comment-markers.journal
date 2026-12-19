@@ -1,0 +1,13 @@
+; a semicolon line
+# a hash line
+* an org heading
+  ; indented semicolon
+	# indented hash
+  * indented star
+2024-01-01 Lunch
+    Expenses:Food    $5.00
+    Assets:Cash
+; directly above the next entry
+2024-01-02 Coffee
+    Expenses:Food    $2.00
+    Assets:Cash

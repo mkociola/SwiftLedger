@@ -88,17 +88,27 @@ public struct CommodityFormat: Sendable, Codable, Hashable {
     /// set still says what it always said.
     public var decimalMark: Character
 
-    /// The character that separates the digit groups of the integer part, the
-    /// counterpart of `decimalMark`: `,` in `$1,240.50`, `.` in `€1.500,00`.
+    /// The character that separates the digit groups of the integer part:
+    /// `,` in `$1,240.50`, `.` in `€1.500,00`, `'` in `CHF 1'240.50`, `_` in
+    /// `1_240.50 EUR` and a space in `1 240,50 EUR`.
     ///
-    /// A written number has two marks to choose between, `.` and `,`, and
-    /// whichever one divides the fraction the other groups. Derived rather than
-    /// stored so that no caller can build a format whose two marks are the same
-    /// character, which writes `1.500.00` for fifteen hundred and is a number
-    /// nothing reads back.
+    /// The last three only ever group, as hledger 2.0 reads them, so a file
+    /// that writes them gets them back on a rebuilt amount. Otherwise the mark
+    /// is the counterpart of `decimalMark`, whichever of `.` and `,` does not
+    /// divide, and that is what any other value set here becomes, so that no
+    /// caller can build a format whose two marks are the same character,
+    /// which writes `1.500.00` for fifteen hundred and is a number nothing
+    /// reads back.
     public var groupMark: Character {
-        decimalMark == "," ? "." : ","
+        get { onlyGroupingMark ?? (decimalMark == "," ? "." : ",") }
+        set { onlyGroupingMark = Self.onlyGroupingMarks.contains(newValue) ? newValue : nil }
     }
+
+    /// The group mark when it is one that never divides, `nil` when the mark
+    /// is the counterpart of `decimalMark`.
+    private var onlyGroupingMark: Character?
+
+    private static let onlyGroupingMarks: Set<Character> = ["_", "'", " "]
 
     /// Which side of the number the file writes this commodity on: `true` for
     /// `$100`, `false` for `100 USD`, and `nil` when the file has written it
@@ -130,6 +140,7 @@ public struct CommodityFormat: Sendable, Codable, Hashable {
         groupsThousands: Bool = false,
         signPrecedesCommodity: Bool = true,
         decimalMark: Character = ".",
+        groupMark: Character? = nil,
         commodityIsPrefix: Bool? = nil,
         separatesPrefixCommodity: Bool = false,
     ) {
@@ -140,6 +151,7 @@ public struct CommodityFormat: Sendable, Codable, Hashable {
         self.decimalMark = decimalMark
         self.commodityIsPrefix = commodityIsPrefix
         self.separatesPrefixCommodity = separatesPrefixCommodity
+        if let groupMark { self.groupMark = groupMark }
     }
 
     /// The style to write a commodity in when the journal shows no example of
@@ -200,10 +212,14 @@ public struct CommodityFormat: Sendable, Codable, Hashable {
     /// fraction, which writes both marks and says which is which. hledger
     /// prints such a number with a trailing decimal mark, `$1,000.`, which
     /// reads back the same way; the ungrouped form is what this library
-    /// already wrote for a file grouping with the point (issue #83).
+    /// already wrote for a file grouping with the point (issue #83). A mark
+    /// that only groups, `1_000` or `1 000`, has no other reading and keeps
+    /// its group.
     private func grouping(_ digits: String, hasFraction: Bool) -> String {
         let grouped = Self.grouped(digits, by: groupMark)
-        guard !hasFraction, grouped.count(where: { $0 == groupMark }) == 1 else { return grouped }
+        guard !hasFraction, onlyGroupingMark == nil, grouped.count(where: { $0 == groupMark }) == 1 else {
+            return grouped
+        }
         return digits
     }
 
@@ -221,7 +237,7 @@ public struct CommodityFormat: Sendable, Codable, Hashable {
     // MARK: - Codable
 
     private enum CodingKeys: String, CodingKey {
-        case fractionDigits, maxFractionDigits, groupsThousands, signPrecedesCommodity, decimalMark
+        case fractionDigits, maxFractionDigits, groupsThousands, signPrecedesCommodity, decimalMark, groupMark
         case commodityIsPrefix, separatesPrefixCommodity
     }
 
@@ -233,16 +249,20 @@ public struct CommodityFormat: Sendable, Codable, Hashable {
     /// and so does a string that is not exactly one character. A value of some
     /// other type there is a payload that disagrees about what this field is,
     /// and that still throws. Where the commodity goes is absent from older
-    /// payloads in the same way, and decodes to a format that does not say.
+    /// payloads in the same way, and decodes to a format that does not say,
+    /// and the group mark, which decodes to the counterpart of the decimal
+    /// mark, the only one those versions wrote.
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         let mark = try container.decodeIfPresent(String.self, forKey: .decimalMark)
+        let group = try container.decodeIfPresent(String.self, forKey: .groupMark)
         try self.init(
             fractionDigits: container.decode(Int.self, forKey: .fractionDigits),
             maxFractionDigits: container.decode(Int.self, forKey: .maxFractionDigits),
             groupsThousands: container.decode(Bool.self, forKey: .groupsThousands),
             signPrecedesCommodity: container.decode(Bool.self, forKey: .signPrecedesCommodity),
             decimalMark: mark.flatMap { $0.count == 1 ? $0.first : nil } ?? ".",
+            groupMark: group.flatMap { $0.count == 1 ? $0.first : nil },
             commodityIsPrefix: container.decodeIfPresent(Bool.self, forKey: .commodityIsPrefix),
             separatesPrefixCommodity: container.decodeIfPresent(Bool.self, forKey: .separatesPrefixCommodity) ?? false,
         )
@@ -255,6 +275,7 @@ public struct CommodityFormat: Sendable, Codable, Hashable {
         try container.encode(groupsThousands, forKey: .groupsThousands)
         try container.encode(signPrecedesCommodity, forKey: .signPrecedesCommodity)
         try container.encode(String(decimalMark), forKey: .decimalMark)
+        try container.encode(String(groupMark), forKey: .groupMark)
         try container.encodeIfPresent(commodityIsPrefix, forKey: .commodityIsPrefix)
         try container.encode(separatesPrefixCommodity, forKey: .separatesPrefixCommodity)
     }

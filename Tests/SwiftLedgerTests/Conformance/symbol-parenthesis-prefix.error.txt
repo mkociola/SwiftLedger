@@ -1,0 +1,6 @@
+hledger: Error: symbol-parenthesis-prefix.journal:2:27:
+  |
+2 |     Assets:Stock    (A) 10
+  |                           ^
+unexpected newline
+expecting closing parenthesis or digit

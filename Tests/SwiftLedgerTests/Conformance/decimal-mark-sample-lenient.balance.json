@@ -1,0 +1,32 @@
+[
+  {
+    "account": "Assets:Checking",
+    "amounts": [
+      {
+        "commodity": "EUR",
+        "mantissa": -100050,
+        "places": 2
+      },
+      {
+        "commodity": "USD",
+        "mantissa": -25,
+        "places": 1
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Rent",
+    "amounts": [
+      {
+        "commodity": "EUR",
+        "mantissa": 100050,
+        "places": 2
+      },
+      {
+        "commodity": "USD",
+        "mantissa": 25,
+        "places": 1
+      }
+    ]
+  }
+]

@@ -1,0 +1,112 @@
+// MARK: - Comment lines that belong to the entry below them
+
+import Foundation
+
+extension Journal {
+    /// Decodes a journal through `init`, so that each entry's
+    /// `Transaction.precedingComments` is read off the items, as it is for a
+    /// parsed journal, and an entry removed from a decoded journal can be put
+    /// back with its comments.
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: DecodingKeys.self)
+        try self.init(items: container.decode([JournalItem].self, forKey: .items))
+    }
+
+    private enum DecodingKeys: String, CodingKey {
+        case items
+    }
+
+    /// The `.comment` items directly above the item at `index` that hledger
+    /// 2.0 counts as part of the entry there.
+    ///
+    /// hledger prints them with the entry, so they are the entry's: a run of
+    /// full-line comments with nothing between it and the header, a blank
+    /// line, a line of nothing but spaces, a directive or a block comment
+    /// ending the run. Indented comments at the top of the run are the
+    /// exception, when a block that takes indented lines stands right above
+    /// them, an `account` or `commodity` declaration say: there they are the
+    /// block's, as hledger reads them.
+    func attachedCommentRange(above index: Int) -> Range<Int> {
+        var start = index
+        while start > items.startIndex, case .comment = items[start - 1] {
+            start -= 1
+        }
+        guard blockAbove(start) else { return start ..< index }
+        while start < index, case let .comment(text) = items[start], text.isIndentedLine {
+            start += 1
+        }
+        return start ..< index
+    }
+
+    /// Sets `Transaction.precedingComments` on the entry that the comment
+    /// lines from `index` down lead to, if one does, from the items as they
+    /// stand. `remove` and `replace` call this where they changed something,
+    /// so the copy each entry carries is the one a removal takes away with
+    /// it. `append` does not, and an entry it puts under comment lines the
+    /// journal held carries only its own.
+    mutating func attachComments(from index: Int) {
+        var entry = index
+        while entry < items.endIndex, case .comment = items[entry] {
+            entry += 1
+        }
+        guard entry < items.endIndex, case var .transaction(transaction) = items[entry] else { return }
+        transaction.precedingComments = items[attachedCommentRange(above: entry)].compactMap {
+            if case let .comment(text) = $0 { text } else { nil }
+        }
+        items[entry] = .transaction(transaction)
+    }
+
+    /// `attachComments(from:)` for every entry of this file.
+    mutating func attachComments() {
+        for index in items.indices {
+            if case .transaction = items[index] { attachComments(from: index) }
+        }
+    }
+
+    /// Whether the line above `index` is in a block that takes indented
+    /// lines: an `account`, `commodity`, `payee` or `tag` declaration, or a
+    /// periodic or automated entry, with any indented lines it already has.
+    private func blockAbove(_ index: Int) -> Bool {
+        for item in items[..<index].reversed() {
+            switch item {
+            case .accountDirective:
+                return true
+            case let .directive(text), let .comment(text):
+                guard text.isIndentedLine else { return Self.opensBlock(text) }
+            default:
+                return false
+            }
+        }
+        return false
+    }
+
+    private static func opensBlock(_ line: String) -> Bool {
+        if line.hasPrefix("~") || line.hasPrefix("=") { return true }
+        let word = line.prefix { $0 != " " && $0 != "\t" }
+        return ["account", "commodity", "payee", "tag"].contains(String(word))
+    }
+
+    /// The items `append(_:)` inserts at `index` for `item`: an entry's
+    /// comment lines in front of it, then the entry carrying them. The
+    /// indented lines a posting or a block above `index` would take are
+    /// written flush left, so they stay the entry's.
+    func withAttachedComments(_ item: JournalItem, at index: Int) -> [JournalItem] {
+        guard case var .transaction(transaction) = item else { return [item] }
+        let entryAbove = if index > items.startIndex, case .transaction = items[index - 1] { true } else { false }
+        if entryAbove || blockAbove(index) {
+            var leading = true
+            transaction.precedingComments = transaction.precedingComments.map { text in
+                leading = leading && text.isIndentedLine
+                return leading ? String(text.drop { $0 == " " || $0 == "\t" }) : text
+            }
+        }
+        return transaction.precedingComments.map(JournalItem.comment) + [.transaction(transaction)]
+    }
+}
+
+extension String {
+    /// Whether the line opens with a space or a tab.
+    var isIndentedLine: Bool {
+        unicodeScalars.first == " " || unicodeScalars.first == "\t"
+    }
+}

@@ -1,0 +1,6 @@
+hledger: Error: comment-block-closer-text.journal:5:14:
+  |
+5 | end comment  ; back to real entries
+  |              ^
+unexpected ';'
+expecting newline

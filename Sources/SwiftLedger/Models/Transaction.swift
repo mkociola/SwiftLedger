@@ -65,7 +65,7 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
     /// Full-line comments written between the header line and the first
     /// posting.
     ///
-    /// Each element is the source line **verbatim**, indentation and `;`/`#`
+    /// Each element is the source line **verbatim**, indentation and `;`
     /// marker included, so the original layout survives a serialisation
     /// round-trip. Comments appearing lower down are attached to the posting
     /// above them as `Posting.trailingComments`.
@@ -92,6 +92,13 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
     /// a transaction that has been through JSON is formatted like any other
     /// transaction built in code.
     public private(set) var sourceText: String?
+
+    /// The comment lines written directly above this entry, verbatim, which
+    /// hledger 2.0 counts as part of it. `Journal` keeps them as `.comment`
+    /// items and keeps this copy in step; it is how `Journal.append(_:)` puts
+    /// them back after `Journal.remove(_:)` took them with the entry. Not
+    /// part of the value, and not encoded.
+    public internal(set) var precedingComments: [String] = []
 
     /// Creates a validated transaction.
     ///
@@ -120,7 +127,10 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
     ///   `LedgerError.unbalancedBracketedPostings` if the balanced virtual ones
     ///   do not sum to zero among themselves,
     ///   `LedgerError.unwritableAccountName` if a real posting is named a
-    ///   matched pair of parentheses or brackets, or
+    ///   matched pair of parentheses or brackets,
+    ///   `LedgerError.invalidAccountName` if a posting's name has an empty
+    ///   part or a final part in braces that is no lot name, by the rules
+    ///   `validateAccountNameParts` states, or
     ///   `LedgerError.invalidDate` if a posting's comment writes a date that
     ///   is no date, as `Posting.writtenDates` reads it.
     public init(
@@ -175,6 +185,7 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
             status: status, code: code, description: description, comment: comment,
         )
         try Self.validatePostingSyntax(postings)
+        try Self.validateAccountNameParts(postings)
         try Self.validateCommoditySyntax(postings)
         try Self.validateAccountNames(postings)
         try Self.requireBalanced(postings, written: written)
@@ -221,10 +232,11 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
     /// Two transactions are equal when they record the same event — `id`
     /// included, so a copy equals its original and a re-entry does not.
     ///
-    /// `sourceText` is excluded on purpose. Comparing it would make a parsed
-    /// transaction unequal to the identical one a caller reconstructs, and
-    /// `Journal.remove(_:)` finds items by value: removing a transaction would
-    /// start depending on whether the caller happened to hold the parsed copy.
+    /// `sourceText` and `precedingComments` are excluded on purpose.
+    /// Comparing either would make a parsed transaction unequal to the
+    /// identical one a caller reconstructs, and `Journal.remove(_:)` finds
+    /// items by value: removing a transaction would start depending on
+    /// whether the caller happened to hold the parsed copy.
     public static func == (lhs: Transaction, rhs: Transaction) -> Bool {
         lhs.id == rhs.id
             && lhs.date == rhs.date
