@@ -144,7 +144,7 @@ struct CommodityAliases {
         locate: @escaping (LedgerError) -> LedgerError,
     ) throws {
         let parser = JournalParser()
-        let values = tags.filter { $0.name == "alias" }.map(\.value)
+        let values = tags.filter { $0.name.lowercased() == "alias" }.map(\.value)
         guard !values.isEmpty else { return }
         let (commodity, declared) = Self.commodity(declaredBy: line)
         for value in values {
