@@ -147,6 +147,8 @@ import Testing
         """))
         #expect(ledger.checkLots().map(\.kind) == [.basisDiffersFromCost])
         #expect(ledger.lots().filter { $0.amount.commodity == "ABC" }.map(\.account) == ["assets:a"])
-        #expect(ledger.balance(for: "revenues:gain") == [Amount(quantity: -40, commodity: "$", commodityIsPrefix: true)])
+        #expect(
+            ledger.balance(for: "revenues:gain") == [Amount(quantity: -40, commodity: "$", commodityIsPrefix: true)],
+        )
     }
 }
