@@ -48,9 +48,10 @@ enum TransactionBalancing {
     ///     the digits they are written with count.
     ///   - written: The digits the file wrote, index for index with
     ///     `postings`, when the entry came out of the parser.
-    ///   - formats: The styles a serializer would write a number with. `nil`
-    ///     measures each number at the digits it needs, the loosest a
-    ///     code-built entry can be held to.
+    ///   - formats: The styles a serializer would write a number with, as
+    ///     `formats(_:writing:)` settles them. `nil` measures each number at
+    ///     the digits it needs, the loosest a code-built entry can be held
+    ///     to.
     ///   - lots: What the journal declares about lots and accounts, which
     ///     decides what an entry holding a lot balances at (`LotContext`).
     static func verdicts(
@@ -60,6 +61,7 @@ enum TransactionBalancing {
         lots: LotContext = LotContext(),
     ) -> (real: BalanceVerdict, bracketed: BalanceVerdict) {
         var lots = lots
+        let formats = written == nil ? formats.map { Self.formats($0, writing: postings, lots: lots) } : formats
         let priced = lots.balancing(postings, places: amountPlaces(of: postings, written: written, formats: formats))
         return groupVerdicts(of: priced, places: places(of: priced, written: written, formats: formats), lots: &lots)
     }
@@ -91,6 +93,41 @@ enum TransactionBalancing {
             if case .unbalanced = verdict(of: group, places: places) { false } else { true }
         }
         return gains.sorted().map { real[$0] }
+    }
+
+    /// The styles `JournalSerializer` writes an entry's numbers with:
+    /// `formats`, unless the entry balances only at fewer digits than they
+    /// write, and then the same styles at the digits each number needs.
+    ///
+    /// hledger 2.0 balances an entry at the digits it writes, so `-1 USD`
+    /// pays for `1 EUR @ 1.5 USD` in a file that writes dollars to the cent.
+    /// Written at two places, the entry would be off by fifty cents and the
+    /// file would not load back, so it is written as `hledger print` writes
+    /// it, at the digits it needs.
+    static func formats(
+        _ formats: [String: CommodityFormat], writing postings: [Posting], lots: LotContext = LotContext(),
+    ) -> [String: CommodityFormat] {
+        var lots = lots
+        let written = postings
+        func balances(_ formats: [String: CommodityFormat]) -> Bool {
+            // A conversion posting matches a cost to the places it is
+            // written to, so the styles decide which costs it records.
+            let postings = lots.balancing(written, places: amountPlaces(of: written, written: nil, formats: formats))
+            let verdicts = groupVerdicts(
+                of: postings, places: places(of: postings, written: nil, formats: formats), lots: &lots,
+            )
+            return [verdicts.real, verdicts.bracketed].allSatisfy {
+                if case .unbalanced = $0 { false } else { true }
+            }
+        }
+        guard !balances(formats) else { return formats }
+        var needed = formats
+        for amount in written.flatMap({ [$0.amount, $0.price?.amount] }).compactMap(\.self) {
+            var format = formats[amount.commodity] ?? .default(for: amount.commodity)
+            format.fractionDigits = 0
+            needed[amount.commodity] = format
+        }
+        return balances(needed) ? needed : formats
     }
 
     /// The last decimal place each commodity is written in: the most digits
@@ -226,6 +263,16 @@ enum TransactionBalancing {
     }
 }
 
+extension Transaction {
+    /// The styles `JournalSerializer` writes this entry's numbers with
+    /// (`TransactionBalancing.formats(_:writing:)`). An entry that still
+    /// carries its source lines is replayed from them and needs none worked
+    /// out.
+    func writingFormats(_ formats: [String: CommodityFormat]) -> [String: CommodityFormat] {
+        sourceText == nil ? TransactionBalancing.formats(formats, writing: postings) : formats
+    }
+}
+
 extension CommodityFormat {
     /// How many fraction digits `render(_:)` writes `quantity` with. Counted
     /// off what `render` produces, so the balance check and the file cannot
@@ -257,15 +304,6 @@ public extension Transaction {
         TransactionBalancing.verdicts(
             of: postings, formats: formats, lots: journal.map(LotContext.init(journal:)) ?? LotContext(),
         )
-    }
-}
-
-extension Transaction {
-    /// As `balance(of:formats:)`, by what `lots` says of the journal.
-    static func balance(
-        of postings: [Posting], formats: [String: CommodityFormat]?, lots: LotContext,
-    ) -> (real: BalanceVerdict, bracketed: BalanceVerdict) {
-        TransactionBalancing.verdicts(of: postings, formats: formats, lots: lots)
     }
 }
 

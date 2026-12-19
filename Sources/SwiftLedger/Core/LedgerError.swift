@@ -55,6 +55,14 @@ public enum LedgerError: Error, Sendable, Equatable {
     /// Loading the rest of the journal without the file would show balances
     /// that leave out every entry in it, with nothing to say so, so the load
     /// is refused instead, and a caller can match on this to ask for access.
+    ///
+    /// `LedgerManager` throws it too for an edit of a journal that came from
+    /// no file, decoded from JSON say, and holds the entries of included
+    /// files, when the edit changes how entries read: an `alias` line, the
+    /// end of an `apply account` block. The `include` line cannot be followed
+    /// to read the included entries again, and leaving them as they were
+    /// would book them otherwise than the saved text does, so nothing is
+    /// written. A journal loaded from its file takes the edit.
     case unreadableInclude(String, reason: String)
     /// An error found inside a file an `include` line reads, wrapped around
     /// the error found there. The first associated value is the full path of
@@ -79,6 +87,15 @@ public enum LedgerError: Error, Sendable, Equatable {
     /// as `Posting.costBasis` or under the same account name, or puts
     /// another lot in its place, is written.
     case droppedCostBasis(String)
+    /// An entry `LedgerManager` was asked to add or to put in another's
+    /// place would be read back from the saved file as another entry than
+    /// the one it was handed: under an `alias` or `apply account` line, a
+    /// `Y` or `decimal-mark` line, or a `comment` block in force where it
+    /// lands, its accounts, dates or amounts come back otherwise. The
+    /// associated value is the entry's date and description. The ledger
+    /// in memory and the file would disagree from then on, so nothing is
+    /// written.
+    case entryReadsDifferently(String)
 
     // MARK: - Transaction
 
@@ -181,6 +198,8 @@ extension LedgerError: LocalizedError {
             "This entry is generated from the CSV data in \(path) and has no lines of its own to change"
         case let .droppedCostBasis(lot):
             "The replacement leaves out the lot \(lot) the entry writes"
+        case let .entryReadsDifferently(header):
+            "The entry '\(header)' would be read back from the file as another entry where it would be written"
         case let .unbalancedTransaction(commodity, imbalance):
             "Transaction is unbalanced in \(commodity.isEmpty ? "its bare numbers" : commodity): off by \(imbalance)"
         case let .unbalancedBracketedPostings(commodity, imbalance):

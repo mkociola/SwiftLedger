@@ -21,6 +21,8 @@ extension JournalParser {
         /// The cost written after the assertion's amount, which a balance
         /// assignment gives the amount it posts.
         var assertionCost: PostingPrice?
+        /// Whether `amount` is one a balance assignment computed.
+        var isAssigned = false
         var status: ClearingStatus?
         var comment: String?
         /// Full-line comments written below this posting, verbatim.

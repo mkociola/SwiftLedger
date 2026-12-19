@@ -4,6 +4,16 @@ import Foundation
 public final class LedgerManager {
     private var ledger: Ledger
     private let store: (any LedgerStore)?
+    /// Whether the journal is one an edit of plain entries need not be
+    /// read again for (`Journal.readsEntriesAlone`), or `nil` until an
+    /// edit asks, and again after any edit that did read it again. Kept so
+    /// that adding entries one after another walks the journal once, not
+    /// once per entry.
+    private var readsEntriesAlone: Bool?
+    /// What the journal declares for an entry that holds a lot
+    /// (`LotContext`), kept beside `readsEntriesAlone` and for as long: an
+    /// edit that is not read again changes no declaration.
+    private var declaredLots: LotContext?
 
     public init(store: (any LedgerStore)? = nil) throws {
         self.store = store
@@ -25,14 +35,61 @@ public final class LedgerManager {
     /// itself gives, and any other directive line the next parse would
     /// refuse where it lands is refused with the parser's own error (issue
     /// #130).
+    ///
+    /// Added at the end of a file that ends in a newline, the item goes in
+    /// front of that newline, so the file still ends in one: a line added
+    /// to it later starts a line of its own, and removing the item gives the
+    /// file back byte for byte. The newline is taken out before the item is
+    /// appended, so that `Journal.append(_:)` sees the line the item really
+    /// lands under when it decides whether an indented comment line of an
+    /// entry would be taken by the posting above. An entry stays below the
+    /// newline when the file ends in comment lines: directly under them it
+    /// would make them its own, and removing it would delete them.
     public func add(_ item: JournalItem) throws {
         let item = item.asWritten
-        var updated = ledger
-        updated.add(item)
+        var journal = ledger.journal
+        var atEnd = journal.openBlockCommentIndex == nil && journal.items.last == .blank
+        if case .transaction = item, case .comment = journal.items.dropLast().last { atEnd = false }
+        let newline = atEnd ? journal.items.removeLast() : nil
+        journal.append(item)
+        if let newline { journal.items.append(newline) }
+        let updated = Ledger(journal: journal)
         try requireReloadable(item, formats: ledger.journal.commodityFormats)
-        let reloaded = try Self.reloaded(updated, after: [item])
+        try commit(updated, after: [item], writing: [item])
+    }
+
+    /// Saves `updated`, the ledger after an edit of `items` that writes
+    /// `written`, and takes it as the next load reads it
+    /// (`reloaded(_:after:writing:)`). Nothing is saved, and the ledger in
+    /// memory stays as it is, when that reading refuses the edit or the
+    /// store's `save` throws.
+    ///
+    /// The reading costs a parse of every file, which an importer adding
+    /// entries in a loop would pay once per entry. So it is left out where
+    /// it cannot differ from `updated`: in a journal that reads each entry
+    /// alone, edited only in entries that are read alone too and that are
+    /// written afresh. An entry that carries the lines it was parsed from
+    /// replays them, read under whatever was in force where they stood, so
+    /// it is always read where it lands, and so is one with a price built
+    /// in code, which the reading gives the places it is written with.
+    private func commit(_ updated: Ledger, after items: [JournalItem], writing written: [JournalItem] = []) throws {
+        let alone = readsEntriesAlone ?? ledger.journal.readsEntriesAlone
+        let skips = alone && items.allSatisfy(\.isEntryReadAlone) && written.allSatisfy { item in
+            guard let entry = item.transaction, entry.sourceText == nil else { return false }
+            return entry.postings.allSatisfy { $0.price == nil || $0.priceDigits != nil }
+        }
+        let reloaded = skips ? updated : try Self.reloaded(updated, after: items, writing: written)
         try store?.save(updated)
         ledger = reloaded
+        (readsEntriesAlone, declaredLots) = skips ? (true, declaredLots) : (nil, nil)
+    }
+
+    /// The journal's `LotContext`, read from it once per reading.
+    private func lots() -> LotContext {
+        if let declaredLots { return declaredLots }
+        let lots = LotContext(journal: ledger.journal)
+        declaredLots = lots
+        return lots
     }
 
     /// Removes the first occurrence of `item` from the journal.
@@ -43,7 +100,7 @@ public final class LedgerManager {
     /// Removing a directive line rereads the journal, as adding one does, so
     /// the entries below it are booked as the saved file books them, and a
     /// removal that would leave the file unreadable is refused with the
-    /// parser's error (`reloaded(_:after:)`).
+    /// parser's error (`reloaded(_:after:writing:)`).
     ///
     /// - Returns: `true` if a matching item was found and removed;
     ///   `false` if no match exists.
@@ -56,9 +113,7 @@ public final class LedgerManager {
         try requireEditable(item)
         var updated = ledger
         guard updated.remove(item) else { return false }
-        let reloaded = try Self.reloaded(updated, after: [item])
-        try store?.save(updated)
-        ledger = reloaded
+        try commit(updated, after: [item])
         return true
     }
 
@@ -92,9 +147,7 @@ public final class LedgerManager {
             try rebuilt.requireKeepsLots(of: original)
         }
         try requireReloadable(replacement, formats: formats(replacing: item))
-        let reloaded = try Self.reloaded(updated, after: [item, replacement])
-        try store?.save(updated)
-        ledger = reloaded
+        try commit(updated, after: [item, replacement], writing: [replacement])
         return true
     }
 
@@ -116,7 +169,7 @@ public final class LedgerManager {
     /// replayed verbatim and was checked when it was read, so it passes: that
     /// is what lets a removed entry be put back exactly as it was. One built
     /// in code is held to the digits that file writes it in, with the
-    /// balance error `Transaction.init` throws. One generated from CSV data
+    /// balance error `Transaction.init` throws, as `balance(of:)` says. One generated from CSV data
     /// carries no lines either, and is held to the syntax checks `init`
     /// spared it (`Transaction.requireWritable()`): a line break or a `*` it
     /// kept from the CSV would be written as other lines, or as a status.
@@ -132,7 +185,7 @@ public final class LedgerManager {
     /// read, indented it may belong to no block above it, and inside an open
     /// `comment` block it is text that reads back as it came. Only a parse of
     /// the journal as it would be saved knows all of that, so
-    /// `reloaded(_:after:)` writes and reads `updated` once before the store
+    /// `reloaded(_:after:writing:)` writes and reads `updated` once before the store
     /// sees it (issue #130).
     ///
     /// An entry that holds a lot balances by what the journal declares, a
@@ -146,57 +199,10 @@ public final class LedgerManager {
             if included.line.unicodeScalars.contains("\n") { throw LedgerError.lineBreakInField("directive") }
         case let .transaction(transaction) where transaction.sourceText == nil:
             try transaction.requireWritable()
-            try Transaction.requireBalanced(
-                transaction.postings, formats: formats, lots: LotContext(journal: ledger.journal),
-            )
+            try Transaction.requireBalanced(transaction.postings, formats: formats, lots: lots())
         default:
             break
         }
-    }
-
-    /// `ledger` as the next load reads it from the text it saves as, each
-    /// entry under the id it has now, when one of `items` is a directive or
-    /// an `include` line, and `ledger` itself otherwise.
-    ///
-    /// A directive line can change what every entry below it means: an
-    /// `alias` or `apply account` line the account it is booked under, a `D`
-    /// or `decimal-mark` line what its amounts are worth. Kept as it was, the
-    /// ledger in memory went on reading those entries the old way while the
-    /// saved file read them the new one, until `reload()` (issue #145). The
-    /// parse keeps the entries in order and mints new ids, so the ids are
-    /// carried over by position, and an entry the edit did not reach is still
-    /// the value the caller holds. The parse also throws for a file that
-    /// would not load, which is what refuses a directive line where it
-    /// lands, and a removal that leaves the file unreadable, such as an
-    /// `end apply account` whose opening line went.
-    ///
-    /// A journal read from a file is re-read from it, every file it includes
-    /// with it, since a directive line above an `include` line changes what
-    /// the included entries mean. Each file is served the text it is about to
-    /// be saved as, and a file the journal does not hold yet, named by an
-    /// `include` line just added, is read from disk. The ids are carried over
-    /// file by file (`Journal.identified(like:)`), so adding or removing an
-    /// `include` line leaves the entries of every other file under theirs.
-    private static func reloaded(_ ledger: Ledger, after items: [JournalItem]) throws -> Ledger {
-        let rereads = items.contains {
-            switch $0 {
-            case .directive, .include: true
-            default: false
-            }
-        }
-        guard rereads else { return ledger }
-        let files = JournalSerializer().serializedFiles(ledger.journal)
-        guard let top = ledger.journal.file else {
-            return try Ledger(journal: JournalParser().parse(files[0].text).identified(like: ledger.journal))
-        }
-        let texts = Dictionary(
-            files.compactMap { entry in entry.file.map { ($0.standardizedFileURL.path, entry.text) } },
-            uniquingKeysWith: { first, _ in first },
-        )
-        let journal = try JournalParser().parse(fileAt: top) { file in
-            try texts[file.path].map { Data($0.utf8) } ?? Data(contentsOf: file)
-        }
-        return Ledger(journal: journal.identified(like: ledger.journal))
     }
 
     /// Whether `postings` balance as this journal would write them: the answer
@@ -204,19 +210,19 @@ public final class LedgerManager {
     /// replaced, the answer `replace` gives.
     ///
     /// A number is padded to the digits the journal writes its commodity
-    /// with, and an entry is held to the digits it is written in. So an entry
-    /// that balances at `-1 USD` can be off once the file says `-1.00 USD`.
-    /// The digits are those of the file the entry lands in: the top file for
-    /// a new entry, and for a replacement the file holding the original,
-    /// which for an entry read from an included file is that file. An entry
-    /// that holds a lot is balanced by what the journal declares
-    /// (`LotContext`).
+    /// with, and an entry is held to the digits it is written in, unless it
+    /// balances only at fewer, `-1 USD` against `1 EUR @ 1.5 USD` say, and
+    /// is then written at the digits its numbers need
+    /// (`TransactionBalancing.formats(_:writing:)`). The digits are those of
+    /// the file the entry lands in: the top file for a new entry, and for a
+    /// replacement the file holding the original, which for an entry read
+    /// from an included file is that file. An entry that holds a lot is
+    /// balanced by what the journal declares (`LotContext`).
     public func balance(
         of postings: [Posting],
         replacing original: JournalItem? = nil,
     ) -> (real: BalanceVerdict, bracketed: BalanceVerdict) {
-        let lots = LotContext(journal: ledger.journal)
-        return Transaction.balance(of: postings, formats: formats(replacing: original), lots: lots)
+        TransactionBalancing.verdicts(of: postings, formats: formats(replacing: original), lots: lots())
     }
 
     /// The styles of the file an item lands in: the one holding `original`,
@@ -235,13 +241,15 @@ public final class LedgerManager {
     ///   to hand back to `add(_:)` as an undo step — or `nil` if `name` was not
     ///   declared. The indented lines under the directive go with it and are
     ///   not carried (`Journal.removeAccountDirective(named:)`).
-    /// - Throws: Any error raised by the store's `save` method.
+    /// - Throws: The parser's error when the file would no longer load, a
+    ///   lot sale left unbalanced by removing the Gain account it books its
+    ///   gain to say, and nothing is written; or any error raised by the
+    ///   store's `save` method.
     @discardableResult
     public func removeAccountDirective(named name: String) throws -> AccountDirective? {
         var updated = ledger
         guard let removed = updated.removeAccountDirective(named: name) else { return nil }
-        try store?.save(updated)
-        ledger = updated
+        try commit(updated, after: [.accountDirective(removed)])
         return removed
     }
 
@@ -333,5 +341,6 @@ public final class LedgerManager {
     public func reload() throws {
         guard let activeStore = store else { return }
         ledger = try activeStore.load()
+        (readsEntriesAlone, declaredLots) = (nil, nil)
     }
 }

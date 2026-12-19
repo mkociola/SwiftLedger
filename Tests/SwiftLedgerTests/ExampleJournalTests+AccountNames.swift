@@ -48,13 +48,13 @@ extension ExampleJournalTests {
         #expect(text.contains("""
         2024-03-22 Market, paid from checking by its short name
             Expenses:Food:Groceries  $18.00
-            checking               -$18.00
+            checking
 
         """))
         #expect(text.contains("""
         2024-03-22 A taxi first booked as a meal
             Transport              $15.00
-            Food:Restaurants       -$15.00
+            Food:Restaurants
 
         """))
     }
@@ -74,7 +74,7 @@ extension ExampleJournalTests {
         #expect(JournalSerializer().serialize(journal).contains("""
         2024-03-23 A cab first booked as a meal
             cab                    $12.00
-            Food:Restaurants       -$12.00
+            Food:Restaurants
 
         """))
     }

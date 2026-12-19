@@ -49,4 +49,43 @@ extension JournalParser {
         }
         names.aliases += (tagged + aliases).map { .name(old: $0, new: written) }
     }
+
+    /// The `account` line at `index` as a directive, with the aliases it
+    /// declares read into `style`, or `nil` for a line that is none. The
+    /// directive keeps the line as written, a `!` or `@` in front of the
+    /// keyword included (`directive(_:)`).
+    func accountDirective(
+        at index: Int, in lines: [String], style: inout JournalStyleCollector,
+    ) throws -> AccountDirective? {
+        let line = lines[index]
+        return try located(line: index + 1, entry: nil) {
+            // A bracket or a parenthesis opening the name marks a posting's
+            // kind, which hledger 2.0 refuses on an `account` line.
+            if let first = accountName(in: Self.directive(line))?.name.first, "([".contains(first) {
+                throw LedgerError.unreadableDirective(line, reason: "it takes an account name without brackets")
+            }
+            guard var directive = try parseAccountDirective(Self.directive(line), in: style) else {
+                // A name an alias rewrites to nothing declares nothing, and
+                // its type is still read, as hledger reads it.
+                if accountName(in: Self.directive(line)) != nil { try requireAccountType(at: index, in: lines) }
+                return nil
+            }
+            directive.sourceText = line
+            try requireAccountType(at: index, in: lines)
+            try declareAccountAliases(of: Self.directive(line), below: lines[(index + 1)...], into: &style.accountNames)
+            return directive
+        }
+    }
+
+    /// The account name an `account` line writes, and its comment, or `nil`
+    /// for a line that is no `account` line or names nothing.
+    func accountName(in line: String) -> (name: String, comment: String?)? {
+        // hledger 2.0 reads a tab after the keyword as it reads a space, and
+        // the keyword in lower case alone, as every other one.
+        guard line.hasPrefix("account"), [" ", "\t"].contains(line.dropFirst(7).first) else { return nil }
+        let (mainPart, comment) = splitInlineComment(line.replacingOccurrences(of: "\r", with: " "))
+        let name = String(mainPart.dropFirst("account ".count)).trimmingCharacters(in: .whitespaces)
+            .replacingOccurrences(of: "\t", with: " ")
+        return name.isEmpty ? nil : (name, comment)
+    }
 }
