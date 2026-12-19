@@ -1,0 +1,5 @@
+; A query term holding a regular expression that does not compile refuses
+; the file.
+assert none  acct:(unclosed
+
+include _assert-rules-data.journal

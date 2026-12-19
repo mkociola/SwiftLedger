@@ -1,0 +1,6 @@
+; `in` takes one date, never a range.
+2024-01-01 x
+    a  1
+    b
+
+assert none  date:'monthly in 2024 to 2024-03'  zz

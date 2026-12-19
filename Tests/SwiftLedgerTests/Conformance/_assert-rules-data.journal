@@ -1,0 +1,70 @@
+; Half a year of invented entries the assert-rule journals check their rules
+; against.
+account assets                 ; type: A
+account assets:checking        ; type: C
+account liabilities:card
+account revenues:gain          ; type: G
+
+2026-01-01 * Opening balances  ; clopen:
+    assets:checking         $1000.00
+    assets:savings         $20000.00
+    assets:oldbank           $100.00
+    equity:opening
+
+2026-01-15 Employer | January salary
+    assets:checking         $2500.00
+    income:salary
+
+2026-01-20 Bistro
+    expenses:dining           $120.00
+    liabilities:card
+
+2026-01-25 (1001) Card payment
+    liabilities:card          $120.00
+    assets:checking
+
+2026-02-03 Office supplies  ; receipt:yes
+    expenses:misc              $15.00
+    assets:checking
+
+2026-02-10 Bistro | dinner
+    expenses:dining:fine      $250.00  ; kind:treat
+    expenses:dining           $100.00
+    liabilities:card
+
+2026-02-15 Employer | February salary
+    assets:checking         $2500.00
+    income:salary
+
+2026-02-27 Invoice 7 sent
+    assets:receivable       $3000.00
+    income:consulting
+
+2026-03-02 ! Transfer
+    assets:checking        $-4000.00
+    assets:savings          $4000.00
+
+2026-03-05 Rent
+    expenses:rent           $1500.00
+    assets:checking
+
+2026-03-07 Payment for invoice 7
+    assets:checking         $3000.00
+    assets:receivable
+
+2026-03-20 Travel
+    expenses:misc            €40.00
+    assets:cash
+
+2026-04-15 Employer | April salary
+    assets:checking         $2500.00
+    income:salary
+
+2026-04-20 Investing
+    assets:investments:fund   $500.00
+    assets:checking
+
+2026-04-30 Taxes estimate
+    assets:taxes            $800.00
+    liabilities:taxes       $-600.00
+    assets:checking         $-200.00

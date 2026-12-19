@@ -1,0 +1,6 @@
+; A rule testing balances and no changes examines the last day of each
+; period, so skipping a day in the middle of March skips nothing.
+assert none monthly  type:A balance:<0
+  skip 2026-03-25
+
+include _assert-rules-data.journal

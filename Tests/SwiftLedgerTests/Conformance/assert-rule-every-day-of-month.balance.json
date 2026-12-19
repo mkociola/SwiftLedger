@@ -1,0 +1,157 @@
+[
+  {
+    "account": "assets:checking",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 516500,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "assets:cash",
+    "amounts": [
+      {
+        "commodity": "€",
+        "mantissa": -4000,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "assets:investments:fund",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 50000,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "assets:oldbank",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 10000,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "assets:savings",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 2400000,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "assets:taxes",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 80000,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "equity:opening",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -2110000,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "expenses:dining",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 22000,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "expenses:dining:fine",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 25000,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "expenses:misc",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 1500,
+        "places": 2
+      },
+      {
+        "commodity": "€",
+        "mantissa": 4000,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "expenses:rent",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 150000,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "income:consulting",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -300000,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "income:salary",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -750000,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "liabilities:card",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -35000,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "liabilities:taxes",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -60000,
+        "places": 2
+      }
+    ]
+  }
+]

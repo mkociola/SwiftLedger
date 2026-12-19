@@ -1,0 +1,6 @@
+; A find term after :: may be quoted, to hold a space.
+assert some  ::"12.50 EUR"
+
+2026-01-01 x
+    a   12.50 EUR
+    b

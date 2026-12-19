@@ -218,11 +218,7 @@ public struct JournalParser {
             // model, and falls through to be kept verbatim, and so does an
             // indented one, which is a subdirective of the block above it or
             // belongs to nothing (issue #118); the last branch settles which.
-            let directive = try located(line: index + 1, entry: nil) { try parseAccountDirective(line, in: style) }
-            if let directive {
-                try located(line: index + 1, entry: nil) {
-                    try declareAccountAliases(of: line, below: lines[(index + 1)...], into: &style.accountNames)
-                }
+            if let directive = try readAccountLine(at: index, in: lines, style: &style) {
                 items.append(.item(.accountDirective(directive)))
                 index += 1
                 continue
@@ -288,9 +284,10 @@ public struct JournalParser {
     /// alias that rewrites the name to nothing leaves nothing to declare, and
     /// hledger 2.0 declares nothing, so the line is kept as one the parser
     /// does not model.
-    private func parseAccountDirective(_ line: String, in style: JournalStyleCollector) throws -> AccountDirective? {
-        // hledger 2.0 reads the keyword in lower case alone, as every other one.
-        guard line.hasPrefix("account ") else { return nil }
+    func parseAccountDirective(_ line: String, in style: JournalStyleCollector) throws -> AccountDirective? {
+        // hledger 2.0 reads the keyword in lower case alone, as every other
+        // one, and a tab after it as it reads a space.
+        guard line.hasPrefix("account"), [" ", "\t"].contains(line.dropFirst(7).first) else { return nil }
         let (mainPart, comment) = splitInlineComment(line)
         let name = String(mainPart.dropFirst("account ".count)).trimmingCharacters(in: .whitespaces)
             .replacingOccurrences(of: "\t", with: " ")
@@ -303,11 +300,13 @@ public struct JournalParser {
         try style.accountNames.requireGroups(booking: name)
         let booked = style.accountNames.booked(name)
         guard !booked.isEmpty else { return nil }
-        return try AccountDirective(
+        var directive = try AccountDirective(
             name: booked,
             comment: comment?.trimmingCharacters(in: .whitespaces),
             writtenName: booked == name ? nil : name,
         )
+        directive.sourceText = line
+        return directive
     }
 
     // MARK: - Transaction parsing

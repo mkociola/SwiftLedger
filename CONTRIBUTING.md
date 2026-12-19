@@ -63,7 +63,8 @@ instead of pushing one past SwiftLint's length limits.
 The example has to keep parsing and serialising byte for byte, and any balance
 assertion it carries has to be the balance its own entries produce, because a
 failed assertion is reported by `Ledger.checkBalanceAssertions()` rather than
-refusing the load.
+refusing the load. Its `assert` rules have to hold for the same reason, as
+`Ledger.checkAssertRules(today:)` reports them.
 
 ## hledger conformance
 

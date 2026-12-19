@@ -1,0 +1,8 @@
+2026-01-01 a
+    expenses:food  1
+    assets
+
+assert some  not:depth:1
+assert none  not:depth:1  acct:assets
+assert none  not:depth:expenses=2
+assert some  all:not:not:depth:2

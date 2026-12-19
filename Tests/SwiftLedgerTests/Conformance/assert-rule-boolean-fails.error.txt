@@ -1,0 +1,8 @@
+hledger: Error: assert-rule-boolean-fails.journal:3:
+3 | assert none  all:'checking or card'
+
+This assert directive failed (checked over the whole journal).
+These postings matched:
+  2026-01-25  Card payment  liabilities:card   $120.00
+  2026-01-25  Card payment  assets:checking   $-120.00
+To see the report: hledger reg -I 'all:checking or card'

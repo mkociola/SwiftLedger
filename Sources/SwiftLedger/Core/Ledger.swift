@@ -59,36 +59,24 @@ public struct Ledger: Sendable {
     }
 
     /// All accounts inferred from posting names, merged with any explicit
-    /// `account` directives. Sorted by name.
+    /// `account` directives, every parent of either included. Sorted by name.
+    ///
+    /// Each is typed by `detailedType(of:)`'s `base`, `.unclassified` when
+    /// that gives none.
     public var accounts: [Account] {
-        var seen: [String: Account] = [:]
-
-        // Explicit directives take precedence for type metadata.
-        for directive in journal.accountDirectives {
-            let account = Account(name: directive.name, type: directive.type)
-            seen[directive.name] = account
-        }
-
-        // Infer from postings.
+        var names = Set(journal.accountDirectives.map(\.name))
         for transaction in journal.transactions {
-            for posting in transaction.postings where seen[posting.accountName] == nil {
-                seen[posting.accountName] = Account(name: posting.accountName)
-            }
+            names.formUnion(transaction.postings.map(\.accountName))
         }
-
-        // Also infer all parent segments.
-        for name in Array(seen.keys) {
+        for name in names {
             var parts = name.split(separator: ":")
             while parts.count > 1 {
                 parts.removeLast()
-                let parentName = parts.joined(separator: ":")
-                if seen[parentName] == nil {
-                    seen[parentName] = Account(name: parentName)
-                }
+                names.insert(parts.joined(separator: ":"))
             }
         }
-
-        return seen.values.sorted { $0.name < $1.name }
+        var declarations = AccountDeclarations(journal: journal)
+        return names.sorted().map { Account(name: $0, type: declarations.baseType(of: $0)) }
     }
 
     // MARK: - Balance queries
@@ -172,14 +160,15 @@ public struct Ledger: Sendable {
     /// `bucketStarts[i]` through the day before `bucketStarts[i + 1]`, and
     /// the last bucket runs through `to`. Totals match what building an
     /// `IncomeStatement` per bucket produces (explicit account directives
-    /// override name-based type inference), in one pass over the journal.
+    /// and `type:` tags override name-based type inference), in one pass
+    /// over the journal.
     public func incomeStatementSeries(
         bucketStarts: [JournalDate],
         to: JournalDate, // swiftlint:disable:this identifier_name
     ) -> [(revenues: [Amount], expenses: [Amount])] {
         guard let firstStart = bucketStarts.first else { return [] }
 
-        let declaredTypes = directiveTypes
+        var declarations = AccountDeclarations(journal: journal)
         var revenueSums = [CommoditySums](repeating: [:], count: bucketStarts.count)
         var expenseSums = revenueSums
         for transaction in journal.transactions {
@@ -187,9 +176,7 @@ public struct Ledger: Sendable {
                 let date = posting.date ?? transaction.date
                 guard date >= firstStart, date <= to,
                       let bucket = Self.bucketIndex(for: date, in: bucketStarts) else { continue }
-                let type =
-                    declaredTypes[posting.accountName]
-                        ?? AccountType.inferred(from: posting.accountName)
+                let type = declarations.baseType(of: posting.accountName)
                 guard type == .revenue || type == .expense else { continue }
                 if type == .revenue {
                     Self.accumulate(posting.amount, into: &revenueSums[bucket])
@@ -205,18 +192,6 @@ public struct Ledger: Sendable {
                 expenses: Self.amounts(from: expenses, dropZeros: true),
             )
         }
-    }
-
-    /// Explicit `account` directive types keyed by account name, for the
-    /// queries that type accounts the way `accounts` does: directive first,
-    /// name inference second. Directives declaring no type are omitted, so a
-    /// lookup miss means "infer from the name".
-    var directiveTypes: [String: AccountType] {
-        var types: [String: AccountType] = [:]
-        for directive in journal.accountDirectives {
-            if let type = directive.type { types[directive.name] = type }
-        }
-        return types
     }
 
     /// The index of the bucket `date` falls in — the last start on or before

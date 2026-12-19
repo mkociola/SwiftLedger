@@ -1,0 +1,17 @@
+hledger: Error: assert-rule-tag-fails.journal:3:
+3 | assert none  checking tag:type=^a$
+
+This assert directive failed (checked over the whole journal).
+These postings matched:
+  2026-01-01  Opening balances            assets:checking   $1000.00
+  2026-01-15  Employer | January salary   assets:checking   $2500.00
+  2026-01-25  Card payment                assets:checking   $-120.00
+  2026-02-03  Office supplies             assets:checking    $-15.00
+  2026-02-15  Employer | February salary  assets:checking   $2500.00
+  2026-03-02  Transfer                    assets:checking  $-4000.00
+  2026-03-05  Rent                        assets:checking  $-1500.00
+  2026-03-07  Payment for invoice 7       assets:checking   $3000.00
+  2026-04-15  Employer | April salary     assets:checking   $2500.00
+  2026-04-20  Investing                   assets:checking   $-500.00
+  ...and 1 more.
+To see them all: hledger reg -I checking 'tag:type=^a$'

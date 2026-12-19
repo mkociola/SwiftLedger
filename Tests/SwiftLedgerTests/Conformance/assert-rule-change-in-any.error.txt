@@ -1,0 +1,6 @@
+hledger: Error: assert-rule-change-in-any.journal:2:14:
+  |
+2 | assert none  any:'expenses change:>1'
+  |              ^^^^^^^^^^^^^^^^^^^^^^^^
+
+change: and balance: can only be combined with other query terms by AND (not inside OR, a negated group, any: or all:)

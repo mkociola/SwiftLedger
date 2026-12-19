@@ -1,0 +1,6 @@
+hledger: Error: assert-rule-not-skip.journal:3:3:
+  |
+3 |   skip-not 2026-01
+  |   ^^^^^^^^
+
+an indented line after an assert directive should be a skip subdirective, like:  skip 2026-05

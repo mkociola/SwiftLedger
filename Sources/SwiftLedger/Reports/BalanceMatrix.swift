@@ -12,9 +12,9 @@
 public struct BalanceMatrix: Sendable, Codable, Equatable {
     /// One account's line in the matrix.
     public struct Row: Sendable, Codable, Equatable {
-        /// The account, typed by its `account` directive when one declares
-        /// it and by name inference otherwise — same precedence as
-        /// `Ledger.accounts`.
+        /// The account, typed as `Ledger.accounts` types it: by the
+        /// `account` declarations of it or a parent first, by its name
+        /// otherwise.
         public let account: Account
         /// Net balance from every posting dated strictly before the first
         /// bucket start, one `Amount` per commodity, sorted by commodity.
@@ -188,7 +188,7 @@ public extension Ledger {
             return BalanceMatrix(bucketStarts: [], to: to, rows: [])
         }
 
-        let declaredTypes = directiveTypes
+        var declarations = AccountDeclarations(journal: journal)
         // Per account: everything before the window, then one sum per bucket.
         var sums: [String: (opening: CommoditySums, changes: [CommoditySums])] = [:]
         let emptyBuckets = [CommoditySums](repeating: [:], count: bucketStarts.count)
@@ -220,7 +220,7 @@ public extension Ledger {
         // `BalanceMatrix.init` sorts the rows by name.
         let rows = sums.map { name, account in
             BalanceMatrix.Row(
-                account: Account(name: name, type: declaredTypes[name]),
+                account: Account(name: name, type: declarations.baseType(of: name)),
                 opening: Self.amounts(from: account.opening),
                 changes: account.changes.map { Self.amounts(from: $0) },
             )

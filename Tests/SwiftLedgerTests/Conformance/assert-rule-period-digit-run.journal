@@ -1,0 +1,6 @@
+; A period of nine digits, the first eight a day.
+2024-01-01 x
+    a  1
+    b
+
+assert none 201801012  a

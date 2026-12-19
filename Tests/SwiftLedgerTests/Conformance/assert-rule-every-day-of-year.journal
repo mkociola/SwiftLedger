@@ -1,0 +1,5 @@
+; The journal ends before its first November 5th, so the rule has no period
+; to check and holds.
+assert some every 11/05  income:salary
+
+include _assert-rules-data.journal

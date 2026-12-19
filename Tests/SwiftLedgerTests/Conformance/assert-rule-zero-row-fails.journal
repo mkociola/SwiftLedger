@@ -1,0 +1,5 @@
+; balance:0 matches a row whose amounts add up to zero, as the receivable's
+; do once the invoice is paid.
+assert none  assets:receivable balance:0
+
+include _assert-rules-data.journal

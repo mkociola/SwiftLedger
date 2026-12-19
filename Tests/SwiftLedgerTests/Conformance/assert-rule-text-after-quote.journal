@@ -1,0 +1,7 @@
+; Text straight after a closing quote ends the query: `desc:'x'y g`
+; reads as `desc:x` alone, which matches.
+assert some  desc:'x'y g
+
+2026-01-01 x
+    expenses   $1
+    assets

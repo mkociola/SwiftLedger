@@ -1,0 +1,13 @@
+account x
+  # type: L
+account y
+  * type: L
+account z
+  # note
+  ; type: L
+
+2024-01-01 e
+    x  $1
+    y  $1
+    z  $1
+    w

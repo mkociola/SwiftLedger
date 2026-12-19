@@ -1,0 +1,8 @@
+hledger: Error: assert-rule-bad-period.journal:3:13:
+  |
+3 | assert none foo bar
+  |             ^^^^^^^
+
+could not parse this as a period expression
+one space after none/some begins a period expression;
+the query must follow two or more spaces

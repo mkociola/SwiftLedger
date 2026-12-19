@@ -1,0 +1,7 @@
+; A quote that is never closed is a character of the term: `'e` asks
+; for an account holding a quote, which none does.
+assert some  'expenses
+
+2026-01-01
+    expenses   $1
+    assets

@@ -1,0 +1,5 @@
+assert none every 32nd day  assets:cash
+
+2026-01-02 x
+    assets:cash  1
+    equity:other

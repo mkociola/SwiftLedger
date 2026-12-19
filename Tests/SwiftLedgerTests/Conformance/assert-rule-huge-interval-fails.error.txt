@@ -1,0 +1,7 @@
+hledger: Error: assert-rule-huge-interval-fails.journal:5:
+5 | assert none every 2000000000000000000 quarters  expenses
+
+This assert directive failed for the period 2024-01-01..500000000000002023-12-31.
+These postings matched:
+  2024-01-01  x  expenses:a  1
+To see the report: hledger reg -I -b 2024-01-01 -e 500000000000002024-01-01 expenses
