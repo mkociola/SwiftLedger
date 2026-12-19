@@ -1,0 +1,78 @@
+[
+  {
+    "date": "2024-01-14",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "x",
+    "postings": [
+      {
+        "account": "assets",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "$",
+            "mantissa": -2,
+            "places": 0,
+            "cost": {
+              "total": true,
+              "commodity": "EUR",
+              "mantissa": -3,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": {
+          "commodity": "$",
+          "mantissa": -1,
+          "places": 0,
+          "total": false,
+          "inclusive": true
+        }
+      },
+      {
+        "account": "assets:cash:wallet",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": "2024-01-08",
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": 2,
+            "places": 0,
+            "cost": {
+              "total": true,
+              "commodity": "EUR",
+              "mantissa": 3,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "expenses",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  }
+]

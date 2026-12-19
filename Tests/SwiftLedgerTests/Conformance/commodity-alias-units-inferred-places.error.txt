@@ -1,0 +1,8 @@
+hledger: Error: commodity-alias-units-inferred-places.journal:6-8:
+6 | 2024-01-01 Work
+  |     Time:Project                                   0.167 hrs
+  |     Time:Budget                                   -0.2 hrs
+
+This transaction is unbalanced.
+The real postings' sum should be 0 but is -0.03333333 hrs
+  0.16666667 hrs  +  -0.2 hrs  =  -0.03333333 hrs

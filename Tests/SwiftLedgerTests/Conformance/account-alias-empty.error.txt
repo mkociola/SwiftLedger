@@ -1,0 +1,5 @@
+hledger: Error: account-alias-empty.journal:1:24:
+  |
+1 | account Assets:Checking  ; alias:
+  |                        ^
+an alias: tag on an account directive should have an account name as its value, eg alias: checking

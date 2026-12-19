@@ -427,8 +427,8 @@ enum OneLineField: CaseIterable {
     }
 
     /// Only a whole matched pair is refused. Delimiters anywhere else in a
-    /// name survive a round trip untouched, and a virtual posting may be named
-    /// anything at all: its own delimiters go on top.
+    /// name survive a round trip untouched, and a virtual posting's own
+    /// delimiters go on top of them.
     @Test
     func `delimiters that are not the whole name are still allowed`() throws {
         let date = try makeDate(2024, 1, 1)
@@ -437,10 +437,10 @@ enum OneLineField: CaseIterable {
             postings: [
                 Posting(accountName: "Assets:Car (old)", amount: usd(5)),
                 Posting(accountName: "Assets:Bank", amount: usd(-5)),
-                Posting(accountName: "(old)", kind: .virtual, amount: usd(1)),
+                Posting(accountName: "(old", kind: .virtual, amount: usd(1)),
             ],
         )
-        #expect(transaction.postings.map(\.accountName) == ["Assets:Car (old)", "Assets:Bank", "(old)"])
+        #expect(transaction.postings.map(\.accountName) == ["Assets:Car (old)", "Assets:Bank", "(old"])
     }
 
     /// A journal writes each of these fields on a line of its own and the
@@ -1130,7 +1130,7 @@ private func oneLineTexts(of transaction: Transaction) -> [String] {
         !include prices/2024.ledger
         P 2024-01-01 AAPL $185.00
         commodity USD
-            format $1,000.00
+            format USD 1,000.00
         alias Chk=Assets:Checking
         D $1,000.00
         apply account Personal
@@ -2973,7 +2973,7 @@ private extension LedgerError {
 
         P 2024-01-01 AAPL $185.00
         commodity USD
-            format $1,000.00
+            format USD 1,000.00
         alias Chk=Assets:Checking
         D $1,000.00
         year 2024
@@ -6099,35 +6099,32 @@ private let mixedMarginRows = [
         #expect(transaction.postings[2].kind == .virtual)
     }
 
-    /// hledger leaves such an amount missing; SwiftLedger's stand-in is a zero,
-    /// and it has to be a zero in the commodity the entry is written in. Taking
-    /// the library's fallback instead would answer `0 USD` for a dollar journal
-    /// and write `0 USD` into it on the next rebuild.
-    @Test
-    func `an elided parenthesised posting keeps the entry's own commodity`() throws {
+    /// hledger reads such an amount as a zero in no commodity, whatever the
+    /// entry is written in and whatever a `D` line names, and `print -x`
+    /// writes it `0` (issue #148), so a rebuilt entry writes no `$0` into a
+    /// dollar journal.
+    @Test(arguments: ["", "D $1,000.00\n\n"])
+    func `an elided parenthesised posting is a zero in no commodity`(directive: String) throws {
         let text = """
-        2026-01-01 Coffee
+        \(directive)2026-01-01 Coffee
             Expenses:Food       $4.00
             Assets:Cash        $-4.00
             (Reserve:capital)
         """
         var journal = try JournalParser().parse(text)
-        let reserve = try #require(Ledger(journal: journal).balance(for: "Reserve:capital").first)
-        #expect(reserve.commodity == "$")
-        #expect(reserve.commodityIsPrefix)
-        #expect(reserve.quantity == 0)
+        let reserve = try #require(journal.transactions.first?.postings.last)
+        #expect(reserve.amount == Amount(quantity: 0, commodity: ""))
 
         try renaming(#require(journal.transactions.first), to: "Coffee and a reserve", in: &journal)
         let written = JournalSerializer().serialize(journal)
-        #expect(!written.contains("USD"))
         #expect(written.contains("(Reserve:capital)"))
+        #expect(!written.contains("$0") && !written.contains("USD"))
     }
 
-    /// The change this commit makes to a file that already parsed: a written
-    /// `(…)` amount used to be part of the one remainder every elision was
-    /// computed from, so `Assets:Petty` came back -$5. The parenthesised leg is
-    /// in no group now, the real group is empty, and an empty group leaves
-    /// zero, in the entry's own commodity, which only the reserve wrote.
+    /// A written `(…)` amount is no part of the real group's remainder, so
+    /// `Assets:Petty` does not come back -$5. The parenthesised leg is in no
+    /// group, the real group is empty, and an empty group leaves a zero in no
+    /// commodity, as hledger reads it.
     @Test
     func `a written parenthesised amount does not feed a real elision`() throws {
         let text = """
@@ -6138,49 +6135,7 @@ private let mixedMarginRows = [
         let transaction = try #require(JournalParser().parse(text).transactions.first)
         #expect(transaction.postings.map(\.kind) == [.real, .virtual])
         #expect(transaction.postings.map(\.amount.quantity) == [0, 5])
-        #expect(transaction.postings[0].amount.commodity == "$")
-    }
-
-    /// In an entry written in one commodity, "the entry's commodity" is not
-    /// ambiguous. In one written in two it is the first amount *in file
-    /// order*, whichever group wrote it. Pinned here so that a reordering
-    /// changing the answer is a decision somebody made and not a surprise.
-    @Test
-    func `an elided parenthesised posting takes the first commodity in file order`() throws {
-        let text = """
-        2026-01-01 mixed
-            Assets:Savings      10 EUR
-            Assets:Checking    -10 EUR
-            [Envelope:One]       $5.00
-            [Envelope:Two]      $-5.00
-            (Reserve:capital)
-        """
-        let reserve = try #require(JournalParser().parse(text).transactions.first?.postings.last)
-        #expect(reserve.amount.quantity == 0)
-        #expect(reserve.amount.commodity == "EUR")
-    }
-
-    /// The commodity a price is written in never wins: the zero is taken from
-    /// what the first posting *moved*, not from what it cost. So a share
-    /// purchase hands an elided parenthesised leg `AAPL`, and that is the
-    /// commodity a rebuild writes into the file.
-    @Test
-    func `an elided parenthesised posting takes the moved commodity, not the priced one`() throws {
-        let text = """
-        2026-01-01 shares
-            Assets:Brokerage   10 AAPL @ $150.00
-            Assets:Cash       $-1,500.00
-            (Reserve:units)
-        """
-        var journal = try JournalParser().parse(text)
-        let entry = try #require(journal.transactions.first)
-        let reserve = try #require(entry.postings.last)
-        #expect(reserve.amount.quantity == 0)
-        #expect(reserve.amount.commodity == "AAPL")
-        #expect(!reserve.amount.commodityIsPrefix)
-
-        try renaming(entry, to: "shares and a reserve", in: &journal)
-        #expect(JournalSerializer().serialize(journal).contains("0 AAPL"))
+        #expect(transaction.postings[0].amount.commodity == "")
     }
 
     @Test

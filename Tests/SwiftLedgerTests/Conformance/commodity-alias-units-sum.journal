@@ -1,0 +1,29 @@
+; Each 20 min is a third of an hour, divided further than hledger shows, so
+; three of them make the hour the assertion says, in one entry or in three.
+commodity 1.00 hrs  ; alias: 60 min
+
+2026-01-01 first third
+    time:billed        20 min
+    time:budget
+
+2026-01-02 second third
+    time:billed        20 min
+    time:budget
+
+2026-01-03 last third
+    time:billed        20 min
+    time:budget
+
+2026-01-04 the hour is whole
+    time:billed        0 = 1.00 hrs
+    time:budget
+
+2026-01-05 three thirds in one entry
+    time:spent         20 min
+    time:spent         20 min
+    time:spent         20 min
+    time:budget
+
+2026-01-06 the hour is whole
+    time:spent         0 = 1 hrs
+    time:budget

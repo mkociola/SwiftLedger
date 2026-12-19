@@ -1,0 +1,10 @@
+hledger: Error: assignment-after-virtual-priced-posting.journal:4-7:
+4 | 2024-01-01 x
+  |     (a)                                            2 X @ $2
+  |     a                                            $12
+  |     a                                             -2 X @ $2 ==* $12
+  |     b                                           $-12
+
+This multi-commodity transaction is unbalanced.
+The real postings' sum should be 0 but is $-4
+  $8  +  $-12  =  $-4

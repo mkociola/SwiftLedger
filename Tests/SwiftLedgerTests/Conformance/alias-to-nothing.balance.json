@@ -1,0 +1,22 @@
+[
+  {
+    "account": "",
+    "amounts": [
+      {
+        "commodity": "",
+        "mantissa": 9,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "b",
+    "amounts": [
+      {
+        "commodity": "",
+        "mantissa": -8,
+        "places": 0
+      }
+    ]
+  }
+]

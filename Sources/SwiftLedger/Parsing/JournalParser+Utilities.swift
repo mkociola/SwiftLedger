@@ -204,3 +204,13 @@ extension JournalParser {
         return (text.isEmpty ? nil : text, String(field[field.index(after: marker)...]))
     }
 }
+
+extension String {
+    /// This string with a space for each `character`, an ASCII one: the
+    /// string itself when it holds none, as nearly every line read does,
+    /// without the search and the copy a replacement makes.
+    func spacing(_ character: Character) -> String {
+        guard let byte = character.asciiValue, utf8.contains(byte) else { return self }
+        return replacingOccurrences(of: String(character), with: " ")
+    }
+}

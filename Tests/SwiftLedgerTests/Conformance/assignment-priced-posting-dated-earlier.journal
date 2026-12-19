@@ -1,0 +1,6 @@
+; A priced posting dated before its entry is in the balance an assignment
+; written above it measures, and its cost is posted back with it.
+2024-01-14 x
+    assets  = $-1
+    assets  $2 @@ 3 EUR  ; date:2024-01-08
+    expenses

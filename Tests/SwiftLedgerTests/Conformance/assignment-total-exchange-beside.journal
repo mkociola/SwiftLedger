@@ -1,0 +1,9 @@
+; The same with dollars beside it that net to nothing: the cost would
+; still go on the assignment's dollars.
+2024-01-01 x
+    (assets)  $2
+
+2024-01-17 y
+    expenses  $1
+    assets  == 3 EUR
+    income  $-1

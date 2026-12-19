@@ -1,0 +1,4 @@
+hledger: Error: Commodity '$' has aliases, but is also an alias of another commodity:
+
+commodity-alias-chain.journal:2:
+2 | commodity $  ; alias: US$

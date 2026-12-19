@@ -1,0 +1,7 @@
+apply account Personal
+account Assets:Checking  ; alias: checking
+
+2024-01-01 Groceries
+    Expenses:Food  $5
+    checking
+end apply account

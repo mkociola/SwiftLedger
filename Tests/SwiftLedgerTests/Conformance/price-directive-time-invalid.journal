@@ -1,0 +1,6 @@
+; A P line's time of day has an hour below 24.
+P 2026-01-01 25:00:00 AAPL $10
+
+2026-01-01 d
+    assets   $1
+    expenses

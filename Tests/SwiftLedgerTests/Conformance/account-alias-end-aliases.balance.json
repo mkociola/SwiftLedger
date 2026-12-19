@@ -1,0 +1,32 @@
+[
+  {
+    "account": "Assets:Checking",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -5,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Food",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 6,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "checking",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -1,
+        "places": 0
+      }
+    ]
+  }
+]

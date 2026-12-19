@@ -1,0 +1,6 @@
+; A carriage return inside an apply account name reads as a space.
+apply account personalspending
+2026-01-01 d
+    assets   $1
+    expenses
+end apply account

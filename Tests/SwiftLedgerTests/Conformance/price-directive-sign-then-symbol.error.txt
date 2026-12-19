@@ -1,0 +1,6 @@
+hledger: Error: price-directive-sign-then-symbol.journal:1:19:
+  |
+1 | P 2024-01-01 X ( -$2) / 7 X
+  |                   ^
+unexpected '$'
+expecting number

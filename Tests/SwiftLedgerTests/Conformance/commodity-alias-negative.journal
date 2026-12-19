@@ -1,0 +1,5 @@
+commodity USD  ; alias: -2 $
+
+2026-03-09 a negative unit
+    assets:cash        $5
+    equity:other

@@ -1,0 +1,17 @@
+; A commodity line with no symbol below a D line changes no mark: amounts
+; with the symbol and bare numbers are both read by the D line's comma.
+D $1,00
+commodity 1000.
+
+2024-01-01 x
+    d  $1,00
+    e
+2024-01-02 x
+    d  $2.5
+    e
+2024-01-03 x
+    d  3,5
+    e
+2024-01-04 x
+    d  4.5
+    e

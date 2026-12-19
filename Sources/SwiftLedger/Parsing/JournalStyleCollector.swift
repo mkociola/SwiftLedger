@@ -14,6 +14,8 @@ struct JournalStyleCollector {
     /// The `alias` and `apply account` lines in force, which decide the
     /// account a posting written here is booked under.
     var accountNames = AccountNameRewrites()
+    /// The commodity aliases the whole file tree declares (`CommodityAliases`).
+    var commodityAliases = CommodityAliases()
     /// The number of fraction digits seen for a commodity, and how often.
     private var fractionDigitCounts: [String: [Int: Int]] = [:]
     /// The same count over posting amounts alone, leaving out prices and
@@ -154,7 +156,10 @@ struct JournalStyleCollector {
         guard let mark else { return }
         if isDefault {
             defaultCommodityMark = mark
-        } else {
+        } else if !commodity.isEmpty || defaultCommodityMark == nil {
+            // hledger 2.0 reads bare numbers by the first of a `D` line and
+            // a `commodity` line with no symbol: below `D`, the latter
+            // changes no mark, the default commodity's included.
             commodityDirectiveMarks[commodity] = mark
         }
     }
@@ -175,6 +180,7 @@ struct JournalStyleCollector {
     var declarations: JournalStyleCollector {
         var copy = JournalStyleCollector()
         copy.accountNames = accountNames
+        copy.commodityAliases = commodityAliases
         copy.declared = declared
         copy.defaultCommodity = defaultCommodity
         copy.decimalMarkDirective = decimalMarkDirective
@@ -211,11 +217,22 @@ struct JournalStyleCollector {
     /// commodity and reaches all of them, and so does `D`: hledger reads every
     /// commodity without a declaration of its own by the default commodity's
     /// marks. A bare number, `nil` here, is in no commodity of its own,
-    /// whatever `D` later puts it in, so no `commodity` directive reaches it,
-    /// not even one for the commodity `D` names; hledger reads it by the
-    /// other two alone.
+    /// whatever `D` later puts it in, so no `commodity` directive for a
+    /// symbol reaches it, not even one for the commodity `D` names; one that
+    /// declares a number with no symbol, `commodity 1,000.00`, does, above
+    /// a `D` line below it. Below a `D` line, such a directive declares no
+    /// mark at all (`declare(_:as:isDefault:)`).
     func declaredDecimalMark(for commodity: String?) -> Character? {
-        decimalMarkDirective ?? commodity.flatMap { commodityDirectiveMarks[$0] } ?? defaultCommodityMark
+        decimalMarkDirective ?? commodityDirectiveMarks[commodity ?? ""] ?? defaultCommodityMark
+    }
+
+    /// This collector with no default commodity, for reading the sample of
+    /// a `commodity` or `format` line: hledger 2.0 puts a bare sample in no
+    /// commodity, though it puts a bare amount in the one `D` names.
+    var withoutDefaultCommodity: JournalStyleCollector {
+        var copy = self
+        copy.defaultCommodity = nil
+        return copy
     }
 
     /// Records where a posting line's amount field began and ended.

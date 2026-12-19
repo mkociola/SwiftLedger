@@ -1,0 +1,10 @@
+; Amounts written with an alias are in the commodity the line declares.
+commodity USD 1.00  ; alias: $, alias: US$
+
+2024-01-01 Groceries
+    Expenses:Food  $5.00
+    Assets:Checking  -5.00 USD
+
+2024-01-02 Snack
+    Expenses:Food  US$1
+    Assets:Checking

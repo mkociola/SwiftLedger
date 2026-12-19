@@ -1,0 +1,7 @@
+; Ten minutes are 0.1666666667 hrs, and an entry balances them at the places
+; the commodity line shows: -0.17 hrs pays for them.
+commodity 1.00 hrs  ; alias: 60 min
+
+2024-01-01 Work
+    Time:Project  10 min
+    Time:Budget   -0.17 hrs

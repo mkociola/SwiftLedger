@@ -16,6 +16,10 @@ extension JournalParser {
         var priceIsTotal: Bool
         var assertion: String?
         var assertionOperator = BalanceAssertionOperator.single
+        /// A cost written after the assertion's amount, `= $1 @ €2`, and
+        /// whether it is a total, `@@`.
+        var assertionCost: String?
+        var assertionCostIsTotal = false
     }
 
     /// Splits everything written after the account name on a posting line into
@@ -44,7 +48,7 @@ extension JournalParser {
         let rest = field[operatorIndex...]
         if rest.first == "=" {
             var field = AmountField(amount: amount, price: nil, priceIsTotal: false)
-            (field.assertionOperator, field.assertion) = assertion(rest)
+            field.readAssertion(rest)
             return field
         }
 
@@ -55,24 +59,44 @@ extension JournalParser {
             return AmountField(amount: amount, price: trimmedField(price), priceIsTotal: isTotal)
         }
         var field = AmountField(amount: amount, price: trimmedField(price[..<assertionIndex]), priceIsTotal: isTotal)
-        (field.assertionOperator, field.assertion) = assertion(price[assertionIndex...])
+        field.readAssertion(price[assertionIndex...])
         return field
     }
+}
 
-    /// The operator and the amount text of a balance assertion whose leading
-    /// `=` is still attached.
+extension JournalParser.AmountField {
+    /// Reads a balance assertion whose leading `=` is still attached: the
+    /// operator, the amount, and a cost after the amount.
     ///
     /// hledger reads the operator as `=`, then an optional second `=`, then
     /// an optional `*`, with nothing between them, so `= *$5` is an `=`
     /// followed by an amount that starts with a star, and is refused as one.
-    private func assertion(_ text: Substring) -> (BalanceAssertionOperator, String) {
+    /// hledger 2.0 also takes a cost after the amount, `= $1 @ €2`: an
+    /// assertion ignores it, and an assignment gives it to the amount it
+    /// posts.
+    mutating func readAssertion(_ text: Substring) {
         var rest = text.dropFirst()
         var written = "="
         if rest.first == "=" { rest = rest.dropFirst(); written += "=" }
         if rest.first == "*" { rest = rest.dropFirst(); written += "*" }
-        return (BalanceAssertionOperator(rawValue: written) ?? .single, trimmedField(rest))
+        assertionOperator = BalanceAssertionOperator(rawValue: written) ?? .single
+        guard let costStart = rest.firstIndex(outsideQuotes: { $0 == "@" }) else {
+            assertion = Self.trimmed(rest)
+            return
+        }
+        assertion = Self.trimmed(rest[..<costStart])
+        var cost = rest[rest.index(after: costStart)...]
+        assertionCostIsTotal = cost.first == "@"
+        if assertionCostIsTotal { cost = cost.dropFirst() }
+        assertionCost = Self.trimmed(cost)
     }
 
+    private static func trimmed(_ text: some StringProtocol) -> String {
+        String(text).trimmingCharacters(in: .whitespaces)
+    }
+}
+
+extension JournalParser {
     private func trimmedField(_ text: some StringProtocol) -> String {
         String(text).trimmingCharacters(in: .whitespaces)
     }

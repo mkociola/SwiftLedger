@@ -1,0 +1,7 @@
+hledger: Error: commodity-alias-units-total-price-alone.journal:4-5:
+4 | 2024-01-21 e
+  |     assets                                         1 X @@ USD 0.5
+
+This transaction is unbalanced.
+The real postings' sum should be 0 but is USD 0.5
+  USD 0.5  =  USD 0.5

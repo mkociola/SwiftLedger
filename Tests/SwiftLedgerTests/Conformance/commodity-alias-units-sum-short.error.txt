@@ -1,0 +1,13 @@
+hledger: Error: commodity-alias-units-sum-short.journal:9:26:
+  | 2026-01-04 the assertion is off in the eleventh place
+9 |     time:billed                                    0 = 0.3333333333 hrs
+  |                                                      ^^^^^^^^^^^^^^^^^^
+  |     time:budget                                    0
+
+Balance assertion failed in time:billed
+In commodity hrs at this point, excluding subaccounts, ignoring costs,
+the asserted balance is:        0.3333333333 hrs
+but the calculated balance is:    0.33333333 hrs
+(difference: 0.0000000000 hrs)
+To troubleshoot, check this account's running balance with assertions disabled, eg:
+hledger reg -E --ignore-assertions 'time:billed$' cur:hrs -e 2026-01-05

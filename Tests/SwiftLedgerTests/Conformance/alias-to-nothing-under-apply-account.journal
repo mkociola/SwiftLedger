@@ -1,0 +1,7 @@
+apply account p
+alias /a/=
+
+2024-01-01 Under a block
+    a  8
+    b
+end apply account

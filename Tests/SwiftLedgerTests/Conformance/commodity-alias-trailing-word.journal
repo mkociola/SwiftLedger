@@ -1,0 +1,6 @@
+; An alias: tag holds one symbol, or an amount, and nothing after it.
+commodity 1.00 hrs  ; alias: min x
+
+2026-01-01 d
+    assets   1 hrs
+    expenses

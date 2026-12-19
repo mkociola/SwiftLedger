@@ -1,0 +1,6 @@
+hledger: Error: price-directive-decimal-mark.journal:2:17:
+  |
+2 | P 2024-01-01 X $1,000.50
+  |                 ^^^^^^^^
+
+invalid number: the decimal mark is declared to be ',', but this number's decimal mark is '.'

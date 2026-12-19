@@ -106,6 +106,9 @@ extension JournalParser {
         var entries: [(entry: RawEntry, locate: (LedgerError) -> LedgerError)] = []
         var steps: [(date: JournalDate, step: ReplayStep)] = []
         Self.collect(file, locate: { $0 }, into: &entries, steps: &steps)
+        // hledger 2.0 counts a balance without its costs throughout once the
+        // file tree declares a commodity alias.
+        let keepsCosts = file.style.commodityAliases.isEmpty
 
         // By ordinal, which is document order, since the replay below meets
         // the entries in date order and `journal(of:taking:next:)` takes
@@ -121,7 +124,7 @@ extension JournalParser {
                 Ledger.accumulate(posting.amount, into: &running[posting.accountName, default: [:]])
             case let .entry(ordinal):
                 do {
-                    resolved[ordinal] = try assign(entries[ordinal].entry, running: &running)
+                    resolved[ordinal] = try assign(entries[ordinal].entry, running: &running, keepingCosts: keepsCosts)
                 } catch let error as LedgerError {
                     throw entries[ordinal].locate(error)
                 }
@@ -186,31 +189,58 @@ extension JournalParser {
     /// of the entry: the written and assigned ones as they are met, so that an
     /// assignment sees the postings above it, and the inferred ones once the
     /// elision is resolved.
-    private func assign(_ entry: RawEntry, running: inout [String: Ledger.CommoditySums]) throws -> Transaction {
+    private func assign(
+        _ entry: RawEntry, running: inout [String: Ledger.CommoditySums], keepingCosts: Bool,
+    ) throws -> Transaction {
         // ponytail: copies every account's sums per assignment entry; track the entry's own postings if that shows.
         let before = running
         var postings: [RawPosting] = []
-        for raw in entry.rawPostings {
+        var legs: [[Int]] = []
+        let year = entry.header.date.year
+        let dates = try Self.postingDates(of: entry, countingEarlier: &running)
+        // A priced posting dated before the entry is in the balance every
+        // assignment in it measures, its cost with it, wherever it is written.
+        let isEarlier = { (date: JournalDate?) in date.map { $0 < entry.header.date } == true }
+        let isPriced = { (raw: RawPosting) in keepingCosts && raw.amount != nil && raw.price != nil }
+        var priced = zip(entry.rawPostings, dates).filter { isPriced($0) && isEarlier($1) }.map(\.0)
+        for (raw, date) in zip(entry.rawPostings, dates) {
             guard Self.isAssignment(raw), let asserted = raw.balanceAssertion else {
-                if let amount = raw.amount { Ledger.accumulate(amount, into: &running[raw.accountName, default: [:]]) }
+                if let amount = raw.amount, date.map({ $0 == entry.header.date }) ?? true {
+                    Ledger.accumulate(amount, into: &running[raw.accountName, default: [:]])
+                }
+                if isPriced(raw), !isEarlier(date) { priced.append(raw) }
                 postings.append(raw)
                 continue
             }
-            let amounts = Self.assigned(
-                asserted, operator: raw.balanceAssertionOperator, to: raw.accountName, in: running,
+            // With a cost, hledger 2.0 keeps the costed amount whole and posts
+            // it beside whatever clears the measured balance, since an amount
+            // with a cost does not net against one without.
+            let cost = raw.assertionCost
+            var amounts = Self.assigned(
+                cost == nil ? asserted : Amount(
+                    quantity: .zero, commodity: asserted.commodity, commodityIsPrefix: asserted.commodityIsPrefix,
+                ),
+                operator: raw.balanceAssertionOperator, to: raw.accountName, in: running, priced: priced,
             )
+            if cost != nil { amounts = amounts.filter { $0.amount.quantity != .zero } + [(asserted, cost)] }
+            // Every leg is the line's, so each has the secondary date its
+            // comment writes, as hledger 2.0 dates them, the comment itself
+            // going on the first.
+            let date2 = try Self.posting(from: raw, amount: asserted).datedByComments(year: year).date2
+            legs.append(Array(postings.count ..< postings.count + amounts.count))
             // The line's own fields go where `postings(from:amounts:year:)`
             // puts them. The assertion goes on the last leg, where hledger
             // prints it and where `Ledger.checkBalanceAssertions()` checks it
             // once every amount the line moved is counted: on an earlier leg
             // a `==` assertion would be checked before the other commodity
             // was cleared, and pass where hledger fails it.
-            for (index, amount) in amounts.enumerated() {
+            for (index, (amount, price)) in amounts.enumerated() {
                 var leg = raw
                 leg.amount = amount
                 leg.balanceAssertion = index == amounts.count - 1 ? asserted : nil
-                leg.price = index == 0 ? raw.price : nil
+                leg.price = price
                 leg.comment = index == 0 ? raw.comment : nil
+                leg.date2 = date2
                 leg.trailingComments = index == amounts.count - 1 ? raw.trailingComments : []
                 postings.append(leg)
                 Ledger.accumulate(amount, into: &running[raw.accountName, default: [:]])
@@ -219,6 +249,7 @@ extension JournalParser {
         var assigned = entry
         assigned.rawPostings = postings
         let transaction = try transaction(of: assigned)
+        try Self.requireNoExchange(within: legs, of: transaction, posted: postings.count)
         running = before
         for posting in transaction.postings {
             Ledger.accumulate(posting.amount, into: &running[posting.accountName, default: [:]])
@@ -227,29 +258,36 @@ extension JournalParser {
     }
 
     /// What an assignment of `asserted` to `account` posts, given the
-    /// running balances, as hledger 1.52.4 computes it.
+    /// running balances, as hledger 2.0 computes it.
     ///
     /// hledger works out the balance the account is to have and posts the
-    /// difference from the balance it measures. The balance to have is the
-    /// asserted amount, and for `=` and `=*` also whatever else the account
-    /// itself holds, since a single-commodity assertion speaks of one
-    /// commodity; for `==` and `==*` it is the asserted amount alone, since
-    /// the assertion says the account holds nothing else. The balance
-    /// measured is the account's own for `=` and `==`, and the account's and
-    /// its subaccounts' for `=*` and `==*`. So `=` posts the difference in
-    /// one commodity, `==` also clears the others the account holds, `==*`
-    /// clears the others the subtree holds, and `=*`, where the two balances
-    /// differ, clears what only the subaccounts hold in another commodity,
-    /// which is hledger's reading and is pinned by the conformance corpus.
-    /// Costs play no part, and every kind of posting counts, as in
+    /// difference from the balance it measures. The balance measured is the
+    /// account's own for `=` and `==`, and the account's and its
+    /// subaccounts' for `=*` and `==*`. The balance to have is the asserted
+    /// amount, and for `=` and `=*` also whatever else the measured balance
+    /// holds, since a single-commodity assertion speaks of one commodity; for
+    /// `==` and `==*` it is the asserted amount alone, since the assertion
+    /// says the account holds nothing else. So `=` and `=*` post the
+    /// difference in the one commodity, `==` also clears the others the
+    /// account holds, and `==*` the others the subtree holds. hledger 1 let
+    /// `=*` clear a commodity only the subaccounts held, which 2.0 fixed as a
+    /// bug (hledgerorg/hledger#2772). Every kind of posting counts, as in
     /// `Ledger.checkBalanceAssertions()`. An amount of zero is dropped, as
     /// hledger drops it, and an assignment that moves nothing at all posts a
     /// single zero in no commodity, which is the `0` hledger prints for it.
+    ///
+    /// Costs from earlier entries play no part, nor does the assignment's
+    /// own (`assign` adds it). But within the entry, hledger 2.0 keeps an
+    /// amount the account took with a cost (`priced`) apart from the rest of
+    /// its commodity: clearing the commodity posts it back with the same
+    /// cost, after the costless remainder, so that the entry balances by
+    /// that cost. `2 X @ €5` then `== €17` posts `-2 X @ €5` and `€17`.
+    /// It does not once the file tree declares a commodity alias, which the
+    /// caller tells by passing no `priced` amounts.
     private static func assigned(
         _ asserted: Amount, operator kind: BalanceAssertionOperator, to account: String,
-        in running: [String: Ledger.CommoditySums],
-    ) -> [Amount] {
-        var own: Ledger.CommoditySums = running[account] ?? [:]
+        in running: [String: Ledger.CommoditySums], priced: [RawPosting],
+    ) -> [(amount: Amount, price: PostingPrice?)] {
         var measured: Ledger.CommoditySums = [:]
         let counts = { (name: String) in
             kind.isInclusive ? Ledger.isInSubtree(name, prefix: account) : name == account
@@ -259,15 +297,30 @@ extension JournalParser {
                 measured[commodity, default: (.zero, sum.isPrefix)].quantity += sum.quantity
             }
         }
-        own[asserted.commodity] = nil
-        var toHave: Ledger.CommoditySums = kind.isTotal ? [:] : own
+        var toHave: Ledger.CommoditySums = kind.isTotal ? [:] : measured
         toHave[asserted.commodity] = (asserted.quantity, asserted.commodityIsPrefix)
         var posted: Ledger.CommoditySums = measured.mapValues { (-$0.quantity, $0.isPrefix) }
         for (commodity, sum) in toHave {
             posted[commodity, default: (.zero, sum.isPrefix)].quantity += sum.quantity
         }
-        let amounts = Ledger.amounts(from: posted, dropZeros: true)
-        return amounts.isEmpty ? [Amount(quantity: .zero, commodity: "")] : amounts
+        // A commodity the assignment clears takes its priced amounts back
+        // with their costs, and the costless remainder is what is left.
+        let cleared = Set(measured.keys).filter { kind.isTotal || $0 == asserted.commodity }
+        var backed: [(amount: Amount, price: PostingPrice)] = []
+        for item in priced where counts(item.accountName) {
+            guard let amount = item.amount, let price = item.price, cleared.contains(amount.commodity) else { continue }
+            posted[amount.commodity]?.quantity += amount.quantity
+            if let index = backed.firstIndex(where: { $0.amount.commodity == amount.commodity && $0.price == price }) {
+                backed[index] = (backed[index].amount - amount, price)
+            } else {
+                backed.append((amount * -1, price))
+            }
+        }
+        let legs = Ledger.amounts(from: posted).flatMap { amount in
+            let costed = backed.filter { $0.amount.commodity == amount.commodity && !$0.amount.isZero }
+            return (amount.isZero ? [] : [(amount, nil)]) + costed.map { ($0.amount, Optional($0.price)) }
+        }
+        return legs.isEmpty ? [(Amount(quantity: .zero, commodity: ""), nil)] : legs
     }
 
     /// `file` as a `Journal`, each unfinished entry replaced by its

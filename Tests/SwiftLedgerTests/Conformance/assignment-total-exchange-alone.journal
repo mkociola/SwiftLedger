@@ -1,0 +1,7 @@
+; An == assignment that clears dollars and sets euros posts both as one
+; amount, which no inferred cost can go on.
+2024-01-01 x
+    (assets)  $2
+
+2024-01-17 y
+    assets  == 3 EUR

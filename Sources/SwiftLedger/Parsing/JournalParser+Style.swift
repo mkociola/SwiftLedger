@@ -15,9 +15,11 @@ extension JournalParser {
     /// `comment` opens a block.
     ///
     /// Only the last scalar of a line, and only once. A `\r` anywhere else is
-    /// not a line ending, and is left for the field it lands in to refuse by
-    /// name. That is also what becomes of a file with classic Mac endings,
-    /// which holds no `\n` and so is one line.
+    /// not a line ending: in a posting's line it is read as a space, as
+    /// hledger reads past it (`parseTransaction`), and anywhere else it is
+    /// left for the field it lands in to refuse by name. That is also what
+    /// becomes of a file with classic Mac endings, which holds no `\n` and so
+    /// is one line, an entry header with the whole file in its description.
     ///
     /// The ending is the one most lines use. A file that mixes the two is
     /// written back in that one throughout, which is what an editor does with
@@ -120,7 +122,7 @@ extension JournalParser {
         // worth without a word, where hledger reads straight past it.
         let (field, _) = splitPostingComment(String(argument))
         let sample = field?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        let current = style
+        let current = keyword == "D" ? style : style.withoutDefaultCommodity
         let read = { (text: Substring) in
             try? self.parseShapedAmount(
                 text.trimmingCharacters(in: .whitespaces), lineNumber: 0, in: current, isSample: true,

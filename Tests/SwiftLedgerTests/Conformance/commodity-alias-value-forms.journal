@@ -1,0 +1,9 @@
+; Alias values hledger reads: a quoted symbol, one with brackets, and an
+; amount whose tag value ends at a comma.
+commodity 1.00 hrs  ; alias: "a b", alias: a], alias: 60 min,
+
+2026-01-01 d
+    assets   1 hrs
+    assets   30 min
+    assets   2 "a b"
+    expenses

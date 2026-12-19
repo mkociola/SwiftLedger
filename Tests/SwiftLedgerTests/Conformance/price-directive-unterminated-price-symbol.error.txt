@@ -1,0 +1,6 @@
+hledger: Error: price-directive-unterminated-price-symbol.journal:1:25:
+  |
+1 | P 2024-01-01 AAPL "A B 1
+  |                         ^
+unexpected newline
+expecting '"'

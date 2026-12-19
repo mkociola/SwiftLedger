@@ -145,6 +145,51 @@ account Expenses:Utilities
     Assets:PettyCash       = $50.00
     Assets:Checking
 
+; =* counts the subaccounts too, and moves only the commodity it names, as
+; hledger 2.0 reads it: the wallet's coin pocket holds a pound coin, and
+; filling the wallet to $40.00 moves $40.00 and leaves the coin where it is.
+2024-03-03 A pound coin found in the wallet's coin pocket
+    Assets:Wallet:Coins    £1.00
+    Income:Gifts
+
+2024-03-03 Fill the wallet
+    Assets:Wallet          =* $40.00
+    Assets:Checking
+
+; A cost written after the assigned amount goes with the amount the
+; assignment posts, as hledger 2.0 reads it, so the checking account pays
+; $25.00 for the twenty pounds.
+2024-03-03 Pounds for the trip
+    Assets:Travel:Pounds   = £20.00 @ $1.25
+    Assets:Checking
+
+; Within one entry, hledger 2.0 keeps an amount taken at a cost apart from
+; the rest of its commodity, and an assignment that clears the commodity
+; posts it back at that cost. But not in a file that declares a commodity
+; alias, as this one does further down (hrs): there the balance is counted
+; without costs, so the == below takes the euros out at no cost, and the
+; travel cash gets them back beside paying $11.00 and the $11.00 the euros
+; cost.
+2024-03-03 Travel card loaded and settled in dollars
+    Assets:Travel:Card     €10.00 @ $1.10
+    Assets:Travel:Card     == $11.00
+    Assets:Travel:Cash
+
+; A posting dated after its entry is no part of the balance an assignment in
+; the same entry measures, as hledger 2.0 reads it: the refund clears on the
+; 20th, so filling the transit card to $30.00 on the 3rd moves all $30.00.
+2024-03-03 Transit card filled beside a refund that clears later
+    Assets:Travel:Transit  $5.00  ; date:2024-03-20
+    Assets:Travel:Transit  = $30.00
+    Income:Refunds
+
+; One dated before its entry counts, wherever it is written: the $4.00 paid
+; from the parking card below was paid on the 1st, so filling the card to
+; $40.00 on the 5th moves $44.00.
+2024-03-05 Parking card filled, an earlier payment written below
+    Assets:Travel:Parking  = $40.00
+    Assets:Travel:Parking  -$4.00  ; date:2024-03-01
+    Income:Refunds
 
 ; ── Dates written other ways ────────────────────────────────────────────────
 ; hledger writes a date with '-', '/' or '.' between its parts, the month and
@@ -223,6 +268,15 @@ end apply year
     [Assets:Checking:Envelope:Food]     -$60.00
     [Assets:Checking:Available]         $60.00
     (Reserve:Capital)                   $250.00
+
+; ── A parenthesised posting with no amount ──────────────────────────────────
+; A parenthesised posting takes part in no balance, so an amount left off one
+; has nothing to be inferred from: it reads as a zero in no commodity, as
+; hledger reads it, and an entry SwiftLedger rebuilds writes it as 0, the way
+; hledger's print does, rather than in the dollars the reserve is kept in.
+
+2024-03-02 Reserve reviewed, nothing moved
+    (Reserve:Capital)
 
 ; ── A total price with a sign of its own ────────────────────────────────────
 ; A sign written on a total price is kept, and the sign of the amount it
@@ -429,6 +483,29 @@ end comment
 
 commodity "BRK.B"
 
+; ── Another name for a commodity ────────────────────────────────────────────
+; An alias: tag on a commodity line names another symbol for the commodity,
+; and hledger 2.0 converts every amount written with it, in every file of the
+; journal and above the line as well as below: the C$20.00 below is 20.00
+; CAD, so the entry balances in one commodity. The file keeps the symbol it
+; wrote, and an entry SwiftLedger rebuilds is written in CAD.
+
+commodity 1.00 CAD  ; alias: C$
+
+2024-03-20 Loonies for the jar
+    Assets:Jar             C$20.00
+    Assets:Canada          -20.00 CAD
+
+; An alias with a quantity is a smaller unit: 60 min make one hour. Ten
+; minutes are a sixth of an hour, divided as far as a number holds, and
+; balance against -0.17 hrs at the two places the commodity line shows.
+
+commodity 1.00 hrs  ; alias: 60 min
+
+2024-03-20 Tidied the shed
+    Time:Chores            10 min
+    Time:Budget            -0.17 hrs
+
 ; ── A default commodity ─────────────────────────────────────────────────────
 ; A D line names the commodity a bare number is in, from the line it stands
 ; on, with the side and the style its sample shows, as hledger reads it: the
@@ -442,6 +519,16 @@ D $1000.00
 
 2024-03-21 Lunch, written without a symbol
     Expenses:Food:Restaurants  25.00
+    Assets:Checking
+
+; A commodity line with no symbol below the D line changes no mark: hledger
+; 2.0 reads bare numbers by whichever of the two came first, so the 4.50
+; below is still four dollars fifty, and not 450 by the comma the line shows.
+
+commodity 1000,
+
+2024-03-21 Tea, written without a symbol
+    Expenses:Food:Restaurants  4.50
     Assets:Checking
 
 ; ── Entries kept in another file ────────────────────────────────────────────
@@ -480,6 +567,36 @@ apply account Expenses
 
 end apply account
 
+; ── An alias inside an apply account block ──────────────────────────────────
+; hledger 2.0 applies the aliases to the name an entry writes, and only then
+; puts the block's parent in front, so an alias inside a block names the
+; account without the parent. One colon after the parent is dropped rather
+; than doubled. The cab ride moves from Expenses:Food:Restaurants to
+; Expenses:Transport, and an entry SwiftLedger rebuilds still writes cab.
+
+apply account Expenses:
+alias cab = Transport
+
+2024-03-23 A cab first booked as a meal
+    cab                    $12.00
+    Food:Restaurants
+
+end aliases
+end apply account
+
+; ── A short name declared on an account line ────────────────────────────────
+; An alias: tag on an account line declares a short name for the account, as
+; an alias line written just below it would, and hledger 2.0 books the
+; entries below it under the full name: the bakery run is paid from
+; Assets:Wallet. The end aliases line forgets the short name again.
+
+account Assets:Wallet  ; alias: wallet
+
+2024-03-23 Bakery, paid from the wallet by its short name
+    Expenses:Food:Groceries  $6.00
+    wallet
+
+end aliases
 
 ; ── The mark in force where an entry stands ─────────────────────────────────
 ; A decimal-mark line speaks from where it stands to the next one, so a file

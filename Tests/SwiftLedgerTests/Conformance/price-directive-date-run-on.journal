@@ -1,0 +1,6 @@
+; A P line wants a space after its date.
+P 2026-01-01abc 10 K
+
+2026-01-01 d
+    assets   $1
+    expenses

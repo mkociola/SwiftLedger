@@ -1,0 +1,6 @@
+; An alias books the entries after it only.
+2024-01-01 Groceries
+    Expenses:Food  $5
+    checking
+
+account Assets:Checking  ; alias: checking

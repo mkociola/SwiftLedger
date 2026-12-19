@@ -1,0 +1,7 @@
+; Clearing with == counts a posting dated earlier, written below.
+2024-01-05 x
+  (c)  $1
+2024-01-21 x
+  (c)  == €17
+  (c)  $1  ; date:2024-01-05
+  d:y

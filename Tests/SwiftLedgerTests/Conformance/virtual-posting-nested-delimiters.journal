@@ -1,0 +1,11 @@
+; A virtual posting's name in more parentheses or brackets is booked under
+; the bare name inside every pair, and an alias rewrites that bare name.
+alias x = (y)
+
+2026-01-01 d
+    ((a))   $1
+    [[b]]   $2
+    [(c)]   $-2
+    ((x))   $1
+    expenses  $1
+    assets  $-1

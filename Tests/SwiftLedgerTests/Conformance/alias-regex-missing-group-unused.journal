@@ -1,0 +1,6 @@
+; One that rewrites no name does no harm.
+alias /zzz/=\2
+
+2023-01-01
+    a  1
+    c

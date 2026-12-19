@@ -1,0 +1,7 @@
+; A carriage return at the end of an alias's old name is taken off, as a
+; space is.
+alias assets = savings
+
+2026-01-01 d
+    assets   $1
+    expenses

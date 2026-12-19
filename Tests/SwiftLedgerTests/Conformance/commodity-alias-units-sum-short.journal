@@ -1,0 +1,10 @@
+; A third of an hour written to ten places is not what 20 min make.
+commodity 1.00 hrs  ; alias: 60 min
+
+2026-01-01 a third
+    time:billed        20 min
+    time:budget
+
+2026-01-04 the assertion is off in the eleventh place
+    time:billed        0 = 0.3333333333 hrs
+    time:budget

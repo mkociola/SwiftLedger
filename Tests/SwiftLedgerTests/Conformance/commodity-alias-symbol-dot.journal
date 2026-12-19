@@ -1,0 +1,6 @@
+; A bare alias symbol takes no dot, as a posting's symbol takes none.
+commodity 1.00 hrs  ; alias: a.b
+
+2026-01-01 d
+    assets   1 hrs
+    expenses

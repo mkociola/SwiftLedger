@@ -1,0 +1,17 @@
+[
+  {
+    "account": "c",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 0,
+        "places": 0
+      },
+      {
+        "commodity": "€",
+        "mantissa": 17,
+        "places": 0
+      }
+    ]
+  }
+]

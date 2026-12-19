@@ -1,0 +1,22 @@
+[
+  {
+    "account": "Assets:Savings",
+    "amounts": [
+      {
+        "commodity": "EUR",
+        "mantissa": 5,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "Equity:Opening",
+    "amounts": [
+      {
+        "commodity": "EUR",
+        "mantissa": -5,
+        "places": 0
+      }
+    ]
+  }
+]

@@ -1,0 +1,8 @@
+commodity USD 1.00  ; alias: $
+
+2024-01-01 Euros
+    Assets:Euros  5 EUR @ $2
+    Assets:Checking  -10 USD
+
+2024-01-02 Check
+    Assets:Checking  0 USD = $-10

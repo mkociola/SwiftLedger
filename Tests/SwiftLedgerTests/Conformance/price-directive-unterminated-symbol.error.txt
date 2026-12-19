@@ -1,0 +1,6 @@
+hledger: Error: price-directive-unterminated-symbol.journal:1:24:
+  |
+1 | P 2024-01-01 "A B 1 EUR
+  |                        ^
+unexpected newline
+expecting '"'
