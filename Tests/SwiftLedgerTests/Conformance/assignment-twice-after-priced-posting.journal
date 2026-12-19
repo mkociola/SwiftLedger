@@ -1,0 +1,8 @@
+; A second assignment to the balance the first one set posts nothing: the
+; first already took the priced amount back at its cost.
+
+2024-01-07 swap
+    assets:broker  2 XYZ @ €5
+    assets:broker  = 0 XYZ
+    assets:broker  = 0 XYZ
+    income:trading

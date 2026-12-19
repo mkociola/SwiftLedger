@@ -1,0 +1,292 @@
+[
+  {
+    "date": "2024-01-07",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "swap",
+    "postings": [
+      {
+        "account": "assets:broker",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "XYZ",
+            "mantissa": 2,
+            "places": 0,
+            "cost": {
+              "total": true,
+              "commodity": "€",
+              "mantissa": 10,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:broker",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "XYZ",
+            "mantissa": 3,
+            "places": 0,
+            "cost": {
+              "total": true,
+              "commodity": "€",
+              "mantissa": 10,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:broker",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "XYZ",
+            "mantissa": -5,
+            "places": 0,
+            "cost": {
+              "total": true,
+              "commodity": "€",
+              "mantissa": -20,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": {
+          "commodity": "XYZ",
+          "mantissa": 0,
+          "places": 0,
+          "total": false,
+          "inclusive": false
+        }
+      },
+      {
+        "account": "income:trading",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "€",
+            "mantissa": 0,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2024-01-08",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "swap back",
+    "postings": [
+      {
+        "account": "assets:fund",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "XYZ",
+            "mantissa": 2,
+            "places": 0,
+            "cost": {
+              "total": true,
+              "commodity": "€",
+              "mantissa": 10,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:fund",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "XYZ",
+            "mantissa": -1,
+            "places": 0,
+            "cost": {
+              "total": true,
+              "commodity": "€",
+              "mantissa": -10,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:fund",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "XYZ",
+            "mantissa": -1,
+            "places": 0,
+            "cost": {
+              "total": true,
+              "commodity": "€",
+              "mantissa": 0,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": {
+          "commodity": "XYZ",
+          "mantissa": 0,
+          "places": 0,
+          "total": false,
+          "inclusive": false
+        }
+      },
+      {
+        "account": "income:trading",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "€",
+            "mantissa": 0,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2024-01-09",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "swap again",
+    "postings": [
+      {
+        "account": "assets:pension",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "XYZ",
+            "mantissa": 2,
+            "places": 0,
+            "cost": {
+              "total": true,
+              "commodity": "€",
+              "mantissa": 10,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:pension",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "XYZ",
+            "mantissa": 3,
+            "places": 0,
+            "cost": {
+              "total": true,
+              "commodity": "€",
+              "mantissa": 12,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:pension",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "XYZ",
+            "mantissa": -1,
+            "places": 0,
+            "cost": {
+              "total": true,
+              "commodity": "€",
+              "mantissa": -10,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:pension",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "XYZ",
+            "mantissa": -4,
+            "places": 0,
+            "cost": {
+              "total": true,
+              "commodity": "€",
+              "mantissa": -12,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": {
+          "commodity": "XYZ",
+          "mantissa": 0,
+          "places": 0,
+          "total": false,
+          "inclusive": false
+        }
+      },
+      {
+        "account": "income:trading",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "€",
+            "mantissa": 0,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  }
+]

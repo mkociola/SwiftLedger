@@ -1,0 +1,13 @@
+; The places the hours amounts show count even when an entry balances only once
+; its minutes and seconds are hours: at the three places 1.000 hrs shows, ten
+; minutes and six hundred seconds are a thirtieth of an hour more than -0.3 hrs.
+commodity hrs  ; alias: 60 min, alias: 3600 sec
+
+2024-01-01 Work
+    Time:Project  10 min
+    Time:Review   600 sec
+    Time:Budget   -0.3 hrs
+
+2024-01-02 Planning
+    Time:Project  1.000 hrs
+    Time:Budget

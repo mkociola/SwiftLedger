@@ -83,7 +83,10 @@ public struct JournalSerializer {
     /// the store to tell which included files to write.
     func serializedFiles(_ journal: Journal) -> [SerializedFile] {
         var files: [SerializedFile] = []
-        write(journal, from: FileWalk(), into: &files)
+        var walk = FileWalk()
+        // The aliases count throughout the tree, as the parser reads them.
+        walk.declared.commodityAliases = (try? CommodityAliases(journal: journal, locatingErrors: false)) ?? .init()
+        write(journal, from: walk, into: &files)
         return files
     }
 
@@ -330,13 +333,18 @@ public struct JournalSerializer {
         _ posting: Posting, formats: [String: CommodityFormat], declared: JournalStyleCollector,
     ) -> String {
         let format = { formatAmount($0, formats: formats, declared: declared) }
-        var field = format(posting.amount)
-        switch posting.price {
+        // What a commodity alias converted goes back as the line wrote it,
+        // while the journal's aliases still read it back to the same posting
+        // (`Posting.writtenAmounts`). Without the alias `10 min` would read
+        // as a commodity of its own, so the converted amount goes instead.
+        let written = posting.writtenAmounts.flatMap { declared.commodityAliases.reads($0, as: posting) ? $0 : nil }
+        var field = format(written?.amount ?? posting.amount)
+        switch written.map(\.price) ?? posting.price {
         case nil: break
         case let .perUnit(price): field += " @ \(format(price))"
         case let .total(price): field += " @@ \(format(price))"
         }
-        if let assertion = posting.balanceAssertion {
+        if let assertion = written.map(\.balanceAssertion) ?? posting.balanceAssertion {
             field += " \(posting.balanceAssertionOperator.rawValue) \(format(assertion))"
         }
         return field

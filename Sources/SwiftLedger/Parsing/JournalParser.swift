@@ -208,8 +208,7 @@ public struct JournalParser {
             }
 
             // Full-line comment — stored verbatim so indentation survives a round-trip.
-            let trimmed = line.trimmingCharacters(in: .whitespaces)
-            if isFullLineComment(trimmed) {
+            if isFullLineComment(line.trimmingCharacters(in: .whitespaces)) {
                 items.append(.item(.comment(line)))
                 index += 1
                 continue
@@ -240,7 +239,7 @@ public struct JournalParser {
             // Transaction header: a date at the margin. Indented, a dated line
             // is a subdirective or an orphan, like an `account` line.
             if startsWithDate(line) {
-                guard !context.findingAliases else { index += Self.entryLength(at: index, in: lines); continue }
+                guard !context.findingAliases else { index += skim(index, lines, year, &style, context); continue }
                 let (entry, consumed) = try located(line: index + 1, entry: Self.entryHeader(line)) {
                     try parseTransaction(lines: lines, from: index, year: year.current, into: &style)
                 }
@@ -269,13 +268,6 @@ public struct JournalParser {
         }
 
         return ParsedFile(items: items, style: style, lineEnding: lineEnding, file: context.file)
-    }
-
-    /// How many lines the entry whose header is at `index` spans: the header
-    /// and the indented lines under it, up to a blank line or one of nothing
-    /// but spaces.
-    private static func entryLength(at index: Int, in lines: [String]) -> Int {
-        1 + lines[(index + 1)...].prefix { $0.isIndentedLine && !$0.allSatisfy(\.isWhitespace) }.count
     }
 
     // MARK: - account directives
@@ -317,6 +309,7 @@ public struct JournalParser {
         if let first = name.first, "([".contains(first) {
             throw LedgerError.unreadableDirective(line, reason: "it takes an account name without brackets")
         }
+        try style.accountNames.requireGroups(booking: name)
         let booked = style.accountNames.booked(name)
         guard !booked.isEmpty else { return nil }
         return try AccountDirective(
@@ -337,7 +330,7 @@ public struct JournalParser {
         var comment: String?
     }
 
-    private func parseTransaction(
+    func parseTransaction(
         lines: [String],
         from start: Int,
         year: Int?,
