@@ -94,8 +94,8 @@ extension Query {
         // account no deeper, as hledger 2.0 reads `not:depth:1`, and to
         // any account its pattern does not name.
         case let .depth(pattern, depth):
-            return pattern.map { !$0.matches(item.posting.accountName) } ?? false
-                || item.posting.accountName.split(separator: ":", omittingEmptySubsequences: false).count <= depth
+            return pattern.map { !$0.matches(item.account) } ?? false
+                || item.account.split(separator: ":", omittingEmptySubsequences: false).count <= depth
         default: return matchesFields(of: item)
         }
     }
