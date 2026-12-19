@@ -1,0 +1,8 @@
+; Conversion postings that are not next to one another record no cost, so
+; the cost counts and the entry does not balance.
+2022-01-01 x
+    assets:euros         €100 @ $1.35
+    equity:conversion   €-100
+    assets:x               $1
+    equity:conversion    $135
+    assets:dollars      $-136

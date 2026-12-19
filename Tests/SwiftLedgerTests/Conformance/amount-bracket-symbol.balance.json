@@ -1,0 +1,32 @@
+[
+  {
+    "account": "assets:jar",
+    "amounts": [
+      {
+        "commodity": ")(]E(R)",
+        "mantissa": -10,
+        "places": 0
+      },
+      {
+        "commodity": "[q]",
+        "mantissa": 1,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "equity:other",
+    "amounts": [
+      {
+        "commodity": ")(]E(R)",
+        "mantissa": 10,
+        "places": 0
+      },
+      {
+        "commodity": "[q]",
+        "mantissa": -1,
+        "places": 0
+      }
+    ]
+  }
+]

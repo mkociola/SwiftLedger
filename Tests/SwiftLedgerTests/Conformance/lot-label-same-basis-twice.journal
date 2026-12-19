@@ -1,0 +1,7 @@
+2026-01-10 buy the same basis twice on one date
+    assets:stocks      10 ABC {$50}
+    assets:cash
+
+2026-01-10 buy the same basis again on the same date
+    assets:stocks      10 ABC {$50}
+    assets:cash

@@ -1,0 +1,252 @@
+[
+  {
+    "date": "2026-01-02",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "buy",
+    "postings": [
+      {
+        "account": "assets:stock:{2026-01-02, $100}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "AAPL",
+            "mantissa": 10,
+            "places": 0,
+            "cost": {
+              "total": false,
+              "commodity": "$",
+              "mantissa": 100,
+              "places": 0
+            },
+            "basis": {
+              "date": null,
+              "label": null,
+              "commodity": "$",
+              "mantissa": 100,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "acquire"
+      },
+      {
+        "account": "assets:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -1000,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2026-01-03",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "sell at a unit price, the conversion postings at what it fetched",
+    "postings": [
+      {
+        "account": "assets:stock:{2026-01-02, $100}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "AAPL",
+            "mantissa": -4,
+            "places": 0,
+            "cost": {
+              "total": false,
+              "commodity": "$",
+              "mantissa": 150,
+              "places": 0
+            },
+            "basis": {
+              "date": "2026-01-02",
+              "label": null,
+              "commodity": "$",
+              "mantissa": 100,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "dispose"
+      },
+      {
+        "account": "equity:conversion",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "AAPL",
+            "mantissa": 4,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:conversion",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -600,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": 600,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "revenues:gain",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -200,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null,
+        "generated": true,
+        "ptype": "gain"
+      }
+    ]
+  },
+  {
+    "date": "2026-01-04",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "sell at a total price",
+    "postings": [
+      {
+        "account": "assets:stock:{2026-01-02, $100}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "AAPL",
+            "mantissa": -2,
+            "places": 0,
+            "cost": {
+              "total": true,
+              "commodity": "$",
+              "mantissa": -340,
+              "places": 0
+            },
+            "basis": {
+              "date": "2026-01-02",
+              "label": null,
+              "commodity": "$",
+              "mantissa": 100,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "dispose"
+      },
+      {
+        "account": "equity:conversion",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "AAPL",
+            "mantissa": 2,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:conversion",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -340,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": 340,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "revenues:gain",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -140,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null,
+        "generated": true,
+        "ptype": "gain"
+      }
+    ]
+  }
+]

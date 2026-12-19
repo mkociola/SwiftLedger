@@ -1,0 +1,19 @@
+; An AVERAGE pool its disposals empty holds no cost any more, and takes a
+; lot costed in another commodity.
+commodity ABC  ; lots: AVERAGE
+
+2026-01-05 buy in dollars
+    assets:a    7 ABC {$50}
+    assets:cash
+
+2026-01-06 sell all of it
+    assets:a    -7 ABC @ $60
+    assets:cash
+
+2026-01-07 buy in euros into the empty pool
+    assets:a    5 ABC @ EUR 50
+    assets:cash
+
+2026-01-08 sell at the euro cost
+    assets:a    -1 ABC @ EUR 60
+    assets:cash

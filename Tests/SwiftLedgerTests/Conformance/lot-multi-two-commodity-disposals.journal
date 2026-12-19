@@ -1,0 +1,12 @@
+commodity ABC  ; lots:
+commodity DEF  ; lots:
+
+2026-01-10 buy both
+    assets:stocks      10 ABC @ $50
+    assets:stocks      10 DEF @ $20
+    assets:cash
+
+2026-02-01 dispose both commodities in one entry: one gain posting sums both
+    assets:stocks      -5 ABC @ $70
+    assets:stocks      -5 DEF @ $30
+    assets:cash

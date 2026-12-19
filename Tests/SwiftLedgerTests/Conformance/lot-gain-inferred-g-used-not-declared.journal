@@ -1,0 +1,11 @@
+2026-01-01 an earlier entry uses an account whose name infers type G
+    assets:cash        $1
+    income:capital-gains    $-1
+
+2026-01-10 buy
+    assets:stocks      10 ABC {$50}
+    assets:cash
+
+2026-02-01 dispose: no account declared, which account gets the inferred gain
+    assets:stocks      -5 ABC {} @ $70
+    assets:cash       $350

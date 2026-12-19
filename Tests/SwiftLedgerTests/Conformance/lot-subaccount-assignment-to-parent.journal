@@ -1,0 +1,11 @@
+; An assignment to the parent measures none of the postings that name a lot
+; subaccount, unless it takes in subaccounts.
+2026-01-01 buy
+  assets:a:{2026-01-01, $10}  2 ABC
+  assets:cash  $-20
+2026-01-02 assign
+  assets:a  = 1 ABC
+  equity:x
+2026-01-03 assign the subtree
+  assets:a  =* 1 ABC
+  equity:x

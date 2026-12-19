@@ -1,0 +1,6 @@
+hledger: Error: periodic-rule-posting-date-comment-line.journal:4:12:
+  |
+4 |     ; date:junk
+  |            ^
+unexpected 'j'
+expecting end of input or full or partial date

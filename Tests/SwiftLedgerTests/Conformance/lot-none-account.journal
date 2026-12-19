@@ -1,0 +1,10 @@
+commodity ABC  ; lots:
+account assets:ira  ; lots: NONE
+
+2026-01-10 buy in the opted out account: no lot
+    assets:ira      10 ABC @ $50
+    assets:cash
+
+2026-02-01 sell in the opted out account: no gain
+    assets:ira      -5 ABC @ $70
+    assets:cash

@@ -1,0 +1,244 @@
+[
+  {
+    "date": "2026-01-05",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "buy in dollars",
+    "postings": [
+      {
+        "account": "assets:a:{2026-01-05}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ABC",
+            "mantissa": 7,
+            "places": 0,
+            "cost": {
+              "total": false,
+              "commodity": "$",
+              "mantissa": 50,
+              "places": 0
+            },
+            "basis": {
+              "date": null,
+              "label": null,
+              "commodity": "$",
+              "mantissa": 50,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "acquire"
+      },
+      {
+        "account": "assets:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -350,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2026-01-06",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "sell all of it",
+    "postings": [
+      {
+        "account": "assets:a:{2026-01-05}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ABC",
+            "mantissa": -7,
+            "places": 0,
+            "cost": {
+              "total": false,
+              "commodity": "$",
+              "mantissa": 60,
+              "places": 0
+            },
+            "basis": {
+              "date": "2026-01-05",
+              "label": null,
+              "commodity": "$",
+              "mantissa": 50,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "dispose"
+      },
+      {
+        "account": "assets:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": 420,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "revenues:gain",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -70,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null,
+        "generated": true,
+        "ptype": "gain"
+      }
+    ]
+  },
+  {
+    "date": "2026-01-07",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "buy in euros into the empty pool",
+    "postings": [
+      {
+        "account": "assets:a:{2026-01-07}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ABC",
+            "mantissa": 5,
+            "places": 0,
+            "cost": {
+              "total": false,
+              "commodity": "EUR",
+              "mantissa": 50,
+              "places": 0
+            },
+            "basis": {
+              "date": null,
+              "label": null,
+              "commodity": "EUR",
+              "mantissa": 50,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "acquire"
+      },
+      {
+        "account": "assets:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "EUR",
+            "mantissa": -250,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2026-01-08",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "sell at the euro cost",
+    "postings": [
+      {
+        "account": "assets:a:{2026-01-07}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ABC",
+            "mantissa": -1,
+            "places": 0,
+            "cost": {
+              "total": false,
+              "commodity": "EUR",
+              "mantissa": 60,
+              "places": 0
+            },
+            "basis": {
+              "date": "2026-01-07",
+              "label": null,
+              "commodity": "EUR",
+              "mantissa": 50,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "dispose"
+      },
+      {
+        "account": "assets:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "EUR",
+            "mantissa": 60,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "revenues:gain",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "EUR",
+            "mantissa": -10,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null,
+        "generated": true,
+        "ptype": "gain"
+      }
+    ]
+  }
+]

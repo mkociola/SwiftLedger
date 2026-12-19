@@ -1,0 +1,6 @@
+; In an account no declaration or name types, a posting that names a lot
+; it takes from is still checked against the lots the account holds.
+
+2024-01-25 sold
+    holding  -15 ABC {$5} @ $12
+    b

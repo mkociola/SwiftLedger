@@ -1,0 +1,9 @@
+hledger: Error: lot-gain-hledger1-habit.journal:7-10:
+7 | 2026-02-01 dispose: the hledger 1 habit of writing the basis after @ and the gain explicitly
+  |     assets:stocks                                 -5 ABC @ $50
+  |     assets:cash                                 $350
+  |     revenues:gain                              $-100
+
+This multi-commodity transaction is unbalanced.
+The real postings' sum should be 0 but is $100
+  $-250  +  $350  =  $100  (excluding gain postings)

@@ -1,0 +1,7 @@
+2026-01-10 buy
+    assets:stocks      10 ABC {"a", $50}
+    assets:cash
+
+2026-02-01 dispose, a label selector and no price, the cash posting written
+    assets:stocks      -5 ABC {"a"}
+    assets:cash       $350

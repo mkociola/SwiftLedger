@@ -1,0 +1,6 @@
+hledger: Error: default-commodity-sample-total-cost-without-amount.journal:1:13:
+  |
+1 | D $1.00 @@ x
+  |             ^
+unexpected newline
+expecting number

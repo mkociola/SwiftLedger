@@ -63,6 +63,11 @@ import Foundation
 ///   counted the way the assertion would be checked, over every entry dated
 ///   before it in every file (`finish(_:)`); what each operator clears
 ///   besides is described on `assigned(_:operator:to:in:)`.
+/// - The lot an amount belongs to may follow it, before or after the price:
+///   `10 AAPL {2026-01-15, "first", $150.00}` or Ledger's `{$150.00}
+///   [2026-01-15] (first)` (`readAnnotation(_:year:lineNumber:in:)`), or
+///   end the account's name, `Assets:Broker:{2026-01-15, $150.00}`, which is
+///   booked under its parent (`Posting.costBasis`).
 /// - Status: `*` = cleared, `!` = pending, on a posting with or without a
 ///   space after it
 /// - Code: `(CODE)` after the status, running to the first `)` wherever on
@@ -215,6 +220,7 @@ public struct JournalParser {
             // Full-line comment — stored verbatim so indentation survives a round-trip.
             let trimmed = line.trimmingCharacters(in: .whitespaces)
             if isFullLineComment(trimmed) {
+                try located(line: index + 1, entry: nil) { try requireRulePostingComment(at: index, in: lines) }
                 items.append(.item(.comment(line)))
                 index += 1
                 continue
@@ -395,7 +401,7 @@ public struct JournalParser {
                 // `sourceText`, which an untouched entry writes back.
                 let read = currentLine.spacing("\r")
                 let posting = try located(line: index + 1, entry: entry) {
-                    try parsePosting(read, lineNumber: index + 1, into: &style)
+                    try parsePosting(read, lineNumber: index + 1, year: year, into: &style)
                         .booked(by: style.accountNames)
                 }
                 rawPostings.append(posting)
@@ -414,6 +420,7 @@ public struct JournalParser {
             source: lines[start ..< index].joined(separator: "\n"),
             lineNumber: lineNumber,
             headerLine: entry,
+            lots: style.lots,
         )
         // An entry with a balance assignment is finished by `finish(_:)`,
         // once every entry its assignment depends on has been read.

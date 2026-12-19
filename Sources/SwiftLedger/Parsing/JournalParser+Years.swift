@@ -66,7 +66,7 @@ extension JournalParser {
     /// the year, so `Y 2024x` sets 2024. The line itself is kept verbatim
     /// like any other.
     private static func year(after text: Substring, in line: String) throws -> Int {
-        let digits = text.drop { $0 == " " || $0 == "\t" }.prefix(while: isDigit)
+        let digits = text.drop { $0 == " " || $0 == "\t" }.prefix(while: \.isASCIIDigit)
         guard digits.count >= 4, let year = Int(digits) else {
             throw LedgerError.unreadableDirective(line, reason: "it takes a year of four digits or more")
         }

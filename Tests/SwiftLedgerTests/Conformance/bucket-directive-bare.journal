@@ -1,0 +1,6 @@
+; A bucket line wants a space and an argument after the word.
+bucket
+
+2026-01-01 d
+    assets   $1
+    expenses

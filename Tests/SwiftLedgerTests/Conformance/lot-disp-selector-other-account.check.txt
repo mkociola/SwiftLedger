@@ -1,0 +1,11 @@
+hledger: Error: lot-disp-selector-other-account.journal:6:
+  | 2026-02-01 dispose: the selected lot is in another account
+6 |     assets:broker2                                -5 ABC {2026-01-10} @ $70
+  |     assets:cash                                 $350
+
+no ABC lots available for disposal from account assets:broker2 on 2026-02-01
+Lots of ABC in other accounts:
+  assets:broker1: 10 ABC in 1 lot
+(To record a short position, use a liability account.)
+
+Postings were read as: dispose, unclassified.

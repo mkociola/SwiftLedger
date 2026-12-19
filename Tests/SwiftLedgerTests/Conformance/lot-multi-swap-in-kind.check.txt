@@ -1,0 +1,9 @@
+hledger: Error: lot-multi-swap-in-kind.journal:10:
+   | 2026-02-01 swap ABC for DEF with no cash and no prices
+   |     assets:stocks                                 -5 ABC
+10 |     assets:stocks                                  2 DEF
+
+DEF is lotful but this acquire posting has no cost basis or price.
+No lot will be created.
+
+Postings were read as: dispose, acquire.

@@ -1,0 +1,3 @@
+2026-01-15 annotation: cost only basis infers the date from the entry
+    assets:stocks      10 ABC {$50}
+    assets:cash

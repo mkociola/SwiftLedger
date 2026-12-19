@@ -1,0 +1,42 @@
+[
+  {
+    "account": "assets:cash",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -25,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "envelope",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 100,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "equity:budget",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -100,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "expenses:food",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 25,
+        "places": 0
+      }
+    ]
+  }
+]

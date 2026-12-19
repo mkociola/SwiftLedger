@@ -1,0 +1,3 @@
+2026-01-15 annotation refused: two amounts inside the basis
+    assets:stocks      10 ABC {$50, 2 EUR}
+    assets:cash     -$500

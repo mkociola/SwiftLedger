@@ -1,0 +1,21 @@
+commodity ABC  ; lots: AVERAGE
+
+2026-01-10 buy
+    assets:stocks      10 ABC @ $50
+    assets:cash
+
+2026-01-20 buy
+    assets:stocks      10 ABC @ $70
+    assets:cash
+
+2026-02-01 dispose at the $60 average
+    assets:stocks      -10 ABC @ $80
+    assets:cash
+
+2026-02-10 buy more, the pool of 10 at $60 plus 10 at $90 averages $75
+    assets:stocks      10 ABC @ $90
+    assets:cash
+
+2026-03-01 dispose: after re-averaging the pool basis is $75
+    assets:stocks      -5 ABC @ $100
+    assets:cash

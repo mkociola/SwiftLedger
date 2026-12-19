@@ -38,14 +38,13 @@ extension Transaction {
         return String(name)
     }
 
-    /// Refuses a posting's name hledger 2.0 refuses to read, by the two rules
-    /// below, so that a transaction built in code is never written on a line
-    /// the next parse refuses. The parser has refused such a line at the
-    /// posting already, where it can say which line it was.
+    /// Refuses a posting's name hledger 2.0 refuses to read, one with an
+    /// empty part, so that a transaction built in code is never written on a
+    /// line the next parse refuses. The parser has refused such a line at
+    /// the posting already, where it can say which line it was.
     static func validateAccountNameParts(_ postings: [Posting]) throws {
         for posting in postings {
             try requireWholeParts(posting.writtenAccountName ?? posting.accountName)
-            try requireLotNameIfBraced(posting.accountName)
         }
     }
 
@@ -58,47 +57,56 @@ extension Transaction {
         guard !hasEmptyPart(name) else { throw LedgerError.invalidAccountName(name, reason: emptyPartRule) }
     }
 
-    /// Refuses a posting's account whose final part is in braces and is not
-    /// a lot name, as hledger 2.0 refuses it: `Assets:{foo}`.
+    /// What hledger 2.0 says of a posting's account when its final part is
+    /// in braces and is no lot name, `Assets:{foo}`, which it refuses as a
+    /// lot error (`Ledger.checkLots()`), or `nil`. A part that reads as a lot
+    /// but lacks a date or a cost is told apart from one that does not read
+    /// as a lot at all.
     ///
     /// hledger reserves that part for lot subaccounts and checks the name a
     /// posting is booked under, after its `alias` and `apply account` lines.
     /// Braces anywhere else are a plain name: `Assets:{foo}:Bar`, a name of
     /// one part such as `{foo}`, and an `account` line, which hledger does
     /// not check.
-    static func requireLotNameIfBraced(_ name: String) throws {
-        guard let colon = name.lastIndex(of: ":") else { return }
-        let part = name[name.index(after: colon)...]
-        guard part.first == "{", part.last == "}", !isLotName(part.dropFirst().dropLast()) else { return }
-        throw LedgerError.invalidAccountName(
-            name, reason: "a final account name part enclosed in { } must be a valid lot subaccount name",
-        )
-    }
-
-    /// Whether `text`, what a final `{…}` part holds, is a complete lot name
-    /// as hledger 2.0 reads one, `DATE, "LABEL", COST`: the date written
-    /// `YYYY-MM-DD`, the label optional, and the cost one amount, as in
-    /// `2026-01-15, $50`. hledger also takes a comma after the cost, and
-    /// needs none after the label.
-    static func isLotName(_ text: Substring) -> Bool {
-        let parts = text.split(separator: ",", maxSplits: 1)
-        guard parts.count == 2, isLotDate(parts[0].trimmingCharacters(in: .whitespaces)) else { return false }
-        var cost = parts[1].drop { $0 == " " || $0 == "\t" }
-        if cost.first == "\"" {
-            guard let close = cost.dropFirst().firstIndex(of: "\"") else { return false }
-            cost = cost[cost.index(after: close)...].drop { $0 == " " || $0 == "\t" }
-            if cost.first == "," { cost = cost.dropFirst() }
+    static func lotNameProblem(_ name: String) -> String? {
+        guard let part = lotPart(of: name), lotSubaccount(of: name) == nil else { return nil }
+        let parts = try? JournalParser.basisParts(part, in: name, isLotName: true)
+        let cost = parts?.cost.flatMap { try? JournalParser().parseAmount(String($0), lineNumber: 0) }
+        guard let parts, parts.date != nil || parts.label != nil || cost != nil else {
+            return "invalid lot name: \(part)"
         }
-        if cost.last == "," { cost = cost.dropLast() }
-        return (try? JournalParser().parseAmount(String(cost), lineNumber: 0)) != nil
+        return "lot subaccount name must contain a date and cost: {\(part)}"
     }
 
-    /// Whether `text` is a date of the one shape a lot name takes it in.
-    private static func isLotDate(_ text: String) -> Bool {
-        let fields = text.split(separator: "-", omittingEmptySubsequences: false)
-        let isDigits = { (field: Substring) in field.allSatisfy { $0.isASCII && $0.isNumber } }
-        guard fields.map(\.count) == [4, 2, 2], fields.allSatisfy(isDigits) else { return false }
-        let numbers = fields.compactMap { Int($0) }
-        return (try? JournalDate(year: numbers[0], month: numbers[1], day: numbers[2])) != nil
+    /// The account a lot subaccount belongs to and the lot it names, for
+    /// `Assets:Broker:{2026-01-15, "first", $50}`, or `nil` for a name whose
+    /// final part is no lot name.
+    ///
+    /// A lot name is what an amount's braces hold, read the same way
+    /// (`JournalParser.basisParts(_:in:)`), held to what hledger 2.0 holds a
+    /// name to: a date written `YYYY-MM-DD` and a cost, with the label
+    /// optional, and neither Ledger's `=` nor a total's second pair of
+    /// braces. The name is split at its last colon, so a label holding one,
+    /// as the manual's own `"12:05"` does, leaves an ordinary account, as it
+    /// does in hledger.
+    static func lotSubaccount(of name: String) -> (parent: String, basis: CostBasis)? {
+        guard let part = lotPart(of: name),
+              let parts = try? JournalParser.basisParts(part, in: name, isLotName: true),
+              let date = parts.date, parts.dateText?.count == 10,
+              let costText = parts.cost,
+              let cost = try? JournalParser().parseShapedAmount(String(costText), lineNumber: 0)
+        else { return nil }
+        let parent = String(name[..<name.index(part.startIndex, offsetBy: -2)])
+        var basis = CostBasis(date: date, label: parts.label, cost: cost.amount)
+        basis.places = cost.shape.fractionDigits
+        return (parent, basis)
+    }
+
+    /// What the account's final part holds inside its braces, when it is in
+    /// braces and is not the name's only part.
+    private static func lotPart(of name: String) -> Substring? {
+        guard name.last == "}", let colon = name.lastIndex(of: ":") else { return nil }
+        let part = name[name.index(after: colon)...]
+        return part.first == "{" ? part.dropFirst().dropLast() : nil
     }
 }

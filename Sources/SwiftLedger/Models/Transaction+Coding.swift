@@ -11,6 +11,11 @@ public extension Transaction {
         /// Present, and true, only for a transaction no journal line can
         /// write, which only CSV data generates (`requireWritable()`).
         case unwritable
+        /// Present, and true, only for a transaction whose postings are not
+        /// dated as their comments write, which only CSV data generates
+        /// (`datedAsCSVData`): hledger reads no date from a comment a rules
+        /// file writes, so the dates encoded are the ones to keep.
+        case ignoresCommentDates
     }
 
     /// Decodes a transaction through `init`, so that a document SwiftLedger
@@ -25,6 +30,7 @@ public extension Transaction {
     /// `LedgerManager` still refuses to write it into a file.
     init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
+        let postings = try container.decode([Posting].self, forKey: .postings)
         try self.init(
             id: container.decode(UUID.self, forKey: .id),
             date: container.decode(JournalDate.self, forKey: .date),
@@ -32,12 +38,19 @@ public extension Transaction {
             status: container.decode(ClearingStatus.self, forKey: .status),
             code: container.decodeIfPresent(String.self, forKey: .code),
             description: container.decode(String.self, forKey: .description),
-            postings: container.decode([Posting].self, forKey: .postings),
+            postings: postings,
             comment: container.decodeIfPresent(String.self, forKey: .comment),
             leadingComments: container.decodeIfPresent([String].self, forKey: .leadingComments) ?? [],
             written: nil,
             checkingSyntax: !(container.decodeIfPresent(Bool.self, forKey: .unwritable) ?? false),
+            lots: Self.decoding.lots ?? LotContext(),
+            checkingBalance: Self.decoding.lots != nil,
         )
+        if try container.decodeIfPresent(Bool.self, forKey: .ignoresCommentDates) == true {
+            for (index, posting) in postings.enumerated() {
+                (self.postings[index].date, self.postings[index].date2) = (posting.date, posting.date2)
+            }
+        }
     }
 
     func encode(to encoder: any Encoder) throws {
@@ -48,9 +61,39 @@ public extension Transaction {
         try container.encode(status, forKey: .status)
         try container.encodeIfPresent(code, forKey: .code)
         try container.encode(description, forKey: .description)
-        try container.encode(postings, forKey: .postings)
+        try container.encode(asWritten.postings, forKey: .postings)
         try container.encodeIfPresent(comment, forKey: .comment)
         try container.encode(leadingComments, forKey: .leadingComments)
         if (try? requireWritable()) == nil { try container.encode(true, forKey: .unwritable) }
+        let written = asWritten.postings
+        let dated = written.map { try? $0.datedByComments(year: date.year) }
+        if zip(written, dated).contains(where: { $0.date != $1?.date || $0.date2 != $1?.date2 }) {
+            try container.encode(true, forKey: .ignoresCommentDates)
+        }
     }
+}
+
+extension Transaction {
+    /// What a transaction being decoded balances by. Alone, it is held to
+    /// what its postings say; in a journal, to what the journal's file tree
+    /// declares about lots (`LotContext`), which only the whole journal
+    /// tells, so `Journal.init(from:)` reads its items once to learn that,
+    /// with the balance left unchecked, and again by it.
+    enum DecodingBalance {
+        case alone
+        case unchecked
+        case declared(LotContext)
+
+        /// The declarations to balance by, or `nil` to leave the balance
+        /// unchecked.
+        var lots: LotContext? {
+            switch self {
+            case .alone: LotContext()
+            case .unchecked: nil
+            case let .declared(lots): lots
+            }
+        }
+    }
+
+    @TaskLocal static var decoding = DecodingBalance.alone
 }

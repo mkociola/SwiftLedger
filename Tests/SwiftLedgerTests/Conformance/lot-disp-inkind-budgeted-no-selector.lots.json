@@ -1,0 +1,52 @@
+[
+  {
+    "account": "assets:a:{2026-01-05, $50}",
+    "amounts": [
+      {
+        "commodity": "ABC",
+        "mantissa": -5,
+        "places": 1
+      },
+      {
+        "commodity": "ABC",
+        "mantissa": 1,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:cash",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -25,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "budget:ABC",
+    "amounts": [
+      {
+        "commodity": "ABC",
+        "mantissa": 1,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "income:capital-gains",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -25,
+        "places": 0
+      },
+      {
+        "commodity": "ABC",
+        "mantissa": 5,
+        "places": 1
+      }
+    ]
+  }
+]

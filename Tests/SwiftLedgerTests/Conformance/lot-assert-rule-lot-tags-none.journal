@@ -1,0 +1,11 @@
+; An assert rule that no posting may have a ptype fails on every lot posting.
+assert none  tag:ptype
+commodity DEF  ; lots:
+
+2026-01-06 buy
+    assets:a    3 DEF {$60}
+    assets:cash
+
+2026-01-14 sell
+    assets:a    -3 DEF @ $100
+    assets:cash

@@ -1,0 +1,18 @@
+; find: matches an amount at the places it is written with, and an
+; inferred one at the most places its commodity has in the entry.
+assert some  ::"9 EUR"
+assert some  ::"-12.50 EUR"
+assert none  ::"9.00 EUR"
+assert some  ::"@ 2.5 EUR"
+
+2026-01-01 x
+    a   12.50 EUR
+    b
+
+2026-01-02 y
+    a   9 EUR
+    b
+
+2026-01-03 z
+    c   1 X @ 2.5 EUR
+    d   -2.500 EUR

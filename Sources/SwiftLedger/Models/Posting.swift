@@ -137,14 +137,60 @@ public struct Posting: Sendable, Codable, Hashable {
     public let kind: Kind
     /// The signed amount. Always present in the stored model; elision is
     /// resolved during parsing before `Posting` objects are created.
-    public let amount: Amount
+    public internal(set) var amount: Amount
+    /// The amount as the journal wrote it when a unit alias converted it,
+    /// `10 min` under `commodity 1.00 hrs  ; alias: 60 min`, where `amount`
+    /// is the sixth of an hour it is booked as, or `nil` for an amount
+    /// written in its own commodity or in an alias of one unit.
+    ///
+    /// A sixth of an hour repeats past any digits a file can write, so a
+    /// rebuilt entry writes the minutes, as the file did, and balances them
+    /// at the places the hour shows, as the parser did. Set by the parser
+    /// alone; it takes part in `Posting ==` and is encoded, as
+    /// `writtenAccountName` is.
+    public internal(set) var writtenAmount: Amount?
     /// The price `amount` was exchanged at, from a trailing `@` or `@@`, or
     /// `nil` for the ordinary single-commodity posting.
     ///
     /// A price changes what the posting contributes to its transaction's
     /// balance — see `balancingAmount`. It does not change `amount`, which
     /// stays the quantity of the commodity that actually moved.
-    public let price: PostingPrice?
+    public internal(set) var price: PostingPrice?
+    /// The lot `amount` belongs to, as the file writes it after the amount,
+    /// `{2026-01-15, $50}`, or in a lot subaccount's name, or `nil` for a
+    /// posting that names none. It holds only what the file wrote (`CostBasis`).
+    ///
+    /// A posting that adds to a lot and writes no price balances at the cost
+    /// the lot names (`balancingAmount`).
+    public internal(set) var costBasis: CostBasis?
+    /// Whether this is a gain posting the file wrote with no amount, in an
+    /// entry that disposes of a lot.
+    ///
+    /// hledger 2.0 gives such a posting the gain the disposal realises, which
+    /// takes tracking every lot from the start of the journal to work out.
+    /// The entries `Ledger` derives give it that gain; in the journal its
+    /// `amount` is zero in no commodity, the amount `hledger -I` gives it,
+    /// and an entry SwiftLedger rebuilds writes it with no amount, as the
+    /// file did: a written `0` would claim the gain is nothing, which hledger
+    /// checks and refuses.
+    public internal(set) var isElidedGain = false
+    /// Whether the file wrote this posting's line with no amount, in an
+    /// entry holding a lot posting, which the parser filled in, or one of
+    /// the postings such a line in two commodities is read as.
+    ///
+    /// hledger 2.0 reads such an entry by what is elided: `-10 ABC` beside an
+    /// elided `assets:cash` moves the lot to cash, and beside a written
+    /// `10 ABC` on a lot annotated `{}` it opens a lot with no cost, which
+    /// it refuses. So the lot engine reads the posting as elided, and an
+    /// entry SwiftLedger rebuilds writes it with no amount again while it is
+    /// the one line of its group that does (`JournalSerializer`). Set by the
+    /// parser alone; it takes part in `Posting ==` and is encoded, as
+    /// `isElidedGain` is.
+    var isElided = false
+    /// How hledger 2.0's lot tracking read the posting, in the entries
+    /// `Ledger` derives (`Ledger.transactions(from:to:)`), or `nil` for one a
+    /// journal holds, which keeps what its file writes (`lotType`).
+    var lotReading: LotReading?
     /// A balance assertion from a trailing `= <amount>`: what the journal
     /// claims the account's balance is *after* this posting.
     ///
@@ -154,7 +200,7 @@ public struct Posting: Sendable, Codable, Hashable {
     /// an editor that did the same would leave the user no way to open it and
     /// fix the line, so no initialiser throws because an assertion is wrong
     /// and the app decides what a failure means.
-    public let balanceAssertion: Amount?
+    public internal(set) var balanceAssertion: Amount?
     /// Which balance `balanceAssertion` speaks of, from the operator it was
     /// written with. `.single` when the posting asserts nothing.
     public let balanceAssertionOperator: BalanceAssertionOperator
@@ -201,8 +247,16 @@ public struct Posting: Sendable, Codable, Hashable {
     /// that spans two commodities: `10 AAPL @ $150.00` contributes `$1,500.00`
     /// and nets to zero against a plain `$-1,500.00` cash leg, even though no
     /// two postings share a commodity.
+    ///
+    /// A posting that adds to a lot and writes no price is valued at the
+    /// cost its lot names, `10 AAPL {$50}` at `$500.00`, as hledger 2.0
+    /// balances it, since that is what the lot cost (`basisPrice(isLiability:)`).
+    /// An account whose name makes it a liability holds a short lot, which a
+    /// negative amount adds to. One taking from a lot has no cost of its own
+    /// and counts as its amount.
     public var balancingAmount: Amount {
-        price?.cost(of: amount.quantity) ?? amount
+        let isLiability = DetailedAccountType.inferred(from: accountName)?.base == .liability
+        return (price ?? basisPrice(isLiability: isLiability))?.cost(of: amount.quantity) ?? amount
     }
 
     /// The account name written the way a journal writes it for this kind of
@@ -227,8 +281,14 @@ public struct Posting: Sendable, Codable, Hashable {
         status: ClearingStatus? = nil,
         comment: String? = nil,
         trailingComments: [String] = [],
+        costBasis: CostBasis? = nil,
     ) {
-        self.accountName = accountName
+        // A lot subaccount is booked under its parent, as hledger 2.0 books
+        // it, and keeps the name it was given, for the file to write.
+        let lot = Transaction.lotSubaccount(of: accountName)
+        self.accountName = lot?.parent ?? accountName
+        if lot != nil { writtenAccountName = accountName }
+        self.costBasis = lot.map { costBasis?.filled(from: $0.basis) ?? $0.basis } ?? costBasis
         self.kind = kind
         self.amount = amount
         self.price = price
@@ -239,20 +299,39 @@ public struct Posting: Sendable, Codable, Hashable {
         self.trailingComments = trailingComments
     }
 
+    /// The keys a posting is encoded under: what its file writes and what
+    /// the parser read from that. `lotReading` is no part of it, since what
+    /// `Ledger` derives is never kept: a posting decoded is one a journal
+    /// holds, and `Ledger` reads it again.
+    private enum CodingKeys: String, CodingKey {
+        case accountName, writtenAccountName, kind, amount, writtenAmount, price, costBasis, isElidedGain, isElided
+        case balanceAssertion, balanceAssertionOperator, status, comment, trailingComments, date, date2
+    }
+
     /// Decodes a posting, treating a missing `kind`, `trailingComments`,
     /// `price`, `balanceAssertion`, `balanceAssertionOperator`, `date`,
-    /// `date2` or `writtenAccountName` key as absent so that JSON written before those keys existed
-    /// still decodes. A
+    /// `date2`, `writtenAccountName`, `writtenAmount`, `costBasis` or
+    /// `isElidedGain` or `isElided` key as
+    /// absent so that JSON written before those keys existed still decodes. A
     /// posting with no `kind` is real, which is what every posting written
     /// before virtual ones were modelled was, and one with no operator
     /// asserts a single commodity, which is how every assertion was read then.
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        accountName = try container.decode(String.self, forKey: .accountName)
+        let name = try container.decode(String.self, forKey: .accountName)
         writtenAccountName = try container.decodeIfPresent(String.self, forKey: .writtenAccountName)
+        // JSON written before lot subaccounts were booked under their parent
+        // holds the whole name, which is read as `init` reads it.
+        let lot = writtenAccountName == nil ? Transaction.lotSubaccount(of: name) : nil
+        accountName = lot?.parent ?? name
+        if lot != nil { writtenAccountName = name }
         kind = try container.decodeIfPresent(Kind.self, forKey: .kind) ?? .real
         amount = try container.decode(Amount.self, forKey: .amount)
+        writtenAmount = try container.decodeIfPresent(Amount.self, forKey: .writtenAmount)
         price = try container.decodeIfPresent(PostingPrice.self, forKey: .price)
+        costBasis = try container.decodeIfPresent(CostBasis.self, forKey: .costBasis) ?? lot?.basis
+        isElidedGain = try container.decodeIfPresent(Bool.self, forKey: .isElidedGain) ?? false
+        isElided = try container.decodeIfPresent(Bool.self, forKey: .isElided) ?? false
         balanceAssertion = try container.decodeIfPresent(Amount.self, forKey: .balanceAssertion)
         let written = try container.decodeIfPresent(BalanceAssertionOperator.self, forKey: .balanceAssertionOperator)
         balanceAssertionOperator = balanceAssertion == nil ? .single : written ?? .single

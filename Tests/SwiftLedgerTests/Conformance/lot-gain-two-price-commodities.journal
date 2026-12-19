@@ -1,0 +1,11 @@
+2026-01-10 buy
+    assets:stocks      10 ABC {$50}
+    assets:stocks      10 DEF {40 EUR}
+    assets:cash      -$500
+    assets:eur     -400 EUR
+
+2026-02-01 dispose two commodities priced in two currencies
+    assets:stocks      -5 ABC {} @ $70
+    assets:stocks      -5 DEF {} @ 50 EUR
+    assets:cash       $350
+    assets:eur        250 EUR

@@ -1,0 +1,9 @@
+hledger: Error: lot-short-asset-negative.journal:3:
+3 | 2026-01-02 sell short from an asset account is an error
+  |     assets:broker                                -10 XYZ @ $100
+  |     assets:broker:cash
+
+no XYZ lots available for disposal from account assets:broker on 2026-01-02
+(To record a short position, use a liability account.)
+
+Postings were read as: dispose, unclassified.

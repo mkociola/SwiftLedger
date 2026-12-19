@@ -24,29 +24,40 @@ extension JournalParser {
         var findingAliases = false
     }
 
-    /// The journal `read` parses from `context`, with the commodity aliases
-    /// its file tree declares, which convert the amounts above their
-    /// `commodity` line too (`CommodityAliases`).
+    /// The journal `read` parses from `context`, with the declarations its
+    /// whole file tree makes that an entry above them is read by: the
+    /// commodity aliases, which convert the amounts above their `commodity`
+    /// line too (`CommodityAliases`), and what decides how an entry holding
+    /// a lot balances (`LotContext`).
     ///
-    /// Most journals declare none, and are read once. One that does, or that
-    /// is refused, is read again for the aliases alone, passing over every
-    /// entry, since an entry may balance only once its amounts are
-    /// converted, and then a third time with them. That reading also tells
-    /// the places a `commodity` or `D` line declares from the places the
-    /// amounts show.
+    /// Most journals need neither, and are read once. One that does is read
+    /// again with them, since an entry may balance only once its amounts are
+    /// converted or its gain is left out. One that is refused is first read
+    /// for the declarations alone, passing over every entry, and so is one
+    /// with commodity aliases, since that reading tells the places a
+    /// `commodity` or `D` line declares from the places the amounts show.
     func withCommodityAliases(_ context: ParseContext, _ read: (ParseContext) throws -> ParsedFile) throws -> Journal {
         let plain = Result { try finish(read(context)) }
-        if case let .success(journal) = plain, try CommodityAliases(journal: journal).isEmpty { return journal }
+        var full = context
         var scan = context
         scan.findingAliases = true
-        var full = context
-        let declared = try finish(read(scan))
-        full.style.commodityAliases = try CommodityAliases(journal: declared)
-        guard !full.style.commodityAliases.isEmpty else { return try plain.get() }
-        full.style.commodityAliases.learnPlaces(
-            declared: declared.commodityFormats,
-            observed: (try? plain.get().commodityFormats) ?? declared.commodityFormats,
-        )
+        let declarations: Journal = if case let .success(journal) = plain {
+            journal
+        } else {
+            try finish(read(scan))
+        }
+        full.style.commodityAliases = try CommodityAliases(journal: declarations)
+        full.style.lots = LotContext(journal: declarations)
+        let lots = full.style.lots
+        let needsLots = lots.declaresAnything && ((try? plain.get()).map(lots.mayHoldLots) ?? true)
+        guard !full.style.commodityAliases.isEmpty || needsLots else { return try plain.get() }
+        if !full.style.commodityAliases.isEmpty {
+            let declared = (try? plain.get()) == nil ? declarations : try finish(read(scan))
+            full.style.commodityAliases.learnPlaces(
+                declared: declared.commodityFormats,
+                observed: (try? plain.get().commodityFormats) ?? declared.commodityFormats,
+            )
+        }
         return try finish(read(full))
     }
 

@@ -1,0 +1,13 @@
+commodity ABC  ; lots:
+
+2026-01-10 buy
+    assets:brokerA      10 ABC @ $50
+    assets:cash
+
+2026-01-20 buy
+    assets:brokerA      10 ABC @ $60
+    assets:cash
+
+2026-02-01 transfer: 15 units move two lots, FIFO
+    assets:brokerA     -15 ABC
+    assets:brokerB      15 ABC

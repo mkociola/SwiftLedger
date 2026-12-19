@@ -22,20 +22,20 @@ extension JournalParser {
         // A time of day may follow the date, as in `P 2024-01-01 12:00:00`,
         // with two digits each, seconds if any, and a zone, `+0100`.
         let time = rest.prefix { !$0.isWhitespace }
-        if rest.first.map(Self.isDigit) == true, time.contains(":") {
+        if rest.first.map(\.isASCIIDigit) == true, time.contains(":") {
             guard time.wholeMatch(of: /([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?([+-]\d{4})?/) != nil else {
                 throw LedgerError.unreadableDirective(line, reason: "its time of day \(time) is not one hledger reads")
             }
             rest = rest.dropFirst(time.count).drop { $0 == " " || $0 == "\t" }
         }
         let symbol = try Self.quotedSymbol(opening: rest, line: line)
-            ?? rest.prefix { !$0.isWhitespace && !Self.isDigit($0) && !"-+.;@*{}=".contains($0) }
+            ?? rest.prefix { !$0.isWhitespace && !$0.isASCIIDigit && !"-+.;@*{}=".contains($0) }
         // hledger reads `A(`, `/` and `,` as symbols here, and wants a space
         // after the symbol, so `A- $10` is refused.
         guard !symbol.isEmpty, symbol != "\"", rest.dropFirst(symbol.count).first?.isWhitespace != false else {
             throw LedgerError.unreadableDirective(line, reason: "it needs a commodity symbol after the date")
         }
-        guard rest.dropFirst(symbol.count).prefix(while: { $0 != ";" }).contains(where: Self.isDigit) else {
+        guard rest.dropFirst(symbol.count).prefix(while: { $0 != ";" }).contains(where: \.isASCIIDigit) else {
             throw LedgerError.unreadableDirective(line, reason: "it needs a price after the commodity symbol")
         }
         try requirePrice(rest.dropFirst(symbol.count).drop(while: \.isWhitespace), in: line, style: style)
@@ -46,19 +46,19 @@ extension JournalParser {
     /// A symbol may hold any character but a space, a digit, a sign, a point
     /// and a `;`, so `($2)` is two of `($` and `€,5` five of `€,`, as hledger
     /// reads them.
-    private func requirePrice(_ price: Substring, in line: String, style: JournalStyleCollector) throws {
+    func requirePrice(_ price: Substring, in line: String, style: JournalStyleCollector) throws {
         var rest = price
         if let sign = rest.first, "+-".contains(sign) { rest = rest.dropFirst().drop(while: \.isWhitespace) }
         let symbol = try Self.quotedSymbol(opening: rest, line: line)
-            ?? rest.prefix { !$0.isWhitespace && !Self.isDigit($0) && !"-+.;".contains($0) }
+            ?? rest.prefix { !$0.isWhitespace && !$0.isASCIIDigit && !"-+.;".contains($0) }
         rest = rest.dropFirst(symbol.count).drop(while: \.isWhitespace)
         if !symbol.isEmpty, let sign = rest.first, "+-".contains(sign) { rest = rest.dropFirst() }
-        var number = rest.prefix { Self.isDigit($0) || ".,".contains($0) || Self.onlyGroups($0) }
+        var number = rest.prefix { $0.isASCIIDigit || ".,".contains($0) || Self.onlyGroups($0) }
         while let last = number.last, Self.onlyGroups(last) {
             number = number.dropLast()
         }
         let reason = "its price \(price.trimmingCharacters(in: .whitespaces)) is not an amount hledger reads"
-        guard number.first.map(Self.isDigit) == true || number.first == "." else {
+        guard number.first.map(\.isASCIIDigit) == true || number.first == "." else {
             throw LedgerError.unreadableDirective(line, reason: reason)
         }
         let declared = style.declaredDecimalMark(for: symbol.isEmpty ? nil : String(symbol)).map {
@@ -74,7 +74,7 @@ extension JournalParser {
     /// The quoted symbol `text` opens with, quotes included, or `nil` when it
     /// opens with none. A quote with no partner is refused, as hledger
     /// refuses it, where slicing up to a partner that is not there would trap.
-    private static func quotedSymbol(opening text: Substring, line: String) throws -> Substring? {
+    static func quotedSymbol(opening text: Substring, line: String) throws -> Substring? {
         guard text.first == "\"" else { return nil }
         guard let closing = text.dropFirst().firstIndex(of: "\"") else {
             throw LedgerError.unreadableDirective(line, reason: "its quoted commodity symbol has no closing quote")

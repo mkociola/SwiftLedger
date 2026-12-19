@@ -1,0 +1,13 @@
+commodity ABC  ; lots:
+
+2026-01-10 buy
+    assets:stocks      10 ABC @ $50
+    assets:cash
+
+2026-01-20 buy
+    assets:stocks      10 ABC @ $60
+    assets:cash
+
+2026-02-01 dispose: one posting of 15 consumes two lots
+    assets:stocks      -15 ABC @ $70
+    assets:cash      $1050

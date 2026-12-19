@@ -1,0 +1,5 @@
+skip 1
+fields date, description, quantity, price
+account1 assets:stocks
+amount1 %quantity ABC @ $%price
+account2 assets:cash

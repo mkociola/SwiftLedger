@@ -1,0 +1,20 @@
+; A commodity no line declares lotful is tracked from the lots its postings
+; write: a bare posting receiving it from a lot is a transfer, and one
+; receiving it from a bare posting is no lot posting at all.
+
+2026-01-10 buy
+    assets:a      1 ABC {$102.00} [2026-01-10] (second)
+    assets:a      2 ABC {$100.00}
+    assets:cash
+
+2026-01-25 move the lot
+    assets:a     -1 ABC {$102.00}
+    assets:b      1 ABC
+
+2026-01-26 a bare move names no lot, and moves none
+    assets:a     -1 ABC
+    assets:c      1 ABC
+
+2026-01-27 a lot given away to an expense is gone, with no gain
+    assets:a     -1 ABC {$100.00}
+    expenses:x    1 ABC

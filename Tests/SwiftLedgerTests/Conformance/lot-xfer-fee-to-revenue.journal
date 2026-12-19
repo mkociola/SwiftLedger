@@ -1,0 +1,12 @@
+; Units that go to revenue instead of the destination are a fee, disposed of
+; out of the source before the rest transfers.
+commodity ABC  ; lots:
+
+2026-01-10 buy
+    assets:a      10 ABC @ $50
+    assets:cash
+
+2026-02-01 transfer short of the source, rest to revenue
+    assets:a      -10 ABC
+    assets:b        9 ABC
+    revenues:x      1 ABC

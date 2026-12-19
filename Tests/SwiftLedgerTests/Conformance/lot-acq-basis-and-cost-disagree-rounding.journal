@@ -1,0 +1,3 @@
+2026-01-15 acquire: basis $50 against cost $50.6
+    assets:stocks      10 ABC {$50} @ $50.6
+    assets:cash

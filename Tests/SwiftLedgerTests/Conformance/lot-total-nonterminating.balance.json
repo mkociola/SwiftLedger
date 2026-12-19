@@ -1,0 +1,22 @@
+[
+  {
+    "account": "assets:cash",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 200000000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "revenues:gain",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -200000000000,
+        "places": 10
+      }
+    ]
+  }
+]

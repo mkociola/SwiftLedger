@@ -1,0 +1,10 @@
+hledger: Error: lot-xfer-from-equity-no-cost.journal:4:
+  | 2026-01-01 opening lots from equity, no basis cost
+4 |     assets:a                                      10 ABC {2025-06-01}
+  |     equity:opening                               -10 ABC
+
+This posting creates a new ABC lot, but its lot annotation {2025-06-01} has no cost,
+and there is no price (@ or @@) to infer one from.
+Please add a per-unit cost to the annotation, eg {2025-06-01, $50}.
+
+Postings were read as: transfer-to, unclassified.

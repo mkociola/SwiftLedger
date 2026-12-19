@@ -1,0 +1,12 @@
+; A lot subaccount's name gives no lot to an amount assigned to it.
+2026-01-10 assigned, the rest elided
+    assets:stocks:{2026-01-10, $50}  = 10 ABC
+    equity:other
+
+2026-01-11 assigned against cash, an exchange with no lot
+    assets:shares:{2026-01-11, $50}  = 10 ABC
+    assets:cash        $-500
+
+2026-01-12 bracketed, at a cost the cash does not match
+    [assets:funds:{2026-01-12, $50.5}]  = 10 ABC
+    [assets:cash]      $-500

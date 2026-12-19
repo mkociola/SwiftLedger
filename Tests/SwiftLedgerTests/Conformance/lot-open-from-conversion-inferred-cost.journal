@@ -1,0 +1,4 @@
+; The same from a conversion account.
+2024-01-27 opening
+    equity:conversion  -$15
+    assets:broker  2 AAPL {}

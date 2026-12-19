@@ -1,0 +1,11 @@
+hledger: Error: lot-gain-undeclared-priceless-fee.journal:9:
+9 | 2026-01-20 sell with no price, a fee written, nothing elided
+  |     assets:a                                      -2 ABC
+  |     assets:cash                                 $138
+  |     expenses:fees                                 $2
+
+This disposal's realised gain amount is wrong.
+  written:    $2
+  calculated: $-78
+
+Postings were read as: dispose, unclassified, gain.

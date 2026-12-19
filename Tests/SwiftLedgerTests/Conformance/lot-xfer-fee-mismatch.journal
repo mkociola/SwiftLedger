@@ -1,0 +1,12 @@
+; Fees that do not make up the difference leave a transfer mismatched.
+commodity ETH  ; lots:
+
+2026-01-10 buy
+    assets:wallet1      10 ETH @ $3000
+    assets:cash
+
+2026-02-01 transfer, fees do not make up the difference exactly
+    assets:wallet1     -10 ETH
+    assets:wallet2    9.98 ETH
+    expenses:fees     0.03 ETH
+    equity:adjust    -0.01 ETH

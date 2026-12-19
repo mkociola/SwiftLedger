@@ -1,0 +1,10 @@
+commodity ABC  ; lots:
+commodity DEF  ; lots:
+
+2026-01-10 buy
+    assets:stocks      10 ABC @ $50
+    assets:cash
+
+2026-02-01 swap ABC for DEF with no cash and no prices
+    assets:stocks      -5 ABC
+    assets:stocks       2 DEF

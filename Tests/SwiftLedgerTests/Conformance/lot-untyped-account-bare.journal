@@ -1,0 +1,12 @@
+; In an account no declaration or name types, a bare posting in a lotful
+; commodity neither acquires nor disposes of a lot.
+
+commodity ABC  ; lots:
+
+2024-01-20 bought
+    holding  15 ABC @ $10
+    b
+
+2024-01-25 sold
+    holding  -20 ABC @ $12
+    b

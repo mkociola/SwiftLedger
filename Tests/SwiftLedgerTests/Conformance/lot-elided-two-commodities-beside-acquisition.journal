@@ -1,0 +1,8 @@
+; An elided posting that takes two commodities beside a lot acquisition
+; paid in one of them takes the other from the bare posting beside it,
+; not from the lot.
+
+2024-01-08 bought
+    assets:a  10 USD {$3}
+    assets:b  5 USD
+    assets:c

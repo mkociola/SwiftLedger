@@ -1,0 +1,15 @@
+; AVERAGEALL takes the oldest lots of every account first, and fails a
+; disposal from an account whose lots are newer than another's.
+commodity ABC  ; lots: AVERAGEALL
+
+2026-01-08 buy in a
+    assets:a    1 ABC @ $50
+    assets:cash
+
+2026-01-09 buy in b
+    assets:b    2 ABC @ $60
+    assets:cash
+
+2026-01-16 sell from b first
+    assets:b    -1 ABC @ $70
+    assets:cash

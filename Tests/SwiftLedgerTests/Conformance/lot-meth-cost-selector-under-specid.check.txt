@@ -1,0 +1,12 @@
+hledger: Error: lot-meth-cost-selector-under-specid.journal:18:
+18 | 2026-02-01 dispose: a cost selector matching two lots under SPECID
+   |     assets:stocks                                 -5 ABC {$50} @ $80
+   |     assets:cash
+
+lot selector is ambiguous, matches 2 lots in account assets:stocks:
+  {2026-01-10, $50}  10
+  {2026-01-26, $50}  10
+  Total: 20 ABC
+Using SPECID (from commodity tag on ABC).
+
+Postings were read as: dispose, unclassified.

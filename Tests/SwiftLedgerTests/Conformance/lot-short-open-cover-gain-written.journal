@@ -1,0 +1,10 @@
+commodity XYZ  ; lots:
+
+2026-01-02 sell short
+    liabilities:broker:XYZ    -10 XYZ @ $100
+    assets:broker:cash
+
+2026-02-02 cover with the cash amount written and the gain posting amountless
+    liabilities:broker:XYZ     10 XYZ @ $90
+    assets:broker:cash       $-900
+    revenues:gain

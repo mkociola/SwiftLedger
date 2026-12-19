@@ -1,0 +1,13 @@
+hledger: Error: lot-meth-lifoall-violation.journal:11:
+11 | 2026-02-01 dispose: LIFOALL from broker A while broker B holds a newer lot
+   |     assets:brokerA                                -5 ABC @ $80
+   |     assets:cash
+
+LIFOALL: lot(s) on other account(s) have higher priority than the lots in assets:brokerA:
+  assets:brokerB: {2026-01-20, $60}  10
+Selected from assets:brokerA:
+  {2026-01-10, $50}  5
+Consider disposing from the account(s) listed above first, or use LIFO for per-account scope.
+Using LIFOALL (from commodity tag on ABC).
+
+Postings were read as: dispose, unclassified.

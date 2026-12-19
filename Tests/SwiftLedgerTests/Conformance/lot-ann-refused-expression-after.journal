@@ -1,0 +1,3 @@
+2026-01-15 annotation: a lot ends the amount, an operator after it is refused
+    assets:stocks      10 ABC {$50} * 2
+    assets:cash

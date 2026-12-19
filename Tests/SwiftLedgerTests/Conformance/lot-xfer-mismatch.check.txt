@@ -1,0 +1,11 @@
+hledger: Error: lot-xfer-mismatch.journal:7:
+7 | 2026-02-01 transfer: destination receives more than the source sends
+  |     assets:brokerA                                -9 ABC
+  |     assets:brokerB                                10 ABC
+  |     equity:adjust                                 -1 ABC
+
+Mismatched transfer quantities for lot-tracked commodity ABC: 9 transferred out but 10 received.
+More was received than sent, which a fee can't explain;
+check the entry for sign errors or rounding adjustments.
+
+Postings were read as: transfer-from, transfer-to, unclassified.

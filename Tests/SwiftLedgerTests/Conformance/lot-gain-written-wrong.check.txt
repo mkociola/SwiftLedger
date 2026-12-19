@@ -1,0 +1,11 @@
+hledger: Error: lot-gain-written-wrong.journal:7:
+7 | 2026-02-01 dispose: a written gain of $-90 against a calculated $-100
+  |     assets:stocks                                 -5 ABC {} @ $70
+  |     assets:cash                                 $350
+  |     revenues:gain                               $-90
+
+This disposal's realised gain amount is wrong.
+  written:    $-90
+  calculated: $-100
+
+Postings were read as: dispose, unclassified, gain.

@@ -1,0 +1,233 @@
+[
+  {
+    "date": "2026-01-05",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "buy",
+    "postings": [
+      {
+        "account": "assets:a:{2026-01-05, $60}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ABC",
+            "mantissa": 5,
+            "places": 0,
+            "cost": {
+              "total": false,
+              "commodity": "$",
+              "mantissa": 60,
+              "places": 0
+            },
+            "basis": {
+              "date": null,
+              "label": null,
+              "commodity": "$",
+              "mantissa": 60,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "acquire"
+      },
+      {
+        "account": "assets:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -300,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2026-01-12",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "move one part to b",
+    "postings": [
+      {
+        "account": "assets:a:{2026-01-05, $60}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ABC",
+            "mantissa": -2,
+            "places": 0,
+            "cost": null,
+            "basis": {
+              "date": "2026-01-05",
+              "label": null,
+              "commodity": "$",
+              "mantissa": 60,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "transfer-from"
+      },
+      {
+        "account": "assets:b:{2026-01-05, $60}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ABC",
+            "mantissa": 2,
+            "places": 0,
+            "cost": null,
+            "basis": {
+              "date": "2026-01-05",
+              "label": null,
+              "commodity": "$",
+              "mantissa": 60,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "transfer-to"
+      }
+    ]
+  },
+  {
+    "date": "2026-01-13",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "move it back",
+    "postings": [
+      {
+        "account": "assets:b:{2026-01-05, $60}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ABC",
+            "mantissa": -2,
+            "places": 0,
+            "cost": null,
+            "basis": {
+              "date": "2026-01-05",
+              "label": null,
+              "commodity": "$",
+              "mantissa": 60,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "transfer-from"
+      },
+      {
+        "account": "assets:a:{2026-01-05, $60}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ABC",
+            "mantissa": 2,
+            "places": 0,
+            "cost": null,
+            "basis": {
+              "date": "2026-01-05",
+              "label": null,
+              "commodity": "$",
+              "mantissa": 60,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "transfer-to"
+      }
+    ]
+  },
+  {
+    "date": "2026-01-14",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "sell across both parts",
+    "postings": [
+      {
+        "account": "assets:a:{2026-01-05, $60}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ABC",
+            "mantissa": -4,
+            "places": 0,
+            "cost": {
+              "total": false,
+              "commodity": "$",
+              "mantissa": 70,
+              "places": 0
+            },
+            "basis": {
+              "date": "2026-01-05",
+              "label": null,
+              "commodity": "$",
+              "mantissa": 60,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "dispose"
+      },
+      {
+        "account": "assets:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": 280,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "revenues:gain",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -40,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null,
+        "generated": true,
+        "ptype": "gain"
+      }
+    ]
+  }
+]

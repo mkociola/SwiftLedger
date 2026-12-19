@@ -1,0 +1,6 @@
+; hledger tracks a lot written explicitly in an equity account as it does
+; in an asset: one taken from a lot the account does not hold is reported.
+
+2024-01-25 sold
+    equity:a  -15 ABC {$5} @ $12
+    b

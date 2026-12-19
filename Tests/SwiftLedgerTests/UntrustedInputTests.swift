@@ -12,6 +12,8 @@ import Testing
         String(repeating: text, count: count)
     }
 
+    // MARK: - CSV dates
+
     @Test(arguments: [("%Y", "-9223372036854775807"), ("%C", "92233720368547759"), ("%-y", "9223372036854775807")])
     func `a year past the largest Int is no date`(format: String, field: String) {
         #expect(throws: LedgerError.self) { try CSVDate.read(field, format: format, timeZone: nil) }
@@ -49,6 +51,8 @@ import Testing
             try CSVDate.read(Self.repeated("1", 1000), format: Self.repeated("%-d", 1000), timeZone: nil)
         }
     }
+
+    // MARK: - CSV rules
 
     @Test(.timeLimit(.minutes(1)))
     func `a field that names itself twice in every assignment is worked out once for each`() throws {
@@ -92,6 +96,8 @@ import Testing
         #expect(Int(wholeNumber: "()") == nil)
     }
 
+    // MARK: - Queries and assert rules
+
     @Test
     func `a query nested past fifty levels is refused`() throws {
         let parentheses = { (depth: Int) in
@@ -133,5 +139,44 @@ import Testing
         let ledger = try Ledger(journal: JournalParser().parse(Self.entries + rule))
         let failures = try ledger.checkAssertRules(today: JournalDate(year: 2026, month: 12, day: 18))
         #expect(failures.map(\.checkpoints) == [[.init(start: nil, end: nil, rows: [])]])
+    }
+
+    // MARK: - Amount fields
+
+    /// Fields that open tens of thousands of pieces that nothing closes, or
+    /// that one mark at the far end closes.
+    static let unclosed: [Field] = [
+        "1 \(repeated("{", 100_000))", "1 A \(repeated("{", 100_000)) \"}", "1 A \(repeated("{", 100_000)) }",
+        "1 A \(repeated("[ ", 50000))", "1 A \(repeated("( ", 50000))", "1 \(repeated("( ", 50000))x ;)",
+        "1 A \(repeated("(( ", 30000)))", "1 \(repeated("1 [ ", 30000))",
+    ].map(Field.init)
+
+    /// An amount field, named in a test's output by how it opens.
+    struct Field: CustomTestStringConvertible {
+        let text: String
+        var testDescription: String {
+            String(text.prefix(12))
+        }
+    }
+
+    @Test(.timeLimit(.minutes(1)), arguments: unclosed)
+    func `a posting that opens pieces it never closes is read once through`(field: Field) {
+        _ = try? JournalParser().parse("2024-01-01 t\n    a  \(field.text)\n    b\n")
+    }
+
+    @Test
+    func `each piece closes where it did when every one was searched for afresh`() {
+        let field = "1 A {\"}\" $5} {{ \"x}}\" } {{a}} {b} [d] ((1) (x ;) (2)) (y ; {"
+        let scan = JournalParser.scanAmountField(field)
+        let pieces = ["{\"}\" $5}", "{ \"x}}\" }", "{{a}}", "{b}", "[d]", "((1) (x ;) (2))"]
+        #expect(scan.pieces.map { String(field[$0.range]) } == pieces)
+        #expect(scan.comment.map { String(field[$0...]) } == "; {")
+        let grouped = "1 + (2 * (3)) + (4 ; (5))"
+        #expect(JournalParser.scanAmountField(grouped).comment.map { String(grouped[$0...]) } == "; (5))")
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func `a D line of five thousand characters is refused in good time`() {
+        #expect(throws: LedgerError.self) { try JournalParser().parse("D $1.00 " + Self.repeated("{", 5000) + "\n") }
     }
 }

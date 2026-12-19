@@ -1,0 +1,11 @@
+2026-01-10 buy 3 units for a total basis of $100
+    assets:stocks      3 ABC {{$100}}
+    assets:cash
+
+2026-02-01 dispose 1 unit
+    assets:stocks      -1 ABC {} @ $40
+    assets:cash
+
+2026-02-02 dispose the last 2 units: does the remaining basis stay exact
+    assets:stocks      -2 ABC {} @ $40
+    assets:cash

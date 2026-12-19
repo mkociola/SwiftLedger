@@ -1,0 +1,3 @@
+2026-01-15 annotation refused: hledger style needs a YYYY-MM-DD date
+    assets:stocks      10 ABC {2026/01/15, $50}
+    assets:cash     -$500

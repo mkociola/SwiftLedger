@@ -5,18 +5,31 @@
 # For every NAME.journal (files starting with "_" are parts other journals
 # include and are skipped) this writes either:
 #
-#   NAME.print.json    what hledger reads: every transaction, every posting,
-#                      every amount, with elided amounts filled in and costs
-#                      inferred, projected down to the fields the test compares;
-#                      a posting's secondary date, an amount's cost basis and
-#                      the mark of a posting hledger generated only where there
-#                      is one, so the fixtures written before they were
-#                      compared still hold
+#   NAME.print.json    what hledger reads, as `print --lots -x` shows it:
+#                      every transaction, every posting, every amount, with
+#                      elided amounts filled in, costs inferred, a posting
+#                      that takes from several lots split per lot and gain
+#                      postings generated, projected down to the fields the
+#                      test compares; a posting's secondary date, an amount's
+#                      cost basis, how the lot engine read the posting and
+#                      whether it generated or split it only where there is
+#                      one, so the fixtures written before they were compared
+#                      still hold
 #   NAME.balance.json  hledger's flat balance report, one row per account
+#   NAME.lots.json     the same with lot subaccounts shown, `balance --lots`,
+#                      only where it differs from NAME.balance.json
 #
 # or, when hledger refuses the file:
 #
-#   NAME.error.txt     hledger's message, with this checkout's path removed
+#   NAME.check.txt     hledger's message, when it loads the file with
+#                      assertions and lots ignored (-I), or with assertions
+#                      alone ignored, and only a check fails, which
+#                      SwiftLedger reports from Ledger's checks
+#   NAME.error.txt     hledger's message, when it refuses the file either way
+#
+# with this checkout's path removed. A file that only `-I` refuses is read
+# with lots on, as SwiftLedger reads it: hledger 2.0 balances an entry by
+# its lots then.
 #
 # Quantities are kept as hledger's exact decimal mantissa and place count, so
 # the fixtures never round and the test compares values, never text.
@@ -65,9 +78,15 @@ PRINT_FILTER='[ .[] | {
       total: .pbalanceassertion.batotal,
       inclusive: .pbalanceassertion.bainclusive
     } end),
-    generated: any(.ptags[]; .[0] == "_generated-posting")
+    generated: any(.ptags[]; .[0] == "_generated-posting"),
+    ptype: ([ .ptags[] | select(.[0] == "_ptype") | .[1] ] | first),
+    split: any(.ptags[]; .[0] == "_lotsplit-posting"),
+    parentAssertion: any(.ptags[]; .[0] == "_lot-parent-assertion")
   } | if .date2 == null then del(.date2) else . end
-    | if .generated then . else del(.generated) end ]
+    | if .generated then . else del(.generated) end
+    | if .ptype == null then del(.ptype) else . end
+    | if .split then . else del(.split) end
+    | if .parentAssertion then . else del(.parentAssertion) end ]
 } ]'
 
 BALANCE_FILTER='[ .[0][] | {
@@ -84,12 +103,18 @@ hledger --version > hledger-version.txt
 for journal in *.journal; do
   name="${journal%.journal}"
   case "$name" in _*) continue ;; esac
-  rm -f "$name.print.json" "$name.balance.json" "$name.error.txt"
+  rm -f "$name.print.json" "$name.balance.json" "$name.lots.json" "$name.check.txt" "$name.error.txt"
 
-  if error=$(hledger -f "$journal" print -O json 2>&1 >"$name.print.raw"); then
+  if error=$(hledger -f "$journal" print --lots -x -O json 2>&1 >"$name.print.raw"); then
     jq --indent 2 "$PRINT_FILTER" "$name.print.raw" > "$name.print.json"
     hledger -f "$journal" balance --flat -N -O json | jq --indent 2 "$BALANCE_FILTER" > "$name.balance.json"
+    hledger -f "$journal" balance --lots --flat -N -O json | jq --indent 2 "$BALANCE_FILTER" > "$name.lots.json"
+    if cmp -s "$name.balance.json" "$name.lots.json"; then rm "$name.lots.json"; fi
     echo "ok     $name"
+  elif hledger -f "$journal" print -I >/dev/null 2>&1 \
+    || hledger -f "$journal" print --ignore-assertions >/dev/null 2>&1; then
+    printf '%s\n' "$error" | sed "s|$PWD/||g" > "$name.check.txt"
+    echo "check  $name"
   else
     printf '%s\n' "$error" | sed "s|$PWD/||g" > "$name.error.txt"
     echo "error  $name"

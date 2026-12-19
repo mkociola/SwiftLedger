@@ -1,0 +1,3 @@
+2026-01-15 annotation: Ledger parts written separately in any order
+    assets:stocks      10 ABC [2026-01-10] (first lot) {$50}
+    assets:cash     -$500

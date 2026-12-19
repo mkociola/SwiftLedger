@@ -1,0 +1,3 @@
+2026-01-15 a lot subaccount whose label holds a colon
+    assets:stocks:{2026-01-15, "12:05", $50}    10 ABC
+    assets:cash

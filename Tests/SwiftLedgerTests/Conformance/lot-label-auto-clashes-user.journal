@@ -1,0 +1,5 @@
+2026-01-10 buy with a user label 0001 and two unlabelled lots
+    assets:stocks      10 ABC {"0001", $50}
+    assets:stocks      10 ABC {$60}
+    assets:stocks      10 ABC {$70}
+    assets:cash

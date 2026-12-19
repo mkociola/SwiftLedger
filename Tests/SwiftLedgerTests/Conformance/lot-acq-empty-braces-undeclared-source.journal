@@ -1,0 +1,10 @@
+; A destination with empty braces beside a source of a commodity no line
+; declares lotful opens a lot of its own, and hledger 2.0 names the
+; annotation that gives it no cost.
+2026-01-10 buy
+    assets:brokerA    10 ABC {$50}
+    assets:cash
+
+2026-02-01 transfer
+    assets:brokerA    -10 ABC
+    assets:brokerB    10 ABC {}

@@ -1,0 +1,11 @@
+2026-01-01 x
+    assets:a  15 X {1 X}
+    assets:b
+
+2026-01-02 y
+    assets:c  $10 + 5 {$1}
+    assets:d
+
+2026-01-03 z
+    assets:e  15 X {1 X}
+    assets:f  -15 X

@@ -1,0 +1,10 @@
+hledger: Error: lot-xfer-priced-fee-two-sources.journal:11-15:
+11 | 2026-02-01 move
+   |     assets:a                                      -9 ABC
+   |     assets:a                                      -1 ABC
+   |     assets:b                                       9 ABC
+   |     expenses:x                                     1 ABC @ $55
+
+This transaction is unbalanced.
+The real postings' sum should be 0 but is $55, -1 ABC
+  -9 ABC  +  -1 ABC  +  9 ABC  +  $55  =  $55, -1 ABC

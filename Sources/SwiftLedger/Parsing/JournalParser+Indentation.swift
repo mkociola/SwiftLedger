@@ -40,6 +40,7 @@ extension JournalParser {
             try declare(from: line, into: &style, year: &year)
             if AssertRule.isRule(line) { _ = try AssertRule(line: line) }
             try requirePriceDirective(line, year: year.current, lineNumber: index + 1, style: style)
+            try requireLedgerDirective(line, lineNumber: index + 1, style: style)
             try requireKnownDirective(lines[index], lineNumber: index + 1)
             return
         }
@@ -52,6 +53,11 @@ extension JournalParser {
         if owner.keyword == "commodity" {
             try declareFormat(from: line, into: &style)
             try requireFormatSymbol(line, under: owner.line, style: style)
+        }
+        if owner.keyword == "~" || owner.keyword == "=" {
+            let isAutomated = owner.keyword == "="
+            let account = try requireRulePosting(line, lineNumber: index + 1, isAutomated: isAutomated, style: style)
+            if isAutomated, let account { style.ruleAccounts.insert(account) }
         }
         if owner.keyword == "assert" {
             var rule = try AssertRule(line: owner.line)
@@ -101,7 +107,7 @@ extension JournalParser {
     /// first of which is the line that opened the block. A line of nothing
     /// but spaces ends an entry, as it ends a dated one, but not a directive's
     /// block, which hledger reads straight past it.
-    private func indentedLineOwner(at index: Int, in lines: [String]) -> (keyword: String, line: String)? {
+    func indentedLineOwner(at index: Int, in lines: [String]) -> (keyword: String, line: String)? {
         var crossedWhitespaceLine = false
         for line in lines[..<index].reversed() {
             if line.isEmpty { return nil }

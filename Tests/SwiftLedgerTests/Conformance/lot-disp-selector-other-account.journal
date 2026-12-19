@@ -1,0 +1,7 @@
+2026-01-10 buy
+    assets:broker1      10 ABC {$50}
+    assets:cash
+
+2026-02-01 dispose: the selected lot is in another account
+    assets:broker2      -5 ABC {2026-01-10} @ $70
+    assets:cash      $350

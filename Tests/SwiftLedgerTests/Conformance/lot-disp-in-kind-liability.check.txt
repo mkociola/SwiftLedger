@@ -1,0 +1,8 @@
+hledger: Error: lot-disp-in-kind-liability.journal:5:
+5 | 2026-02-01 move units to a liability account
+  |     assets:stocks                                 -2 ABC {}
+  |     liabilities:loan                               2 ABC
+
+dispose posting has no transacted price (selling price) for ABC
+
+Postings were read as: dispose, unclassified.

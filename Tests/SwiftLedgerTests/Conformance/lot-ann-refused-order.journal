@@ -1,0 +1,3 @@
+2026-01-15 annotation refused: cost before date
+    assets:stocks      10 ABC {$50, 2026-01-15}
+    assets:cash     -$500

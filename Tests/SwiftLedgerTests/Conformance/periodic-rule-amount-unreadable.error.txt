@@ -1,0 +1,5 @@
+hledger: Error: periodic-rule-amount-unreadable.journal:2:10:
+  |
+2 |     a  1..5
+  |          ^
+invalid number (invalid use of separator)

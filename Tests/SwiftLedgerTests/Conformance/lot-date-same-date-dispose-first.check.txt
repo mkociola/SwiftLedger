@@ -1,0 +1,13 @@
+hledger: Error: lot-date-same-date-dispose-first.journal:2:
+  | 2026-01-10 dispose written before the buy on the same date
+2 |     assets:stocks                                 -5 ABC {} @ $70
+  |     assets:cash
+
+no ABC lots available for disposal from account assets:stocks on 2026-01-10
+(To record a short position, use a liability account.)
+
+A later entry on the same date adds ABC to assets:stocks:
+  lot-date-same-date-dispose-first.journal:5 2026-01-10 buy on the same date
+Same-date entries are processed in the order they are read; perhaps that entry should come first.
+
+Postings were read as: dispose, unclassified.

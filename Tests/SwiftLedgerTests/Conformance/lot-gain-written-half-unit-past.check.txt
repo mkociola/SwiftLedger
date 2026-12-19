@@ -1,0 +1,11 @@
+hledger: Error: lot-gain-written-half-unit-past.journal:9:
+9 | 2026-02-01 sell
+  |     assets:stocks                                 -1 ABC @ $1
+  |     assets:cash                                   $1
+  |     revenues:gain                                $-0.635
+
+This disposal's realised gain amount is wrong.
+  written:    $-0.635
+  calculated: $-0.625
+
+Postings were read as: dispose, unclassified, gain.

@@ -1,0 +1,3 @@
+2026-01-10 buy in balanced virtual postings with a basis
+    [assets:stocks]      10 ABC {$50}
+    [assets:cash]

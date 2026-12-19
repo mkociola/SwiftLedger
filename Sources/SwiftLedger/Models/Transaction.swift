@@ -100,6 +100,18 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
     /// part of the value, and not encoded.
     public internal(set) var precedingComments: [String] = []
 
+    /// The postings as the file writes them, in an entry `Ledger` derived
+    /// from this one by tracking its lots, whose `postings` then hold what
+    /// hledger 2.0 reads (`Ledger+Lots.swift`), or `nil` in an entry as the
+    /// journal holds it. Equality, hashing and encoding go by these, so the
+    /// derived entry is the one it was derived from, and handed back to
+    /// `LedgerManager.remove(_:)` or `replace(_:with:)` it finds it.
+    var writtenPostings: [Posting]?
+    /// The digits the file wrote each of `postings` with, which the parser
+    /// alone knows: the lot engine checks a written gain at the places its
+    /// entry writes the gain's commodity with. Not part of the value.
+    var writtenDigits: [WrittenDigits]?
+
     /// Creates a validated transaction.
     ///
     /// Any number of postings is allowed, none included, as long as every
@@ -112,6 +124,14 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
     /// is an exchange and balances, and a commodity counts as netting to zero
     /// within half of the last decimal place the entry writes it in; see
     /// `BalanceVerdict`.
+    ///
+    /// An entry that holds a lot balances by what its journal declares, a
+    /// Gain or liability account type or a commodity tagged `lots:`, and a
+    /// commodity alias's amounts by the digits the journal writes it with,
+    /// so an entry rebuilt for `LedgerManager.replace(_:with:)` passes the
+    /// journal it goes into as `journal`. Without one, accounts are typed by
+    /// their names alone, no commodity is tracked, and each number is held to
+    /// the digits it needs.
     ///
     /// - Throws: `LedgerError.lineBreakInField` if a field a journal writes
     ///   on one line contains a line break: the description, the code, an
@@ -143,6 +163,7 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
         postings: [Posting],
         comment: String? = nil,
         leadingComments: [String] = [],
+        balancedIn journal: Journal? = nil,
     ) throws {
         try self.init(
             id: id,
@@ -151,10 +172,12 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
             status: status,
             code: code,
             description: description,
-            postings: postings,
+            postings: Self.written(postings),
             comment: comment,
             leadingComments: leadingComments,
             written: nil,
+            formats: journal?.commodityFormats,
+            lots: journal.map(LotContext.init(journal:)) ?? LotContext(),
         )
     }
 
@@ -180,6 +203,9 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
         leadingComments: [String] = [],
         written: [WrittenDigits]?,
         checkingSyntax: Bool = true,
+        formats: [String: CommodityFormat]? = nil,
+        lots: LotContext = LotContext(),
+        checkingBalance: Bool = true,
     ) throws {
         self.id = id
         self.date = date
@@ -187,15 +213,14 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
         self.status = status
         self.code = code
         self.description = description
-        self.postings = try postings.map { posting in
-            guard checkingSyntax else { return (try? posting.datedByComments(year: date.year)) ?? posting }
-            return try posting.datedByComments(year: date.year)
-        }
+        // `requireWritable()` refuses a posting date that does not read.
+        self.postings = postings.map { (try? $0.datedByComments(year: date.year)) ?? $0 }
         self.comment = comment
         self.leadingComments = leadingComments
+        writtenDigits = written
         if checkingSyntax { try requireWritable() }
         try Self.validateAccountNameParts(postings)
-        try Self.requireBalanced(postings, written: written)
+        if checkingBalance { try Self.requireBalanced(postings, written: written, formats: formats, lots: lots) }
     }
 
     // MARK: - Equality
@@ -207,7 +232,12 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
     /// Comparing either would make a parsed transaction unequal to the
     /// identical one a caller reconstructs, and `Journal.remove(_:)` finds
     /// items by value: removing a transaction would start depending on
-    /// whether the caller happened to hold the parsed copy.
+    /// whether the caller happened to hold the parsed copy. An entry `Ledger`
+    /// derived by tracking lots compares by what it was read as too, so that
+    /// a sale whose gain an earlier edit changed is a new value to a list
+    /// that redraws what changed; `Journal` and `LedgerManager` find the
+    /// entry it was derived from by the postings its file writes
+    /// (`asWritten`).
     public static func == (lhs: Transaction, rhs: Transaction) -> Bool {
         lhs.id == rhs.id
             && lhs.date == rhs.date
@@ -216,6 +246,7 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
             && lhs.code == rhs.code
             && lhs.description == rhs.description
             && lhs.postings == rhs.postings
+            && lhs.writtenPostings == rhs.writtenPostings
             && lhs.comment == rhs.comment
             && lhs.leadingComments == rhs.leadingComments
     }
@@ -363,25 +394,5 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
         try Self.validatePostingSyntax(postings)
         try Self.validateCommoditySyntax(postings)
         try Self.validateAccountNames(postings)
-    }
-
-    /// Throws for the first group that does not balance, real postings first,
-    /// so that the message an ordinary mistake produces is the ordinary one.
-    /// The commodity named is the first one the group is off in, in the order
-    /// the entry writes them. An exchange is not an error.
-    static func requireBalanced(
-        _ postings: [Posting],
-        written: [WrittenDigits]? = nil,
-        formats: [String: CommodityFormat]? = nil,
-    ) throws {
-        let verdicts = TransactionBalancing.verdicts(of: postings, written: written, formats: formats)
-        if case let .unbalanced(residuals) = verdicts.real, let first = residuals.first {
-            throw LedgerError.unbalancedTransaction(commodity: first.commodity, imbalance: first.quantity)
-        }
-        if case let .unbalanced(residuals) = verdicts.bracketed, let first = residuals.first {
-            throw LedgerError.unbalancedBracketedPostings(
-                commodity: first.commodity, imbalance: first.quantity,
-            )
-        }
     }
 }

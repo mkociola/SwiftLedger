@@ -1,0 +1,171 @@
+import Foundation
+@testable import SwiftLedger
+import Testing
+
+/// An entry holding a lot that an editor rebuilds, to rename it say, reads
+/// back as the file it came from read: every lot journal of the conformance
+/// corpus, which `HledgerConformanceTests` holds to hledger's reading, is
+/// written again with each entry rebuilt through `Transaction.init`, and read
+/// again, and has to give the same entries, balances, lots and lot failures.
+@Suite("rebuilding an entry that holds a lot") struct LotRebuildTests {
+    /// Journals whose rebuilt entries hledger itself reads differently.
+    ///
+    /// A rebuilt price is written in its commodity's style, `@ $50` as
+    /// `@ $50.00` where the file writes cents, and hledger 2.0 names a lot by
+    /// the places its cost was written with, so `{$50.01}` no longer names a
+    /// lot bought `@ $50`. hledger reads `= 4 ABC @ $70` on a lot parent in a
+    /// way that looks like a defect of its own (`knownDivergences`).
+    static let exceptions: Set = ["lot-disp-select-cost-first-match", "lot-assign-with-cost"]
+
+    static var journals: [String] {
+        HledgerConformanceTests.journals.filter { $0.hasPrefix("lot-") && !exceptions.contains($0) }
+    }
+
+    @Test(arguments: journals)
+    func `an entry rebuilt from the journal reads as the file did`(name: String) throws {
+        guard let (journal, ledger) = try Self.read(name) else { return }
+        try Self.expectSameReading(of: Self.rebuilt(journal, from: journal.transactions), as: ledger, name)
+    }
+
+    /// An entry `Ledger` derives, its lots named and gains filled in, that
+    /// an editor hands back rebuilt writes what the file wrote, not what
+    /// was derived from it.
+    @Test(arguments: journals)
+    func `an entry rebuilt from its derived reading reads as the file did`(name: String) throws {
+        guard let (journal, ledger) = try Self.read(name) else { return }
+        try Self.expectSameReading(of: Self.rebuilt(journal, from: ledger.transactions()), as: ledger, name)
+    }
+
+    /// A sale renamed through `LedgerManager` is written as the file wrote
+    /// it: not the lot AVERAGE took from, nor the gain `Ledger` generated.
+    @Test
+    func `a renamed sale writes nothing derived`() throws {
+        let text = "commodity ABC  ; lots: AVERAGE\n\n"
+            + "2026-01-10 Bought\n    assets:stocks  1 ABC @ $10\n    assets:cash\n\n"
+            + "2026-01-11 Bought\n    assets:stocks  2 ABC @ $11\n    assets:cash\n\n"
+            + "2026-02-01 Sold\n    assets:stocks  -1 ABC @ $20\n    assets:cash\n"
+        let ledger = try Ledger(journal: JournalParser().parse(text))
+        let manager = try LedgerManager(store: InMemoryLedgerStore(ledger: ledger))
+        let sold = try #require(Ledger(journal: manager.currentJournal).transactions().last)
+        #expect(sold.postings.map(\.lotType) == [.dispose, nil, .gain])
+        let renamed = try Transaction(
+            id: sold.id, date: sold.date, description: "Sold, renamed", postings: sold.postings,
+            balancedIn: manager.currentJournal,
+        )
+        #expect(try manager.replace(.transaction(sold), with: .transaction(renamed)))
+        let written = JournalSerializer().serialize(manager.currentJournal)
+        #expect(written.hasSuffix("2026-02-01 Sold, renamed\n    assets:stocks  -1 ABC @ $20\n    assets:cash\n"))
+        #expect(try Ledger(journal: JournalParser().parse(written)).checkLots().isEmpty)
+    }
+
+    /// A derived posting encodes what its file writes beside what it was
+    /// read as, and decodes as a posting a journal holds, which `Ledger`
+    /// reads again.
+    @Test
+    func `a derived posting decodes with no lot reading`() throws {
+        let text = "commodity ABC  ; lots:\n\n2026-01-10 Bought\n    assets:stocks  1 ABC @ $10\n    assets:cash\n"
+        let bought = try #require(Ledger(journal: JournalParser().parse(text)).transactions().first)
+        #expect(bought.postings[0].lotType == .acquire)
+        let data = try JSONEncoder().encode(bought.postings[0])
+        #expect(try !#require(String(bytes: data, encoding: .utf8)).contains("lotReading"))
+        #expect(try JSONDecoder().decode(Posting.self, from: data).lotType == nil)
+    }
+
+    /// A sale added in code is written in its commodity's style, `$1.00`,
+    /// and its written gain is checked at the places the file will hold, in
+    /// memory as once the file is read again.
+    @Test
+    func `an entry added in code is checked at the digits its file writes`() throws {
+        let text = "commodity ABC  ; lots:\n\n"
+            + "2026-01-10 Bought\n    assets:stocks  8 ABC @@ $3.00\n    assets:cash\n"
+        let ledger = try Ledger(journal: JournalParser().parse(text))
+        let manager = try LedgerManager(store: InMemoryLedgerStore(ledger: ledger))
+        let dollars = { (quantity: Decimal) in Amount(quantity: quantity, commodity: "$", commodityIsPrefix: true) }
+        let one = Amount(quantity: -1, commodity: "ABC")
+        let sold = try Transaction(
+            date: JournalDate(year: 2026, month: 2, day: 1), description: "Sold",
+            postings: [
+                Posting(accountName: "assets:stocks", amount: one, price: .perUnit(dollars(1))),
+                Posting(accountName: "assets:cash", amount: dollars(1)),
+                Posting(accountName: "revenues:gain", amount: dollars(#require(Decimal(string: "-0.6")))),
+            ],
+            balancedIn: manager.currentJournal,
+        )
+        try manager.add(.transaction(sold))
+        let written = JournalSerializer().serialize(manager.currentJournal)
+        #expect(written.contains("$-0.60") || written.contains("-$0.60"))
+        let inMemory = Ledger(journal: manager.currentJournal).checkLots().map(\.kind)
+        #expect(inMemory == [.wrongGain])
+        #expect(try Ledger(journal: JournalParser().parse(written)).checkLots().map(\.kind) == inMemory)
+    }
+
+    // MARK: - Helpers
+
+    /// The journal `name` and its ledger, or `nil` for one the parser
+    /// refuses or one that includes another file, which a text alone cannot
+    /// write.
+    static func read(_ name: String) throws -> (Journal, Ledger)? {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .appending(path: "Conformance/\(name).journal")
+        let text = try String(contentsOf: url, encoding: .utf8)
+        guard !text.contains("include "), let journal = try? JournalParser().parse(text) else { return nil }
+        return (journal, Ledger(journal: journal))
+    }
+
+    /// `journal` with each of its entries rebuilt through `Transaction.init`
+    /// from the postings `entries` give it, by id.
+    static func rebuilt(_ journal: Journal, from entries: [Transaction]) throws -> Journal {
+        let postings = Dictionary(entries.map { ($0.id, $0.postings) }, uniquingKeysWith: { first, _ in first })
+        var rebuilt = journal
+        rebuilt.items = try journal.items.map { item in
+            guard case let .transaction(entry) = item, let postings = postings[entry.id] else { return item }
+            return try .transaction(Transaction(
+                id: entry.id, date: entry.date, auxDate: entry.auxDate, status: entry.status, code: entry.code,
+                description: entry.description + " #rebuilt", postings: postings, comment: entry.comment,
+                leadingComments: entry.leadingComments, balancedIn: journal,
+            ))
+        }
+        return rebuilt
+    }
+
+    /// Expects `journal`, as it is and as it is written and read back, to
+    /// read as `ledger` does.
+    static func expectSameReading(of journal: Journal, as ledger: Ledger, _ name: String) throws {
+        let text = JournalSerializer().serialize(journal)
+        let readings = try [
+            ("in memory", Ledger(journal: journal)), ("read back", Ledger(journal: JournalParser().parse(text))),
+        ]
+        for (when, reading) in readings {
+            let renamed = { (lines: [String]) in lines.map { $0.replacingOccurrences(of: " #rebuilt", with: "") } }
+            let (after, before) = (
+                renamed(HledgerConformanceTests.render(reading.transactions(), in: reading.journal)),
+                HledgerConformanceTests.render(ledger.transactions(), in: ledger.journal),
+            )
+            #expect(after == before, "\(name) \(when): \(after.difference(from: before).map { "\($0)" })\n\(text)")
+            #expect(HledgerConformanceTests.renderBalances(reading) == HledgerConformanceTests.renderBalances(ledger))
+            #expect(HledgerConformanceTests.renderLots(reading) == HledgerConformanceTests.renderLots(ledger))
+            #expect(reading.checkLots().map(\.kind) == ledger.checkLots().map(\.kind), "\(name) \(when)")
+        }
+    }
+
+    /// A `{{TOTAL}}` lot on no units is read as the cost of one unit, as
+    /// hledger 2.0 reads it. Rebuilt, it is written as the file wrote it,
+    /// and per unit once its units are gone, never as the cost times zero.
+    @Test
+    func `a total cost on no units is not written as nothing`() throws {
+        let write = { (text: String, quantity: Decimal?) in
+            let entry = try #require(JournalParser().parse(text).transactions.first)
+            var postings = entry.postings
+            if let quantity {
+                postings[0].amount = Amount(quantity: quantity, commodity: "AAPL")
+                postings[1].amount = Amount(quantity: 0, commodity: "$", commodityIsPrefix: true)
+            }
+            let rebuilt = try Transaction(date: entry.date, description: "y", postings: postings)
+            return JournalSerializer().serialize(Journal(items: [.transaction(rebuilt)]))
+        }
+        let zero = try write("2024-01-01 x\n    a  0 AAPL {{$500}}\n    b\n", nil)
+        #expect(zero.contains("0 AAPL {{$500}}"))
+        let emptied = try write("2024-01-01 x\n    a  10 AAPL {{$500}}\n    b  $-500\n", 0)
+        #expect(emptied.contains("0 AAPL {$50.00}"))
+    }
+}

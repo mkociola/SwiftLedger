@@ -1,0 +1,8 @@
+; Lot units taken out of an expense account make the income posting
+; beside them a gain, checked against the gain of nothing.
+commodity ABC  ; lots:
+
+2026-01-20 sell
+    expenses:a  -2 ABC
+    assets:cash  $110
+    income:trading  $-10

@@ -1,0 +1,5 @@
+; A lot opened from equity with an empty annotation costs what the equity
+; posting writes in another commodity, as hledger infers it.
+2024-01-27 opening
+    equity:opening  -$15
+    assets:broker  2 AAPL {}

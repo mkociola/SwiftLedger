@@ -1,0 +1,29 @@
+; Assert rules see the tags hledger 2.0's lot tracking gives a posting, under
+; their own names and hidden ones: how it read it, and whether it generated
+; it, split it per lot, or split it off a transfer as a fee.
+assert some  tag:_ptype=gain
+assert some  tag:ptype=dispose
+assert some  tag:_generated-posting
+assert some  tag:generated-posting
+assert some  tag:lotsplit-posting
+assert some  tag:_lotsplit-posting
+assert some  tag:feesplit-posting
+assert some  tag:_feesplit-posting
+commodity ABC  ; lots:
+
+2026-01-05 buy
+    assets:a    3 ABC @ $60
+    assets:cash
+
+2026-01-06 buy again
+    assets:a    3 ABC @ $50
+    assets:cash
+
+2026-01-14 sell across both lots
+    assets:a    -4 ABC @ $100
+    assets:cash
+
+2026-01-20 transfer with a priced fee
+    assets:a    -2 ABC
+    assets:b    1.9 ABC
+    expenses:fees    0.1 ABC @ $100

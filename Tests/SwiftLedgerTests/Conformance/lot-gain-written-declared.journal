@@ -1,0 +1,10 @@
+account revenues:gain  ; type: G
+
+2026-01-10 buy
+    assets:stocks      10 ABC {$50}
+    assets:cash
+
+2026-02-01 dispose: a written gain on a declared G account matches the calculated gain
+    assets:stocks      -5 ABC {} @ $70
+    assets:cash       $350
+    revenues:gain    $-100

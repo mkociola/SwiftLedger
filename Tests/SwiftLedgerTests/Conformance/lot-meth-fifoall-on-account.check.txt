@@ -1,0 +1,8 @@
+hledger: Error: lot-meth-fifoall-on-account.journal:2:
+2 | account assets:brokerB    ; lots: FIFOALL
+
+ABC uses the global method FIFOALL (from account tag on assets:brokerB) in assets:brokerB,
+but a different method elsewhere:
+  assets:brokerA uses FIFO (default)
+A global (*ALL) method must be used by every account holding the commodity.
+Declare it once on the commodity declaration, and remove conflicting account lots: tags.

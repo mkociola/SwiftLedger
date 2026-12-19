@@ -1,0 +1,7 @@
+; With nothing taking lot units, a Gain posting in the lot commodity is
+; an ordinary one, and the entry does not balance without it.
+commodity AAPL  ; lots:
+
+2024-01-12 e
+    assets:broker  5 AAPL
+    revenues:gain  -5 AAPL

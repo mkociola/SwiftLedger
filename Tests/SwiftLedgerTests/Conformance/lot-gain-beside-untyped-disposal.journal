@@ -1,0 +1,7 @@
+; The same from an untyped account.
+commodity ABC  ; lots:
+
+2026-01-20 sell
+    stock:a  -2 ABC
+    assets:cash  $110
+    income:trading  $-10

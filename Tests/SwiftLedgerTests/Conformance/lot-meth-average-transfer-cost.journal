@@ -1,0 +1,14 @@
+; An AVERAGE transfer may write the pool's cost on its destination.
+commodity ABC  ; lots: AVERAGE
+
+2026-01-10 buy
+    assets:a      10 ABC @ $50
+    assets:cash
+
+2026-01-11 buy
+    assets:a      10 ABC @ $60
+    assets:cash
+
+2026-02-01 move with the pool's cost written on the destination
+    assets:a      -5 ABC
+    assets:b       5 ABC {$55}

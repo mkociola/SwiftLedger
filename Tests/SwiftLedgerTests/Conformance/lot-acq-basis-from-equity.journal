@@ -1,0 +1,18 @@
+; An opening entry brings the lot in from equity, which takes the units:
+; the basis prices nothing.
+
+2024-01-01 opening balances
+    assets:broker  10 AAPL {$50}
+    equity:opening-balances
+
+2024-01-02 opening balances
+    assets:broker  2 AAPL {{$120}}
+    equity:opening-balances
+
+2024-01-03 opening short
+    liabilities:loan  -10 XYZ {$5}
+    equity:x
+
+2024-02-01 sell
+    assets:broker  -5 AAPL @ $60
+    assets:cash

@@ -1,0 +1,8 @@
+; The same, in two accounts.
+
+commodity ABC  ; lots:
+
+2026-01-15 acquire
+    assets:stocks      6 ABC
+    assets:fund        2 ABC
+    assets:cash        -$400

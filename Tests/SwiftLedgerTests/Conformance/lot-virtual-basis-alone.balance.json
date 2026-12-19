@@ -1,0 +1,12 @@
+[
+  {
+    "account": "budget",
+    "amounts": [
+      {
+        "commodity": "AAPL",
+        "mantissa": 5,
+        "places": 0
+      }
+    ]
+  }
+]

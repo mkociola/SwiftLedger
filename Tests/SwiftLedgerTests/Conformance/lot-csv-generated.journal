@@ -1,0 +1,4 @@
+; Entries an included CSV file generates hold lots like any other.
+commodity ABC  ; lots:
+
+include _lot-csv-generated.csv

@@ -10,7 +10,7 @@ extension JournalParser {
     /// balance without a word (issue #36). Opening on the digit sends a date
     /// that cannot be read to `consumeDates`, which says so.
     func startsWithDate(_ str: String) -> Bool {
-        str.first.map(Self.isDigit) ?? false
+        str.first.map(\.isASCIIDigit) ?? false
     }
 
     /// Reads the dates a transaction header opens with, the secondary one
@@ -55,14 +55,14 @@ extension JournalParser {
         var parts: [Substring] = []
         var separators: Set<Character> = []
         while true {
-            let digits = text.prefix(while: Self.isDigit)
+            let digits = text.prefix(while: \.isASCIIDigit)
             text = text.dropFirst(digits.count)
             parts.append(digits)
             // A separator belongs to the date only with a digit after it, and
             // a date has three parts at most, so `2024-01-08-` ends the date
             // at the last `-` and leaves it to be refused as what follows.
             guard parts.count < 3, let mark = text.first, "-/.".contains(mark),
-                  text.dropFirst().first.map(Self.isDigit) == true
+                  text.dropFirst().first.map(\.isASCIIDigit) == true
             else { break }
             separators.insert(mark)
             text = text.dropFirst()
@@ -79,10 +79,5 @@ extension JournalParser {
         }
         let full = parts.count == 3 ? numbers : [year ?? JournalDate.today.year] + numbers
         return try JournalDate(year: full[0], month: full[1], day: full[2])
-    }
-
-    /// ASCII digits only: hledger reads no other digit in a date.
-    static func isDigit(_ char: Character) -> Bool {
-        char.isASCII && char.isNumber
     }
 }

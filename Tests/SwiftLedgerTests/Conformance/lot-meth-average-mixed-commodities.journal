@@ -1,0 +1,11 @@
+; An AVERAGE pool holds lots costed in dollars, and a lot costed in euros
+; cannot join it: hledger 2.0 averages costs of one commodity only.
+commodity ABC  ; lots: AVERAGE
+
+2026-01-05 buy in dollars
+    assets:a    7 ABC {$50}
+    assets:cash
+
+2026-01-06 buy in euros, which the pool cannot average
+    assets:a    5 ABC @ EUR 50
+    assets:cash

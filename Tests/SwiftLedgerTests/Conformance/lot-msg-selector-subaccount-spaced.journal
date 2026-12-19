@@ -1,0 +1,11 @@
+; A lot subaccount's cost is shown spaced as the journal writes its
+; commodity, EUR 52.
+commodity ABC  ; lots:
+
+2026-01-10 buy
+    assets:a    3 ABC @ EUR 50
+    assets:cash
+
+2026-01-11 sell
+    assets:a:{2026-01-10, EUR 52}    -1 ABC @ EUR 60
+    assets:cash

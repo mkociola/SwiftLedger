@@ -1,0 +1,17 @@
+account revenues:gain  ; type: G
+
+commodity ABC  ; lots:
+
+2026-01-10 buy
+    assets:stocks      10 ABC @ $50
+    assets:cash
+
+2026-01-20 buy
+    assets:stocks      10 ABC @ $60
+    assets:cash
+
+2026-02-01 dispose: one written gain posting per lot
+    assets:stocks     -15 ABC @ $70
+    assets:cash      $1050
+    revenues:gain     $-200
+    revenues:gain      $-50

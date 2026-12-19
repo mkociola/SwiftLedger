@@ -1,0 +1,6 @@
+hledger: Error: default-commodity-sample-lot-opener.journal:1:13:
+  |
+1 | D $1,000.00{
+  |             ^
+unexpected newline
+expecting '=', '{', '}', amount, or digit

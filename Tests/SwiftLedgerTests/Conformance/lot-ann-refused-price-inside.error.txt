@@ -1,0 +1,6 @@
+hledger: Error: lot-ann-refused-price-inside.journal:2:36:
+  |
+2 |     assets:stocks      10 ABC {$50 @ 2 EUR}
+  |                                    ^
+unexpected '@'
+expecting '}'

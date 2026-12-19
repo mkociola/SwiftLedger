@@ -1,0 +1,3 @@
+2026-01-15 annotation: double braces give a total basis divided over the units
+    assets:stocks      10 ABC {{$500}}
+    assets:cash

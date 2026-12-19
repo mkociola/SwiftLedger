@@ -1,0 +1,22 @@
+[
+  {
+    "account": "b",
+    "amounts": [
+      {
+        "commodity": "EUR",
+        "mantissa": -837,
+        "places": 1
+      }
+    ]
+  },
+  {
+    "account": "equity:conversion",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 93,
+        "places": 0
+      }
+    ]
+  }
+]

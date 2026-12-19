@@ -191,12 +191,14 @@ extension JournalParser {
     /// and the amount parser must be handed the style alone.
     ///
     /// Everything from the first `;` is the comment, so a `;` inside one stays
-    /// inside it. The text comes back `nil` when there is nothing but the
+    /// inside it, but for one in a lot's label, `{2026-01-15, "a;b", $50}`,
+    /// which hledger 2.0 keeps in the label (`scanAmountField(_:)`). The
+    /// text comes back `nil` when there is nothing but the
     /// comment, which is the `Assets:Checking  ; note` line that writes no
     /// amount at all, and is trimmed either way.
     func splitPostingComment(_ field: String?) -> (String?, String?) {
         guard let field else { return (nil, nil) }
-        guard let marker = field.firstIndex(of: ";") else {
+        guard let marker = Self.scanAmountField(field).comment else {
             let text = field.trimmingCharacters(in: .whitespaces)
             return (text.isEmpty ? nil : text, nil)
         }

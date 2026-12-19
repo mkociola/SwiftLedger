@@ -1,0 +1,8 @@
+hledger: Error: lot-acq-basis-unbalanced.journal:1-3:
+1 | 2026-01-15 acquire: basis $500 against $600 cash is unbalanced
+  |     assets:stocks                                 10 ABC {$50} @ $50
+  |     assets:cash                                $-600
+
+This multi-commodity transaction is unbalanced.
+The real postings' sum should be 0 but is $-100
+  $500  +  $-600  =  $-100

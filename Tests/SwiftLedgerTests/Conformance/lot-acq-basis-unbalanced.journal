@@ -1,0 +1,3 @@
+2026-01-15 acquire: basis $500 against $600 cash is unbalanced
+    assets:stocks      10 ABC {$50}
+    assets:cash     -$600

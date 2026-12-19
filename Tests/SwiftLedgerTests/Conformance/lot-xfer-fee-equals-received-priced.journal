@@ -1,0 +1,12 @@
+; A priced fee of as many units as are received is no fee either.
+commodity ABC  ; lots:
+
+2026-01-05 buy
+    assets:a    10 ABC @ $50
+    assets:cash
+
+2026-01-23 transfer with a priced fee as large as what arrives
+    assets:a    -2 ABC
+    assets:b    1 ABC
+    expenses:fees    1 ABC @ $60
+    assets:cash

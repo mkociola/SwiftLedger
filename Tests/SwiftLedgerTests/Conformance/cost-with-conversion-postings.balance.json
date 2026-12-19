@@ -1,0 +1,97 @@
+[
+  {
+    "account": "assets:dollars",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -610,
+        "places": 0
+      },
+      {
+        "commodity": "€",
+        "mantissa": -1,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:euros",
+    "amounts": [
+      {
+        "commodity": "€",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "€",
+        "mantissa": 100,
+        "places": 0
+      },
+      {
+        "commodity": "€",
+        "mantissa": 200,
+        "places": 0
+      },
+      {
+        "commodity": "€",
+        "mantissa": 100,
+        "places": 0
+      },
+      {
+        "commodity": "€",
+        "mantissa": 50,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "equity:conversion",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 405,
+        "places": 0
+      },
+      {
+        "commodity": "€",
+        "mantissa": -300,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "equity:trade",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 135,
+        "places": 0
+      },
+      {
+        "commodity": "€",
+        "mantissa": -100,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "equity:trading:x",
+    "amounts": [
+      {
+        "commodity": "€",
+        "mantissa": -50,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "equity:trading:y",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 70,
+        "places": 0
+      }
+    ]
+  }
+]

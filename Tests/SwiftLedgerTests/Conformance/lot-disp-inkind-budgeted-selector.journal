@@ -1,0 +1,13 @@
+; A disposal that names its lot and gives its units away in kind wants a
+; price where a budget line receives units of the commodity too.
+commodity ABC  ; lots:
+
+2026-01-05 buy
+    assets:a    2 ABC {$50}
+    assets:cash
+
+2026-01-08 sell with a selector, no price, a virtual lot posting beside it
+    assets:a    -2 ABC {$50}
+    income:other
+    assets:cash    $140
+    (budget:ABC)    1 ABC {$5}

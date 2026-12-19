@@ -1,0 +1,7 @@
+2026-01-10 buy 3 units for a total basis of $100
+    assets:stocks      3 ABC {{$100}}
+    assets:cash
+
+2026-02-01 dispose with a full selector written as the lot name renders it
+    assets:stocks      -1 ABC {2026-01-10, $33.33333333} @ $40
+    assets:cash

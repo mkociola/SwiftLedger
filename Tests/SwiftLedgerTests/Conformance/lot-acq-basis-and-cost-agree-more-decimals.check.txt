@@ -1,0 +1,12 @@
+hledger: Error: lot-acq-basis-and-cost-agree-more-decimals.journal:2:
+  | 2026-01-15 acquire: basis $50.004 written with more decimals than the cost $50
+2 |     assets:stocks                                 10 ABC {$50.004} @ $50
+  |     ^^^^^^^^^^^^^
+  |     assets:cash
+
+This acquire posting's cost basis ($50.004) differs from its transacted cost ($50).
+Options:
+  - drop {} or {{}} so basis is inferred from the transacted cost
+  - drop @ or @@ so transacted cost is inferred from the basis
+  - use {{TotalCost}} or write the per-unit basis at higher precision
+  - if the difference is real (gift, NSO, RSU, etc.), fund it via a separate posting

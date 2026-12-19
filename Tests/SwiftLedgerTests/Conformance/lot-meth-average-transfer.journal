@@ -1,0 +1,21 @@
+commodity ABC  ; lots: AVERAGE
+
+2026-01-10 buy at broker A
+    assets:brokerA      10 ABC @ $50
+    assets:cash
+
+2026-01-20 buy at broker A
+    assets:brokerA      10 ABC @ $70
+    assets:cash
+
+2026-01-25 buy at broker B
+    assets:brokerB      10 ABC @ $100
+    assets:cash
+
+2026-02-01 transfer: 5 units carry the $60 average into broker B
+    assets:brokerA      -5 ABC
+    assets:brokerB       5 ABC
+
+2026-02-10 dispose: broker B pool is 10 at $100 and 5 at $60
+    assets:brokerB      -15 ABC @ $100
+    assets:cash

@@ -1,0 +1,7 @@
+2026-01-10 buy at $50.5
+    assets:stocks      10 ABC {$50.5}
+    assets:cash
+
+2026-02-01 dispose: a cost selector $50 matches $50.5, rounding half to even
+    assets:stocks      -1 ABC {$50} @ $60
+    assets:cash

@@ -1,0 +1,13 @@
+commodity XYZ  ; lots: HIFO
+
+2026-01-02 sell short at 100
+    liabilities:broker    -10 XYZ @ $100
+    assets:broker:cash
+
+2026-01-03 sell short at 120
+    liabilities:broker    -10 XYZ @ $120
+    assets:broker:cash
+
+2026-02-02 cover 10: HIFO covers the highest short sale price first
+    liabilities:broker     10 XYZ @ $90
+    assets:broker:cash

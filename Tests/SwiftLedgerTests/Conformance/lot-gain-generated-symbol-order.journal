@@ -1,0 +1,11 @@
+; A sale in euros of a lot bought in dollars gains in both, and hledger
+; generates the dollar posting first, sorting by symbol.
+commodity ABC  ; lots:
+
+2026-01-05 buy in dollars
+    assets:a    5 ABC @ $50
+    assets:cash
+
+2026-01-12 sell for euros
+    assets:a    -2 ABC @ EUR 70
+    assets:cash

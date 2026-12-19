@@ -1,0 +1,11 @@
+hledger: Error: lot-gain-beside-untyped-units.journal:5:
+5 | 2024-01-12 e
+  |     x                                              5 AAPL
+  |     y                                             -5 AAPL
+  |     revenues:gain                                 -5 AAPL
+
+This disposal's realised gain amount is wrong.
+  written:    -5 AAPL
+  calculated: 0
+
+Postings were read as: unclassified, unclassified, gain.

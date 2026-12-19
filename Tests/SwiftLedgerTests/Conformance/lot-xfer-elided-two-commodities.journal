@@ -1,0 +1,12 @@
+; Units moved with no price into an elided line that also takes cash:
+; hledger 2.0 reads the line as one destination of two commodities.
+commodity ABC  ; lots:
+
+2026-01-10 buy
+    assets:a    10 ABC @ $50
+    assets:cash
+
+2026-01-20 units out with no price, cash elided, income written
+    assets:a    -2 ABC
+    assets:cash
+    income:other    $-11.1

@@ -1,0 +1,6 @@
+hledger: Error: lot-ann-refused-expression-after-valuation.journal:2:37:
+  |
+2 |     assets:stocks      10 ABC ((1)) * 2
+  |                                     ^
+unexpected '*'
+expecting end of input or newline

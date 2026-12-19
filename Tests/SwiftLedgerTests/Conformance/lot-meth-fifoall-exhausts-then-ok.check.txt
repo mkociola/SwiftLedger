@@ -1,0 +1,10 @@
+hledger: Error: lot-meth-fifoall-exhausts-then-ok.journal:11:
+11 | 2026-02-01 dispose: FIFOALL, 15 from broker A which holds only 10
+   |     assets:brokerA                               -15 ABC @ $80
+   |     assets:cash
+
+Insufficient lots for commodity ABC in account assets:brokerA: need 15 but only 10 available
+Lots of ABC in other accounts:
+  assets:brokerB: 10 ABC in 1 lot
+
+Postings were read as: dispose, unclassified.

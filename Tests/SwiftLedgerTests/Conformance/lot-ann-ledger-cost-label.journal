@@ -1,0 +1,4 @@
+2026-01-10 Ledger's (@) after a cost is a label, not a second cost
+    assets:stocks      10 ABC @ 5 EUR (@)
+    assets:stocks      10 DEF @ 5 EUR {$5} (@)
+    assets:cash

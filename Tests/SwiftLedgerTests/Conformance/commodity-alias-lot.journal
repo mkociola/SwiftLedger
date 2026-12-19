@@ -1,0 +1,19 @@
+commodity USD 1.00  ; alias: $
+commodity ABC  ; alias: XYZ
+commodity 1.00 hrs  ; alias: 60 min
+
+2026-01-10 a lot whose cost is written with an alias, bought in an amount expression
+    assets:stocks  5 ABC * 2 {$50}
+    assets:cash
+
+2026-01-11 a lot of a commodity written with an alias, in an amount expression
+    assets:stocks  5 XYZ * 2 {$50}
+    assets:cash
+
+2026-01-12 a lot subaccount's cost is per hour, the smaller unit converted first
+    time:billed:{2026-01-10, $60}  30 min * 2
+    assets:cash
+
+2026-01-13 a cost written after an amount in a smaller unit is per minute
+    time:billed  60 min {$1}
+    assets:cash

@@ -1,0 +1,3 @@
+2026-01-15 acquire: basis $50 agrees with cost $50.004 at the basis precision
+    assets:stocks      10 ABC {$50} @ $50.004
+    assets:cash     -$500.04

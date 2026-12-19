@@ -78,7 +78,7 @@ extension AssertRule {
             entry.indices.filter { selector.matches($0, of: entry, today: today) }.map { entry[$0] }
         }.enumerated().sorted { lhs, rhs in
             lhs.element.date == rhs.element.date ? lhs.offset < rhs.offset : lhs.element.date < rhs.element.date
-        }.map { (date: $0.element.date, account: report.row(of: $0.element.posting.accountName),
+        }.map { (date: $0.element.date, account: report.row(of: $0.element.account),
                  amount: $0.element.posting.amount) }
 
         guard let periods = checkpoints(report: report, journalSpan: journalSpan, today: today) else {

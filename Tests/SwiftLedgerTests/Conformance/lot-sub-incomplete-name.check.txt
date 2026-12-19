@@ -1,0 +1,10 @@
+hledger: Error: lot-sub-incomplete-name.journal:2:
+  | 2026-01-15 a lot subaccount without the cost part
+2 |     assets:stocks:{2026-01-15}                    10 ABC
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |     assets:cash                                $-500
+
+lot subaccount name must contain a date and cost: {2026-01-15}
+
+A final account name part enclosed in { } must be a valid lot subaccount name.
+Please adjust the account name, or use --ignore-lots/-I.

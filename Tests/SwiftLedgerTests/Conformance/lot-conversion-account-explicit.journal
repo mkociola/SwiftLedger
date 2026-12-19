@@ -1,0 +1,11 @@
+; A lot written explicitly in a conversion (V) account is tracked too.
+
+account trades  ; type: V
+
+2024-01-25 opened
+    trades  15 ABC {$5}
+    b
+
+2024-01-26 sold
+    trades  -5 ABC {$5} @ $12
+    b

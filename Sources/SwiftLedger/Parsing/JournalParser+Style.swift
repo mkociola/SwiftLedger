@@ -130,17 +130,22 @@ extension JournalParser {
         }
         // hledger reads the amount a `D` line opens with and passes over
         // whatever follows it, so `D $1.00 x` names the dollar, unless the
-        // number runs on, as in `D $1.00 2`.
+        // number runs on across spaces, which it reads as digit groups, as in
+        // `D $1.00 2`; a tab ends the number.
         let longest = keyword == "D"
-            ? sample.indices.reversed().lazy.compactMap { end in read(sample[..<end]).map { (end, $0) } }.first
+            ? sample.indices.prefix(Self.sampleSearchLimit).reversed().lazy
+            .compactMap { end in read(sample[..<end]).map { (end, $0) } }.first
             : nil
-        let opening = longest.flatMap { end, parsed in
+        let opening = longest.flatMap { written, parsed in
+            let end = sample[..<written].lastIndex { !$0.isWhitespace }.map(sample.index(after:)) ?? written
             let numeric = { (char: Character?) in char.map { $0.isNumber || $0 == "." || $0 == "," } ?? false }
-            let runsOn = numeric(sample[..<end].last { !$0.isWhitespace })
+            let runsOn = !sample[end...].prefix(while: \.isWhitespace).contains("\t")
+                && numeric(sample[..<end].last { !$0.isWhitespace })
                 && numeric(sample[end...].first { !$0.isWhitespace })
-            return runsOn ? nil : parsed
+            return runsOn || opensUnreadableAnnotation(sample, after: end, in: current) ? nil : parsed
         }
-        guard let parsed = read(sample[...]) ?? opening else {
+        guard let parsed = read(sample[...]) ?? opening ?? (keyword == "D" ? nil : read(Self.sampleAmount(sample)[...]))
+        else {
             try Self.refuseUnreadableSample(keyword, sample: sample, directive: trimmed, refuses: refuses)
             return
         }
@@ -154,6 +159,52 @@ extension JournalParser {
             throw LedgerError.unreadableDirective(trimmed, reason: "its sample shows no decimal mark, \(example)")
         }
         style.declare(shape, as: parsed.amount, isDefault: keyword == "D")
+    }
+
+    /// A `commodity` or `format` sample with the lot and the one cost hledger
+    /// 2.0 reads after its amount taken off, `1.00 EUR @ $2` being `1.00
+    /// EUR`, or else the sample as it is. hledger reads past them, and they
+    /// declare nothing.
+    static func sampleAmount(_ sample: String) -> String {
+        let parser = JournalParser()
+        var style = JournalStyleCollector()
+        let reads = { (amount: String) in
+            (try? parser.parseShapedAmount(amount.trimmingCharacters(in: .whitespaces), lineNumber: 0)) != nil
+        }
+        guard let (field, annotation) = try? parser.readAnnotation(sample, year: nil, lineNumber: 0, in: &style),
+              field.price != nil || annotation != nil, field.assertion == nil, field.price.map(reads) ?? true
+        else { return sample }
+        return field.amount
+    }
+
+    /// How far into a `D` sample its amount, and the lot and cost after the
+    /// amount, are looked for. Each place they might end is tried by reading
+    /// the sample up to it, so a search through the whole of a line anyone
+    /// may have written, a few thousand `{`, took the cube of its length.
+    /// An amount and its lot run to a few dozen characters.
+    private static let sampleSearchLimit = 200
+
+    /// Whether what follows the amount a `D` sample opens with, up to `end`,
+    /// opens a lot or a cost hledger 2.0 cannot read. hledger reads a lot,
+    /// a `[DATE]`, a `(NOTE)` and a cost after the amount, as on a posting
+    /// line, before it passes over the rest, so `D $1.00 {$5} x` names the
+    /// dollar and `D $1.00{`, `D $1.00 @@ x` and `D $1.00 @ $2 {` are lines
+    /// it stops at.
+    private func opensUnreadableAnnotation(
+        _ sample: String, after end: String.Index, in style: JournalStyleCollector,
+    ) -> Bool {
+        let reads = { (text: Substring) -> Bool in
+            var copy = style
+            guard let (field, _) = try? readAnnotation(String(text), year: nil, lineNumber: 0, in: &copy),
+                  field.assertion == nil else { return false }
+            return ([field.amount] + (field.price.map { [$0] } ?? [])).allSatisfy { amount in
+                (try? parseShapedAmount(amount.trimmingCharacters(in: .whitespaces), lineNumber: 0, in: style)) != nil
+            }
+        }
+        let last = sample.index(end, offsetBy: Self.sampleSearchLimit, limitedBy: sample.endIndex) ?? sample.endIndex
+        let annotated = (sample.indices + [sample.endIndex]).reversed()
+            .first { $0 > end && $0 <= last && reads(sample[..<$0]) } ?? end
+        return sample[annotated...].first { $0 != " " && $0 != "\t" }.map { "{[(@".contains($0) } ?? false
     }
 
     /// Refuses a `D`, `commodity` or `format` line whose sample is no amount,

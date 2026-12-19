@@ -1,0 +1,15 @@
+; Where a selector names a lot exactly and another by rounding, FIFO takes
+; the older one, as it takes any two lots the selector names.
+commodity ABC  ; lots:
+
+2026-01-08 buy at $50
+    assets:a    2 ABC @ $50
+    assets:cash
+
+2026-01-09 buy at $50.01
+    assets:a    2 ABC @ $50.01
+    assets:cash
+
+2026-01-20 sell, selecting $50.01, which both lots round to
+    assets:a    -2 ABC {$50.01} @ $80
+    assets:cash

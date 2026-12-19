@@ -1,0 +1,10 @@
+commodity ABC  ; lots:
+account assets:ira  ; lots: NONE
+
+2026-01-10 buy in the opted out account with an explicit basis: tracked anyway
+    assets:ira      10 ABC {$50}
+    assets:cash
+
+2026-02-01 sell with an explicit selector
+    assets:ira      -5 ABC {} @ $70
+    assets:cash

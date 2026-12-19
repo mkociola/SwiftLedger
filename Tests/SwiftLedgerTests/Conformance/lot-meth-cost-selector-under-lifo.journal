@@ -1,0 +1,20 @@
+commodity ABC  ; lots: LIFO
+2026-01-26 buy again at $50
+    assets:stocks      10 ABC @ $50
+    assets:cash
+
+2026-01-10 buy low
+    assets:stocks      10 ABC @ $50
+    assets:cash
+
+2026-01-20 buy high
+    assets:stocks      10 ABC @ $70
+    assets:cash
+
+2026-01-25 buy middle
+    assets:stocks      10 ABC @ $60
+    assets:cash
+
+2026-02-01 dispose: a cost selector matching two lots under LIFO takes the newer matching lot
+    assets:stocks      -5 ABC {$50} @ $80
+    assets:cash

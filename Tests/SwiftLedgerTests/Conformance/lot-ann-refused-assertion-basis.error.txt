@@ -1,0 +1,6 @@
+hledger: Error: lot-ann-refused-assertion-basis.journal:2:46:
+  |
+2 |     assets:stocks      10 ABC {$50} = 10 ABC {$50}
+  |                                              ^
+unexpected '{'
+expecting end of input, newline, or transaction price

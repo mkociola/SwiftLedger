@@ -1,0 +1,11 @@
+; A short moved between liabilities: the receiving side has nothing to cost a
+; lot by, so it is not classified.
+commodity XYZ  ; lots:
+
+2026-01-02 short
+    liabilities:brokerA    -10 XYZ @ $100
+    assets:cash
+
+2026-02-02 move the short to another liability
+    liabilities:brokerA     10 XYZ
+    liabilities:brokerB    -10 XYZ

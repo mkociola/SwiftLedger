@@ -1,0 +1,8 @@
+; A conversion posting written with trailing zeros holds the cost to the
+; places it writes: `$135.00` does not record a cost of $135.04, which
+; `$135` would.
+2026-01-01 x
+    assets:dollars      $-135.00
+    equity:conversion    $135.00
+    equity:conversion   €-100
+    assets:euros         €100 @ $1.3504

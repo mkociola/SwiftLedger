@@ -1,0 +1,5 @@
+hledger: Error: lot-ann-refused-slash-date.journal:2:37:
+  |
+2 |     assets:stocks      10 ABC {2026/01/15, $50}
+  |                                     ^
+cost basis parts must be in this order (if present): {DATE, "LABEL", COST}
