@@ -27,8 +27,8 @@ import Testing
         // The fixtures were written by hledger 2.0, and these journals read
         // as hledger 2.0 reads them only once the later layers of the
         // hledger 2.0 work land (issue #151).
+        "account-directive-aliased-empty-bad-type",
         "account-directive-stray-cr",
-        "account-name-lot-booked",
         "directive-assert-ledger",
     ]
 
