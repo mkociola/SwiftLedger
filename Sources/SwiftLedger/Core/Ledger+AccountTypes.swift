@@ -68,9 +68,11 @@ struct AccountDeclarations {
                 guard let type = coded ?? tagged ?? nil else { continue }
                 declared.insert(type)
                 types[directive.name] = types[directive.name].map { Self.higherRanked($0, type) } ?? type
-            case let .directive(line) where line.hasPrefix("commodity "):
-                // The comment starts at the line's first `;`, as the aliases
-                // read it, not after two spaces as an account line's does.
+            case let .directive(line) where line.hasPrefix("commodity")
+                && line.dropFirst("commodity".count).first?.isWhitespace == true:
+                // The keyword ends at a space or a tab, and the comment starts
+                // at the line's first `;`, as the aliases read it, not after
+                // two spaces as an account line's does.
                 let commodity = CommodityAliases.commodity(declaredBy: line).name
                 commodityTags[commodity, default: []] += CommodityAliases.tags(declaredAt: offset, in: journal)
             default: continue

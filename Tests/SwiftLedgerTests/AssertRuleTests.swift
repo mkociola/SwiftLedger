@@ -120,8 +120,11 @@ import Testing
 
     /// A `commodity` line's comment starts at its first `;`, one space in
     /// front of it or none, as hledger reads the line, so the tags a posting
-    /// inherits from it do not depend on the spacing.
-    @Test(arguments: ["commodity $ ; abroad:", "commodity $;abroad:", "commodity $  ; abroad:"])
+    /// inherits from it do not depend on the spacing, a tab after the keyword
+    /// included.
+    @Test(arguments: [
+        "commodity $ ; abroad:", "commodity $;abroad:", "commodity $  ; abroad:", "commodity\t$  ; abroad:",
+    ])
     func `a commodity line's tags are read from its first semicolon`(declaration: String) throws {
         let failures = try Self.failures(declaration + "\n\nassert some  tag:abroad\n\n" + Self.entries)
         #expect(failures.isEmpty)
