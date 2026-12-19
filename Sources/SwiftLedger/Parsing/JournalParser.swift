@@ -229,6 +229,13 @@ public struct JournalParser {
                 index += 1
                 continue
             }
+            // A name an alias rewrites to nothing declares nothing, and its
+            // type is still read, as hledger reads it.
+            if line.hasPrefix("account"), [" ", "\t"].contains(line.dropFirst(7).first),
+               !splitInlineComment(line).0.dropFirst(7).allSatisfy(\.isWhitespace)
+            {
+                try located(line: index + 1, entry: nil) { try requireAccountType(at: index, in: lines) }
+            }
 
             // Transaction header: a date at the margin. Indented, a dated line
             // is a subdirective or an orphan, like an `account` line.
