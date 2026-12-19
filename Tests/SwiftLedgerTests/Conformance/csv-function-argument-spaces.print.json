@@ -1,0 +1,80 @@
+[
+  {
+    "date": "2019-01-01",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "Shop x|Shopef#123 x|Sho Z  ref#123 x",
+    "postings": [
+      {
+        "account": "assets:bank",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "",
+            "mantissa": 5,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "expenses:misc",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "",
+            "mantissa": -5,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2019-01-02",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "Shop ref|Shopef|Sho Z  ref",
+    "postings": [
+      {
+        "account": "assets:bank",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "",
+            "mantissa": 6,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "expenses:misc",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "",
+            "mantissa": -6,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  }
+]

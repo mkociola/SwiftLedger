@@ -1,0 +1,6 @@
+hledger: Error: in file included from csv-replace-missing-group.journal,
+_csv-replace-missing-group.csv.rules:2:15:
+  |
+2 | description %{replace(%desc, "(coffee)", "\2!")}
+  |               ^
+replace's replacement refers to match group \2, but the regular expression has only 1 group(s)

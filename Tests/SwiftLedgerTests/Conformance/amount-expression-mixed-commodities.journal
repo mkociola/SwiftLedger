@@ -1,0 +1,4 @@
+; Two commodities cannot be added.
+2026-01-01 x
+    a    $1 + 2 EUR
+    b

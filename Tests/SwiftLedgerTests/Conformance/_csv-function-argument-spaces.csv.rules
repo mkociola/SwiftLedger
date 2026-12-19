@@ -1,0 +1,5 @@
+# A function's arguments keep their spaces; only the whole value is trimmed.
+fields date,amount,desc
+description %{replace(%desc, " *ref#[0-9]+", "")}|%{replace(%desc, " r", "")}|%{replace(%desc, "p", " Z ")}
+account1 assets:bank
+account2 expenses:misc

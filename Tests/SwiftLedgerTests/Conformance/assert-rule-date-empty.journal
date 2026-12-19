@@ -1,0 +1,6 @@
+; A date: term needs a period.
+assert some  date:
+
+2026-01-01 d
+    expenses   $1
+    assets

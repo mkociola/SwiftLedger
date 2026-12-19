@@ -1,0 +1,13 @@
+hledger: Error: _csv-balance-assertion-fails.csv:1:1:
+  | 2024-01-02 Spent
+1 |     assets:bank                                  -10 = 90
+  |                                                      ^^^^
+  |     expenses:misc                                 10
+
+Balance assertion failed in assets:bank
+In commodity "" at this point, excluding subaccounts, ignoring costs,
+the asserted balance is:         90
+but the calculated balance is:  -10
+(difference: 100)
+To troubleshoot, check this account's running balance with assertions disabled, eg:
+hledger reg -E --ignore-assertions 'assets:bank$' cur:'' -e 2024-01-03

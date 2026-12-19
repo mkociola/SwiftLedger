@@ -126,11 +126,22 @@ struct PeriodExpression: Hashable {
 
     // MARK: - Checkpoints
 
+    /// The most periods an interval may cut a span into: every day of the
+    /// years 1 to 9999 and some more. One line of a file anyone may have
+    /// written, `assert none daily from 2000 to 400000`, asks for 145
+    /// million, which takes hledger 2.0 itself more memory than a machine
+    /// has, so a rule past the limit fails as one that cannot be worked out
+    /// (`AssertRule.failingCheckpoints`).
+    static let periodLimit = 4_000_000
+
     /// The periods `interval` cuts `start ..< end` into, as `hledger bal`
     /// shows them. A start the expression did not give, taken from the
     /// journal, moves back to the interval's natural boundary, the Monday of
     /// a week or the first of a month, quarter or year; one it gave is kept.
     /// The last period runs past `end` to a whole interval.
+    ///
+    /// No more than `periodLimit` periods and one are worked out, the one
+    /// past the limit telling the caller there were more.
     static func periods(
         of interval: Interval, from start: JournalDate, to end: JournalDate, adjustingStart: Bool,
     ) -> [(start: JournalDate, end: JournalDate)] {
@@ -138,7 +149,7 @@ struct PeriodExpression: Hashable {
         let first = adjustingStart ? start.start(of: interval.unit) : start
         var periods: [(start: JournalDate, end: JournalDate)] = []
         var periodStart = first
-        while periodStart < end {
+        while periodStart < end, periods.count <= periodLimit {
             let (steps, overflow) = interval.count.multipliedReportingOverflow(by: periods.count + 1)
             let next = first.adding(interval.unit, overflow ? .max : steps)
             // Past the last date the calendar holds, a period stays where it

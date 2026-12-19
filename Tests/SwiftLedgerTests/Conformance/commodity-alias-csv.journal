@@ -1,0 +1,6 @@
+; Amounts from included CSV data are converted by the journal's commodity
+; aliases too.
+commodity 1.00 hrs  ; alias: 60 min
+commodity USD 1.00  ; alias: $, alias: US$
+
+include _commodity-alias-csv.csv

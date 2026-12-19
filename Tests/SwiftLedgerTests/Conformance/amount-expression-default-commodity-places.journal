@@ -1,0 +1,7 @@
+; Below a D line a bare number counts its decimal places, so this entry is
+; off by ten cents.
+D $1.00
+
+2026-01-01 x
+    a    5
+    b    -1 EUR @ $4.9

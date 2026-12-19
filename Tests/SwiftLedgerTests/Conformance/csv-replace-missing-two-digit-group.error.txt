@@ -1,0 +1,6 @@
+hledger: Error: in file included from csv-replace-missing-two-digit-group.journal,
+_csv-replace-missing-two-digit-group.csv.rules:2:15:
+  |
+2 | description %{replace(%desc, "(coffee)", "\10!")}
+  |               ^
+replace's replacement refers to match group \10, but the regular expression has only 1 group(s)

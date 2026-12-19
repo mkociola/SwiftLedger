@@ -1,0 +1,5 @@
+alias assets:bank = assets:checking
+apply account personal
+D $1,000.00
+include _csv-alias.csv
+end apply account

@@ -1,0 +1,14 @@
+; Prefixed with ! or @, each line below declares what it declares unprefixed:
+; the account's type and alias, the commodity's style and alias, a block of
+; parent accounts and an assert rule that holds.
+@account assets:wallet  ; type: C, alias: wallet
+!commodity 1.000,00 EUR  ; alias: €
+@apply account home
+
+2024-01-02 Cash out
+    wallet       20 €
+    assets:bank
+
+!end apply account
+
+!assert some  home:assets:bank

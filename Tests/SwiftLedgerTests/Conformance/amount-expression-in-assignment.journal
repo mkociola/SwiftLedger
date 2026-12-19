@@ -1,0 +1,4 @@
+; A balance assignment takes no expression either.
+2026-01-01 x
+    a    = $5 + $5
+    b

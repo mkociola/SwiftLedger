@@ -1,0 +1,8 @@
+hledger: Error: in file included from csv-rules-two-sources.journal,
+_csv-rules-two-sources.rules:2:1:
+  |
+2 | source ./b.csv
+  | ^
+only one source rule is allowed, but this is another one.
+To read several data files, use one rules file for each
+(they can share common rules with include).

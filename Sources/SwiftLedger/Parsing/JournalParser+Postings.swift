@@ -92,21 +92,21 @@ extension JournalParser {
         if let rawAmount = amountStr {
             let field = splitAmountField(rawAmount)
             if !field.amount.isEmpty {
-                let parsed = try observed(field.amount, lineNumber: lineNumber, in: &style, posted: true)
+                let parsed = try calculated(field.amount, in: &style, posted: true)
                 amount = parsed.amount
-                written.amount = parsed.shape.fractionDigits
+                (written.amount, written.isCalculated) = (parsed.places, parsed.isCalculated)
             }
             if let rawPrice = field.price, !rawPrice.isEmpty {
-                let priced = try observed(rawPrice, lineNumber: lineNumber, in: &style)
+                let priced = try calculated(rawPrice, in: &style)
                 price = field.priceIsTotal ? .total(priced.amount) : .perUnit(priced.amount)
-                written.price = priced.shape.fractionDigits
+                written.price = priced.isCalculated ? nil : priced.places
             }
             if let rawAssertion = field.assertion, !rawAssertion.isEmpty {
-                balanceAssertion = try observed(rawAssertion, lineNumber: lineNumber, in: &style).amount
+                (balanceAssertion, written.assertion) = try assertedAmount(rawAssertion, in: &style)
                 assertionOperator = field.assertionOperator
             }
             if let rawCost = field.assertionCost {
-                let cost = try observed(rawCost, lineNumber: lineNumber, in: &style).amount
+                let cost = try calculated(rawCost, in: &style).amount
                 assertionCost = field.assertionCostIsTotal ? .total(cost) : .perUnit(cost)
             }
         }
@@ -124,15 +124,5 @@ extension JournalParser {
             written: written,
             lineNumber: lineNumber,
         )
-    }
-
-    /// One amount of a posting line read, and shown to the style collector
-    /// as the file wrote it.
-    private func observed(
-        _ raw: String, lineNumber: Int, in style: inout JournalStyleCollector, posted: Bool = false,
-    ) throws -> ShapedAmount {
-        let parsed = try parseShapedAmount(raw, lineNumber: lineNumber, in: style)
-        style.observe(raw, shape: parsed.shape, as: parsed.amount, posted: posted)
-        return parsed
     }
 }

@@ -1,0 +1,22 @@
+[
+  {
+    "account": "home:assets:bank",
+    "amounts": [
+      {
+        "commodity": "EUR",
+        "mantissa": -20,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "home:assets:wallet",
+    "amounts": [
+      {
+        "commodity": "EUR",
+        "mantissa": 20,
+        "places": 0
+      }
+    ]
+  }
+]

@@ -1,0 +1,6 @@
+date,amount,description
+2026-01-01,$10 / 3,a third
+2026-01-02,$10.00 / 3,a third to the cent
+2026-01-03,1 + 2,plain
+2026-01-04,$1.00 * 3 @ 2 EUR,with a cost
+2026-01-05,"10 EUR / 4",quoted

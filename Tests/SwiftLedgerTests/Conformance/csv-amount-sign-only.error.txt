@@ -1,0 +1,23 @@
+hledger: Error: _csv-amount-sign-only.csv:1:
+1 | 2024-01-02,Sign only,-
+
+While converting this record with rules file _csv-amount-sign-only.csv.rules:
+could not parse "-" as an amount
+record: 2024-01-02,Sign only,-
+  %1 date         2024-01-02
+  %2 description  Sign only
+  %3 amount       -
+hledger field assignment rules:
+  account1:    assets:bank                   (_csv-amount-sign-only.csv.rules:2)
+  amount:      %3                            (_csv-amount-sign-only.csv.rules:1)
+  date:        %1                            (_csv-amount-sign-only.csv.rules:1)
+  description: %2                            (_csv-amount-sign-only.csv.rules:1)
+
+the parse error is:      1:1:
+  |
+1 | <empty line>
+  | ^
+unexpected end of input
+expecting amount
+
+you may need to change your amount*, balance*, or currency* rules, or add or change your skip rule

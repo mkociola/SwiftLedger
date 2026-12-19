@@ -1,0 +1,36 @@
+# Read by the include line in sample.ledger. The export has a header row,
+# then one row per card payment. Parentheses around an amount make it
+# negative, but for one whose sign follows its symbol, which hledger 2.0
+# reads as it is: the tram fare's ($-2.50) is $-2.50. hledger simplifies the
+# signs in front once, from the front: the parking refund's --4.00 is 4.00,
+# where --(4.00) would be refused. The museum pass is noted against the
+# culture budget alone: a (virtual) account1 takes the whole amount, and
+# account2, which balances the real postings, posts nothing, as hledger 2.0
+# generates such a row. The hotel was paid in euros, and the currency's
+# sample, 1.000,00 EUR, says how the export writes them: hledger 2.0 reads the
+# row's -1.250 by the sample's decimal comma, as -1250 EUR.
+# Sam paid the taxi, a third of its $10 being mine: the row writes no
+# amount, and its rules book 10/3 to the transport and assign what I owe Sam.
+# hledger 2.0 rounds the third to the places the assignment writes, $3.33.
+skip 1
+fields date, description, amount
+currency $
+account1 Liabilities:CreditCard
+account2 Expenses:Transport
+
+if bakery
+  account2 Expenses:Food:Groceries
+
+if museum
+  account1 (Budget:Culture)
+  account2 Expenses:Culture
+
+if hotel
+  account2 Expenses:Travel
+  currency 1.000,00 EUR
+
+if Sam paid
+  account1 Expenses:Transport
+  amount1 10/3
+  account2 Liabilities:Sam
+  balance2 -3.33

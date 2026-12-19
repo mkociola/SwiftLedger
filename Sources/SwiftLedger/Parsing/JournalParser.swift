@@ -30,6 +30,11 @@ import Foundation
 ///   in it is written with the quotes back on. Written bare, such a symbol
 ///   is no amount here either: `100 E R` and `E*R100` refuse the file, as
 ///   they do in hledger (`isBareSymbol`).
+/// - Amount expressions: a posting's amount or cost may be arithmetic, as
+///   hledger 2.0 reads it, `$50.20 + $16.54` or `($92.00 + $15.00) / 3`, and
+///   only the result is kept, a posting's rounded to its entry's places
+///   (`calculatedAmount`, `roundingCalculated`). An entry nobody edits writes
+///   its expressions back as they were written.
 /// - Decimal marks: both marks are written `.` or `,` depending on where the
 ///   file comes from, so which is which is read out of the number, as hledger
 ///   reads it. Two different marks make the last one the decimal mark, so
@@ -273,10 +278,9 @@ public struct JournalParser {
     /// in a CRLF file, the `\r` would land in the name, or in the comment when
     /// there is one, and `Ledger.accounts` would list the declared account
     /// twice, the second time with nothing posted to it. A `\r` anywhere else
-    /// on the line is not a line ending, and the name or comment it lands in
-    /// is one no journal can write, so `AccountDirective.init` refuses it and
-    /// the file does not load, as it does not for a transaction's field. A
-    /// tab inside the name is read as a space, as hledger reads it.
+    /// on the line is not a line ending, and hledger reads it as a space, so
+    /// the parser does too, and the same for a tab inside the name. The line itself is kept as it came
+    /// (`AccountDirective.sourceText`), so the `\r` goes back into the file.
     ///
     /// The account is declared under the name the `alias` and `apply
     /// account` lines in force give it, as hledger declares it, and the name
@@ -288,7 +292,7 @@ public struct JournalParser {
         // hledger 2.0 reads the keyword in lower case alone, as every other
         // one, and a tab after it as it reads a space.
         guard line.hasPrefix("account"), [" ", "\t"].contains(line.dropFirst(7).first) else { return nil }
-        let (mainPart, comment) = splitInlineComment(line)
+        let (mainPart, comment) = splitInlineComment(line.replacingOccurrences(of: "\r", with: " "))
         let name = String(mainPart.dropFirst("account ".count)).trimmingCharacters(in: .whitespaces)
             .replacingOccurrences(of: "\t", with: " ")
         guard !name.isEmpty else { return nil }
@@ -360,14 +364,14 @@ public struct JournalParser {
                 // `sourceText`, which an untouched entry writes back.
                 let read = currentLine.spacing("\r")
                 let posting = try located(line: index + 1, entry: entry) {
-                    try style.commodityAliases.converted(
-                        parsePosting(read, lineNumber: index + 1, into: &style).booked(by: style.accountNames),
-                    )
+                    try parsePosting(read, lineNumber: index + 1, into: &style)
+                        .booked(by: style.accountNames)
                 }
                 rawPostings.append(posting)
             }
             index += 1
         }
+        rawPostings = Self.roundingCalculated(rawPostings).map(style.commodityAliases.converted)
 
         for raw in rawPostings {
             try requireUndatedAssignment(raw, year: header.date.year, entry: entry)

@@ -1,0 +1,3 @@
+# A merge of no records is refused.
+fields date,amount
+merge 0

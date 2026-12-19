@@ -1,0 +1,24 @@
+hledger: Error: _csv-account-empty-part.csv:1:
+1 | 2024-01-02,Coffee,-5
+
+While converting this record with rules file _csv-account-empty-part.csv.rules:
+could not use "assets::bank" as the account name for posting 1
+record: 2024-01-02,Coffee,-5
+  %1 date         2024-01-02
+  %2 description  Coffee
+  %3 amount       -5
+hledger field assignment rules:
+  account1:    assets::bank                  (_csv-account-empty-part.csv.rules:2)
+  amount:      %3                            (_csv-account-empty-part.csv.rules:1)
+  date:        %1                            (_csv-account-empty-part.csv.rules:1)
+  description: %2                            (_csv-account-empty-part.csv.rules:1)
+
+the parse error is:      1:1:
+  |
+1 | assets::bank
+  | ^^^^^^^^^^^^
+
+account name "assets::bank" has an empty part.
+Account names can't begin or end with :, or contain ::.
+
+you may need to change your account1 rules, or add an if rule for empty fields

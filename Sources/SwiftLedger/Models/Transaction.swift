@@ -59,7 +59,7 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
     /// Human-readable description / payee.
     public let description: String
     /// The postings (must balance to zero per commodity).
-    public let postings: [Posting]
+    public internal(set) var postings: [Posting]
     /// Inline comment on the transaction header line.
     public let comment: String?
     /// Full-line comments written between the header line and the first
@@ -161,7 +161,13 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
     /// The parser's way in: the same checks, with the balance measured at the
     /// digits the file wrote, which only the parser knows. `written` is index
     /// for index with `postings`. `nil` is a transaction built in code, held
-    /// to the digits each number needs.
+    /// to the digits each number needs. An entry generated from CSV data is
+    /// never written, so `checkingSyntax` false lets its fields hold what
+    /// the CSV holds, `;` and line breaks included, as hledger keeps them.
+    /// Its account names are still held to `validateAccountNameParts`, since
+    /// hledger refuses a record that names an account with an empty part.
+    /// A posting comment of such an entry that writes no readable date dates
+    /// nothing, as hledger 2.0 passes over `date:2026-02-30` in CSV data.
     init(
         id: UUID = UUID(),
         date: JournalDate,
@@ -173,58 +179,23 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
         comment: String? = nil,
         leadingComments: [String] = [],
         written: [WrittenDigits]?,
+        checkingSyntax: Bool = true,
     ) throws {
-        try Self.validateLineBreaks(
-            description: description,
-            code: code,
-            comment: comment,
-            leadingComments: leadingComments,
-            postings: postings,
-        )
-        try Self.validateHeaderSyntax(
-            status: status, code: code, description: description, comment: comment,
-        )
-        try Self.validatePostingSyntax(postings)
-        try Self.validateAccountNameParts(postings)
-        try Self.validateCommoditySyntax(postings)
-        try Self.validateAccountNames(postings)
-        try Self.requireBalanced(postings, written: written)
         self.id = id
         self.date = date
         self.auxDate = auxDate
         self.status = status
         self.code = code
         self.description = description
-        self.postings = try postings.map { try $0.datedByComments(year: date.year) }
+        self.postings = try postings.map { posting in
+            guard checkingSyntax else { return (try? posting.datedByComments(year: date.year)) ?? posting }
+            return try posting.datedByComments(year: date.year)
+        }
         self.comment = comment
         self.leadingComments = leadingComments
-    }
-
-    /// The encoded shape of a transaction. `sourceText` is deliberately absent:
-    /// it describes one file's layout, not the event, and a decoded transaction
-    /// is meant to be formatted rather than to replay lines from elsewhere.
-    private enum CodingKeys: String, CodingKey {
-        case id, date, auxDate, status, code, description, postings, comment, leadingComments
-    }
-
-    /// Decodes a transaction through `init`, so that a document SwiftLedger
-    /// did not write is held to the rules a transaction built in code is held
-    /// to, and refused with the same `LedgerError`. A missing
-    /// `leadingComments` key is no comments, so that JSON written before the
-    /// key existed still decodes.
-    public init(from decoder: any Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
-        try self.init(
-            id: container.decode(UUID.self, forKey: .id),
-            date: container.decode(JournalDate.self, forKey: .date),
-            auxDate: container.decodeIfPresent(JournalDate.self, forKey: .auxDate),
-            status: container.decode(ClearingStatus.self, forKey: .status),
-            code: container.decodeIfPresent(String.self, forKey: .code),
-            description: container.decode(String.self, forKey: .description),
-            postings: container.decode([Posting].self, forKey: .postings),
-            comment: container.decodeIfPresent(String.self, forKey: .comment),
-            leadingComments: container.decodeIfPresent([String].self, forKey: .leadingComments) ?? [],
-        )
+        if checkingSyntax { try requireWritable() }
+        try Self.validateAccountNameParts(postings)
+        try Self.requireBalanced(postings, written: written)
     }
 
     // MARK: - Equality
@@ -372,6 +343,26 @@ public struct Transaction: Identifiable, Sendable, Codable, Hashable {
                 throw LedgerError.unwritableAccountName(written)
             }
         }
+    }
+
+    /// Refuses this transaction when a journal cannot write it, with the
+    /// error `init` throws for such a field. An entry generated from CSV
+    /// data may hold a line break or a `*` hledger keeps from the CSV, which
+    /// is no fault while it stays where the CSV puts it, and corrupts the
+    /// file it is written into, or a posting comment whose date tag holds no
+    /// date, which a journal refuses.
+    func requireWritable() throws {
+        for posting in postings {
+            _ = try posting.datedByComments(year: date.year)
+        }
+        try Self.validateLineBreaks(
+            description: description, code: code, comment: comment,
+            leadingComments: leadingComments, postings: postings,
+        )
+        try Self.validateHeaderSyntax(status: status, code: code, description: description, comment: comment)
+        try Self.validatePostingSyntax(postings)
+        try Self.validateCommoditySyntax(postings)
+        try Self.validateAccountNames(postings)
     }
 
     /// Throws for the first group that does not balance, real postings first,

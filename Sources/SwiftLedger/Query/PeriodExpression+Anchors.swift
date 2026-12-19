@@ -32,7 +32,8 @@ extension PeriodExpression {
 
         /// The periods the anchor cuts `start ..< end` into, the last one
         /// running past `end` to the next boundary. `written` tells a start
-        /// the expression gave from one taken from the journal.
+        /// the expression gave from one taken from the journal. They stop
+        /// one past `PeriodExpression.periodLimit`.
         func periods(
             from start: JournalDate, to end: JournalDate, written: Bool,
         ) -> [(start: JournalDate, end: JournalDate)] {
@@ -43,7 +44,8 @@ extension PeriodExpression {
             // as hledger passes over the zeroth Monday of a month that is the
             // first period's own start; twice in a row means the calendar has
             // run out, which ends the loop rather than repeating forever.
-            while let last = bounds.last, last < end, step - bounds.count < 2 {
+            let limit = PeriodExpression.periodLimit + 1
+            while let last = bounds.last, last < end, step - bounds.count < 2, bounds.count <= limit {
                 let next = boundary(step, from: first)
                 step += 1
                 if next > last { bounds.append(next) }
@@ -106,9 +108,14 @@ extension PeriodExpression {
         }
 
         /// The `ordinal`th `weekday` counted from the first one on or after
-        /// `month`'s first day.
+        /// `month`'s first day. hledger reads an ordinal of any size, so the
+        /// weeks are counted without passing the largest `Int`, and
+        /// `adding(_:_:)` stops at the calendar's end from there.
         private static func weekday(_ weekday: Int, _ ordinal: Int, of month: JournalDate) -> JournalDate {
-            month.adding(.day, (weekday - month.weekday + 7) % 7 + 7 * (ordinal - 1))
+            let (weeks, overflow) = (ordinal - 1).multipliedReportingOverflow(by: 7)
+            let days = overflow ? Int.max : weeks.addingReportingOverflow((weekday - month.weekday + 7) % 7)
+                .partialValue
+            return month.adding(.day, days)
         }
     }
 }

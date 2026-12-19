@@ -1,0 +1,6 @@
+hledger: Error: assert-rule-pattern-trailing-backslash.journal:3:14:
+  |
+3 | assert some  desc:a\ b
+  |              ^^^^^^^^^
+
+This regular expression is invalid or unsupported, please correct it: a\

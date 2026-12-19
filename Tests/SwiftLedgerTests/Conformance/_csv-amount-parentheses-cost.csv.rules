@@ -1,0 +1,3 @@
+# Parentheses negate an amount with nothing after it, and are refused
+# before a cost.
+fields date,amount

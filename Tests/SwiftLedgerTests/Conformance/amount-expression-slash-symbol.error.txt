@@ -1,0 +1,6 @@
+hledger: Error: amount-expression-slash-symbol.journal:3:16:
+  |
+3 |     a    10 EUR/4
+  |                ^
+
+this / is read as part of the commodity symbol EUR/; to divide, write a space before it (eg 10 EUR / 4)

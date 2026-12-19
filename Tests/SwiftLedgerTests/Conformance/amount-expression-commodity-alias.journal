@@ -1,0 +1,15 @@
+; An expression is worked out in the symbols it writes, rounded by their
+; places, and its result converted by the alias.
+commodity USD 1.00  ; alias: $
+commodity 1.00 hrs  ; alias: 60 min
+
+2026-01-01 time
+    a    90 min + 30 min
+    b    30 min * 3
+    c    10 min / 3
+    d
+
+2026-01-02 money
+    a    $100 / 3
+    b    USD -1.00
+    c

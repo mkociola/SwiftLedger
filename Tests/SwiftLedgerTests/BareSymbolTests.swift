@@ -19,16 +19,20 @@ import Testing
     }
 
     /// On either side of the number, a symbol holding one of the quoted
-    /// characters is no amount, and the file is refused at the posting.
+    /// characters is no amount, and the file is refused at the posting. A
+    /// symbol holding an operator behind the number reads, as in hledger
+    /// 2.0, as an expression missing its last number, and is refused as one.
     @Test(arguments: [
         "100 E R", "100 E*R", "100 E{R", "100 E}R", "100 E-R", "100 E+R", "100 E.R", "100 E\"R",
         "E R100", "E R 100", "E*R100", "E{R100", "E}R100", "E\"R100",
     ])
     func `a bare symbol holding a character hledger quotes for is no amount`(amount: String) {
         #expect { try Self.posting(amount) } throws: { error in
-            guard let error = error as? LedgerError, error.line == 2,
-                  case .invalidAmount = error.withoutLocation else { return false }
-            return true
+            guard let error = error as? LedgerError, error.line == 2 else { return false }
+            switch error.withoutLocation {
+            case .invalidAmount, .unreadableAmount: return true
+            default: return false
+            }
         }
     }
 }

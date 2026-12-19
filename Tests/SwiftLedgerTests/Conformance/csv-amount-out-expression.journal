@@ -1,0 +1,2 @@
+; An amount-out expression is negated whole: `2+3` is -5, not -2+3.
+include _csv-amount-out-expression.csv

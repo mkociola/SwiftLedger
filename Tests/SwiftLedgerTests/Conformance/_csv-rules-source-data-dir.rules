@@ -1,0 +1,3 @@
+source _csv-rules-source-data-dir-*.csv
+fields date, description, amount
+account1 assets:bank

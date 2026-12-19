@@ -1,0 +1,4 @@
+skip 1
+fields date, amount, currency
+account1 assets:time
+account2 income:work

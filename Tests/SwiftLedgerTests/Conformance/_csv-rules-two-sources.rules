@@ -1,0 +1,4 @@
+source ./a.csv
+source ./b.csv
+fields date, description, amount
+account1 assets:bank

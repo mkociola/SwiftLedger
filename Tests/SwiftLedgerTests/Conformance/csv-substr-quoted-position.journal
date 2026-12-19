@@ -1,0 +1,2 @@
+; substr takes its position as a number, not quoted text.
+include _csv-substr-quoted-position.csv

@@ -1,0 +1,3 @@
+; Parentheses around an amount whose sign follows its symbol do not negate
+; it: ($-5) is $-5 and ($+5) is $5, and a minus in front still counts.
+include _csv-sign-after-symbol.csv

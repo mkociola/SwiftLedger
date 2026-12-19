@@ -1,0 +1,18 @@
+fields date, description, amount
+account1 assets:bank
+
+if coffee
+  account2 expenses:coffee
+
+if %description fuel ([0-9]+)
+  # a comment inside
+  account2 expenses:fuel:\1
+
+if salary
+& !gift
+  account2 income:salary
+
+if
+%amount ^20$
+%description nothing
+  account2 income:gifts

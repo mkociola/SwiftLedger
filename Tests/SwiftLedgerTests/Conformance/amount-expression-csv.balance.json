@@ -1,0 +1,47 @@
+[
+  {
+    "account": "assets:bank",
+    "amounts": [
+      {
+        "commodity": "",
+        "mantissa": 3,
+        "places": 0
+      },
+      {
+        "commodity": "$",
+        "mantissa": 633,
+        "places": 2
+      },
+      {
+        "commodity": "$",
+        "mantissa": 3,
+        "places": 0
+      },
+      {
+        "commodity": "EUR",
+        "mantissa": 2,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "income:unknown",
+    "amounts": [
+      {
+        "commodity": "",
+        "mantissa": -3,
+        "places": 0
+      },
+      {
+        "commodity": "$",
+        "mantissa": -633,
+        "places": 2
+      },
+      {
+        "commodity": "EUR",
+        "mantissa": -8,
+        "places": 0
+      }
+    ]
+  }
+]

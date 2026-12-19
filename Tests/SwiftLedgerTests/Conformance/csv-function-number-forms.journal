@@ -1,0 +1,2 @@
+; A number in a function call is shown without leading zeros.
+include _csv-function-number-forms.csv

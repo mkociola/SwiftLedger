@@ -23,13 +23,7 @@ import Testing
 /// by the suite.
 @Suite("hledger conformance") struct HledgerConformanceTests {
     /// Journals SwiftLedger does not yet read the way hledger does.
-    static let knownDivergences: Set<String> = [
-        // The fixtures were written by hledger 2.0, and these journals read
-        // as hledger 2.0 reads them only once the later layers of the
-        // hledger 2.0 work land (issue #151).
-        "account-directive-stray-cr",
-        "assert-rule-query-forms-hold",
-    ]
+    static let knownDivergences: Set<String> = []
 
     /// The corpus, read from the repository rather than bundled, so that
     /// adding a journal and running the script is enough to test it. A file

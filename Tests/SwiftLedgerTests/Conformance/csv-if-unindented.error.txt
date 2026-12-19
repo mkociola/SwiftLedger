@@ -1,0 +1,7 @@
+hledger: Error: in file included from csv-if-unindented.journal,
+_csv-if-unindented.csv.rules:2:1:
+  |
+2 | if shop
+  | ^
+start of if rule found, but no assignment rules afterward
+(assignment rules in an if rule should be indented)

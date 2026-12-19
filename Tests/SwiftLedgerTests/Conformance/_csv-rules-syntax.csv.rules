@@ -1,0 +1,7 @@
+# comment
+; comment
+  # indented comment
+
+fields date, "the desc", amount
+description: %the desc
+account1:assets:bank

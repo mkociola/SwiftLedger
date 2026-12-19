@@ -1,0 +1,4 @@
+fields date, description, amount, cur
+account1 assets:bank
+currency $
+currency1 %cur

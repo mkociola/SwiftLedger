@@ -106,8 +106,8 @@ struct CommodityAliases {
             // The keyword ends at a space or a tab, as `declareFormat` reads
             // it. hledger converts `$5` under `commodity<tab>USD 1.00 ; alias:
             // $` as it does under the line written with a space.
-            guard case let .directive(line) = item, line.hasPrefix("commodity"),
-                  line.dropFirst("commodity".count).first?.isWhitespace == true
+            guard case let .directive(written) = item, case let line = JournalParser.directive(written),
+                  line.hasPrefix("commodity"), line.dropFirst("commodity".count).first?.isWhitespace == true
             else { continue }
             do {
                 try declare(from: line, tags: Self.tags(declaredAt: offset, in: journal), lines: &lines, locate: here)
@@ -126,7 +126,7 @@ struct CommodityAliases {
         let below = journal.items[(offset + 1)...].prefix {
             if case let .comment(text) = $0 { text.isIndentedTagLine } else { false }
         }
-        let comment = split(line).comment ?? ""
+        let comment = split(JournalParser.directive(line)).comment ?? ""
         let tagLines = [comment] + below.compactMap { if case let .comment(text) = $0 { text } else { nil } }
         return tagLines.flatMap(Tag.all(in:))
     }

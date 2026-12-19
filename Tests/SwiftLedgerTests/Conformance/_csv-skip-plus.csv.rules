@@ -1,0 +1,3 @@
+skip +1
+fields date, desc, amount
+account1 assets:bank

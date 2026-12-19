@@ -981,15 +981,15 @@ private func reread(_ transaction: Transaction) throws -> Transaction {
         #expect(JournalSerializer().serialize(journal) == text)
     }
 
-    /// A `\r` anywhere but at the end of the line is not a line ending, and
-    /// the name it lands in is one no journal can write, so the file refuses
-    /// to load with the line named, as it does for a transaction's field.
-    /// There is no entry to name: a directive sits outside every entry.
+    /// A `\r` anywhere but at the end of the line is not a line ending:
+    /// hledger reads it as a space, and so does the parser, and the line
+    /// goes back into the file as it came, `\r` and all.
     @Test
-    func `a carriage return inside an account line refuses to load`() throws {
+    func `a carriage return inside an account line reads as a space`() throws {
         let text = "; declarations\r\naccount Assets\rCash\r\n"
-        let error = try #require(throws: LedgerError.self) { try JournalParser().parse(text) }
-        #expect(error == .inJournal(line: 2, entry: nil, underlying: .lineBreakInField("name")))
+        let journal = try JournalParser().parse(text)
+        #expect(journal.accountDirectives.map(\.name) == ["Assets Cash"])
+        #expect(JournalSerializer().serialize(journal) == text)
     }
 }
 

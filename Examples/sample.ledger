@@ -242,6 +242,18 @@ apply year 2024
 
 end apply year
 
+; hledger 2.0 reads a directive with a ! or @ in front of its keyword, as
+; ledger-cli writes some of them, as the directive, so this block dates the
+; bridge toll 2024-03-09, and a plain end apply year line closes it.
+
+!apply year 2024
+
+3/9 Toll on the bridge
+    Expenses:Transport         $2.00
+    Assets:Checking
+
+end apply year
+
 ; ── A posting with a date of its own ────────────────────────────────────────
 ; A date: tag in a posting's comment dates that posting on its own, as hledger
 ; reads it, and so does a date in square brackets. The water bill is written
@@ -302,6 +314,20 @@ end apply year
 2024-03-02 Euros booked against a negative total
     Assets:EuroAccount     €100,00 @@ -$110.00
     Assets:Checking        $110.00
+
+; ── Amounts written as sums ─────────────────────────────────────────────────
+; An amount can be written as arithmetic, as hledger 2.0 reads it, and only
+; the result is kept: + and - are exact, and a product or quotient is rounded,
+; half to even, to the most decimal places the entry writes dollars with. So
+; each share of the dinner below is $35.67 and the elided line takes the
+; $35.66 left over. The entry is written back as it is here; one SwiftLedger
+; rebuilds writes the results.
+
+2024-03-03 Dinner split three ways
+    Liabilities:CreditCard  -$107.00
+    Assets:Receivable:Sam  ($92.00 + $15.00) / 3
+    Assets:Receivable:Kim  ($92.00 + $15.00) / 3
+    Expenses:Food:Restaurants
 
 ; ── Several commodities ─────────────────────────────────────────────────────
 ; Each commodity balances on its own, and one elided posting absorbs the
@@ -560,6 +586,22 @@ commodity 1000,
 ; look in, the line is kept as it came and nothing is read.
 
 include sample-include.ledger
+
+; ── Entries generated from CSV data ─────────────────────────────────────────
+; An include line naming a .csv file reads a bank's export as hledger reads
+; it: by the rules file named like it with .rules added, here
+; sample-card.csv.rules, which says which column is the date, the
+; description and the amount, which account each row moves, and how to
+; tell one kind of row from another. The card payments and a refund read as
+; entries on Liabilities:CreditCard, the bakery's as a grocery, the
+; museum pass as a note against the culture budget alone, and my third of a
+; taxi Sam paid as what I owe Sam. They are
+; read only: no line of this file or of the CSV holds them as text, so
+; LedgerManager refuses to edit or remove them, and a save writes this
+; include line and never the CSV or its rules. Nothing a rules file names is
+; ever run.
+
+include sample-card.csv
 
 ; ── Short names for accounts ────────────────────────────────────────────────
 ; An alias line lets the entries below it write a short name for an account,

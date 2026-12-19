@@ -1,0 +1,6 @@
+hledger: Error: amount-expression-mixed-commodities.journal:3:13:
+  |
+3 |     a    $1 + 2 EUR
+  |             ^^^^^^^
+
+can't add amounts with different commodities ($ and EUR)

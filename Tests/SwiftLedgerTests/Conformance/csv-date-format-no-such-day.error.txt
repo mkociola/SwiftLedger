@@ -1,0 +1,13 @@
+hledger: Error: _csv-date-format-no-such-day.csv:1:
+1 | 30/02/2024,No such day,1
+
+While converting this record with rules file _csv-date-format-no-such-day.csv.rules:
+could not parse "30/02/2024" as a date using date format "%d/%m/%Y"
+record: 30/02/2024,No such day,1
+  %1 date         30/02/2024
+  %2 description  No such day
+  %3 amount       1
+the date rule is:   %1                       (_csv-date-format-no-such-day.csv.rules:2)
+the date-format is: %d/%m/%Y
+you may need to change your date rule, change your date-format rule, or add a skip rule
+for m/d/y or d/m/y dates, use date-format %-m/%-d/%Y or date-format %-d/%-m/%Y

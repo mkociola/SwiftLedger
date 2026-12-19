@@ -1,0 +1,8 @@
+; An alias pattern is read as POSIX reads a regular expression: \d is the
+; letter d, so expenses:xd is renamed and expenses:x9 is not.
+alias /x\d/ = matched
+
+2024-01-01 Shop
+    expenses:x9  1
+    expenses:xd  1
+    assets:cash
