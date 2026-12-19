@@ -116,9 +116,18 @@ public extension Ledger {
     ///
     /// An account's `balance(for:)` holds its lots' units too, as hledger's
     /// balance report does; what it holds outside them is the difference.
+    ///
+    /// A lot's units are summed by commodity alone: `ABC -2` takes from the
+    /// lot `2 ABC` bought, and the lot shows the style its first posting
+    /// wrote.
     func lots(asOf: JournalDate? = nil) -> [LotBalance] {
+        struct Key: Hashable {
+            let account: String
+            let basis: CostBasis
+            let commodity: String
+        }
         var order: [LotBalance] = []
-        var held: [LotBalance: Decimal] = [:]
+        var held: [Key: Decimal] = [:]
         for transaction in entries {
             for posting in transaction.postings where asOf.map({ (posting.date ?? transaction.date) <= $0 }) ?? true {
                 guard let basis = Self.lot(of: posting) else { continue }
@@ -129,8 +138,9 @@ public extension Ledger {
                         commodityIsPrefix: posting.amount.commodityIsPrefix,
                     ),
                 )
-                if held[lot] == nil { order.append(lot) }
-                held[lot, default: .zero] += posting.amount.quantity
+                let key = Key(account: lot.account, basis: lot.basis, commodity: lot.amount.commodity)
+                if held[key] == nil { order.append(lot) }
+                held[key, default: .zero] += posting.amount.quantity
             }
         }
         return order.enumerated().sorted { lhs, rhs in
@@ -138,7 +148,8 @@ public extension Ledger {
             return left == right ? lhs.offset < rhs.offset : left < right
         }
         .compactMap { _, lot in
-            guard let quantity = held[lot], quantity != .zero else { return nil }
+            let key = Key(account: lot.account, basis: lot.basis, commodity: lot.amount.commodity)
+            guard let quantity = held[key], quantity != .zero else { return nil }
             let amount = Amount(
                 quantity: quantity, commodity: lot.amount.commodity, commodityIsPrefix: lot.amount.commodityIsPrefix,
             )

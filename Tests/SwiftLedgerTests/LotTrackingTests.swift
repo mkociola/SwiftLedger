@@ -204,4 +204,26 @@ import Testing
         #expect(failures.first?.transaction?.description == "Moved too many")
         #expect(ledger.lots().isEmpty)
     }
+
+    /// A lot's units are summed by commodity, whichever side of the number
+    /// each posting writes it on, so a sale written `ABC -2` empties the lot
+    /// bought as `2 ABC`.
+    @Test
+    func `a sale writing the commodity first empties the lot`() throws {
+        let ledger = try Ledger(journal: JournalParser().parse("""
+        commodity ABC  ; lots:
+
+        2024-01-01 Bought
+            assets:a  2 ABC @ $50
+            assets:cash
+
+        2024-02-01 Sold
+            assets:a  ABC -2 @ $70
+            assets:cash  $140
+            income:gains
+
+        """))
+        #expect(ledger.checkLots().isEmpty)
+        #expect(ledger.lots().isEmpty)
+    }
 }
