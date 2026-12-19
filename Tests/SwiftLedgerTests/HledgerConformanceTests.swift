@@ -27,8 +27,8 @@ import Testing
         // The fixtures were written by hledger 2.0, and these journals read
         // as hledger 2.0 reads them only once the later layers of the
         // hledger 2.0 work land (issue #151).
-        "account-directive-aliased-empty-bad-type",
         "account-directive-stray-cr",
+        "assert-rule-query-forms-hold",
     ]
 
     /// The corpus, read from the repository rather than bundled, so that
@@ -67,7 +67,12 @@ import Testing
     private static func compare(_ name: String) throws {
         let file = fixture("\(name).journal")
 
-        if let message = try? String(contentsOf: fixture("\(name).error.txt"), encoding: .utf8) {
+        // A `check.txt` fixture is hledger refusing the file over a check
+        // alone, which this harness takes as it takes any other refusal.
+        let refusal = ["error.txt", "check.txt"].lazy.compactMap {
+            try? String(contentsOf: fixture("\(name).\($0)"), encoding: .utf8)
+        }.first
+        if let message = refusal {
             // hledger refused the file, so SwiftLedger has to refuse it too.
             // What it refuses it for is not compared: the messages are
             // hledger's, and only the verdict is the contract.
