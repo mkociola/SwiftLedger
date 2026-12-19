@@ -43,4 +43,26 @@ extension JournalParser {
         else { return }
         throw LedgerError.unbalancedTransaction(commodity: from.commodity, imbalance: from.quantity)
     }
+
+    /// Whether amounts priced `lhs` and `rhs` go back as one amount, as
+    /// hledger 2.0 sums them: at the same unit price, or at any total price
+    /// in the same commodity.
+    static func goBack(_ lhs: PostingPrice, _ rhs: PostingPrice) -> Bool {
+        guard case let .total(left) = lhs, case let .total(right) = rhs else { return lhs == rhs }
+        return left.commodity == right.commodity
+    }
+
+    /// Two amounts taken back together (`goBack`), as one. A total price is
+    /// the cost of the whole amount, so the costs add, each with the sign of
+    /// its quantity, as hledger 2.0 adds them: `2 X @@ €10` and `3 X @@ €10`
+    /// go back as `-5 X @@ €20`, `2 X @@ €10` and `-1 X @@ €10` as
+    /// `-1 X @@ €0`, and `2 X @@ €10` and `3 X @@ €12` as `-5 X @@ €22`.
+    static func merged(
+        _ lhs: (amount: Amount, price: PostingPrice), with rhs: (amount: Amount, price: PostingPrice),
+    ) -> (amount: Amount, price: PostingPrice) {
+        let amount = lhs.amount + rhs.amount
+        guard case .total = lhs.price else { return (amount, lhs.price) }
+        let cost = lhs.price.cost(of: lhs.amount.quantity) + rhs.price.cost(of: rhs.amount.quantity)
+        return (amount, .total(amount.quantity < 0 ? cost * -1 : cost))
+    }
 }
