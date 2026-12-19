@@ -1,0 +1,15 @@
+; The 0 an assignment posts when it moves nothing is left out of what the
+; elided posting balances, which takes 0 XYZ alone. A 0 the line writes is
+; a zero in no commodity, and the elided posting takes a 0 for it too.
+
+2024-01-07 posted
+    assets:broker  5 XYZ
+    assets:broker  -5 XYZ
+    assets:broker  = 0 XYZ
+    income:trading
+
+2024-01-08 written
+    assets:broker  5 XYZ
+    assets:broker  -5 XYZ
+    assets:broker  0 = 0 XYZ
+    income:trading

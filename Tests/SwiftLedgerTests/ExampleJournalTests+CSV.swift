@@ -55,4 +55,17 @@ extension ExampleJournalTests {
             Amount(quantity: -1250, commodity: "EUR"), Amount(quantity: 1250, commodity: "EUR"),
         ])
     }
+
+    /// The taxi row books `10/3` beside a balance assignment of `-3.33`,
+    /// which writes the only places in the entry, so the third is rounded to
+    /// `$3.33`, as hledger 2.0 rounds it, and the entry balances.
+    @Test
+    func `the example's CSV row with an expression rounds it to the assignment's places`() throws {
+        let journal = try JournalParser().parse(fileAt: Self.exampleURL)
+        let taxi = try #require(journal.transactions.first { $0.description == "Taxi Sam paid" })
+        #expect(taxi.postings.map(\.accountName) == ["Expenses:Transport", "Liabilities:Sam"])
+        #expect(try taxi.postings.map(\.amount.quantity) == [
+            #require(Decimal(string: "3.33")), #require(Decimal(string: "-3.33")),
+        ])
+    }
 }

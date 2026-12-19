@@ -22,6 +22,10 @@ extension JournalParser {
         /// Whether the parse only looks for commodity aliases, and reads no
         /// entry beyond its extent (`withCommodityAliases(_:)`).
         var findingAliases = false
+        /// Whether that parse also reads each entry's amounts for the places
+        /// they show, still building no transaction, for a journal whose
+        /// entries balance only once their aliases are converted.
+        var observingAmounts = false
     }
 
     /// The journal `read` parses from `context`, with the declarations its
@@ -36,6 +40,8 @@ extension JournalParser {
     /// for the declarations alone, passing over every entry, and so is one
     /// with commodity aliases, since that reading tells the places a
     /// `commodity` or `D` line declares from the places the amounts show.
+    /// One with aliases refused the first time is read once more, for the
+    /// places its amounts show, before the reading with the aliases.
     func withCommodityAliases(_ context: ParseContext, _ read: (ParseContext) throws -> ParsedFile) throws -> Journal {
         let plain = Result { try finish(read(context)) }
         var full = context
@@ -53,12 +59,33 @@ extension JournalParser {
         guard !full.style.commodityAliases.isEmpty || needsLots else { return try plain.get() }
         if !full.style.commodityAliases.isEmpty {
             let declared = (try? plain.get()) == nil ? declarations : try finish(read(scan))
+            // A refused plain reading shows no places, and the scan reads
+            // only the directives, so the places the amounts show come from a
+            // reading of the amounts alone, where hledger takes them as well.
+            var observing = scan
+            observing.observingAmounts = true
+            let observed = try (try? plain.get()) ?? finish(read(observing))
             full.style.commodityAliases.learnPlaces(
-                declared: declared.commodityFormats,
-                observed: (try? plain.get().commodityFormats) ?? declared.commodityFormats,
+                declared: declared.commodityFormats, observed: observed.commodityFormats,
             )
         }
         return try finish(read(full))
+    }
+
+    /// How many lines the entry whose header is at `index` spans, for a
+    /// parse that only finds aliases to pass over: the header and the
+    /// indented lines under it, up to a blank line or one of nothing but
+    /// spaces. A parse that also observes amounts reads the entry's postings
+    /// first, for the places they show. An entry refused there is refused
+    /// again by the reading with the aliases, which has the error to show.
+    func skim(
+        _ index: Int, _ lines: [String], _ year: YearScope, _ style: inout JournalStyleCollector,
+        _ context: ParseContext,
+    ) -> Int {
+        if context.observingAmounts {
+            _ = try? parseTransaction(lines: lines, from: index, year: year.current, into: &style)
+        }
+        return 1 + lines[(index + 1)...].prefix { $0.isIndentedLine && !$0.allSatisfy(\.isWhitespace) }.count
     }
 
     /// The reader formats hledger reads through `include` that SwiftLedger
@@ -153,7 +180,7 @@ extension JournalParser {
             }
             let child = ParseContext(
                 file: url, read: read, chain: context.chain + [url], style: style.declarations, year: year,
-                findingAliases: context.findingAliases,
+                findingAliases: context.findingAliases, observingAmounts: context.observingAmounts,
             )
             do {
                 let parsed = try parse(text, in: child)

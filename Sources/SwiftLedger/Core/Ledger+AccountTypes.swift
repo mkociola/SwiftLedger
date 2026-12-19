@@ -63,7 +63,15 @@ struct AccountDeclarations {
     }
 
     private mutating func read(_ journal: Journal) {
+        let parser = JournalParser()
+        var inBlockComment = false
         for (offset, item) in journal.items.enumerated() {
+            // The parser keeps the lines of a block comment as directives,
+            // but they are text: a `commodity` line there declares nothing.
+            if case let .directive(line) = item, inBlockComment || parser.isCommentBlockStart(line) {
+                inBlockComment = !parser.isCommentBlockEnd(line)
+                continue
+            }
             switch item {
             case let .include(included): included.journals.forEach { read($0) }
             case let .accountDirective(directive):

@@ -71,7 +71,9 @@ extension JournalParser {
             let elided = group.count(where: { amounts[$0] == nil })
             guard elided <= 1 else { throw LedgerError.multipleElidedPostings }
             if elided == 1 {
-                fills[kind] = remainders(of: group.filter { amounts[$0] != nil }.map { priced[ordinals[$0]] })
+                // The `0` an assignment posts when it moves nothing is left out.
+                let counted = group.filter { amounts[$0] != nil && !rawPostings[$0].movesNothing }
+                fills[kind] = remainders(of: counted.map { priced[ordinals[$0]] })
             }
         }
 
@@ -110,6 +112,9 @@ extension JournalParser {
     /// priced posting contributes what it cost, not what it moved, so that a
     /// share purchase can balance an elided cash leg. A group in which nobody
     /// wrote an amount leaves zero to absorb, in no commodity (`zero`).
+    ///
+    /// The caller leaves out the `0` an assignment posts when it moves
+    /// nothing, as hledger 2.0 balances without it.
     ///
     /// A group whose written amounts already balance in every commodity leaves
     /// a zero in each of them rather than nothing, still sorted by symbol, so
@@ -155,7 +160,9 @@ extension JournalParser {
             costBasis: raw.costBasis,
         )
         posting.writtenAccountName = raw.writtenAccountName
-        posting.writtenAmount = raw.writtenAmount
+        // An amount the posting was given in place of the written one, a
+        // leg of an assignment say, is not the one the line wrote.
+        posting.writtenAmounts = amount == raw.amount ? raw.writtenAmounts : nil
         posting.date2 = raw.date2
         return posting
     }

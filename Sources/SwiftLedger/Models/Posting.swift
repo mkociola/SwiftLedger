@@ -138,17 +138,6 @@ public struct Posting: Sendable, Codable, Hashable {
     /// The signed amount. Always present in the stored model; elision is
     /// resolved during parsing before `Posting` objects are created.
     public internal(set) var amount: Amount
-    /// The amount as the journal wrote it when a unit alias converted it,
-    /// `10 min` under `commodity 1.00 hrs  ; alias: 60 min`, where `amount`
-    /// is the sixth of an hour it is booked as, or `nil` for an amount
-    /// written in its own commodity or in an alias of one unit.
-    ///
-    /// A sixth of an hour repeats past any digits a file can write, so a
-    /// rebuilt entry writes the minutes, as the file did, and balances them
-    /// at the places the hour shows, as the parser did. Set by the parser
-    /// alone; it takes part in `Posting ==` and is encoded, as
-    /// `writtenAccountName` is.
-    public internal(set) var writtenAmount: Amount?
     /// The price `amount` was exchanged at, from a trailing `@` or `@@`, or
     /// `nil` for the ordinary single-commodity posting.
     ///
@@ -238,6 +227,28 @@ public struct Posting: Sendable, Codable, Hashable {
     /// No query reads it. hledger uses secondary dates only when asked to,
     /// and SwiftLedger does not ask, so it is carried for the app to show.
     public internal(set) var date2: JournalDate?
+    /// The amount field the journal wrote, when a commodity alias converted
+    /// part of it, or `nil` when the posting holds what its line wrote.
+    ///
+    /// Under `commodity 1.00 hrs  ; alias: 60 min` a posting written `10 min`
+    /// is booked as a sixth of an hour, divided as far as a `Decimal` holds,
+    /// as hledger 2.0 reads it. Written back in hours, that sixth has more
+    /// digits than any file holds, and rounded it no longer pays for what the
+    /// entry wrote against it, so `JournalSerializer` writes these instead and
+    /// the line reads back as it did. Like `writtenAccountName`, it is set by
+    /// the parser alone, takes part in `Posting ==` and is encoded. An amount
+    /// whose quantity the conversion changed balances at the places its
+    /// commodity's style shows, not at every digit the division left
+    /// (`TransactionBalancing`), as the parser balanced it.
+    public internal(set) var writtenAmounts: WrittenAmounts?
+
+    /// The amount, price and balance assertion a posting line wrote, before a
+    /// commodity alias converted them (`Posting.writtenAmounts`).
+    public struct WrittenAmounts: Sendable, Codable, Hashable {
+        public let amount: Amount
+        public let price: PostingPrice?
+        public let balanceAssertion: Amount?
+    }
 
     /// What this posting contributes when its transaction is balanced.
     ///
@@ -304,15 +315,15 @@ public struct Posting: Sendable, Codable, Hashable {
     /// `Ledger` derives is never kept: a posting decoded is one a journal
     /// holds, and `Ledger` reads it again.
     private enum CodingKeys: String, CodingKey {
-        case accountName, writtenAccountName, kind, amount, writtenAmount, price, costBasis, isElidedGain, isElided
+        case accountName, writtenAccountName, kind, amount, writtenAmounts, price, costBasis, isElidedGain, isElided
         case balanceAssertion, balanceAssertionOperator, status, comment, trailingComments, date, date2
     }
 
     /// Decodes a posting, treating a missing `kind`, `trailingComments`,
     /// `price`, `balanceAssertion`, `balanceAssertionOperator`, `date`,
-    /// `date2`, `writtenAccountName`, `writtenAmount`, `costBasis` or
-    /// `isElidedGain` or `isElided` key as
-    /// absent so that JSON written before those keys existed still decodes. A
+    /// `date2`, `writtenAccountName`, `writtenAmounts`, `costBasis`,
+    /// `isElidedGain` or `isElided` key as absent so that JSON written
+    /// before those keys existed still decodes. A
     /// posting with no `kind` is real, which is what every posting written
     /// before virtual ones were modelled was, and one with no operator
     /// asserts a single commodity, which is how every assertion was read then.
@@ -327,7 +338,6 @@ public struct Posting: Sendable, Codable, Hashable {
         if lot != nil { writtenAccountName = name }
         kind = try container.decodeIfPresent(Kind.self, forKey: .kind) ?? .real
         amount = try container.decode(Amount.self, forKey: .amount)
-        writtenAmount = try container.decodeIfPresent(Amount.self, forKey: .writtenAmount)
         price = try container.decodeIfPresent(PostingPrice.self, forKey: .price)
         costBasis = try container.decodeIfPresent(CostBasis.self, forKey: .costBasis) ?? lot?.basis
         isElidedGain = try container.decodeIfPresent(Bool.self, forKey: .isElidedGain) ?? false
@@ -340,6 +350,7 @@ public struct Posting: Sendable, Codable, Hashable {
         trailingComments = try container.decodeIfPresent([String].self, forKey: .trailingComments) ?? []
         date = try container.decodeIfPresent(JournalDate.self, forKey: .date)
         date2 = try container.decodeIfPresent(JournalDate.self, forKey: .date2)
+        writtenAmounts = try container.decodeIfPresent(WrittenAmounts.self, forKey: .writtenAmounts)
     }
 }
 

@@ -124,10 +124,13 @@ enum TransactionBalancing {
         postings.indices.map { index in
             if let places = written?[index].amount { return places }
             let posting = postings[index]
-            // An amount a unit alias converted is written in the alias, and
-            // counts at the places its commodity shows, as the parser counts it.
-            let aliased = posting.writtenAmount.map { _ in formats?[posting.amount.commodity]?.fractionDigits ?? 0 }
-            return aliased ?? digits(of: posting.amount, formats: formats)
+            // An amount a unit alias divided counts at the places its style
+            // shows, as the parser counts it. A sixth of an hour has no last
+            // digit of its own, so with no style for its commodity it counts
+            // at the places one unit of the digit the line wrote needs: `10
+            // min` at two places of an hour, which a minute off still shows.
+            let divided = posting.unitAliasDigits.map { formats?[posting.amount.commodity]?.fractionDigits ?? $0 }
+            return divided ?? digits(of: posting.amount, formats: formats)
         }
     }
 
@@ -299,5 +302,19 @@ extension Transaction {
                 commodity: first.commodity, imbalance: first.quantity,
             )
         }
+    }
+}
+
+extension Posting {
+    /// The places one unit of the last digit the line wrote takes in the
+    /// commodity a unit alias divided it into, or `nil` when no alias
+    /// divided it (`writtenAmounts`): 2 for `10 min` in hours, 3 for `1.5
+    /// min`. A divided amount holds as many digits as a `Decimal` does.
+    var unitAliasDigits: Int? {
+        guard let written = writtenAmounts?.amount, written.quantity != amount.quantity, amount.quantity != 0
+        else { return nil }
+        let ratio = abs(NSDecimalNumber(decimal: written.quantity / amount.quantity).doubleValue)
+        let unit = Int(ceil(log10(ratio) - 1e-9))
+        return CommodityFormat().writtenFractionDigits(of: written.quantity) + max(0, unit)
     }
 }

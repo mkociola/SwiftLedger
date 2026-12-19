@@ -655,7 +655,7 @@ commodity "BRK.B"
 ; and hledger 2.0 converts every amount written with it, in every file of the
 ; journal and above the line as well as below: the C$20.00 below is 20.00
 ; CAD, so the entry balances in one commodity. The file keeps the symbol it
-; wrote, and an entry SwiftLedger rebuilds is written in CAD.
+; wrote, and so does an entry SwiftLedger rebuilds.
 
 commodity 1.00 CAD  ; alias: C$
 
@@ -666,8 +666,8 @@ commodity 1.00 CAD  ; alias: C$
 ; An alias with a quantity is a smaller unit: 60 min make one hour. Ten
 ; minutes are a sixth of an hour, divided as far as a number holds, and
 ; balance against -0.17 hrs at the two places the commodity line shows. A
-; sixth of an hour has no last digit, so an entry SwiftLedger rebuilds
-; writes the minutes back as the file wrote them.
+; rebuilt entry writes the 10 min back, since a sixth of an hour written in
+; hours has no last digit.
 
 commodity 1.00 hrs  ; alias: 60 min
 
@@ -718,8 +718,9 @@ include sample-include.ledger
 ; sample-card.csv.rules, which says which column is the date, the
 ; description and the amount, which account each row moves, and how to
 ; tell one kind of row from another. The card payments and a refund read as
-; entries on Liabilities:CreditCard, the bakery's as a grocery, and the
-; museum pass as a note against the culture budget alone. They are
+; entries on Liabilities:CreditCard, the bakery's as a grocery, the
+; museum pass as a note against the culture budget alone, and my third of a
+; taxi Sam paid as what I owe Sam. They are
 ; read only: no line of this file or of the CSV holds them as text, so
 ; LedgerManager refuses to edit or remove them, and a save writes this
 ; include line and never the CSV or its rules. Nothing a rules file names is

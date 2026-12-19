@@ -47,7 +47,8 @@ import Testing
         #expect(try manager.replace(.transaction(entry), with: .transaction(rebuilt)))
         let saved = try JournalParser().parse(JournalSerializer().serialize(manager.currentJournal))
         #expect(saved.transactions.last?.postings == entry.postings)
-        let verdict = Transaction.balance(of: entry.postings, in: manager.currentJournal).real
+        let journal = manager.currentJournal
+        let verdict = Transaction.balance(of: entry.postings, formats: journal.commodityFormats, in: journal).real
         if case .unbalanced = verdict { Issue.record("\(verdict)") }
     }
 
