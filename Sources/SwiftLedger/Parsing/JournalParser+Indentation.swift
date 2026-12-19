@@ -72,7 +72,7 @@ extension JournalParser {
     func requireNewline(afterWhitespaceLineOf lines: [String], endsInNewline: Bool) throws {
         guard !endsInNewline, let last = lines.last, !last.isEmpty, last.allSatisfy(\.isWhitespace) else { return }
         if let owner = indentedLineOwner(at: lines.count - 1, in: lines),
-           !["~", "="].contains(owner.keyword) { return }
+           !["~", "=", "assert"].contains(owner.keyword) { return }
         throw LedgerError.parseError(line: lines.count, message: "unexpected end of input, expecting newline")
     }
 
