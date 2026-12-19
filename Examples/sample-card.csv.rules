@@ -9,6 +9,9 @@
 # generates such a row. The hotel was paid in euros, and the currency's
 # sample, 1.000,00 EUR, says how the export writes them: hledger 2.0 reads the
 # row's -1.250 by the sample's decimal comma, as -1250 EUR.
+# Sam paid the taxi, a third of its $10 being mine: the row writes no
+# amount, and its rules book 10/3 to the transport and assign what I owe Sam.
+# hledger 2.0 rounds the third to the places the assignment writes, $3.33.
 skip 1
 fields date, description, amount
 currency $
@@ -25,3 +28,9 @@ if museum
 if hotel
   account2 Expenses:Travel
   currency 1.000,00 EUR
+
+if Sam paid
+  account1 Expenses:Transport
+  amount1 10/3
+  account2 Liabilities:Sam
+  balance2 -3.33

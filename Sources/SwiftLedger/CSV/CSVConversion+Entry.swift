@@ -106,16 +106,20 @@ extension CSVConversion {
             )
         }
         let (accountName, kind) = Posting.Kind.split(name)
-        let asserted = try balance.map { try parsed($0, currency: currency, isBalance: true).amount }
+        let asserted = try balance.map { try parsed($0, currency: currency, isBalance: true) }
+        // A balance assignment's places count toward those an amount
+        // expression in the entry rounds to, as they count in a journal.
+        var written = posted?.written ?? WrittenDigits()
+        written.assertion = asserted?.written.amount
         return try JournalParser.RawPosting(
             accountName: accountName,
             kind: kind,
             amount: posted?.amount,
             price: posted?.price,
-            balanceAssertion: asserted,
+            balanceAssertion: asserted?.amount,
             balanceAssertionOperator: rules.balanceType,
             comment: values.nonEmpty("comment\(number)").map(Self.unescaped),
-            written: posted?.written ?? WrittenDigits(),
+            written: written,
             lineNumber: line,
         ).booked(by: aliases)
     }
