@@ -8,7 +8,7 @@
     "postings": [
       {
         "account": "Expenses:A",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -23,7 +23,7 @@
       },
       {
         "account": "Expenses:B",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -38,7 +38,7 @@
       },
       {
         "account": "Expenses:C",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -53,7 +53,7 @@
       },
       {
         "account": "Expenses:D",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -68,7 +68,7 @@
       },
       {
         "account": "Expenses:E",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -83,7 +83,7 @@
       },
       {
         "account": "Expenses:F",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -98,7 +98,7 @@
       },
       {
         "account": "Expenses:G",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -113,7 +113,7 @@
       },
       {
         "account": "Assets:Checking",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -128,7 +128,7 @@
       },
       {
         "account": "Assets:Checking",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -143,7 +143,7 @@
       },
       {
         "account": "Assets:Fund",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -158,7 +158,7 @@
       },
       {
         "account": "Assets:Euro",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [

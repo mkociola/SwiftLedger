@@ -1,6 +1,6 @@
 decimal-mark ,
 
-2024-01-01 A leading mark divides, since there is nothing in front of it to group
+2024-01-01 A leading mark divides, and is refused when it is not the declared one
     Expenses:Rent    €.500
     Assets:Checking
 

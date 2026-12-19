@@ -1,7 +1,7 @@
 alias Personal:cash = Assets:Cash
 apply account Personal
 
-2024-01-01 The prefix goes on before the aliases are applied
+2024-01-01 The aliases see the written name, and the prefix goes on after
     cash                $10.00
     Income:Gifts
 

@@ -6,7 +6,6 @@ C 1 USD = 1 $
 A Assets:Checking
 define x=1
 bucket Assets:Checking
-assert true
 check true
 eval 1
 expr 1

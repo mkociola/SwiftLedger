@@ -1,6 +1,6 @@
 hledger: Error: balance-assignment-two-elided.journal:3-6:
 3 | 2024-01-01 Opening
-  |     Assets:Checking             $10 = $10
+  |     Assets:Checking                              $10 = $10
   |     Assets:Savings
   |     Equity:Opening
 

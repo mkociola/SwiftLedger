@@ -8,7 +8,7 @@
     "postings": [
       {
         "account": "Assets:Euros",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -28,7 +28,7 @@
       },
       {
         "account": "Assets:Travel",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -48,7 +48,7 @@
       },
       {
         "account": "Assets:Dollars",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [
@@ -63,7 +63,7 @@
       },
       {
         "account": "Assets:Savings",
-        "kind": "RegularPosting",
+        "kind": "RealPosting",
         "status": "Unmarked",
         "date": null,
         "amounts": [

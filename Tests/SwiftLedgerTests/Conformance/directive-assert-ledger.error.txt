@@ -1,0 +1,6 @@
+hledger: Error: directive-assert-ledger.journal:1:8:
+  |
+1 | assert true
+  |        ^^^^
+
+assert should be followed by none or some (and the query must match no rows, or some rows)

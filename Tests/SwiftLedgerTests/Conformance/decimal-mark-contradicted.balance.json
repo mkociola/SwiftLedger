@@ -4,7 +4,7 @@
     "amounts": [
       {
         "commodity": "€",
-        "mantissa": -1885,
+        "mantissa": -1880,
         "places": 0
       }
     ]
@@ -24,7 +24,7 @@
     "amounts": [
       {
         "commodity": "€",
-        "mantissa": 1880,
+        "mantissa": 1875,
         "places": 0
       }
     ]
