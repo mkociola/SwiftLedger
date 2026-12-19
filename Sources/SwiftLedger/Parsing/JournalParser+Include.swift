@@ -58,6 +58,22 @@ extension JournalParser {
         return try finish(read(full))
     }
 
+    /// How many lines the entry whose header is at `index` spans, for a
+    /// parse that only finds aliases to pass over: the header and the
+    /// indented lines under it, up to a blank line or one of nothing but
+    /// spaces. A parse that also observes amounts reads the entry's postings
+    /// first, for the places they show. An entry refused there is refused
+    /// again by the reading with the aliases, which has the error to show.
+    func skim(
+        _ index: Int, _ lines: [String], _ year: YearScope, _ style: inout JournalStyleCollector,
+        _ context: ParseContext,
+    ) -> Int {
+        if context.observingAmounts {
+            _ = try? parseTransaction(lines: lines, from: index, year: year.current, into: &style)
+        }
+        return 1 + lines[(index + 1)...].prefix { $0.isIndentedLine && !$0.allSatisfy(\.isWhitespace) }.count
+    }
+
     /// The reader formats hledger reads through `include` besides the
     /// journal format, by extension or by a `FORMAT:` prefix. hledger 1.52.4
     /// reads no other prefix: `rules:x.csv` and `ledger:x` are file names.
