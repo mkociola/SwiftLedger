@@ -151,4 +151,57 @@ import Testing
             ledger.balance(for: "revenues:gain") == [Amount(quantity: -40, commodity: "$", commodityIsPrefix: true)],
         )
     }
+
+    /// A transfer whose destination fails, an elided line taking two
+    /// commodities, holds back its own commodity alone: another commodity
+    /// the entry transfers still reaches the account it is sent to.
+    @Test
+    func `a failing destination holds back its own commodity alone`() throws {
+        let ledger = try Ledger(journal: JournalParser().parse("""
+        commodity ABC  ; lots:
+        commodity XYZ  ; lots:
+
+        2024-01-01 Bought
+            assets:a  5 ABC @ $10
+            assets:a  3 XYZ @ $20
+            assets:cash
+
+        2024-01-02 Moved
+            assets:a  -5 ABC
+            assets:a  -3 XYZ
+            assets:a  $-10
+            assets:c  3 XYZ
+            assets:b
+
+        """))
+        #expect(ledger.checkLots().map(\.kind) == [.mismatchedTransfer])
+        #expect(ledger.lots().filter { $0.amount.commodity == "XYZ" }.map(\.account) == ["assets:c"])
+    }
+
+    /// A transfer that cannot send its units takes none, the fee split off
+    /// it included, so a later sale still finds every unit the source held.
+    @Test
+    func `a failing transfer puts back the units its fee took`() throws {
+        let ledger = try Ledger(journal: JournalParser().parse("""
+        commodity ETH  ; lots:
+
+        2024-01-01 Bought
+            assets:a  9 ETH @ $10
+            assets:cash
+
+        2024-01-02 Moved too many
+            assets:a  -10 ETH
+            assets:b  9.99 ETH
+            expenses:fees  0.01 ETH @ $10
+
+        2024-01-03 Sold
+            assets:a  -9 ETH @ $12
+            assets:cash
+
+        """))
+        let failures = ledger.checkLots()
+        #expect(failures.map(\.kind) == [.insufficientLots])
+        #expect(failures.first?.transaction?.description == "Moved too many")
+        #expect(ledger.lots().isEmpty)
+    }
 }
