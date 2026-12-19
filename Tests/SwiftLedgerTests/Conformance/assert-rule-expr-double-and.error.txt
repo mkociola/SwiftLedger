@@ -1,0 +1,11 @@
+hledger: Error: assert-rule-expr-double-and.journal:6:14:
+  |
+6 | assert none  expr:'a and and b'
+  |              ^^^^^^^^^^^^^^^^^^
+
+failed to parse query:1:7:
+  |
+1 | a and and b
+  |       ^
+unexpected 'a'
+expecting "not", '"', ''', '(', or query prefix

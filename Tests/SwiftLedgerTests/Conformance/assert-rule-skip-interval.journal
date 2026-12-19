@@ -1,0 +1,5 @@
+; A skip line names a date or a period, never an interval.
+assert none monthly  expenses:nothing
+  skip monthly in 2026
+
+include _assert-rules-data.journal

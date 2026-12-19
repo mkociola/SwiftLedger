@@ -1,0 +1,6 @@
+hledger: Error: assert-rule-amount-trailing-mark.journal:6:14:
+  |
+6 | assert none  a amt:5.
+  |              ^^^^^^^^
+
+could not parse "amt:5.": expected a comparison operator followed by an optionally-signed number, with an optional commodity symbol

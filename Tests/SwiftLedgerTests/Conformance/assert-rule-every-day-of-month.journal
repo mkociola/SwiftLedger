@@ -1,0 +1,5 @@
+; A period on a custom day of the month runs from the 15th to the 14th: a
+; salary is paid in each one up to March 15th.
+assert some every 15th day to 2026-03-15  income:salary
+
+include _assert-rules-data.journal

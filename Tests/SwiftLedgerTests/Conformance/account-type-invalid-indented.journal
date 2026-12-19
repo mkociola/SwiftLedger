@@ -1,0 +1,9 @@
+; The type: tag can stand on a comment line straight under the declaration,
+; and is held to the same rule there.
+account assets:jar
+    ; note: kept for change
+    ; type: Pocket
+
+2024-01-03 Coins
+    assets:jar        $1.00
+    income:found

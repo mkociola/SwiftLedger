@@ -1,0 +1,6 @@
+hledger: Error: assert-rule-some-monthly-fails.journal:2:
+2 | assert some monthly to 2026-04  income:salary
+
+This assert directive failed in 1 of 3 periods: 2026-03.
+No postings matched in that period.
+To see the report: hledger reg -I -b 2026-03-01 -e 2026-04-01 income:salary

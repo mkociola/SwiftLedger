@@ -222,11 +222,19 @@ public struct JournalParser {
             let directive = try located(line: index + 1, entry: nil) { try parseAccountDirective(line, in: style) }
             if let directive {
                 try located(line: index + 1, entry: nil) {
+                    try requireAccountType(at: index, in: lines)
                     try declareAccountAliases(of: line, below: lines[(index + 1)...], into: &style.accountNames)
                 }
                 items.append(.item(.accountDirective(directive)))
                 index += 1
                 continue
+            }
+            // A name an alias rewrites to nothing declares nothing, and its
+            // type is still read, as hledger reads it.
+            if line.hasPrefix("account"), [" ", "\t"].contains(line.dropFirst(7).first),
+               !splitInlineComment(line).0.dropFirst(7).allSatisfy(\.isWhitespace)
+            {
+                try located(line: index + 1, entry: nil) { try requireAccountType(at: index, in: lines) }
             }
 
             // Transaction header: a date at the margin. Indented, a dated line
@@ -297,8 +305,9 @@ public struct JournalParser {
     /// hledger 2.0 declares nothing, so the line is kept as one the parser
     /// does not model.
     private func parseAccountDirective(_ line: String, in style: JournalStyleCollector) throws -> AccountDirective? {
-        // hledger 2.0 reads the keyword in lower case alone, as every other one.
-        guard line.hasPrefix("account ") else { return nil }
+        // hledger 2.0 reads the keyword in lower case alone, as every other
+        // one, and a tab after it as it reads a space.
+        guard line.hasPrefix("account"), [" ", "\t"].contains(line.dropFirst(7).first) else { return nil }
         let (mainPart, comment) = splitInlineComment(line)
         let name = String(mainPart.dropFirst("account ".count)).trimmingCharacters(in: .whitespaces)
             .replacingOccurrences(of: "\t", with: " ")

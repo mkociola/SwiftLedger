@@ -9,12 +9,12 @@ import Testing
 /// `NAME.print.json` holds every transaction hledger read, with elided amounts
 /// filled in and costs inferred, `NAME.balance.json` holds its flat balance
 /// report, and `NAME.error.txt` means hledger refused the file. A file hledger
-/// refuses over a balance assertion loads here, so a failure
-/// `Ledger.checkBalanceAssertions()` reports counts as the refusal, and a file
-/// hledger loads has to report none. The tests never run hledger; they read the
-/// fixtures, read the same journal with `JournalParser.parse(fileAt:)`,
-/// following its `include` lines as hledger does, and compare values, never
-/// text.
+/// refuses over a balance assertion or an `assert` rule loads here, so what
+/// `checkBalanceAssertions()` or `checkAssertRules(today:)` reports counts as
+/// the refusal, and a file hledger loads has to report none. The tests never
+/// run hledger; they read the fixtures, read the same journal with
+/// `JournalParser.parse(fileAt:)`, following its `include` lines as hledger
+/// does, and compare values, never text.
 ///
 /// A journal SwiftLedger is known to read differently is listed in
 /// `knownDivergences`. Its test then passes only while the divergence is
@@ -27,9 +27,8 @@ import Testing
         // The fixtures were written by hledger 2.0, and these journals read
         // as hledger 2.0 reads them only once the later layers of the
         // hledger 2.0 work land (issue #151).
-        "account-directive-aliased-empty-bad-type",
         "account-directive-stray-cr",
-        "directive-assert-ledger",
+        "assert-rule-query-forms-hold",
     ]
 
     /// The corpus, read from the repository rather than bundled, so that
@@ -68,12 +67,17 @@ import Testing
     private static func compare(_ name: String) throws {
         let file = fixture("\(name).journal")
 
-        if let message = try? String(contentsOf: fixture("\(name).error.txt"), encoding: .utf8) {
+        // A `check.txt` fixture is hledger refusing the file over a check
+        // alone, which this harness takes as it takes any other refusal.
+        let refusal = ["error.txt", "check.txt"].lazy.compactMap {
+            try? String(contentsOf: fixture("\(name).\($0)"), encoding: .utf8)
+        }.first
+        if let message = refusal {
             // hledger refused the file, so SwiftLedger has to refuse it too.
             // What it refuses it for is not compared: the messages are
             // hledger's, and only the verdict is the contract.
             let journal = try? JournalParser().parse(fileAt: file)
-            if let journal, Ledger(journal: journal).checkBalanceAssertions().isEmpty {
+            if let journal, Self.checkFailures(Ledger(journal: journal)).isEmpty {
                 Issue.record(
                     """
                     hledger refuses \(name).journal and SwiftLedger read \(journal.transactions.count) \
@@ -87,9 +91,8 @@ import Testing
         }
 
         let journal = try JournalParser().parse(fileAt: file)
-        for failure in Ledger(journal: journal).checkBalanceAssertions() {
-            let failed = "\(failure.transaction.description): \(failure.asserted) asserted, \(failure.actual) actual"
-            Issue.record("hledger loads \(name).journal and SwiftLedger reports a failed assertion in \(failed)")
+        for failure in Self.checkFailures(Ledger(journal: journal)) {
+            Issue.record("hledger loads \(name).journal and SwiftLedger reports \(failure)")
         }
         let decoder = JSONDecoder()
         let expectedTransactions = try decoder.decode(
@@ -109,6 +112,14 @@ import Testing
             Self.renderBalances(expectedBalances),
             "balances of \(name).journal",
         )
+    }
+
+    /// What hledger refuses a file over, one line each. The corpus writes no
+    /// relative date, so the fixed day its rules are checked on changes no
+    /// verdict.
+    private static func checkFailures(_ ledger: Ledger) -> [String] {
+        ledger.checkBalanceAssertions().map { "a failed assertion in \($0.transaction.description): \($0.actual)" }
+            + ledger.checkAssertRules(today: JournalDate(Date(timeIntervalSince1970: 1_798_200_000))).map(\.rule)
     }
 
     private static func fixture(_ file: String) -> URL {

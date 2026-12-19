@@ -1,0 +1,6 @@
+hledger: Error: assert-rule-bad-query.journal:3:14:
+  |
+3 | assert none  acct:(unclosed
+  |              ^^^^^^^^^^^^^^
+
+This regular expression is invalid or unsupported, please correct it: (unclosed

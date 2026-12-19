@@ -31,7 +31,7 @@ extension JournalParser {
         var readingTags = true
         for text in below.prefix(while: \.isIndentedLine) {
             let trimmed = text.trimmingCharacters(in: .whitespaces)
-            if readingTags, let first = trimmed.first, Self.fullLineCommentMarkers.contains(first) {
+            if readingTags, text.isIndentedTagLine {
                 tagLines.append(text)
                 continue
             }

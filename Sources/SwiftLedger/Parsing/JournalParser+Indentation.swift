@@ -26,13 +26,16 @@ extension JournalParser {
     /// or with text after it (issue #106). Under every other block hledger
     /// skips what it does not know, `format` included, and so does the
     /// parser; read there, a `format` line under an `account` block declared
-    /// that account's commodity style (issue #111).
+    /// that account's commodity style (issue #111). An `assert` rule, and
+    /// the `skip` line under one, is read to refuse what hledger 2.0 refuses
+    /// (`AssertRule`), and kept as written.
     func declare(
         at index: Int, in lines: [String], into style: inout JournalStyleCollector, year: inout YearScope,
     ) throws {
         let line = lines[index]
         guard let first = line.unicodeScalars.first, first == " " || first == "\t" else {
             try declare(from: line, into: &style, year: &year)
+            if AssertRule.isRule(line) { _ = try AssertRule(line: line) }
             try requirePriceDirective(line, year: year.current, lineNumber: index + 1, style: style)
             try requireKnownDirective(line, lineNumber: index + 1)
             return
@@ -43,11 +46,13 @@ extension JournalParser {
                 message: "This indented line belongs to no entry or directive above it",
             )
         }
-        if owner == "commodity" {
+        if owner.keyword == "commodity" {
             try declareFormat(from: line, into: &style)
-            // The block's own line: the nearest line at the margin above.
-            let block = lines[..<index].last { !$0.isEmpty && !$0.isIndentedLine } ?? ""
-            try requireFormatSymbol(line, under: block, style: style)
+            try requireFormatSymbol(line, under: owner.line, style: style)
+        }
+        if owner.keyword == "assert" {
+            var rule = try AssertRule(line: owner.line)
+            try rule.read(indented: line)
         }
     }
 
@@ -57,7 +62,8 @@ extension JournalParser {
     /// subdirectives takes it.
     func requireNewline(afterWhitespaceLineOf lines: [String], endsInNewline: Bool) throws {
         guard !endsInNewline, let last = lines.last, !last.isEmpty, last.allSatisfy(\.isWhitespace) else { return }
-        if let owner = indentedLineOwner(at: lines.count - 1, in: lines), !["~", "="].contains(owner) { return }
+        if let owner = indentedLineOwner(at: lines.count - 1, in: lines),
+           !["~", "="].contains(owner.keyword) { return }
         throw LedgerError.parseError(line: lines.count, message: "unexpected end of input, expecting newline")
     }
 
@@ -92,12 +98,12 @@ extension JournalParser {
     /// first of which is the line that opened the block. A line of nothing
     /// but spaces ends an entry, as it ends a dated one, but not a directive's
     /// block, which hledger reads straight past it.
-    private func indentedLineOwner(at index: Int, in lines: [String]) -> String? {
+    private func indentedLineOwner(at index: Int, in lines: [String]) -> (keyword: String, line: String)? {
         var crossedWhitespaceLine = false
         for line in lines[..<index].reversed() {
             if line.isEmpty { return nil }
             guard let first = line.unicodeScalars.first, first == " " || first == "\t" else {
-                return blockKeyword(of: line, acrossWhitespaceLine: crossedWhitespaceLine)
+                return blockKeyword(of: line, acrossWhitespaceLine: crossedWhitespaceLine).map { ($0, line) }
             }
             if line.trimmingCharacters(in: .whitespaces).isEmpty { crossedWhitespaceLine = true }
         }
@@ -110,7 +116,8 @@ extension JournalParser {
     /// The `account`, `commodity`, `payee` and `tag` directives take
     /// subdirectives on the lines below them. A periodic (`~`) or automated
     /// (`=`) entry takes postings, and ends at a whitespace-only line as a
-    /// dated entry does. A `commodity` line that states a sample amount is the
+    /// dated entry does, and so does an `assert` rule, which takes `skip`
+    /// lines (`AssertRule.read(indented:)`). A `commodity` line that states a sample amount is the
     /// one-line form, complete on its line, and hledger refuses an indented
     /// line under it; a digit inside a quoted symbol, `commodity "AAPL 2"`,
     /// names the commodity and states nothing, and so does a digit outside
@@ -120,6 +127,7 @@ extension JournalParser {
     /// ended it.
     private func blockKeyword(of line: String, acrossWhitespaceLine: Bool) -> String? {
         if line.hasPrefix("~") || line.hasPrefix("=") { return acrossWhitespaceLine ? nil : String(line.prefix(1)) }
+        if AssertRule.isRule(line) { return acrossWhitespaceLine ? nil : "assert" }
         // Ledger's `python` takes the code indented under it, which hledger
         // reads past.
         if line.hasPrefix("python"), line.dropFirst(6).first?.isWhitespace != false { return "python" }
@@ -129,5 +137,17 @@ extension JournalParser {
         guard keyword == "commodity" else { return keyword }
         let (sample, _) = splitPostingComment(String(line.dropFirst(keyword.count)))
         return (sample ?? "").firstIndex(outsideQuotes: { ("0" ... "9").contains($0) }) == nil ? keyword : nil
+    }
+
+    /// Refuses the `account` line at `index` when the first `type:` tag of
+    /// its comment and of the comment lines straight under it names no
+    /// type, as hledger refuses it. hledger reads those lines alone, up to
+    /// the first other line, a subdirective or a line of nothing but spaces
+    /// included, and reads the type where it is needed
+    /// (`Ledger.detailedType(of:)`).
+    func requireAccountType(at index: Int, in lines: [String]) throws {
+        let comments = lines.dropFirst(index + 1).prefix(while: \.isIndentedTagLine)
+        let comment = splitInlineComment(lines[index]).1
+        _ = try DetailedAccountType.declared(in: [comment ?? ""] + comments, directive: lines[index])
     }
 }

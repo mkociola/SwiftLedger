@@ -1,0 +1,6 @@
+; A trailing `and` is the account term `acct:and`, which matches `band`.
+2024-01-01 x
+    band  1
+    b
+
+assert none  expr:'and'

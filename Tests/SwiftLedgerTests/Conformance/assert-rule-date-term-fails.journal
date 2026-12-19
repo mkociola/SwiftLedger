@@ -1,0 +1,5 @@
+; A date: term limits the period, not the postings a balance counts: the
+; checking balance holds the postings before April too.
+assert none  assets:checking date:2026-04.. balance:>5000
+
+include _assert-rules-data.journal

@@ -1,0 +1,10 @@
+hledger: Error: assert-rule-date-in-or.journal:2:14:
+  |
+2 | assert none  expr:'date:2026-01 or desc:rent'
+  |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+failed to parse query:1:26:
+  |
+1 | date:2026-01 or desc:rent
+  |                          ^
+sorry, using date: in OR expressions is not supported.

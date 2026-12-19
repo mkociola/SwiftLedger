@@ -1,0 +1,8 @@
+hledger: Error: assert-rule-every-weekday-fails.journal:3:
+3 | assert none every tue from 2026-02-11  expenses:dining
+
+This assert directive failed in 1 of 12 periods: 2026-02-10..2026-02-16.
+These postings matched:
+  2026-02-10  Bistro | dinner  expenses:dining:fine  $250.00
+  2026-02-10  Bistro | dinner  expenses:dining       $100.00
+To see the report: hledger reg -I -b 2026-02-10 -e 2026-02-17 expenses:dining

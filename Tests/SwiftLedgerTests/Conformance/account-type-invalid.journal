@@ -1,0 +1,7 @@
+; A type: tag has to name one of hledger's account types, by its letter or
+; its long name. hledger 2.0 refuses one that names none.
+account assets:jar  ; type: Pocket
+
+2024-01-03 Coins
+    assets:jar        $1.00
+    income:found

@@ -1,0 +1,7 @@
+hledger: Error: _assert-rules-part.journal:2:
+2 | assert none  expenses:taxi
+
+This assert directive failed (checked over the whole journal).
+These postings matched:
+  2026-01-02  Taxi  expenses:taxi  $30.00
+To see the report: hledger reg -I expenses:taxi

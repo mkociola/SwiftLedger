@@ -1,0 +1,6 @@
+; And digits after it, so `5.` is refused too.
+2024-01-01 x
+    a  1
+    b
+
+assert none  a amt:5.

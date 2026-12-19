@@ -5,7 +5,7 @@ import Foundation
 extension JournalParser {
     /// The words a line at the margin may open with and still be a line
     /// hledger reads: its own directives, the ledger-cli directives it
-    /// accepts and passes over (`apply fixed`, `assert`, `bucket`, `capture`,
+    /// accepts and passes over (`apply fixed`, `bucket`, `capture`,
     /// `check`, `define`, `eval`, `expr`, `python`, `value`), and the `end`
     /// that closes the block forms. A `comment` block is read by
     /// `parse` before this is asked, and so is an `account` line that names

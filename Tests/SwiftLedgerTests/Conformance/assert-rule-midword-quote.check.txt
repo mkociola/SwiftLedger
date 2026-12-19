@@ -1,0 +1,5 @@
+hledger: Error: assert-rule-midword-quote.journal:3:
+3 | assert some  desc:a' 'b
+
+This assert directive failed (checked over the whole journal): no postings matched.
+To see the report: hledger reg -I 'desc:a'\''' ''\''b'

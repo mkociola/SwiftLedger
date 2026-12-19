@@ -1,0 +1,5 @@
+; A skip line needs a rule with a report interval.
+assert none  expenses
+  skip 2026-01-01
+
+include _assert-rules-data.journal

@@ -1,0 +1,6 @@
+; A ; inside quotes opens the comment too.
+assert some  'expenses;x'
+
+2026-01-01 z
+    expenses   $1
+    assets

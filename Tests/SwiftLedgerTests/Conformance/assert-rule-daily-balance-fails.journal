@@ -1,0 +1,5 @@
+; Checked at the end of each day, the cash account goes below zero in
+; March.
+assert none daily  type:A balance:<0
+
+include _assert-rules-data.journal

@@ -1,0 +1,9 @@
+hledger: Error: assert-rule-skip-last-day-fails.journal:3:
+3 | assert none monthly  type:A balance:<0
+  | skip 2026-03-25
+
+This assert directive failed in 2 of 4 periods: 2026-03, 2026-04.
+These balances matched:
+  2026-03  assets:cash  €-40.00
+  2026-04  assets:cash  €-40.00
+To see the report: hledger bal -I -E -H -p monthly -b 2026-03-01 -e 2026-05-01 type:A

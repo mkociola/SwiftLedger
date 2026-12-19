@@ -1,0 +1,5 @@
+; An indented line under a rule is a comment or a skip line.
+assert none monthly  expenses:nothing
+  skip-not 2026-01
+
+include _assert-rules-data.journal

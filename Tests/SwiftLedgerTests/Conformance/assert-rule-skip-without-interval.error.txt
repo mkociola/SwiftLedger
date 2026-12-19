@@ -1,0 +1,6 @@
+hledger: Error: assert-rule-skip-without-interval.journal:3:8:
+  |
+3 |   skip 2026-01-01
+  |        ^^^^^^^^^^
+
+skip is only allowed when the assert directive has a period expression with a report interval (like daily or monthly)

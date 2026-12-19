@@ -64,8 +64,9 @@ extension Journal {
     }
 
     /// Whether the line above `index` is in a block that takes indented
-    /// lines: an `account`, `commodity`, `payee` or `tag` declaration, or a
-    /// periodic or automated entry, with any indented lines it already has.
+    /// lines: an `account`, `commodity`, `payee` or `tag` declaration, an
+    /// `assert` rule, or a periodic or automated entry, with any indented
+    /// lines it already has.
     private func blockAbove(_ index: Int) -> Bool {
         for item in items[..<index].reversed() {
             switch item {
@@ -81,7 +82,7 @@ extension Journal {
     }
 
     private static func opensBlock(_ line: String) -> Bool {
-        if line.hasPrefix("~") || line.hasPrefix("=") { return true }
+        if line.hasPrefix("~") || line.hasPrefix("=") || AssertRule.isRule(line) { return true }
         let word = line.prefix { $0 != " " && $0 != "\t" }
         return ["account", "commodity", "payee", "tag"].contains(String(word))
     }
@@ -108,5 +109,12 @@ extension String {
     /// Whether the line opens with a space or a tab.
     var isIndentedLine: Bool {
         unicodeScalars.first == " " || unicodeScalars.first == "\t"
+    }
+
+    /// Whether this is an indented `;` comment line, the only kind under a
+    /// directive hledger 2.0 reads tags from. A `#` or `*` line there is a
+    /// comment too, but it ends the tag lines as a subdirective does.
+    var isIndentedTagLine: Bool {
+        isIndentedLine && trimmingCharacters(in: .whitespaces).first == ";"
     }
 }

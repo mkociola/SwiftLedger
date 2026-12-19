@@ -1,0 +1,7 @@
+; An amount comparison takes digits before a decimal mark, so `.5` is
+; refused.
+2024-01-01 x
+    a  1
+    b
+
+assert none  a balance:.5

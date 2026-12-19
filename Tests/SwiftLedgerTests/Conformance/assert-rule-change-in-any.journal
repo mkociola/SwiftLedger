@@ -1,0 +1,4 @@
+; change: and balance: join other terms only by AND.
+assert none  any:'expenses change:>1'
+
+include _assert-rules-data.journal

@@ -1,0 +1,5 @@
+; depth:2 folds expenses:dining:fine into expenses:dining, which then spent
+; more than $300 in February.
+assert none monthly  expenses:dining depth:2 change:>+$300
+
+include _assert-rules-data.journal

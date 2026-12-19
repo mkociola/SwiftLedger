@@ -103,7 +103,7 @@ struct CommodityAliases {
     private static func tags(declaredAt offset: Int, in journal: Journal) -> [Tag] {
         guard case let .directive(line) = journal.items[offset] else { return [] }
         let below = journal.items[(offset + 1)...].prefix {
-            if case let .comment(text) = $0 { text.isIndentedLine } else { false }
+            if case let .comment(text) = $0 { text.isIndentedTagLine } else { false }
         }
         let comment = split(line).comment ?? ""
         let tagLines = [comment] + below.compactMap { if case let .comment(text) = $0 { text } else { nil } }

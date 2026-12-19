@@ -1,0 +1,7 @@
+hledger: Error: assert-rule-date-term-fails.journal:3:
+3 | assert none  assets:checking date:2026-04.. balance:>5000
+
+This assert directive failed (checked over the period 2026-04-01..).
+These balances matched:
+  assets:checking  $5165.00
+To see the report: hledger bal -I -E -H assets:checking date:2026-04.. 'balance:>5000'

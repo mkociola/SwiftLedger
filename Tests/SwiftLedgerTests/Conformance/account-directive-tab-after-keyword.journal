@@ -1,0 +1,8 @@
+account	x
+  ; type: L
+account	y  ; type: R
+
+2024-01-01 e
+    x  $1
+    y  $1
+    w

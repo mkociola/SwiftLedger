@@ -1,0 +1,6 @@
+account Assets:Checking
+  # alias: checking
+
+2024-01-01 e
+    checking  $1
+    b

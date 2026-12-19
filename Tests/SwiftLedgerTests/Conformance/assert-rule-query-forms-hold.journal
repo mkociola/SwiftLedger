@@ -1,0 +1,11 @@
+; Query forms hledger reads: a depth as Haskell reads a whole number, a
+; boolean query cut short at a parenthesis that closes nothing, an empty
+; boolean query, and real: alone.
+assert some  depth:0x1
+assert some  expr:"expenses ) zz"
+assert some  expr:""
+assert some  real:
+
+2026-01-01 d
+    expenses   $1
+    assets
