@@ -66,14 +66,26 @@ extension JournalParser {
         }
 
         // An amount the parser inferred was written by nobody, so it brings
-        // no digits of its own and is measured at the digits it needs.
-        let resolved = try rawPostings.indices.flatMap { index -> [(Posting, WrittenDigits)] in
+        // no digits of its own and is measured at the digits it needs. The
+        // two lists are filled side by side, rather than split off a list
+        // of pairs, so that no posting is copied more than once on its way.
+        var postings: [Posting] = []
+        var digits: [WrittenDigits] = []
+        postings.reserveCapacity(rawPostings.count)
+        digits.reserveCapacity(rawPostings.count)
+        for index in rawPostings.indices {
+            if let posting = amounts[index] {
+                postings.append(posting)
+                digits.append(rawPostings[index].written)
+                continue
+            }
             let raw = rawPostings[index]
-            if let posting = amounts[index] { return [(posting, raw.written)] }
             if raw.kind == .virtual || gains[index] {
                 var posting = Self.posting(from: raw, amount: Self.zero)
                 posting.isElidedGain = gains[index]
-                return [(posting, WrittenDigits())]
+                postings.append(posting)
+                digits.append(WrittenDigits())
+                continue
             }
             guard let fill = fills[raw.kind], !fill.isEmpty else {
                 throw LedgerError.cannotResolveElision
@@ -85,13 +97,13 @@ extension JournalParser {
             // Each is marked as the line that elided its amount
             // (`Posting.isElided`), for the lot engine and for a rebuilt
             // entry, which leaves the amount out again.
-            return try Self.postings(from: unlotted, amounts: fill, year: year).map { leg in
-                var leg = leg
+            for var leg in try Self.postings(from: unlotted, amounts: fill, year: year) {
                 leg.isElided = true
-                return (leg, WrittenDigits())
+                postings.append(leg)
+                digits.append(WrittenDigits())
             }
         }
-        return (resolved.map(\.0), resolved.map(\.1))
+        return (postings, digits)
     }
 
     /// What the one posting of a group that elided its amount takes: minus the
