@@ -89,14 +89,12 @@ extension LotEngine {
             }
             deliver(kept, to: destinations, of: postings, in: entry, into: &out)
         }
-        guard failures.count == before else {
-            orderFailures(from: before)
-            let failed = failures[before...]
-            let joined = join(lines.joined, into: &out, types: types, of: postings, in: entry, failed: failed)
-            return derived(entry, out, joined: joined)
-        }
-        let generated = realise(moves.disposals, gains: gains, in: entry, into: &out)
-        let joined = join(lines.joined, into: &out, types: types, of: postings, in: entry, failed: failures[before...])
+        // An entry that failed realises no gain. A line joins only once
+        // every failure of the entry is known, gains included.
+        if failures.count != before { orderFailures(from: before) }
+        let generated = failures.count == before ? realise(moves.disposals, gains: gains, in: entry, into: &out) : []
+        let moved = lines.joined.filter { index, _ in !failures[before...].contains { $0.postingIndex == index } }
+        let joined = join(moved, into: &out, types: types, of: postings, in: entry)
         return derived(entry, out, generated: generated, joined: joined)
     }
 

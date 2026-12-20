@@ -261,22 +261,18 @@ extension JournalParser {
             // a `==` assertion would be checked before the other commodity
             // was cleared, and pass where hledger fails it.
             for (index, (amount, price)) in amounts.enumerated() {
+                let isLast = index == amounts.count - 1
                 var leg = raw
                 (leg.amount, leg.isAssigned) = (amount, true)
                 // A lot subaccount's name gives no lot to an amount assigned
                 // to it, as hledger 2.0 reads it, any more than to an elided one.
-                leg.costBasis = nil
-                leg.balanceAssertion = index == amounts.count - 1 ? asserted : nil
-                leg.price = price
+                (leg.costBasis, leg.price) = (nil, price)
+                leg.balanceAssertion = isLast ? asserted : nil
                 // The costed leg writes its price as the assignment wrote
                 // the cost, `$70.00`, as hledger 2.0 shows it.
-                if price != nil, cost != nil, index == amounts.count - 1 {
-                    leg.written.price = raw.written.assertionCost
-                }
-                leg.comment = index == 0 ? raw.comment : nil
-                leg.date2 = date2
-                leg.movesNothing = amount == Self.zero
-                leg.trailingComments = index == amounts.count - 1 ? raw.trailingComments : []
+                if price != nil, cost != nil, isLast { leg.written.price = raw.written.assertionCost }
+                (leg.comment, leg.date2) = (index == 0 ? raw.comment : nil, date2)
+                (leg.movesNothing, leg.trailingComments) = (amount == Self.zero, isLast ? raw.trailingComments : [])
                 postings.append(leg)
                 Ledger.accumulate(amount, into: &running[raw.measuredAccount, default: [:]])
                 // A cost this leg takes back is gone for the next assignment,

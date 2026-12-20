@@ -117,17 +117,17 @@ extension LotEngine {
             tracked.removeAll(where: line.legs.contains)
             line.legs.forEach { types[$0] = nil }
             let lotful = line.legs.filter { context.lotCommodities.contains(postings[$0].amount.commodity) }
-            let at = lotful.first ?? line.legs.lowerBound
+            let reported = lotful.first ?? line.legs.lowerBound
             switch kind {
             case nil:
                 // Unclassified: its lotful amounts are reported as such.
                 tracked += lotful
             case let kind? where transfers.contains(kind):
                 fail(.mismatchedTransfer, "This \(kind.rawValue) posting has amounts in several commodities "
-                    + "(\(listed(line.legs, of: postings))).", in: entry, at: at)
+                    + "(\(listed(line.legs, of: postings))).", in: entry, at: reported)
             case let kind?:
                 let moved = line.legs.filter { line.isOutflow(postings[$0].amount) == (kind == .dispose) }
-                let index = moved.count == 1 ? moved[0] : at
+                let index = moved.count == 1 ? moved[0] : reported
                 if moved.count == 1 { joined[index] = line.legs } else {
                     failing[index] = "\(kind.rawValue) posting has no cost basis"
                 }
@@ -171,16 +171,16 @@ extension LotEngine {
     /// dropped, so that `= 4 ABC @ $70` that disposes of `-10 ABC` leaves
     /// no `4 ABC` in the account. The assertion was checked before lots
     /// were tracked, against the amounts the file wrote. An amount that
-    /// failed to move leaves its line as written. Returns the lines joined.
+    /// failed to move leaves its line as written, so `joined` holds only
+    /// the lines whose amount moved without a failure. Returns them.
     ///
     /// An acquisition counts each amount dropped as a lot of the entry's
     /// date with no label, as hledger 2.0 counts every amount of the
     /// posting (`findDatesNeedingLabels`), so that the lot is numbered.
     mutating func join(
         _ joined: [Int: ClosedRange<Int>], into out: inout [[Posting]], types: [Int: LotPostingType],
-        of postings: [Posting], in entry: Transaction, failed: ArraySlice<LotFailure>,
+        of postings: [Posting], in entry: Transaction,
     ) -> [Int: ClosedRange<Int>] {
-        let joined = joined.filter { moved, _ in !failed.contains { $0.postingIndex == moved } }
         for (moved, line) in joined {
             let (first, last) = (postings[line.lowerBound], postings[line.upperBound])
             for offset in out[moved].indices {
