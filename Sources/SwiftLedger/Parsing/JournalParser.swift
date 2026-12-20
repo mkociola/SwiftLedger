@@ -330,7 +330,9 @@ public struct JournalParser {
             }
             index += 1
         }
-        rawPostings = Self.roundingCalculated(rawPostings).map(style.commodityAliases.converted)
+        rawPostings = Self.roundingCalculated(rawPostings)
+        // Most journals declare no commodity alias, which converts nothing.
+        if !style.commodityAliases.isEmpty { rawPostings = rawPostings.map(style.commodityAliases.converted) }
 
         for raw in rawPostings {
             try requireUndatedAssignment(raw, year: header.date.year, entry: entry)

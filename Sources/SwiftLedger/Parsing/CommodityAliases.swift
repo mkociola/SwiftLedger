@@ -268,6 +268,9 @@ struct CommodityAliases {
     /// name writes is per unit of the commodity already, as hledger reads it,
     /// and is kept.
     func converted(_ posting: JournalParser.RawPosting) -> JournalParser.RawPosting {
+        // With no alias every amount reads as written, so what the line
+        // wrote and what it reads as are the same and nothing is kept.
+        guard !aliases.isEmpty else { return posting }
         var result = convertedAmounts(posting)
         // What the line wrote is kept for the serializer to write back
         // (`Posting.writtenAmounts`). A line with no amount is a balance
