@@ -43,13 +43,4 @@ extension JournalSerializer {
         NSDecimalRound(&product, &exact, max(0, 34 - integerDigits), .plain)
         return Amount(quantity: product, commodity: unit.commodity, commodityIsPrefix: unit.commodityIsPrefix)
     }
-
-    /// `price`, a cost per unit of `posting`'s amount, per unit of the
-    /// amount as the file wrote it: per minute for `60 min @ $1`, which is
-    /// booked as one hour at $60.
-    func perWrittenUnit(_ price: Amount, of posting: Posting) -> Amount {
-        guard let written = posting.writtenAmount, posting.amount.quantity != 0 else { return price }
-        let units = written.quantity / posting.amount.quantity
-        return price / units
-    }
 }

@@ -58,11 +58,20 @@ extension LotEngine {
     /// its lots, each a posting of its own, and then the rest, one posting
     /// per lot it takes from. What it takes is kept in `moves` for the
     /// postings receiving it (`deliver`).
+    ///
+    /// A source that cannot take what it sends takes nothing, its fees
+    /// included: the lots its fees took are put back, so that the posting
+    /// left as written still holds them for the entries after it.
     mutating func transferFrom(
         _ index: Int, fees: [Int], of postings: [Posting], in entry: Transaction, into moves: inout Moves,
     ) -> [Posting] {
         var source = postings[index]
         var out: [Posting] = []
+        let before = (held, pools, moves)
+        func unchanged() -> [Posting] {
+            (held, pools, moves) = before
+            return [postings[index]]
+        }
         for fee in fees {
             let units = postings[fee].amount.quantity
             var portion = source
@@ -72,7 +81,7 @@ extension LotEngine {
             )
             portion.price = postings[fee].price.map { .perUnit($0.cost(of: units) / units) }
             portion.balanceAssertion = nil
-            guard let parts = take(portion, for: "disposal", entry, index) else { return [postings[index]] }
+            guard let parts = take(portion, for: "disposal", entry, index) else { return unchanged() }
             let isInKind = portion.price == nil && !isBudgeted(portion, in: postings)
             let disposal = Disposal(posting: portion, index: index, parts: parts, isInKind: isInKind)
             moves.disposals.append(disposal)
@@ -82,7 +91,7 @@ extension LotEngine {
             source.amount += Amount(quantity: units, commodity: source.amount.commodity)
         }
         guard !source.amount.isZero || fees.isEmpty else { return out }
-        guard let parts = take(source, for: "transfer", entry, index) else { return [postings[index]] }
+        guard let parts = take(source, for: "transfer", entry, index) else { return unchanged() }
         moves.moved[source.amount.commodity, default: []] += parts
         moves.sources[source.amount.commodity, default: []].append(index)
         return out + split(source, into: parts, as: .transferFrom)
@@ -104,7 +113,9 @@ extension LotEngine {
         for commodity in commodities {
             var into = destinations.filter { postings[$0].amount.commodity == commodity }
             if let sources = moves.sources[commodity], !sources.contains(where: { postings[$0].costBasis != nil }) {
-                guard spread(&into, of: postings, in: entry) else { return }
+                // The failure holds back this commodity's transfer alone, as
+                // `process(_:)` holds back the failed commodities'.
+                guard spread(&into, of: postings, in: entry) else { continue }
             }
             let sent = (moves.moved[commodity] ?? []).reduce(Decimal.zero) { $0 + $1.quantity }
             let received = into.reduce(Decimal.zero) { $0 + postings[$1].amount.quantity }
@@ -257,7 +268,10 @@ extension LotEngine {
             return posting
         }
         let quantity = abs(posting.amount.quantity)
-        let basis = CostBasis(date: written.date ?? entry.date, label: written.label, cost: cost)
+        var basis = CostBasis(date: written.date ?? entry.date, label: written.label, cost: cost)
+        // The places the cost was written with decide which selectors name
+        // the lot (`matches`), as they do for a lot bought.
+        basis.places = written.places
         let total = written.total(of: quantity) ?? cost * quantity
         guard let lot = newLot(basis, costing: total, for: posting, entry, index, isOpening: true) else {
             return posting

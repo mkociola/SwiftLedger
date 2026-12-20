@@ -221,19 +221,22 @@ extension JournalParser {
         let before = running
         var postings: [RawPosting] = []
         var legs: [[Int]] = []
-        let year = entry.header.date.year
         let dates = try Self.postingDates(of: entry, countingEarlier: &running)
         // A priced posting dated before the entry is in the balance every
         // assignment in it measures, its cost with it, wherever it is written.
+        let year = entry.header.date.year
         let isEarlier = { (date: JournalDate?) in date.map { $0 < entry.header.date } == true }
+        // One dated after it is in neither the balance measured nor the costs
+        // taken back with it.
+        let isMeasured = { (date: JournalDate?) in date.map { $0 == entry.header.date } ?? true }
         let isPriced = { (raw: RawPosting) in keepingCosts && raw.amount != nil && raw.price != nil }
         var priced = zip(entry.rawPostings, dates).filter { isPriced($0) && isEarlier($1) }.map(\.0)
         for (raw, date) in zip(entry.rawPostings, dates) {
             guard Self.isAssignment(raw), let asserted = raw.balanceAssertion else {
-                if let amount = raw.amount, date.map({ $0 == entry.header.date }) ?? true {
+                if let amount = raw.amount, isMeasured(date) {
                     Ledger.accumulate(amount, into: &running[raw.measuredAccount, default: [:]])
                 }
-                if isPriced(raw), !isEarlier(date) { priced.append(raw) }
+                if isPriced(raw), isMeasured(date) { priced.append(raw) }
                 postings.append(raw)
                 continue
             }
@@ -242,9 +245,7 @@ extension JournalParser {
             // with a cost does not net against one without.
             let cost = raw.assertionCost
             var amounts = Self.assigned(
-                cost == nil ? asserted : Amount(
-                    quantity: .zero, commodity: asserted.commodity, commodityIsPrefix: asserted.commodityIsPrefix,
-                ),
+                cost == nil ? asserted : asserted * 0,
                 operator: raw.balanceAssertionOperator, to: raw.measuredAccount, in: running, priced: priced,
             )
             if cost != nil { amounts = amounts.filter { $0.amount.quantity != .zero } + [(asserted, cost)] }
@@ -269,9 +270,13 @@ extension JournalParser {
                 leg.price = price
                 leg.comment = index == 0 ? raw.comment : nil
                 leg.date2 = date2
+                leg.movesNothing = amount == Self.zero
                 leg.trailingComments = index == amounts.count - 1 ? raw.trailingComments : []
                 postings.append(leg)
                 Ledger.accumulate(amount, into: &running[raw.measuredAccount, default: [:]])
+                // A cost this leg takes back is gone for the next assignment,
+                // which hledger 2.0 has post nothing more for it.
+                if isPriced(leg) { priced.append(leg) }
             }
         }
         var assigned = entry
@@ -338,8 +343,9 @@ extension JournalParser {
         for item in priced where counts(item.measuredAccount) {
             guard let amount = item.amount, let price = item.price, cleared.contains(amount.commodity) else { continue }
             posted[amount.commodity]?.quantity += amount.quantity
-            if let index = backed.firstIndex(where: { $0.amount.commodity == amount.commodity && $0.price == price }) {
-                backed[index] = (backed[index].amount - amount, price)
+            let index = backed.firstIndex { $0.amount.commodity == amount.commodity && goBack($0.price, price) }
+            if let index {
+                backed[index] = merged(backed[index], with: (amount * -1, price))
             } else {
                 backed.append((amount * -1, price))
             }

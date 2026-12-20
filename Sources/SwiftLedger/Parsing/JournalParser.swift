@@ -231,7 +231,7 @@ public struct JournalParser {
             // model, and falls through to be kept verbatim, and so does an
             // indented one, which is a subdirective of the block above it or
             // belongs to nothing (issue #118); the last branch settles which.
-            if let directive = try accountDirective(at: index, in: lines, style: &style) {
+            if let directive = try readAccountLine(at: index, in: lines, style: &style) {
                 items.append(.item(.accountDirective(directive)))
                 index += 1
                 continue
@@ -240,7 +240,7 @@ public struct JournalParser {
             // Transaction header: a date at the margin. Indented, a dated line
             // is a subdirective or an orphan, like an `account` line.
             if startsWithDate(line) {
-                guard !context.findingAliases else { index += Self.entryLength(at: index, in: lines); continue }
+                guard !context.findingAliases else { index += skim(index, lines, year, &style, context); continue }
                 let (entry, consumed) = try located(line: index + 1, entry: Self.entryHeader(line)) {
                     try parseTransaction(lines: lines, from: index, year: year.current, into: &style)
                 }
@@ -271,51 +271,6 @@ public struct JournalParser {
         return ParsedFile(items: items, style: style, lineEnding: lineEnding, file: context.file)
     }
 
-    /// How many lines the entry whose header is at `index` spans: the header
-    /// and the indented lines under it, up to a blank line or one of nothing
-    /// but spaces.
-    private static func entryLength(at index: Int, in lines: [String]) -> Int {
-        1 + lines[(index + 1)...].prefix { $0.isIndentedLine && !$0.allSatisfy(\.isWhitespace) }.count
-    }
-
-    // MARK: - account directives
-
-    /// Reads an `account NAME` line, with its inline comment split off so the
-    /// comment text never becomes part of the declared account name.
-    ///
-    /// Returns `nil` when the line is not an `account` directive, names no
-    /// account at all, or is indented: hledger reads an indented `account`
-    /// line as a subdirective under an `account` or `commodity` block and
-    /// refuses it outside every block, where the parser used to declare the
-    /// account wherever the line stood (issue #118).
-    ///
-    /// The line arrives without its line ending, as every line does. Left on
-    /// in a CRLF file, the `\r` would land in the name, or in the comment when
-    /// there is one, and `Ledger.accounts` would list the declared account
-    /// twice, the second time with nothing posted to it. A `\r` anywhere else
-    /// on the line is not a line ending, and hledger reads it as a space, so
-    /// the parser does too, and the same for a tab inside the name. The line itself is kept as it came
-    /// (`AccountDirective.sourceText`), so the `\r` goes back into the file.
-    ///
-    /// The account is declared under the name the `alias` and `apply
-    /// account` lines in force give it, as hledger declares it, and the name
-    /// the line wrote is kept for the serializer (`AccountNameRewrites`). An
-    /// alias that rewrites the name to nothing leaves nothing to declare, and
-    /// hledger 2.0 declares nothing, so the line is kept as one the parser
-    /// does not model.
-    func parseAccountDirective(_ line: String, in style: JournalStyleCollector) throws -> AccountDirective? {
-        guard let (name, comment) = accountName(in: line) else { return nil }
-        let booked = style.accountNames.booked(name)
-        guard !booked.isEmpty else { return nil }
-        var directive = try AccountDirective(
-            name: booked,
-            comment: comment?.trimmingCharacters(in: .whitespaces),
-            writtenName: booked == name ? nil : name,
-        )
-        directive.sourceText = line
-        return directive
-    }
-
     // MARK: - Transaction parsing
 
     struct ParsedHeader {
@@ -327,7 +282,7 @@ public struct JournalParser {
         var comment: String?
     }
 
-    private func parseTransaction(
+    func parseTransaction(
         lines: [String],
         from start: Int,
         year: Int?,

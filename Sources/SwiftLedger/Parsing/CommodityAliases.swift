@@ -29,6 +29,9 @@ struct CommodityAliases {
     /// The decimal places each commodity's style shows, which an amount
     /// converted into it from a smaller unit is balanced at (`learnPlaces`).
     private var places: [String: Int] = [:]
+    /// Whether an error is located at its line, which takes writing the
+    /// file out (`init(journal:locatingErrors:)`).
+    private var locatesErrors = true
 
     var isEmpty: Bool {
         aliases.isEmpty
@@ -46,8 +49,11 @@ struct CommodityAliases {
     ///   error (`LedgerError.inJournal`, and `LedgerError.inIncludedFile` in
     ///   an included file). hledger names the first line declaring an alias
     ///   two commodities share, and the line declaring an alias for a
-    ///   commodity that is an alias itself.
-    init(journal: Journal) throws {
+    ///   commodity that is an alias itself. With `locatingErrors` false the
+    ///   error is not located, which is how `JournalSerializer` asks, since
+    ///   locating it writes the file out again.
+    init(journal: Journal, locatingErrors: Bool = true) throws {
+        locatesErrors = locatingErrors
         var lines: [String: Declaration] = [:]
         try read(journal, locate: { $0 }, lines: &lines)
         for (alias, declaration) in lines {
@@ -74,10 +80,20 @@ struct CommodityAliases {
     private mutating func read(
         _ journal: Journal, locate: @escaping (LedgerError) -> LedgerError, lines: inout [String: Declaration],
     ) throws {
+        let parser = JournalParser()
+        let locates = locatesErrors
+        var inBlockComment = false
         for (offset, item) in journal.items.enumerated() {
-            /// The line of an item is counted only for an error, as the
-            /// serializer writes the file, which an unedited file it replays.
-            func here(_ error: LedgerError) -> LedgerError {
+            // A `commodity` line between `comment` and `end comment` is text,
+            // and hledger converts nothing for an alias it names.
+            if case let .directive(line) = item, inBlockComment || parser.isCommentBlockStart(line) {
+                inBlockComment = !inBlockComment || !parser.isCommentBlockEnd(line)
+                continue
+            }
+            // The line of an item is counted only for an error, as the
+            // serializer writes the file, which an unedited file it replays.
+            let here = { (error: LedgerError) in
+                guard locates else { return error }
                 let line = JournalSerializer().serializedFiles(journal)[0].itemLines[offset]
                 return locate(.inJournal(line: line, entry: nil, underlying: error))
             }
@@ -87,8 +103,12 @@ struct CommodityAliases {
                     try read(child, locate: { here(.inIncludedFile(path, underlying: $0)) }, lines: &lines)
                 }
             }
+            // The keyword ends at a space or a tab, as `declareFormat` reads
+            // it. hledger converts `$5` under `commodity<tab>USD 1.00 ; alias:
+            // $` as it does under the line written with a space.
             guard case let .directive(written) = item, case let line = JournalParser.directive(written),
-                  line.hasPrefix("commodity ") else { continue }
+                  line.hasPrefix("commodity"), line.dropFirst("commodity".count).first?.isWhitespace == true
+            else { continue }
             do {
                 try declare(from: line, tags: Self.tags(declaredAt: offset, in: journal), lines: &lines, locate: here)
             } catch let located as Located {
@@ -102,22 +122,35 @@ struct CommodityAliases {
     /// Every `commodity` line of `journal`'s file tree in the order hledger
     /// reads them, with the tags its comment and the indented comment lines
     /// straight under it write.
+    ///
+    /// The keyword ends at a space or a tab, and a line inside a block
+    /// comment is text, as `read(_:locate:lines:)` reads them.
     static func commodityLines(of journal: Journal) -> [(line: String, tags: [Tag])] {
-        journal.items.indices.flatMap { offset -> [(line: String, tags: [Tag])] in
-            switch journal.items[offset] {
+        let parser = JournalParser()
+        var inBlockComment = false
+        return journal.items.indices.flatMap { offset -> [(line: String, tags: [Tag])] in
+            let item = journal.items[offset]
+            if case let .directive(line) = item, inBlockComment || parser.isCommentBlockStart(line) {
+                inBlockComment = !inBlockComment || !parser.isCommentBlockEnd(line)
+                return []
+            }
+            switch item {
             case let .include(included):
-                included.journals.flatMap(commodityLines)
-            case let .directive(line) where JournalParser.directive(line).hasPrefix("commodity "):
-                [(JournalParser.directive(line), tags(declaredAt: offset, in: journal))]
+                return included.journals.flatMap(commodityLines)
+            case let .directive(written):
+                let line = JournalParser.directive(written)
+                guard line.hasPrefix("commodity"), line.dropFirst("commodity".count).first?.isWhitespace == true
+                else { return [] }
+                return [(line, tags(declaredAt: offset, in: journal))]
             default:
-                []
+                return []
             }
         }
     }
 
     /// The tags the `commodity` line at `offset` in `journal` writes in its
     /// comment and the indented comment lines straight under it.
-    private static func tags(declaredAt offset: Int, in journal: Journal) -> [Tag] {
+    static func tags(declaredAt offset: Int, in journal: Journal) -> [Tag] {
         guard case let .directive(line) = journal.items[offset] else { return [] }
         let below = journal.items[(offset + 1)...].prefix {
             if case let .comment(text) = $0 { text.isIndentedTagLine } else { false }
@@ -148,7 +181,7 @@ struct CommodityAliases {
         locate: @escaping (LedgerError) -> LedgerError,
     ) throws {
         let parser = JournalParser()
-        let values = tags.filter { $0.name == "alias" }.map(\.value)
+        let values = tags.filter { $0.name.lowercased() == "alias" }.map(\.value)
         guard !values.isEmpty else { return }
         let (commodity, declared) = Self.commodity(declaredBy: line)
         for value in values {
@@ -222,6 +255,34 @@ struct CommodityAliases {
     /// name writes is per unit of the commodity already, as hledger reads it,
     /// and is kept.
     func converted(_ posting: JournalParser.RawPosting) -> JournalParser.RawPosting {
+        var result = convertedAmounts(posting)
+        // What the line wrote is kept for the serializer to write back
+        // (`Posting.writtenAmounts`). A line with no amount is a balance
+        // assignment, whose amounts the parser makes.
+        guard let amount = posting.amount else { return result }
+        let written = Posting.WrittenAmounts(
+            amount: amount, price: posting.price, balanceAssertion: posting.balanceAssertion,
+        )
+        let now = Posting.WrittenAmounts(
+            amount: result.amount ?? amount, price: result.price, balanceAssertion: result.balanceAssertion,
+        )
+        if now != written { result.writtenAmounts = written }
+        return result
+    }
+
+    /// Whether a line writing `written` reads as `posting`'s amounts with
+    /// these aliases, so that the serializer may write it back: not once the
+    /// alias that converted it is gone, or the posting's amount has changed.
+    func reads(_ written: Posting.WrittenAmounts, as posting: Posting) -> Bool {
+        let read = convertedAmounts(JournalParser.RawPosting(
+            accountName: "", kind: .real, amount: written.amount, price: written.price,
+            balanceAssertion: written.balanceAssertion, lineNumber: 0,
+        ))
+        return read.amount == posting.amount && read.price == posting.price
+            && read.balanceAssertion == posting.balanceAssertion
+    }
+
+    private func convertedAmounts(_ posting: JournalParser.RawPosting) -> JournalParser.RawPosting {
         guard !aliases.isEmpty else { return posting }
         var result = posting
         result.balanceAssertion = posting.balanceAssertion.map(converted)
@@ -248,7 +309,6 @@ struct CommodityAliases {
         let canonical = converted(amount)
         result.amount = canonical
         guard units != 1 else { return result }
-        result.writtenAmount = amount
         result.written.amount = places[canonical.commodity] ?? 0
         if case let .perUnit(price) = result.price {
             let exact = canonical.quantity * units == amount.quantity

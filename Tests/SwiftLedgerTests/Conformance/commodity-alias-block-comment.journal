@@ -1,0 +1,8 @@
+; A commodity line inside a block comment declares no alias: $5 stays in $.
+comment
+commodity USD 1.00  ; alias: $
+end comment
+
+2024-01-01 Lunch
+    Expenses:Food  $5
+    Assets:Cash

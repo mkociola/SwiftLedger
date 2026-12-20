@@ -10,8 +10,6 @@ extension JournalParser {
         var writtenAccountName: String?
         var kind: Posting.Kind
         var amount: Amount?
-        /// The amount as the line wrote it, when a unit alias converted it.
-        var writtenAmount: Amount?
         var price: PostingPrice?
         /// The lot the line writes after its amount, or in its account's
         /// name once `booked(by:)` has read it there.
@@ -31,6 +29,14 @@ extension JournalParser {
         var written = WrittenDigits()
         /// The line's 1-based number, for an error about the posting alone.
         var lineNumber: Int
+        /// Whether this is the `0` a balance assignment posts when it moves
+        /// nothing. hledger 2.0 prints it and leaves it out of what an elided
+        /// posting balances, where a `0` the line writes counts as a zero in
+        /// no commodity (`remainders(of:)`).
+        var movesNothing = false
+        /// What the line wrote, when a commodity alias converted it
+        /// (`Posting.writtenAmounts`).
+        var writtenAmounts: Posting.WrittenAmounts?
         /// The secondary date the line's comments write, for a leg of a
         /// balance assignment that does not carry the comment
         /// (`assign(_:running:keepingCosts:)`).

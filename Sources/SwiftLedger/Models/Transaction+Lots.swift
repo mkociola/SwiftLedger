@@ -32,7 +32,7 @@ extension Transaction {
             } else {
                 written += postings[start ..< end].map { piece in
                     var part = origin.posting
-                    (part.amount, part.writtenAmount) = (piece.amount, nil)
+                    (part.amount, part.writtenAmounts) = (piece.amount, nil)
                     (part.isElided, part.isElidedGain) = (false, false)
                     if case .total = part.price { part.price = nil }
                     return part

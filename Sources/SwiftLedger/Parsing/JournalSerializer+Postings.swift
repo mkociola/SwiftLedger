@@ -52,20 +52,25 @@ extension JournalSerializer {
         // what hledger 2.0 costs a lot at (`Posting.priceDigits`).
         let cost = { formatAmount($0, formats: formats, declared: declared, places: posting.priceDigits) }
         if let assigned = Self.assignedField(posting, format: format) { return assigned }
-        var field = format(posting.writtenAmount ?? posting.amount)
+        // What a commodity alias converted goes back as the line wrote it,
+        // while the journal's aliases still read it back to the same posting
+        // (`Posting.writtenAmounts`). Without the alias `10 min` would read
+        // as a commodity of its own, so the converted amount goes instead.
+        let written = posting.writtenAmounts.flatMap { declared.commodityAliases.reads($0, as: posting) ? $0 : nil }
+        var field = format(written?.amount ?? posting.amount)
         let account = declared.accountNames.booked(name)
         let lot = lotAnnotation(of: posting, booking: account, format: format)
         // A Ledger label `(@)` in front of a cost is read as its virtual
         // cost, so a lot that writes one goes after the cost, where it read.
         let lotAfterCost = lot.map { $0.contains("(@)") || $0.contains("(@@)") } ?? false
         if let lot, !lotAfterCost { field += " \(lot)" }
-        switch posting.price {
+        switch written.map(\.price) ?? posting.price {
         case nil: break
-        case let .perUnit(price): field += " @ \(cost(perWrittenUnit(price, of: posting)))"
+        case let .perUnit(price): field += " @ \(cost(price))"
         case let .total(price): field += " @@ \(cost(price))"
         }
         if let lot, lotAfterCost { field += " \(lot)" }
-        if let assertion = posting.balanceAssertion {
+        if let assertion = written.map(\.balanceAssertion) ?? posting.balanceAssertion {
             field += " \(posting.balanceAssertionOperator.rawValue) \(format(assertion))"
         }
         return field

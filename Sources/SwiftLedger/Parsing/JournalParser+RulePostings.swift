@@ -58,7 +58,12 @@ extension JournalParser {
                 }
                 if !isBare { _ = try parseShapedAmount(field.amount, lineNumber: lineNumber, in: copy) }
             }
-            posting = trimmed.replacingOccurrences(of: "*" + multiplier, with: multiplier)
+            // Only the amount's `*` goes: a status mark or a name may hold one.
+            let account = splitAccountAndAmount(trimmed).0
+            let start = trimmed.range(of: account)?.upperBound ?? trimmed.startIndex
+            if let star = trimmed.range(of: "*" + multiplier, range: start ..< trimmed.endIndex) {
+                posting = trimmed.replacingCharacters(in: star, with: multiplier)
+            }
         }
         let raw = try parsePosting(posting, lineNumber: lineNumber, into: &copy)
         try Self.requireDates(in: raw.comment.map { [$0[...]] } ?? [], isAutomated: isAutomated)

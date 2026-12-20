@@ -183,7 +183,7 @@ extension JournalItem {
         guard let transaction else { return false }
         return transaction.postings.allSatisfy { posting in
             !posting.isAssigned && !posting.isElidedGain && posting.costBasis == nil
-                && posting.writtenAmount == nil && posting.writtenAccountName == nil
+                && posting.writtenAmounts == nil && posting.writtenAccountName == nil
         }
     }
 }

@@ -115,6 +115,25 @@ import Testing
         #expect((plain as? [String: Any])?["unwritable"] == nil)
     }
 
+    @Test
+    func `a generated entry's posting dates decode as CSV data dates them, not as its comments do`() throws {
+        let files = try Self.files([
+            "bank.csv": "2024-01-02,Bakery,-4.50,[2024-02-02=2024-03-03]\n2024-01-03,Cafe,-2.00,[02-05]\n",
+            "bank.csv.rules": "fields date, description, amount, note\naccount1 assets:bank\n"
+                + "account2 expenses:food\ncomment1 %note\n",
+        ])
+        defer { files.remove() }
+        let journal = try files.parse("top.journal")
+        let generated = journal.transactions.filter { $0.description != "Opening" }
+        #expect(generated.flatMap(\.postings).allSatisfy { $0.date2 == nil })
+        #expect(generated.last?.postings.first?.date == nil)
+        let decoded = try JSONDecoder().decode(Journal.self, from: JSONEncoder().encode(journal))
+        let (before, after) = (journal.transactions.flatMap(\.postings), decoded.transactions.flatMap(\.postings))
+        #expect(decoded.transactions == journal.transactions)
+        #expect(after.map(\.date) == before.map(\.date))
+        #expect(after.map(\.date2) == before.map(\.date2))
+    }
+
     @Test(arguments: [
         "source | cat bank.csv", "source ./bank.csv | sort", "archive | rm bank.csv", "archive ./old | gzip",
     ])

@@ -86,7 +86,10 @@ public struct JournalSerializer {
     /// the store to tell which included files to write.
     func serializedFiles(_ journal: Journal) -> [SerializedFile] {
         var files: [SerializedFile] = []
-        write(journal, from: FileWalk(lots: LotContext(journal: journal)), into: &files)
+        var walk = FileWalk(lots: LotContext(journal: journal))
+        // The aliases count throughout the tree, as the parser reads them.
+        walk.declared.commodityAliases = (try? CommodityAliases(journal: journal, locatingErrors: false)) ?? .init()
+        write(journal, from: walk, into: &files)
         return files
     }
 
@@ -167,30 +170,6 @@ public struct JournalSerializer {
                 indent: journal.postingIndent ?? Self.defaultIndent,
             ))
         }
-    }
-
-    /// Reads what the directive line just written declares into `walk`. A
-    /// line inside a `comment` block is text the parser reads nothing from,
-    /// and a line it would refuse declares nothing either, since the file it
-    /// is in does not load.
-    private func declare(_ raw: String, in walk: inout FileWalk) {
-        let parser = JournalParser()
-        if walk.inBlockComment {
-            walk.inBlockComment = !parser.isCommentBlockEnd(raw)
-        } else if parser.isCommentBlockStart(raw) {
-            walk.inBlockComment = true
-        } else {
-            try? parser.declare(at: walk.lines.count - 1, in: walk.lines, into: &walk.declared, year: &walk.year)
-        }
-    }
-
-    /// An `account` line as the file wrote it, or else its name spelled the
-    /// way the `alias` and `apply account` lines in force book the account.
-    private func accountLine(_ directive: AccountDirective, declared: JournalStyleCollector) -> String {
-        if let source = directive.sourceText { return source }
-        let name = declared.accountNames.spelling(of: directive.name, written: directive.writtenName)
-        guard let comment = directive.comment else { return "account \(name)" }
-        return "account \(name)  ; \(comment)"
     }
 
     // MARK: - Comments
