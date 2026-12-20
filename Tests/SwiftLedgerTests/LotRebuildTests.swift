@@ -54,6 +54,32 @@ import Testing
         #expect(try Ledger(journal: JournalParser().parse(written)).checkLots().isEmpty)
     }
 
+    /// A gift's elided line reused in a sale is written out, since the
+    /// sale's amounts would fill it with nothing, and balances as the next
+    /// parse reads it: a written disposal, the gain beside it left out.
+    @Test
+    func `an elided disposal reused in a sale balances as written out`() throws {
+        let text = "commodity ABC  ; lots:\n\n"
+            + "2026-01-10 Bought\n    assets:a  10 ABC @ $0\n    assets:cash\n\n"
+            + "2026-02-01 Gave\n    expenses:gifts  10 ABC\n    assets:a\n"
+        var journal = try JournalParser().parse(text)
+        let gift = try #require(journal.transactions.last)
+        let source = try #require(gift.postings.last)
+        #expect(source.isElided)
+        let dollars = { (quantity: Decimal) in Amount(quantity: quantity, commodity: "$", commodityIsPrefix: true) }
+        let cash = Posting(accountName: "assets:cash", amount: dollars(550))
+        let gain = Posting(accountName: "revenues:gain", amount: dollars(-550))
+        let sale = try Transaction(
+            id: gift.id, date: gift.date, description: "Sold", postings: [cash, gain, source], balancedIn: journal,
+        )
+        let replaced = journal.replace(.transaction(gift), with: .transaction(sale))
+        #expect(replaced)
+        let written = JournalSerializer().serialize(journal)
+        #expect(written.hasSuffix("-10 ABC\n"))
+        #expect(try Ledger(journal: JournalParser().parse(written)).checkLots().isEmpty)
+        #expect(Ledger(journal: journal).checkLots().isEmpty)
+    }
+
     /// A derived posting encodes what its file writes beside what it was
     /// read as, and decodes as a posting a journal holds, which `Ledger`
     /// reads again.

@@ -212,10 +212,14 @@ extension LotEngine {
     /// 2.0 still checks against the gain of nothing. Not where only an
     /// elided line takes from lots: hledger 2.0 picks the gain postings by
     /// the amounts the file writes, before it fills that line
-    /// (`LotContext.gains(in:balances:)`), and checks none of them then.
+    /// (`LotContext.gains(in:balances:)`), and checks none of them then. An
+    /// entry built in code counts a line as elided only while it is written
+    /// so (`TransactionBalancing.asRebuilt(_:lots:)`).
     private mutating func gainPostings(of entry: Transaction, tracked: [Int], in postings: [Posting]) -> [Int] {
-        let gains = TransactionBalancing.gains(in: entry.postings, written: entry.writtenDigits, lots: &context)
-        guard gains.isEmpty, tracked.contains(where: { !postings[$0].isElided && context.reduces(postings[$0]) })
+        let read = entry.sourceText == nil
+            ? TransactionBalancing.asRebuilt(entry.postings, lots: context) : entry.postings
+        let gains = TransactionBalancing.gains(in: read, written: entry.writtenDigits, lots: &context)
+        guard gains.isEmpty, tracked.contains(where: { !read[$0].isElided && context.reduces(postings[$0]) })
         else { return gains }
         return postings.indices.filter { index in
             postings[index].kind == .real && !context.isLotPosting(postings[index])

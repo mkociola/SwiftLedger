@@ -144,9 +144,13 @@ struct LotContext {
     /// (`transactionTagGainPostings`), so a disposal only the filled line
     /// makes sets no gain aside: `expenses:gifts  10 ABC` and
     /// `revenues:gain  $-5` beside an elided `assets:a` balance with the
-    /// gain counted, the line taking `-10 ABC` and `$5`.
+    /// gain counted, the line taking `-10 ABC` and `$5`. Nor does it make a
+    /// written posting beside it a transfer: an elided
+    /// `equity:conversion` filled with `-10 ABC` leaves `liabilities:a  10
+    /// ABC` a disposal, and the gain beside it is left out.
     mutating func gains(in group: [Posting], balances: ([Posting]) -> Bool) -> Set<Int> {
-        let disposals = group.filter { !$0.isElided && takesLotUnits($0, in: group) }
+        let written = group.filter { !$0.isElided }
+        let disposals = written.filter { takesLotUnits($0, in: written) }
         guard !disposals.isEmpty else { return [] }
         let gains = Set(group.indices.filter { type(of: group[$0]) == .gain })
         let priceless = disposals.contains { $0.price == nil } && !group.contains(where: \.isElided)
