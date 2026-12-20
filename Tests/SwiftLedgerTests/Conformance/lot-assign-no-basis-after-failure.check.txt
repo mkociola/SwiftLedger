@@ -1,0 +1,12 @@
+hledger: Error: lot-assign-no-basis-after-failure.journal:9:
+9 | 2026-02-01 sell from an empty account, then assign
+  |     assets:other                                  -1 ABC @ $10
+  |     assets:stocks                                              = -4 ABC @ $70
+  |     expenses:misc
+
+no ABC lots available for disposal from account assets:other on 2026-02-01
+Lots of ABC in other accounts:
+  assets:stocks: 10 ABC in 1 lot
+(To record a short position, use a liability account.)
+
+Postings were read as: dispose, dispose, unclassified.

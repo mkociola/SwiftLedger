@@ -29,13 +29,7 @@ import Testing
 /// by the suite.
 @Suite("hledger conformance") struct HledgerConformanceTests {
     /// Journals SwiftLedger does not yet read the way hledger does.
-    static let knownDivergences: Set<String> = [
-        // hledger 2.0 reads `= 4 ABC @ $70` on a lot parent as one posting
-        // of two amounts, and its lot tracking then takes the cash posting,
-        // `$-280` and `10 ABC`, for a disposal of dollar lots, which looks
-        // like a defect of hledger's and is not reproduced (issue #151).
-        "lot-assign-with-cost",
-    ]
+    static let knownDivergences: Set<String> = []
 
     /// The corpus, read from the repository rather than bundled, so that
     /// adding a journal and running the script is enough to test it. A file

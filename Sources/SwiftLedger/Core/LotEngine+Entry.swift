@@ -41,7 +41,7 @@ extension LotEngine {
         var entry = entry
         if entry.writtenDigits?.count != entry.postings.count { entry.writtenDigits = writtenDigits(of: entry) }
         var postings = withElidedBases(entry)
-        let tracked = trackedPostings(postings)
+        var tracked = trackedPostings(postings)
         pricingBases(&postings, except: Set(tracked))
         // An entry whose lot postings are all untracked, in an expense or
         // an untyped account, still has its gain postings checked, against
@@ -58,7 +58,8 @@ extension LotEngine {
                 postings[index].price = price
             }
         }
-        let types = classify(tracked, in: postings)
+        var types = classify(tracked, in: postings, hiding: hiddenLegs(tracked, in: postings))
+        let lines = readLines(&tracked, &types, in: postings, of: entry)
         if let index = tracked.first(where: { types[$0] == nil }) {
             fail(.unclassified, "\(postings[index].amount.commodity) is declared lotful (commodity lots: tag) but "
                 + "this posting was not classified as acquire, dispose, or transfer.", in: entry, at: index)
@@ -67,7 +68,11 @@ extension LotEngine {
         var out = postings.map { [$0] }
         var moves = Moves(gains: gains, fees: fees(of: types, in: postings))
         for index in tracked {
-            out[index] = move(index, as: types[index], postings, entry, &moves)
+            guard let message = lines.failing[index] else {
+                out[index] = move(index, as: types[index], postings, entry, &moves)
+                continue
+            }
+            fail(.noLotAmount, message, in: entry, at: index)
         }
         pricingZeros(&out, beside: tracked.filter { types[$0] == .acquire && postings[$0].price == nil })
         // A failure holds back the transfers of its own commodity alone: the
@@ -84,9 +89,24 @@ extension LotEngine {
             }
             deliver(kept, to: destinations, of: postings, in: entry, into: &out)
         }
-        guard failures.count == before else { return derived(entry, out) }
-        let generated = realise(moves.disposals, gains: gains, in: entry, into: &out)
-        return derived(entry, out, generated: generated)
+        // An entry that failed realises no gain. A line joins only once
+        // every failure of the entry is known, gains included.
+        if failures.count != before { orderFailures(from: before) }
+        let generated = failures.count == before ? realise(moves.disposals, gains: gains, in: entry, into: &out) : []
+        let moved = lines.joined.filter { index, _ in !failures[before...].contains { $0.postingIndex == index } }
+        let joined = join(moved, into: &out, types: types, of: postings, in: entry)
+        return derived(entry, out, generated: generated, joined: joined)
+    }
+
+    /// Puts the failures of an entry, from `before` on, in the order
+    /// hledger 2.0 meets them (`processTransaction`): a fee split off a
+    /// transfer is disposed of first, then the transfers are checked to add
+    /// up, and only then does it take any other lot, posting by posting.
+    private mutating func orderFailures(from before: Int) {
+        let staged = failures.indices[before...].map { offset in
+            (feeFailures.contains(offset) ? 0 : failures[offset].kind == .mismatchedTransfer ? 1 : 2, offset)
+        }
+        failures[before...] = ArraySlice(staged.sorted { $0 < $1 }.map { failures[$0.1] })
     }
 
     /// The posting at `index` as its type moves lots, in posting order.
@@ -104,12 +124,21 @@ extension LotEngine {
     /// `entry` with `postings`, what each posting its file writes was read
     /// as, and the gain postings `generated`, in place of the ones its file
     /// writes, which it keeps to be compared and written by. Each derived
-    /// posting knows the written one it comes from (`LotOrigin`).
-    private func derived(_ entry: Transaction, _ postings: [[Posting]], generated: [Posting] = []) -> Transaction {
+    /// posting knows the written one it comes from (`LotOrigin`), and the
+    /// amount a line of several moved (`join`) knows the line's others too.
+    private func derived(
+        _ entry: Transaction, _ postings: [[Posting]], generated: [Posting] = [],
+        joined: [Int: ClosedRange<Int>] = [:],
+    ) -> Transaction {
         var copy = entry
         copy.writtenPostings = entry.postings
         copy.postings = postings.enumerated().flatMap { index, pieces in
-            let origin = LotOrigin(posting: entry.postings[index], index: index, count: pieces.count)
+            let line = joined[index] ?? index ... index
+            let origin = LotOrigin(
+                posting: entry.postings[index], index: index, count: pieces.count,
+                before: Array(entry.postings[line.lowerBound ..< index]),
+                after: Array(entry.postings[index ... line.upperBound].dropFirst()),
+            )
             return pieces.map { piece in
                 var piece = piece
                 piece.lotReading = piece.lotReading ?? LotReading()

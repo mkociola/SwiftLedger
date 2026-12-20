@@ -216,7 +216,7 @@ public struct Posting: Sendable, Codable, Hashable {
     public internal(set) var balanceAssertion: Amount?
     /// Which balance `balanceAssertion` speaks of, from the operator it was
     /// written with. `.single` when the posting asserts nothing.
-    public let balanceAssertionOperator: BalanceAssertionOperator
+    public internal(set) var balanceAssertionOperator: BalanceAssertionOperator
     /// Optional posting-level clearing status (overrides the transaction status).
     public let status: ClearingStatus?
     /// Inline comment text (the part after `; ` on the posting line).

@@ -29,6 +29,10 @@ public struct LotFailure: Sendable, Hashable {
         /// A posting of a commodity tracked by lots is no acquisition,
         /// disposal or transfer.
         case unclassified
+        /// A disposal or an acquisition holds several amounts and no one
+        /// amount to move: hledger 2.0 reads the line a balance assignment
+        /// or an elided amount fills in several commodities as one posting.
+        case noLotAmount
         /// A disposal takes from an account that holds no lot of the
         /// commodity.
         case noLotsAvailable

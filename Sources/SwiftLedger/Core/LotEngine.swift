@@ -68,6 +68,9 @@ struct LotEngine {
     /// lots does not count up from one for each.
     var nextNumber: [String: Int] = [:]
     var failures: [LotFailure] = []
+    /// The places in `failures` of those a fee split off a transfer met,
+    /// which hledger 2.0 disposes of before anything else in its entry.
+    var feeFailures: Set<Int> = []
     private var gainAccountName: String?
 
     init(journal: Journal) {

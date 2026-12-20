@@ -57,7 +57,9 @@ extension LotEngine {
         for disposal in disposals {
             let posting = disposal.posting
             guard let price = posting.price else {
-                guard !disposal.isInKind else { continue }
+                // One naming no lot is taken by any method and realises
+                // no gain without a price, as hledger 2.0 reads it.
+                guard !disposal.isInKind, posting.costBasis != nil else { continue }
                 fail(.noSellingPrice, "dispose posting has no transacted price (selling price) for "
                     + posting.amount.commodity, in: entry, at: disposal.index)
                 isPriced = false
