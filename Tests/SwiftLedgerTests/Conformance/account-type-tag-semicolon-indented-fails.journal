@@ -1,0 +1,10 @@
+; The same holds on a comment line under the account line, once its own ;
+; is taken off: the jar is an expense by its name, and the rule fails.
+account expenses:jar
+    ; ;type: A
+
+assert none  type:X
+
+2026-01-01 d
+    expenses:jar   $1
+    assets

@@ -858,6 +858,13 @@ account Expenses:Car    ; fuel, parking and the car wash
 
 account Pocket:Money  ; type: X, spent as it comes
 
+; ── A semicolon inside a comment ────────────────────────────────────────────
+; hledger takes one ; off a comment, the one opening it, and reads a ; after
+; it as text, part of the tag's name when written straight before one: the
+; jar declares a tag named ;type and no type, and is an expense by its name.
+
+account Expenses:Jar  ; ;type: A
+
 ; ── The mark in force where an entry stands ─────────────────────────────────
 ; A decimal-mark line speaks from where it stands to the next one, so a file
 ; can switch marks part way through, as this one does for the refund below,

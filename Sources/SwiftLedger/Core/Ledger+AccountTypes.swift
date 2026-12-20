@@ -102,7 +102,7 @@ struct AccountDeclarations {
         var lines: [String] = []
         for item in items.dropFirst(offset + 1) {
             guard case let .comment(line) = item, line.isIndentedTagLine else { break }
-            lines.append(line)
+            lines.append(String(line.commentText))
         }
         return lines
     }
