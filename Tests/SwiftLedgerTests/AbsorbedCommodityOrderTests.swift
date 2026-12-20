@@ -61,7 +61,7 @@ import Testing
 
         let parsed = try #require(journal.transactions.first)
         let rebuilt = try Transaction(
-            date: parsed.date, description: parsed.description, postings: parsed.postings,
+            date: parsed.date, description: parsed.description, postings: parsed.postings.writtenOut,
         )
         let removed = journal.remove(.transaction(parsed))
         #expect(removed)

@@ -129,7 +129,7 @@ extension ExampleJournalTests {
         let header = try #require(lines.firstIndex(of: "2024-03-22 Refund for the coffee in Vienna (revised)"))
         #expect(Array(lines[(header + 1) ... (header + 2)]) == [
             "    Assets:EuroAccount     €4.50",
-            "    Expenses:Food:Restaurants  -€4.50",
+            "    Expenses:Food:Restaurants",
         ])
     }
 

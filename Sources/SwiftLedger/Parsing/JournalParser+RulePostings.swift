@@ -71,16 +71,18 @@ extension JournalParser {
     }
 
     /// Refuses a `;` comment line under a rule's posting whose dates hledger
-    /// 2.0 refuses (`requireDates(in:isAutomated:)`). One above every posting
-    /// is the rule's own, and dates nothing.
-    func requireRulePostingComment(at index: Int, in lines: [String]) throws {
+    /// 2.0 refuses (`requireDates(in:isAutomated:)`). One above every posting is the
+    /// rule's own, and dates nothing. The error is located at the line.
+    func requireRulePostingComment(at index: Int, in lines: [String], scan: inout BlockScan) throws {
         let trimmed = lines[index].trimmingCharacters(in: .whitespaces)
-        guard trimmed.hasPrefix(";"), let owner = indentedLineOwner(at: index, in: lines),
+        guard trimmed.hasPrefix(";"), let owner = indentedLineOwner(at: index, in: lines, scan: &scan),
               owner.keyword == "~" || owner.keyword == "=",
               let above = lines[..<index].last(where: { !$0.trimmingCharacters(in: .whitespaces).hasPrefix(";") }),
               above.first == " " || above.first == "\t"
         else { return }
-        try Self.requireDates(in: [trimmed.dropFirst()], isAutomated: owner.keyword == "=")
+        try located(line: index + 1, entry: nil) {
+            try Self.requireDates(in: [trimmed.dropFirst()], isAutomated: owner.keyword == "=")
+        }
     }
 
     /// Refuses the comment `lines` of a rule's posting when a date they
@@ -124,5 +126,44 @@ extension JournalParser {
         let (_, field) = splitAccountAndAmount(rest)
         guard let amount = splitPostingComment(field).0, amount.first == "*" else { return nil }
         return String(amount.dropFirst())
+    }
+}
+
+extension JournalParser {
+    /// How far a file's lines have been read for the block an indented line
+    /// belongs to, and what was found: the last line at the margin with no
+    /// empty line after it, and whether a line of nothing but spaces
+    /// follows it.
+    ///
+    /// Each indented line outside a dated entry asks for its block, and
+    /// walking up to the block's opening line for every one of them took a
+    /// time that grew with the square of the block's length. Carried
+    /// forward, each line is passed once. It belongs to one file's lines:
+    /// the collector an included file starts from has a new one.
+    struct BlockScan {
+        var read = 0
+        var margin: String?
+        var crossedWhitespaceLine = false
+    }
+
+    /// `indentedLineOwner(at:in:)`, reading on from where `scan` stopped
+    /// rather than back up from `index`.
+    func indentedLineOwner(
+        at index: Int, in lines: [String], scan: inout BlockScan,
+    ) -> (keyword: String, line: String)? {
+        if scan.read > index { scan = BlockScan() }
+        for line in lines[scan.read ..< index] {
+            if line.isEmpty {
+                scan.margin = nil
+            } else if !line.isIndentedLine {
+                (scan.margin, scan.crossedWhitespaceLine) = (line, false)
+            } else if line.trimmingCharacters(in: .whitespaces).isEmpty {
+                scan.crossedWhitespaceLine = true
+            }
+        }
+        scan.read = index
+        guard let margin = scan.margin else { return nil }
+        let keyword = blockKeyword(of: margin, acrossWhitespaceLine: scan.crossedWhitespaceLine)
+        return keyword.map { ($0, Self.directive(margin)) }
     }
 }

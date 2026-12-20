@@ -27,7 +27,26 @@ extension ExampleJournalTests {
         let replaced = journal.replace(.transaction(lunch), with: .transaction(renamed))
         #expect(replaced)
         let written = JournalSerializer().serialize(journal)
-        #expect(written.contains("\n    Expenses:Food:Restaurants  $25.00\n    Assets:Checking        -$25.00\n"))
+        #expect(written.contains("\n    Expenses:Food:Restaurants  $25.00\n    Assets:Checking\n"))
+    }
+
+    /// The coffee's budget posting is a zero in no commodity, and rebuilt
+    /// below the `D` line it is written with no amount, so it reads back in
+    /// no commodity rather than in dollars.
+    @Test
+    func `the example's zero in no commodity is written with no amount below the D line`() throws {
+        var journal = try JournalParser().parse(Self.exampleText)
+        let coffee = try #require(journal.transactions.first { $0.description == "Coffee, noted against the budget" })
+        #expect(coffee.postings.last?.amount == Amount(quantity: 0, commodity: ""))
+        let rebuilt = try Transaction(
+            id: coffee.id, date: coffee.date, description: "Coffee, noted again", postings: coffee.postings,
+        )
+        let replaced = journal.replace(.transaction(coffee), with: .transaction(rebuilt))
+        #expect(replaced)
+        let written = JournalSerializer().serialize(journal)
+        #expect(written.contains("\n    (Budget:Food)\n"))
+        let reread = try JournalParser().parse(written).transactions.first { $0.description == "Coffee, noted again" }
+        #expect(reread?.postings.last?.amount == Amount(quantity: 0, commodity: ""))
     }
 
     /// The commodity line with no symbol below the D line changes no mark,

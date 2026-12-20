@@ -125,7 +125,8 @@ extension LotEngine {
     /// with: at least its commodity's style in the file the entry is in, as
     /// `JournalSerializer` writes it, so that a lot is costed and a gain
     /// checked at the places the file will hold, as they will be once it is
-    /// read again. A line the file writes with no amount holds none.
+    /// read again. A price read from a file is written back at the places
+    /// it had there, and a line the file writes with no amount holds none.
     private func writtenDigits(of entry: Transaction) -> [WrittenDigits] {
         let formats = (journal.file(holding: .transaction(entry)) ?? journal).commodityFormats
         let digits = { (amount: Amount) in
@@ -133,7 +134,8 @@ extension LotEngine {
         }
         return entry.postings.map { posting in
             guard !posting.isElided, !posting.isElidedGain else { return WrittenDigits() }
-            return WrittenDigits(amount: digits(posting.amount), price: posting.price.map { digits($0.amount) })
+            let price = posting.price.map { posting.priceDigits ?? digits($0.amount) }
+            return WrittenDigits(amount: digits(posting.amount), price: price)
         }
     }
 

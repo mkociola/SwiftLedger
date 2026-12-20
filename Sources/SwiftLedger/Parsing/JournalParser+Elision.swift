@@ -54,10 +54,6 @@ extension JournalParser {
             throw LedgerError.multipleElidedPostings
         }
         let priced = lots.balancing(written, elided: rawPostings.filter { $0.amount == nil }.map(\.accountName))
-        // An entry holding a lot keeps the lines it elides elided
-        // (`Posting.isElided`).
-        let writesLot = written.contains { lots.isLotPosting($0) }
-        let holdsLot = { (leg: Posting) in writesLot || lots.isLotPosting(leg) }
         var fills: [Posting.Kind: [Amount]] = [:]
         // Each posting's index among the postings that write an amount,
         // which `priced` holds, counted once for the whole entry.
@@ -94,9 +90,12 @@ extension JournalParser {
             // write, as hledger 2.0 reads it: the remainder is a transfer.
             var unlotted = raw
             unlotted.costBasis = nil
+            // Each is marked as the line that elided its amount
+            // (`Posting.isElided`), for the lot engine and for a rebuilt
+            // entry, which leaves the amount out again.
             return try Self.postings(from: unlotted, amounts: fill, year: year).map { leg in
                 var leg = leg
-                leg.isElided = holdsLot(leg)
+                leg.isElided = true
                 return (leg, WrittenDigits())
             }
         }
@@ -163,7 +162,10 @@ extension JournalParser {
         // An amount the posting was given in place of the written one, a
         // leg of an assignment say, is not the one the line wrote.
         posting.writtenAmounts = amount == raw.amount ? raw.writtenAmounts : nil
-        posting.date2 = raw.date2
+        (posting.date2, posting.isAssigned) = (raw.date2, raw.isAssigned)
+        // A price an expression came to wrote no places of its own, and is
+        // written back with every digit it holds.
+        posting.priceDigits = raw.price.map { raw.written.price ?? LotEngine.places(of: $0.amount.quantity) }
         return posting
     }
 

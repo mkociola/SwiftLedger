@@ -8,14 +8,10 @@ import Testing
 /// written again with each entry rebuilt through `Transaction.init`, and read
 /// again, and has to give the same entries, balances, lots and lot failures.
 @Suite("rebuilding an entry that holds a lot") struct LotRebuildTests {
-    /// Journals whose rebuilt entries hledger itself reads differently.
-    ///
-    /// A rebuilt price is written in its commodity's style, `@ $50` as
-    /// `@ $50.00` where the file writes cents, and hledger 2.0 names a lot by
-    /// the places its cost was written with, so `{$50.01}` no longer names a
-    /// lot bought `@ $50`. hledger reads `= 4 ABC @ $70` on a lot parent in a
-    /// way that looks like a defect of its own (`knownDivergences`).
-    static let exceptions: Set = ["lot-disp-select-cost-first-match", "lot-assign-with-cost"]
+    /// Journals whose rebuilt entries hledger itself reads differently:
+    /// hledger reads `= 4 ABC @ $70` on a lot parent in a way that looks
+    /// like a defect of its own (`knownDivergences`).
+    static let exceptions: Set = ["lot-assign-with-cost"]
 
     static var journals: [String] {
         HledgerConformanceTests.journals.filter { $0.hasPrefix("lot-") && !exceptions.contains($0) }
@@ -167,5 +163,30 @@ import Testing
         #expect(zero.contains("0 AAPL {{$500}}"))
         let emptied = try write("2024-01-01 x\n    a  10 AAPL {{$500}}\n    b  $-500\n", 0)
         #expect(emptied.contains("0 AAPL {$50.00}"))
+    }
+
+    /// hledger 2.0 names a lot by its cost at the places the `@` price that
+    /// bought it was written with, so the `@ $50` below stays `@ $50` in a
+    /// file that writes cents everywhere else: padded to `@ $50.00` it
+    /// opens a lot `{$50.01}` no longer names by rounding, and the sale
+    /// takes the other one, in hledger as here.
+    @Test
+    func `a rebuilt purchase writes its price at the places the file wrote it with`() throws {
+        let text = "commodity ABC  ; lots:\n\n2026-01-08 buy\n    assets:a    2 ABC @ $50\n"
+            + "    assets:cash  $-100.00\n"
+        let journal = try JournalParser().parse(text)
+        let written = try JournalSerializer().serialize(Self.rebuilt(journal, from: journal.transactions))
+        #expect(written.contains("  2 ABC @ $50\n"))
+
+        // JSON written before the places were kept decodes, and such a
+        // price is written in its commodity's style, as one built in code.
+        let posting = try #require(journal.transactions.first?.postings.first)
+        #expect(posting.priceDigits == 0)
+        let data = try JSONEncoder().encode(posting)
+        var object = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        #expect(object.removeValue(forKey: "priceDigits") as? Int == 0)
+        let old = try JSONDecoder().decode(Posting.self, from: JSONSerialization.data(withJSONObject: object))
+        #expect(old.priceDigits == nil)
+        #expect(try JSONDecoder().decode(Posting.self, from: data) == posting)
     }
 }

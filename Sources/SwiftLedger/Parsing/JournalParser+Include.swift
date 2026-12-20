@@ -199,7 +199,7 @@ extension JournalParser {
     /// The path an `include` line at the margin names, as written, or `nil`
     /// for any other line. A `;` ends it, however few spaces come before it,
     /// as do the spaces after it; a `#` does not, as hledger reads it.
-    private static func includeArgument(_ line: String, lineNumber: Int) throws -> String? {
+    static func includeArgument(_ line: String, lineNumber: Int) throws -> String? {
         let body = directive(line)[...]
         guard body.hasPrefix("include") else { return nil }
         let rest = body.dropFirst("include".count)

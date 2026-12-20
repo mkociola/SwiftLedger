@@ -157,6 +157,8 @@ assert some every 15th day to 2024-03-15  Income:Salary
 ; balance, here $50.00 into a tin that held nothing, and the elided line pays
 ; for it. The balance is counted the way the assertion would be checked, over
 ; every entry dated before this one, in whichever order the file writes them.
+; An entry SwiftLedger rebuilds writes the assignment again, and not the
+; $50.00 it came to, so the line still follows the entries above it.
 2024-03-02 Top up the petty cash tin
     Assets:PettyCash       = $50.00
     Assets:Checking
@@ -267,8 +269,8 @@ end apply year
 
 ; An elided line that absorbs two commodities is read as a posting in each,
 ; and both take the line's date, though only one holds the comment. An entry
-; SwiftLedger rebuilds writes them on lines of their own, and the one without
-; the comment gets a date: tag, so the next load dates it the same.
+; SwiftLedger rebuilds writes the one line again, without an amount and with
+; its comment, so the next load reads the same two postings on the same date.
 
 2024-03-30 Ferry tickets on the card, cleared on the 3rd
     Expenses:Transport     €12,00
@@ -336,6 +338,18 @@ end apply year
     Equity:Conversion      -€100,00
     Assets:EuroAccount     €100,00 @ $1.35
 
+; ── An entry balanced at the digits it writes ───────────────────────────────
+; hledger 2.0 balances an entry at the digits it writes, so the dollar paid
+; below covers a euro priced at $1.4: forty cents is within half a dollar,
+; and the entry writes dollars in whole units. An entry SwiftLedger rebuilds
+; there is written at the digits its numbers need, as hledger's print writes
+; it, since padded to the cents this file writes dollars in it would be forty
+; cents off and would not load.
+
+2024-03-02 Euro coin from a market stall
+    Assets:EuroAccount     €1 @ $1.4
+    Assets:Checking        -$1
+
 ; ── Amounts written as sums ─────────────────────────────────────────────────
 ; An amount can be written as arithmetic, as hledger 2.0 reads it, and only
 ; the result is kept: + and - are exact, and a product or quotient is rounded,
@@ -345,9 +359,9 @@ end apply year
 ; rebuilds writes the results.
 
 2024-03-03 Dinner split three ways
-    Liabilities:CreditCard  -$107.00
-    Assets:Receivable:Sam  ($92.00 + $15.00) / 3
-    Assets:Receivable:Kim  ($92.00 + $15.00) / 3
+    Liabilities:CreditCard     -$107.00
+    Assets:Receivable:Sam      ($92.00 + $15.00) / 3
+    Assets:Receivable:Kim      ($92.00 + $15.00) / 3
     Expenses:Food:Restaurants
 
 ; ── Several commodities ─────────────────────────────────────────────────────
@@ -640,6 +654,15 @@ commodity "BRK.B"
     Equity:Conversion      -$120.00
     Assets:Checking        $120.00
 
+; A purchase with an @ price opens its lot at that price, to the places the
+; price is written with: hledger 2.0 keeps the lot below as costing $96, not
+; $96.00, and tells the two apart when a sale names one. So an entry
+; SwiftLedger rebuilds writes @ $96 again, in a file that writes cents.
+
+2024-03-29 Bought a share at a round price
+    Assets:Retirement      1 VTI @ $96
+    Assets:Checking        -$96.00
+
 ; A purchase and a sale of as many units in one entry are no transfer, though
 ; the units net to nothing: the purchase opens a lot at the cost it names, and
 ; the sale takes it at its @ price, as hledger 2.0 reads a share bought and
@@ -675,6 +698,15 @@ commodity 1.00 hrs  ; alias: 60 min
     Time:Chores            10 min
     Time:Budget            -0.17 hrs
 
+; The line that takes the minutes back may leave its amount out, as any line
+; may, and an entry SwiftLedger rebuilds leaves it out again: the third of an
+; hour it holds has no last digit, and written out it would be longer than
+; anything twenty minutes balance against.
+
+2024-03-20 Swept the yard
+    Time:Chores            20 min
+    Time:Budget
+
 ; ── A default commodity ─────────────────────────────────────────────────────
 ; A D line names the commodity a bare number is in, from the line it stands
 ; on, with the side and the style its sample shows, as hledger reads it: the
@@ -689,6 +721,15 @@ D $1000.00
 2024-03-21 Lunch, written without a symbol
     Expenses:Food:Restaurants  25.00
     Assets:Checking
+
+; A parenthesised posting with no amount is a zero in no commodity, even
+; here, and a rebuilt entry writes it with no amount again: a bare 0 below
+; the D line would read back as $0.
+
+2024-03-21 Coffee, noted against the budget
+    Expenses:Food:Restaurants  3.00
+    Assets:Checking
+    (Budget:Food)
 
 ; A commodity line with no symbol below the D line changes no mark: hledger
 ; 2.0 reads bare numbers by whichever of the two came first, so the 4.50

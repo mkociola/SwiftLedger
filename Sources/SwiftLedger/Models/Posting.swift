@@ -163,19 +163,43 @@ public struct Posting: Sendable, Codable, Hashable {
     /// file did: a written `0` would claim the gain is nothing, which hledger
     /// checks and refuses.
     public internal(set) var isElidedGain = false
-    /// Whether the file wrote this posting's line with no amount, in an
-    /// entry holding a lot posting, which the parser filled in, or one of
-    /// the postings such a line in two commodities is read as.
+    /// Whether the file wrote this posting's line with no amount, which
+    /// the parser filled in from what the rest of its group leaves over,
+    /// or one of the postings such a line in several commodities is read as.
     ///
-    /// hledger 2.0 reads such an entry by what is elided: `-10 ABC` beside an
-    /// elided `assets:cash` moves the lot to cash, and beside a written
-    /// `10 ABC` on a lot annotated `{}` it opens a lot with no cost, which
-    /// it refuses. So the lot engine reads the posting as elided, and an
-    /// entry SwiftLedger rebuilds writes it with no amount again while it is
-    /// the one line of its group that does (`JournalSerializer`). Set by the
-    /// parser alone; it takes part in `Posting ==` and is encoded, as
-    /// `isElidedGain` is.
+    /// hledger 2.0 reads an entry holding a lot by what is elided: `-10 ABC`
+    /// beside an elided `assets:cash` moves the lot to cash, and beside a
+    /// written `10 ABC` on a lot annotated `{}` it opens a lot with no cost,
+    /// which it refuses. So the lot engine reads the posting as elided. In
+    /// any entry, one SwiftLedger rebuilds writes the line with no amount
+    /// again while the next parse would fill in the amounts it holds
+    /// (`JournalSerializer.elidedLegs(of:lots:)`): written out, an amount
+    /// nobody wrote may hold more digits than the file's other amounts
+    /// balance at, the sixth of an hour ten minutes are booked as, say.
+    /// Set by the parser alone; it takes part in `Posting ==` and is
+    /// encoded, as `isElidedGain` is.
     var isElided = false
+    /// Whether a balance assignment computed this posting, a line that
+    /// writes `= BALANCE` and no amount: `amount` is what brought the
+    /// account to that balance when the file was read, and the last
+    /// posting the line was read as holds the assertion.
+    ///
+    /// An entry SwiftLedger rebuilds writes the line as the assignment
+    /// alone again, so that it goes on following the entries above it: a
+    /// written amount would freeze it. Set by the parser alone; it takes
+    /// part in `Posting ==` and is encoded, as `isElided` is.
+    var isAssigned = false
+    /// The decimal places the file wrote `price` with, those the number
+    /// needs where an expression gave it, or `nil` for a price built in
+    /// code.
+    ///
+    /// hledger 2.0 names a lot by its cost at the places the `@` price that
+    /// bought it was written with, so `@ $50` and `@ $50.00` open lots a
+    /// selector tells apart. An entry SwiftLedger rebuilds therefore writes
+    /// the price at these places, and not padded to its commodity's style.
+    /// Set by the parser alone; it takes part in `Posting ==` and is
+    /// encoded, as `isElided` is.
+    var priceDigits: Int?
     /// How hledger 2.0's lot tracking read the posting, in the entries
     /// `Ledger` derives (`Ledger.transactions(from:to:)`), or `nil` for one a
     /// journal holds, which keeps what its file writes (`lotType`).
@@ -196,7 +220,7 @@ public struct Posting: Sendable, Codable, Hashable {
     /// Optional posting-level clearing status (overrides the transaction status).
     public let status: ClearingStatus?
     /// Inline comment text (the part after `; ` on the posting line).
-    public let comment: String?
+    public internal(set) var comment: String?
     /// Full-line comments written underneath this posting, before the next
     /// posting or the end of the transaction.
     ///
@@ -204,7 +228,7 @@ public struct Posting: Sendable, Codable, Hashable {
     /// marker included, so the original layout survives a serialisation
     /// round-trip. These lines are commentary only: they are not postings and
     /// take no part in balancing.
-    public let trailingComments: [String]
+    public internal(set) var trailingComments: [String]
     /// The posting's own date, from a `date:` tag or a `[date]` bracket in its
     /// comments, or `nil` when it is dated by its transaction.
     ///
@@ -316,14 +340,15 @@ public struct Posting: Sendable, Codable, Hashable {
     /// holds, and `Ledger` reads it again.
     private enum CodingKeys: String, CodingKey {
         case accountName, writtenAccountName, kind, amount, writtenAmounts, price, costBasis, isElidedGain, isElided
-        case balanceAssertion, balanceAssertionOperator, status, comment, trailingComments, date, date2
+        case isAssigned, priceDigits, balanceAssertion, balanceAssertionOperator, status, comment, trailingComments
+        case date, date2
     }
 
     /// Decodes a posting, treating a missing `kind`, `trailingComments`,
     /// `price`, `balanceAssertion`, `balanceAssertionOperator`, `date`,
     /// `date2`, `writtenAccountName`, `writtenAmounts`, `costBasis`,
-    /// `isElidedGain` or `isElided` key as absent so that JSON written
-    /// before those keys existed still decodes. A
+    /// `isElidedGain`, `isElided`, `isAssigned` or `priceDigits` key as
+    /// absent so that JSON written before those keys existed still decodes. A
     /// posting with no `kind` is real, which is what every posting written
     /// before virtual ones were modelled was, and one with no operator
     /// asserts a single commodity, which is how every assertion was read then.
@@ -342,6 +367,8 @@ public struct Posting: Sendable, Codable, Hashable {
         costBasis = try container.decodeIfPresent(CostBasis.self, forKey: .costBasis) ?? lot?.basis
         isElidedGain = try container.decodeIfPresent(Bool.self, forKey: .isElidedGain) ?? false
         isElided = try container.decodeIfPresent(Bool.self, forKey: .isElided) ?? false
+        isAssigned = try container.decodeIfPresent(Bool.self, forKey: .isAssigned) ?? false
+        priceDigits = try container.decodeIfPresent(Int.self, forKey: .priceDigits)
         balanceAssertion = try container.decodeIfPresent(Amount.self, forKey: .balanceAssertion)
         let written = try container.decodeIfPresent(BalanceAssertionOperator.self, forKey: .balanceAssertionOperator)
         balanceAssertionOperator = balanceAssertion == nil ? .single : written ?? .single
