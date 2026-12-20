@@ -91,8 +91,11 @@ struct LotContext {
     mutating func balancing(_ postings: [Posting], elided: [String] = [], places: [Int]? = nil) -> [Posting] {
         let postings = withoutRedundantCosts(postings, places: places)
         // Most entries hold no lot, and nothing below changes one of them.
-        guard postings.contains(where: { $0.costBasis != nil || lotCommodities.contains($0.amount.commodity) })
-        else { return postings }
+        // The postings are read in place rather than copied out one by one.
+        guard postings.indices.contains(where: { index in
+            postings[index].costBasis != nil
+                || !lotCommodities.isEmpty && lotCommodities.contains(postings[index].amount.commodity)
+        }) else { return postings }
         // A priced posting taking from a lot is a disposal, and no side of
         // a transfer: `10 ABC {$50}` beside `-10 ABC @ $60` buys a lot and
         // sells one, as hledger 2.0 reads it, and the lot is priced.
@@ -150,6 +153,9 @@ struct LotContext {
     /// sells for $110, the $10 being the gain. Not where a line is elided:
     /// hledger fills that line first, and the group then balances.
     mutating func gains(in group: [Posting], balances: ([Posting]) -> Bool) -> Set<Int> {
+        // A group holding no lot has no posting that takes units of one
+        // (`holdsNoLot(_:)`), so it is answered before any is copied.
+        guard !holdsNoLot(group) else { return [] }
         let disposals = group.filter { takesLotUnits($0, in: group) }
         guard !disposals.isEmpty else { return [] }
         let gains = Set(group.indices.filter { type(of: group[$0]) == .gain })

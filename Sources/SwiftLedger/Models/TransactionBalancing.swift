@@ -80,8 +80,10 @@ enum TransactionBalancing {
         let gains = lots.gains(in: real) { group in
             if case .unbalanced = verdict(of: group, places: places) { false } else { true }
         }
+        // Most groups leave nothing out, and are balanced as they are.
+        let balanced = gains.isEmpty ? real : real.indices.filter { !gains.contains($0) }.map { real[$0] }
         return (
-            verdict(of: real.indices.filter { !gains.contains($0) }.map { real[$0] }, places: places),
+            verdict(of: balanced, places: places),
             verdict(of: priced.filter { $0.kind == .balancedVirtual }, places: places),
         )
     }
