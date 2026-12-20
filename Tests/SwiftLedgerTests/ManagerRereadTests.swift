@@ -76,7 +76,8 @@ import Testing
     }
 
     /// Changing the opening balance changes what the statement's assignment
-    /// posts, as the saved file reads it.
+    /// posts, as the saved file reads it, and a store that keeps the ledger
+    /// it is handed, rather than its text, keeps that reading too.
     @Test
     func `an edit above a balance assignment changes what it posts`() throws {
         let manager = try Self.manager("""
@@ -96,6 +97,9 @@ import Testing
             Posting(accountName: "Equity:Opening", amount: dollars(-11)),
         ])
         #expect(try manager.replace(.transaction(opening), with: .transaction(changed)))
+        #expect(manager.balance(for: "Income:Salary") == [dollars(-4)])
+        #expect(manager.balance(for: "Assets:Checking") == [dollars(15)])
+        try manager.reload()
         #expect(manager.balance(for: "Income:Salary") == [dollars(-4)])
         #expect(manager.balance(for: "Assets:Checking") == [dollars(15)])
     }

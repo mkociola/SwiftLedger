@@ -42,6 +42,21 @@ import Testing
         #expect(manager.currentJournal.transactions.first?.postings.first?.accountName == "a")
     }
 
+    /// The re-read journal is what is saved, so it carries the edit marks
+    /// of the files it was read from: a parse marks none, and the store
+    /// writes only the files that are marked.
+    @Test
+    func `a directive edited in an included file is written to it`() throws {
+        let files = try JournalFiles([
+            "top.journal": "include part.journal\n",
+            "part.journal": "P 2024-01-01 EUR $1.10\n\n2024-01-01 In\n    a  $1.00\n    b\n",
+        ])
+        defer { files.remove() }
+        let manager = try Self.manager(files)
+        #expect(try manager.replace(.directive("P 2024-01-01 EUR $1.10"), with: .directive("P 2024-01-01 EUR $1.20")))
+        #expect(try files.read("part.journal").hasPrefix("P 2024-01-01 EUR $1.20\n"))
+    }
+
     @Test
     func `ids survive a reload per file`() throws {
         let files = try JournalFiles([

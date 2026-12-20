@@ -84,7 +84,40 @@ extension LedgerManager {
             default: false
             }
         }
-        return Ledger(journal: rebooks ? reread : ledger.journal.withPostings(from: entries))
+        let booked = rebooks ? reread.marked(like: ledger.journal) : ledger.journal.withPostings(from: entries)
+        return Ledger(journal: booked)
+    }
+}
+
+extension Journal {
+    /// This journal with the edit marks (`Journal.edited`) of `old`, the
+    /// one it was read from the text of, file by file: a parse marks no
+    /// file edited, and a store that writes text writes only the files that
+    /// are. A file `old` does not hold, named by an `include` line just
+    /// added, was read from disk and is not marked.
+    func marked(like old: Journal) -> Journal {
+        var marks: [String: Bool] = [:]
+        for file in old.files.dropFirst() {
+            guard let path = file.file?.path else { continue }
+            marks[path] = (marks[path] ?? false) || file.edited.isSet
+        }
+        var copy = marked(by: marks)
+        copy.edited = old.edited
+        return copy
+    }
+
+    private func marked(by marks: [String: Bool]) -> Journal {
+        var copy = self
+        for index in items.indices {
+            guard case var .include(included) = items[index] else { continue }
+            included.journals = included.journals.map { child in
+                var child = child.marked(by: marks)
+                child.edited.isSet = child.file.flatMap { marks[$0.path] } ?? false
+                return child
+            }
+            copy.items[index] = .include(included)
+        }
+        return copy
     }
 }
 

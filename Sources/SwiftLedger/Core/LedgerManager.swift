@@ -58,11 +58,18 @@ public final class LedgerManager {
         try commit(updated, after: [item], writing: [item])
     }
 
-    /// Saves `updated`, the ledger after an edit of `items` that writes
-    /// `written`, and takes it as the next load reads it
-    /// (`reloaded(_:after:writing:)`). Nothing is saved, and the ledger in
-    /// memory stays as it is, when that reading refuses the edit or the
-    /// store's `save` throws.
+    /// Takes `updated`, the ledger after an edit of `items` that writes
+    /// `written`, as the next load reads it (`reloaded(_:after:writing:)`),
+    /// and saves that reading. Nothing is saved, and the ledger in memory
+    /// stays as it is, when the reading refuses the edit or the store's
+    /// `save` throws.
+    ///
+    /// The reading is what is saved, and not `updated`, because a store
+    /// may keep the ledger it is handed rather than its text: kept as
+    /// `updated`, a balance assignment below the edit would come back from
+    /// `reload()` posting what it posted before the edit. The reading
+    /// writes the same text, and carries the files' edit marks over, so a
+    /// store that writes text writes what it would have.
     ///
     /// The reading costs a parse of every file, which an importer adding
     /// entries in a loop would pay once per entry. So it is left out where
@@ -79,7 +86,7 @@ public final class LedgerManager {
             return entry.postings.allSatisfy { $0.price == nil || $0.priceDigits != nil }
         }
         let reloaded = skips ? updated : try Self.reloaded(updated, after: items, writing: written)
-        try store?.save(updated)
+        try store?.save(reloaded)
         ledger = reloaded
         (readsEntriesAlone, declaredLots) = skips ? (true, declaredLots) : (nil, nil)
     }
