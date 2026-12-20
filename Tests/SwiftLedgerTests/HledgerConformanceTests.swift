@@ -35,6 +35,11 @@ import Testing
         // `$-280` and `10 ABC`, for a disposal of dollar lots, which looks
         // like a defect of hledger's and is not reproduced (issue #151).
         "lot-assign-with-cost",
+        // hledger 2.0 fills the elided `assets:a` as one posting of `-10 ABC`
+        // and `$5`, and its lot tracking keeps the disposal's `-10 ABC`
+        // alone. SwiftLedger reads the line as two postings and keeps the
+        // `$5` in the account until it reads such a line as hledger does.
+        "lot-gain-beside-elided-disposal",
     ]
 
     /// The corpus, read from the repository rather than bundled, so that

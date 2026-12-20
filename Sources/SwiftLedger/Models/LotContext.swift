@@ -137,8 +137,16 @@ struct LotContext {
     /// guesses then too: `-2 ABC` beside `$110` and `income:trading $-10`
     /// sells for $110, the $10 being the gain. Not where a line is elided:
     /// hledger fills that line first, and the group then balances.
+    ///
+    /// A line that elided its amount takes no units here, whatever it was
+    /// filled with. hledger 2.0 picks an entry's gain postings before it
+    /// fills an elided line, by the amounts the file wrote
+    /// (`transactionTagGainPostings`), so a disposal only the filled line
+    /// makes sets no gain aside: `expenses:gifts  10 ABC` and
+    /// `revenues:gain  $-5` beside an elided `assets:a` balance with the
+    /// gain counted, the line taking `-10 ABC` and `$5`.
     mutating func gains(in group: [Posting], balances: ([Posting]) -> Bool) -> Set<Int> {
-        let disposals = group.filter { takesLotUnits($0, in: group) }
+        let disposals = group.filter { !$0.isElided && takesLotUnits($0, in: group) }
         guard !disposals.isEmpty else { return [] }
         let gains = Set(group.indices.filter { type(of: group[$0]) == .gain })
         let priceless = disposals.contains { $0.price == nil } && !group.contains(where: \.isElided)
