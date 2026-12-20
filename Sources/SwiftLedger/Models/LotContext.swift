@@ -42,6 +42,18 @@ struct LotContext {
         !lotCommodities.isEmpty || journal.transactions.contains { $0.postings.contains { $0.costBasis != nil } }
     }
 
+    /// Whether none of `postings`, one entry's, is a lot posting or could be
+    /// read as one: no commodity is tagged `lots:` and none of them writes a
+    /// lot. `isLotPosting(_:)` and `isLotful(_:)` are then false for every one
+    /// of them, so no posting takes units of a lot, no account is a gain, and
+    /// `balancing` changes nothing beyond `withoutRedundantCosts`. Most
+    /// entries are so, and a caller asking first skips that bookkeeping. The
+    /// postings are read in place, since copying each one out is the cost
+    /// being saved.
+    func holdsNoLot(_ postings: [Posting]) -> Bool {
+        lotCommodities.isEmpty && !postings.indices.contains { postings[$0].costBasis != nil }
+    }
+
     /// Whether `posting` is a lot posting. One in a commodity tagged
     /// `lots:` that writes no lot is one only in an account some
     /// declaration or name types, as hledger 2.0 tracks it: elsewhere it
@@ -79,8 +91,11 @@ struct LotContext {
     mutating func balancing(_ postings: [Posting], elided: [String] = [], places: [Int]? = nil) -> [Posting] {
         let postings = withoutRedundantCosts(postings, places: places)
         // Most entries hold no lot, and nothing below changes one of them.
-        guard postings.contains(where: { $0.costBasis != nil || lotCommodities.contains($0.amount.commodity) })
-        else { return postings }
+        // The postings are read in place rather than copied out one by one.
+        guard postings.indices.contains(where: { index in
+            postings[index].costBasis != nil
+                || !lotCommodities.isEmpty && lotCommodities.contains(postings[index].amount.commodity)
+        }) else { return postings }
         // A priced posting taking from a lot is a disposal, and no side of
         // a transfer: `10 ABC {$50}` beside `-10 ABC @ $60` buys a lot and
         // sells one, as hledger 2.0 reads it, and the lot is priced.
@@ -149,6 +164,9 @@ struct LotContext {
     /// `equity:conversion` filled with `-10 ABC` leaves `liabilities:a  10
     /// ABC` a disposal, and the gain beside it is left out.
     mutating func gains(in group: [Posting], balances: ([Posting]) -> Bool) -> Set<Int> {
+        // A group holding no lot has no posting that takes units of one
+        // (`holdsNoLot(_:)`), so it is answered before any is copied.
+        guard !holdsNoLot(group) else { return [] }
         let written = group.filter { !$0.isElided }
         let disposals = written.filter { takesLotUnits($0, in: written) }
         guard !disposals.isEmpty else { return [] }

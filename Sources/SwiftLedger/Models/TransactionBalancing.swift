@@ -67,8 +67,12 @@ enum TransactionBalancing {
         var lots = lots
         let postings = written == nil ? asRebuilt(postings, lots: lots) : postings
         let formats = written == nil ? formats.map { Self.formats($0, writing: postings, lots: lots) } : formats
-        let priced = lots.balancing(postings, places: amountPlaces(of: postings, written: written, formats: formats))
-        return groupVerdicts(of: priced, places: places(of: priced, written: written, formats: formats), lots: &lots)
+        let amountPlaces = amountPlaces(of: postings, written: written, formats: formats)
+        let priced = lots.balancing(postings, places: amountPlaces)
+        return groupVerdicts(
+            of: priced, places: places(of: priced, amountPlaces: amountPlaces, written: written, formats: formats),
+            lots: &lots,
+        )
     }
 
     /// The verdict for each group of `priced`, every posting already priced
@@ -81,8 +85,10 @@ enum TransactionBalancing {
         let gains = lots.gains(in: real) { group in
             if case .unbalanced = verdict(of: group, places: places) { false } else { true }
         }
+        // Most groups leave nothing out, and are balanced as they are.
+        let balanced = gains.isEmpty ? real : real.indices.filter { !gains.contains($0) }.map { real[$0] }
         return (
-            verdict(of: real.indices.filter { !gains.contains($0) }.map { real[$0] }, places: places),
+            verdict(of: balanced, places: places),
             verdict(of: priced.filter { $0.kind == .balancedVirtual }, places: places),
         )
     }
@@ -111,8 +117,9 @@ enum TransactionBalancing {
     /// balance leaves out as gains (`LotContext.gains(in:balances:)`), at the
     /// places `written` gives, as the parser balanced the entry.
     static func gains(in postings: [Posting], written: [WrittenDigits]?, lots: inout LotContext) -> [Int] {
-        let priced = lots.balancing(postings, places: amountPlaces(of: postings, written: written, formats: nil))
-        let places = places(of: priced, written: written, formats: nil)
+        let amountPlaces = amountPlaces(of: postings, written: written, formats: nil)
+        let priced = lots.balancing(postings, places: amountPlaces)
+        let places = places(of: priced, amountPlaces: amountPlaces, written: written, formats: nil)
         let real = priced.indices.filter { priced[$0].kind == .real }
         let gains = lots.gains(in: real.map { priced[$0] }) { group in
             if case .unbalanced = verdict(of: group, places: places) { false } else { true }
@@ -137,9 +144,11 @@ enum TransactionBalancing {
         func balances(_ formats: [String: CommodityFormat]) -> Bool {
             // A conversion posting matches a cost to the places it is
             // written to, so the styles decide which costs it records.
-            let postings = lots.balancing(written, places: amountPlaces(of: written, written: nil, formats: formats))
+            let amountPlaces = amountPlaces(of: written, written: nil, formats: formats)
+            let postings = lots.balancing(written, places: amountPlaces)
             let verdicts = groupVerdicts(
-                of: postings, places: places(of: postings, written: nil, formats: formats), lots: &lots,
+                of: postings, places: places(of: postings, amountPlaces: amountPlaces, written: nil, formats: formats),
+                lots: &lots,
             )
             return [verdicts.real, verdicts.bracketed].allSatisfy {
                 if case .unbalanced = $0 { false } else { true }
@@ -157,13 +166,15 @@ enum TransactionBalancing {
 
     /// The last decimal place each commodity is written in: the most digits
     /// among the posting amounts in it, or, for a commodity no posting amount
-    /// is in, among the prices in it.
+    /// is in, among the prices in it. `amountPlaces` is `amountPlaces(of:written:formats:)`
+    /// of the postings before `LotContext.balancing` priced them, which
+    /// changes only prices and so leaves it the same.
     private static func places(
         of postings: [Posting],
+        amountPlaces places: [Int],
         written: [WrittenDigits]?,
         formats: [String: CommodityFormat]?,
     ) -> [String: Int] {
-        let places = amountPlaces(of: postings, written: written, formats: formats)
         var amounts: [String: Int] = [:]
         var prices: [String: Int] = [:]
         for (index, posting) in postings.enumerated() {
@@ -351,10 +362,15 @@ extension Transaction {
         formats: [String: CommodityFormat]? = nil,
         lots: LotContext = LotContext(),
     ) throws {
-        var types = lots
-        let conversions = postings.filter { types.type(of: $0) == .conversion }
-        if conversions.count > 1, let priced = conversions.first(where: { $0.price != nil }) {
-            throw LedgerError.unreadableAmount("\(priced.amount)", reason: "conversion postings must not have a cost")
+        // Only a priced posting can be the cost refused, so an entry with
+        // none, most of them, has no account typed for it.
+        if postings.indices.contains(where: { postings[$0].price != nil }) {
+            var types = lots
+            let conversions = postings.filter { types.type(of: $0) == .conversion }
+            if conversions.count > 1, let priced = conversions.first(where: { $0.price != nil }) {
+                let reason = "conversion postings must not have a cost"
+                throw LedgerError.unreadableAmount("\(priced.amount)", reason: reason)
+            }
         }
         let verdicts = TransactionBalancing.verdicts(of: postings, written: written, formats: formats, lots: lots)
         if case let .unbalanced(residuals) = verdicts.real, let first = residuals.first {

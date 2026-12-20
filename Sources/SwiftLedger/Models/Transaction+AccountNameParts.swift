@@ -104,8 +104,14 @@ extension Transaction {
 
     /// What the account's final part holds inside its braces, when it is in
     /// braces and is not the name's only part.
+    ///
+    /// The last byte is asked first, since finding the last character walks
+    /// back over grapheme rules for every account name a posting writes. A
+    /// last character equal to `}` is that one scalar, so a name whose last
+    /// byte is anything else cannot pass the test after it, which still runs.
     private static func lotPart(of name: String) -> Substring? {
-        guard name.last == "}", let colon = name.lastIndex(of: ":") else { return nil }
+        guard name.utf8.last == UInt8(ascii: "}"), name.last == "}", let colon = name.lastIndex(of: ":")
+        else { return nil }
         let part = name[name.index(after: colon)...]
         return part.first == "{" ? part.dropFirst().dropLast() : nil
     }

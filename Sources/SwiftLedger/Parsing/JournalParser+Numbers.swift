@@ -38,7 +38,10 @@ extension JournalParser {
     /// hledger 2.0 takes for one, the no-break space among them; it refuses
     /// the others, the figure space and the ideographic space included.
     static func onlyGroups(_ character: Character) -> Bool {
-        "_' \u{A0}\u{2002}\u{2003}\u{2008}\u{2009}\u{202F}\u{205F}".contains(character)
+        switch character {
+        case "_", "'", " ", "\u{A0}", "\u{2002}", "\u{2003}", "\u{2008}", "\u{2009}", "\u{202F}", "\u{205F}": true
+        default: false
+        }
     }
 
     /// The length of the exponent opening `characters`, as hledger 2.0 reads

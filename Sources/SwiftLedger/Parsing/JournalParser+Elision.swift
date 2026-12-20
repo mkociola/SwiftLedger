@@ -44,16 +44,8 @@ extension JournalParser {
     func resolveElisions(
         _ rawPostings: [RawPosting], year: Int, lots: LotContext = LotContext(),
     ) throws -> (postings: [Posting], written: [WrittenDigits]) {
-        var lots = lots
         let amounts = rawPostings.map { raw in raw.amount.map { Self.posting(from: raw, amount: $0) } }
-        let written = amounts.compactMap(\.self)
-        let gainAccounts = lots.gains(rawPostings.map(\.accountName), among: written)
-        let gains = rawPostings.indices.map { rawPostings[$0].kind == .real && gainAccounts[$0] }
-        // hledger 2.0 infers one gain at most, the disposal's.
-        guard gains.indices.count(where: { gains[$0] && amounts[$0] == nil }) <= 1 else {
-            throw LedgerError.multipleElidedPostings
-        }
-        let priced = lots.balancing(written, elided: rawPostings.filter { $0.amount == nil }.map(\.accountName))
+        let (gains, priced) = try gainsAndPriced(rawPostings, amounts: amounts, lots: lots)
         var fills: [Posting.Kind: [Amount]] = [:]
         // Each posting's index among the postings that write an amount,
         // which `priced` holds, counted once for the whole entry.
@@ -74,14 +66,26 @@ extension JournalParser {
         }
 
         // An amount the parser inferred was written by nobody, so it brings
-        // no digits of its own and is measured at the digits it needs.
-        let resolved = try rawPostings.indices.flatMap { index -> [(Posting, WrittenDigits)] in
+        // no digits of its own and is measured at the digits it needs. The
+        // two lists are filled side by side, rather than split off a list
+        // of pairs, so that no posting is copied more than once on its way.
+        var postings: [Posting] = []
+        var digits: [WrittenDigits] = []
+        postings.reserveCapacity(rawPostings.count)
+        digits.reserveCapacity(rawPostings.count)
+        for index in rawPostings.indices {
+            if let posting = amounts[index] {
+                postings.append(posting)
+                digits.append(rawPostings[index].written)
+                continue
+            }
             let raw = rawPostings[index]
-            if let posting = amounts[index] { return [(posting, raw.written)] }
             if raw.kind == .virtual || gains[index] {
                 var posting = Self.posting(from: raw, amount: Self.zero)
                 posting.isElidedGain = gains[index]
-                return [(posting, WrittenDigits())]
+                postings.append(posting)
+                digits.append(WrittenDigits())
+                continue
             }
             guard let fill = fills[raw.kind], !fill.isEmpty else {
                 throw LedgerError.cannotResolveElision
@@ -93,13 +97,13 @@ extension JournalParser {
             // Each is marked as the line that elided its amount
             // (`Posting.isElided`), for the lot engine and for a rebuilt
             // entry, which leaves the amount out again.
-            return try Self.postings(from: unlotted, amounts: fill, year: year).map { leg in
-                var leg = leg
+            for var leg in try Self.postings(from: unlotted, amounts: fill, year: year) {
                 leg.isElided = true
-                return (leg, WrittenDigits())
+                postings.append(leg)
+                digits.append(WrittenDigits())
             }
         }
-        return (resolved.map(\.0), resolved.map(\.1))
+        return (postings, digits)
     }
 
     /// What the one posting of a group that elided its amount takes: minus the
@@ -135,6 +139,35 @@ extension JournalParser {
             .map { Amount(quantity: -$0.value.quantity, commodity: $0.key, commodityIsPrefix: $0.value.isPrefix) }
         let leftOver = remainders.filter { $0.quantity != .zero }
         return leftOver.isEmpty ? remainders : leftOver
+    }
+
+    /// Which of `rawPostings` are Gain postings the balance leaves out, index
+    /// for index with them, and the postings that write an amount as the
+    /// balance prices them (`LotContext.balancing`), in their order.
+    /// `amounts` holds, index for index, the posting each raw one reads as
+    /// when it writes an amount.
+    ///
+    /// An entry holding no lot has no gain to leave out, and `balancing`
+    /// would only drop its redundant costs (`LotContext.holdsNoLot(_:)`), so
+    /// such an entry asks for no more than that. The elided lines count only
+    /// once a lot is held, and a lot an elided line's name writes is taken
+    /// off it by `resolveElisions(_:year:lots:)`.
+    private func gainsAndPriced(
+        _ rawPostings: [RawPosting], amounts: [Posting?], lots: LotContext,
+    ) throws -> (gains: [Bool], priced: [Posting]) {
+        var lots = lots
+        let written = amounts.compactMap(\.self)
+        guard !lots.holdsNoLot(written) else {
+            let noGains = [Bool](repeating: false, count: rawPostings.count)
+            return (noGains, lots.withoutRedundantCosts(written, places: nil))
+        }
+        let gainAccounts = lots.gains(rawPostings.map(\.accountName), among: written)
+        let gains = rawPostings.indices.map { rawPostings[$0].kind == .real && gainAccounts[$0] }
+        // hledger 2.0 infers one gain at most, the disposal's.
+        guard gains.indices.count(where: { gains[$0] && amounts[$0] == nil }) <= 1 else {
+            throw LedgerError.multipleElidedPostings
+        }
+        return (gains, lots.balancing(written, elided: rawPostings.filter { $0.amount == nil }.map(\.accountName)))
     }
 
     /// What an elided amount with nothing to balance against reads as: zero

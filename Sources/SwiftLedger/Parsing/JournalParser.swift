@@ -322,14 +322,17 @@ public struct JournalParser {
                 // `sourceText`, which an untouched entry writes back.
                 let read = currentLine.spacing("\r")
                 let posting = try located(line: index + 1, entry: entry) {
-                    try parsePosting(read, lineNumber: index + 1, year: year, into: &style)
-                        .booked(by: style.accountNames)
+                    var posting = try parsePosting(read, lineNumber: index + 1, year: year, into: &style)
+                    try posting.book(by: style.accountNames)
+                    return posting
                 }
                 rawPostings.append(posting)
             }
             index += 1
         }
-        rawPostings = Self.roundingCalculated(rawPostings).map(style.commodityAliases.converted)
+        rawPostings = Self.roundingCalculated(rawPostings)
+        // Most journals declare no commodity alias, which converts nothing.
+        if !style.commodityAliases.isEmpty { rawPostings = rawPostings.map(style.commodityAliases.converted) }
 
         for raw in rawPostings {
             try requireUndatedAssignment(raw, year: header.date.year, entry: entry)
