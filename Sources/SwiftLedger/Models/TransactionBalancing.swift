@@ -337,10 +337,15 @@ extension Transaction {
         formats: [String: CommodityFormat]? = nil,
         lots: LotContext = LotContext(),
     ) throws {
-        var types = lots
-        let conversions = postings.filter { types.type(of: $0) == .conversion }
-        if conversions.count > 1, let priced = conversions.first(where: { $0.price != nil }) {
-            throw LedgerError.unreadableAmount("\(priced.amount)", reason: "conversion postings must not have a cost")
+        // Only a priced posting can be the cost refused, so an entry with
+        // none, most of them, has no account typed for it.
+        if postings.indices.contains(where: { postings[$0].price != nil }) {
+            var types = lots
+            let conversions = postings.filter { types.type(of: $0) == .conversion }
+            if conversions.count > 1, let priced = conversions.first(where: { $0.price != nil }) {
+                let reason = "conversion postings must not have a cost"
+                throw LedgerError.unreadableAmount("\(priced.amount)", reason: reason)
+            }
         }
         let verdicts = TransactionBalancing.verdicts(of: postings, written: written, formats: formats, lots: lots)
         if case let .unbalanced(residuals) = verdicts.real, let first = residuals.first {
