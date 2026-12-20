@@ -132,4 +132,13 @@ extension String {
     var isIndentedTagLine: Bool {
         isIndentedLine && trimmingCharacters(in: .whitespaces).first == ";"
     }
+
+    /// The text of a whole comment line, kept verbatim, as `Tag.all(in:)`
+    /// reads it: without its indentation and the `;` marker opening it. A
+    /// line's inline comment has had its marker taken off by the parser
+    /// already, so this is for the lines alone.
+    var commentText: Substring {
+        let text = drop { $0 == " " || $0 == "\t" }
+        return text.first == ";" ? text.dropFirst() : text
+    }
 }

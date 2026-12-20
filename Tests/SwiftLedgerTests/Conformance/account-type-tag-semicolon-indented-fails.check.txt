@@ -1,0 +1,7 @@
+hledger: Error: account-type-tag-semicolon-indented-fails.journal:6:
+6 | assert none  type:X
+
+This assert directive failed (checked over the whole journal).
+These postings matched:
+  2026-01-01  d  expenses:jar  $1
+To see the report: hledger reg -I type:X

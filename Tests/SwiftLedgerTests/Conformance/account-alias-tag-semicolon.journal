@@ -1,0 +1,8 @@
+; hledger 2.0 reads a ; opening an account line's comment text as part of
+; the next tag's name, so ;alias: declares no alias and checking stays an
+; account of its own.
+account Assets:Checking  ; ;alias: checking
+
+2024-01-01 Groceries
+    Expenses:Food  $5
+    checking
