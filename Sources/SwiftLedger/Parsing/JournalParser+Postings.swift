@@ -53,16 +53,23 @@ extension JournalParser {
         /// its own. hledger reads the lot from the name the posting is booked
         /// under, after its aliases.
         func booked(by names: AccountNameRewrites) throws -> RawPosting {
-            try Transaction.requireWholeParts(accountName)
-            try names.requireGroups(booking: accountName)
             var posting = self
-            posting.accountName = names.booked(accountName)
-            if let lot = Transaction.lotSubaccount(of: posting.accountName) {
-                posting.accountName = lot.parent
-                posting.costBasis = costBasis?.filled(from: lot.basis) ?? lot.basis
-            }
-            if posting.accountName != accountName { posting.writtenAccountName = accountName }
+            try posting.book(by: names)
             return posting
+        }
+
+        /// Books this posting as `booked(by:)` does, in place, which the
+        /// parser does for every posting line and so saves a copy of each.
+        mutating func book(by names: AccountNameRewrites) throws {
+            let written = accountName
+            try Transaction.requireWholeParts(written)
+            try names.requireGroups(booking: written)
+            accountName = names.booked(written)
+            if let lot = Transaction.lotSubaccount(of: accountName) {
+                accountName = lot.parent
+                costBasis = costBasis?.filled(from: lot.basis) ?? lot.basis
+            }
+            if accountName != written { writtenAccountName = written }
         }
     }
 
