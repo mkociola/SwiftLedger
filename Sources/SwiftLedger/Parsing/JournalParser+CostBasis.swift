@@ -126,6 +126,8 @@ extension JournalParser {
     private static func unannotated(_ field: String) throws -> (rest: String, found: [AnnotationPiece: Substring]) {
         let scan = scanAmountField(field)
         if let problem = scan.problem { throw LedgerError.unreadableAmount(field, reason: problem) }
+        // With no piece the loop below rebuilds `field` as it is.
+        guard !scan.pieces.isEmpty else { return (field, [:]) }
         var rest = ""
         var cursor = field.startIndex
         var found: [AnnotationPiece: Substring] = [:]
@@ -212,6 +214,18 @@ extension JournalParser {
     /// A piece left open is no annotation, and the amount it stands in is
     /// refused as one (`parseShapedAmount`).
     static func scanAmountField(_ field: String) -> AmountFieldScan {
+        // Only `"`, `(`, `[` and `{` open a piece (`piece(at:after:afterCost:passed:marks:)`),
+        // so a field with none of them holds none, and its comment opens at
+        // its first `;`, found as a Character, as the loop finds it.
+        guard field.utf8.contains(where: { $0 == 0x22 || $0 == 0x28 || $0 == 0x5B || $0 == 0x7B }) else {
+            return AmountFieldScan(comment: field.firstIndex(of: ";"))
+        }
+        return scanOpenedField(field)
+    }
+
+    /// `scanAmountField(_:)` of a field that holds a character a piece may
+    /// open with, walked one character at a time.
+    private static func scanOpenedField(_ field: String) -> AmountFieldScan {
         var scan = AmountFieldScan()
         var index = field.startIndex
         var segment = field.startIndex
