@@ -63,7 +63,14 @@ extension Journal {
         while entry < items.endIndex, case .comment = items[entry] {
             entry += 1
         }
-        guard entry < items.endIndex, case var .transaction(transaction) = items[entry] else { return }
+        guard entry < items.endIndex, case let .transaction(stored) = items[entry] else { return }
+        // With no comment line directly above it, the range is empty, so an
+        // entry carrying none already is left as it is. Writing it back the
+        // same would copy it out and in, and for a journal `init` just took
+        // its items from, copy all of `items` the first time.
+        let commentAbove = if entry > items.startIndex, case .comment = items[entry - 1] { true } else { false }
+        guard commentAbove || !stored.precedingComments.isEmpty else { return }
+        var transaction = stored
         transaction.precedingComments = items[attachedCommentRange(above: entry)].compactMap {
             if case let .comment(text) = $0 { text } else { nil }
         }
