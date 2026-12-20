@@ -1,0 +1,11 @@
+hledger: Error: lot-gain-beside-elided-conversion.journal:7:
+7 | 2026-02-01 cover
+  |     liabilities:a                                 10 ABC
+  |     revenues:gain                                $-5
+  |     equity:conversion
+
+This disposal's realised gain amount is wrong.
+  written:    $-5
+  calculated: 0
+
+Postings were read as: transfer-from, gain, unclassified.

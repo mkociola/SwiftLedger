@@ -1,0 +1,11 @@
+commodity ABC  ; lots:
+
+2026-01-10 buy
+    assets:a          10 ABC @ $50
+    assets:cash
+
+2026-02-01 give away
+    expenses:gifts    10 ABC
+    revenues:gain    $-5
+    assets:cash       $5
+    assets:a

@@ -673,6 +673,27 @@ commodity "BRK.B"
     Assets:Trading         -1 VTI {$97.00} @ $98.00
     Assets:Checking        $1.00
 
+; A commodity line tagged lots: tracks every unit of the commodity in lots,
+; so a line giving units away takes them from one even when it writes no
+; amount: the elided Assets:Gifts below gives up the two shares bought the
+; day before. hledger 2.0 decides which postings are gains by the amounts the
+; file writes, before it fills an elided line, and none written here takes
+; from a lot, so the broker's rebate booked to revenues:gain, the account it
+; generates gains to, is no gain left out of the balance: it balances the
+; $5.00 paid into checking.
+
+commodity VXUS  ; lots:
+
+2024-03-30 Bought two shares to give away
+    Assets:Gifts           2 VXUS @ $60.00
+    Assets:Checking        -$120.00
+
+2024-03-31 Gave the shares to charity, the broker paying a rebate
+    Expenses:Charity       2 VXUS
+    revenues:gain          -$5.00
+    Assets:Checking        $5.00
+    Assets:Gifts
+
 ; ── Another name for a commodity ────────────────────────────────────────────
 ; An alias: tag on a commodity line names another symbol for the commodity,
 ; and hledger 2.0 converts every amount written with it, in every file of the

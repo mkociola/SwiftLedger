@@ -29,7 +29,7 @@ extension JournalSerializer {
     /// the line, and the amount field `assignedField(_:format:)` gives.
     static func writtenLegs(of transaction: Transaction, lots: LotContext) -> [WrittenLeg] {
         let postings = transaction.postings
-        let elides = infersElided(postings, year: transaction.date.year, lots: lots)
+        let elides = infersElided(postings, lots: lots)
         return postings.indices.map { index in
             var posting = postings[index]
             if elides, let leg = elidedLeg(at: index, of: postings) {
@@ -54,8 +54,9 @@ extension JournalSerializer {
     /// that the two commodities are an exchange: the elided line would then
     /// be filled with another amount than the entry holds, and every
     /// amount is written out instead. The parser itself is asked, so the
-    /// answer is its own.
-    private static func infersElided(_ postings: [Posting], year: Int, lots: LotContext) -> Bool {
+    /// answer is its own. Balancing asks too, of an entry built in code
+    /// (`TransactionBalancing.asRebuilt(_:lots:)`).
+    static func infersElided(_ postings: [Posting], lots: LotContext) -> Bool {
         guard postings.contains(where: \.isElided) else { return false }
         var raws: [JournalParser.RawPosting] = []
         for (index, posting) in postings.enumerated() {
@@ -67,7 +68,8 @@ extension JournalSerializer {
                 price: posting.price, costBasis: posting.costBasis, lineNumber: 0,
             ))
         }
-        guard let read = try? JournalParser().resolveElisions(raws, year: year, lots: lots).postings,
+        // The year dates a split line by its comments, and these carry none.
+        guard let read = try? JournalParser().resolveElisions(raws, year: 2000, lots: lots).postings,
               read.count == postings.count else { return false }
         return zip(read, postings).allSatisfy { read, held in
             read.amount.quantity == held.amount.quantity && read.amount.commodity == held.amount.commodity

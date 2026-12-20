@@ -1,0 +1,10 @@
+commodity ABC  ; lots:
+
+2026-01-10 short
+    liabilities:a    -10 ABC @ $50
+    assets:cash
+
+2026-02-01 cover
+    liabilities:a     10 ABC
+    revenues:gain    $-5
+    equity:conversion

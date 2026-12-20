@@ -194,4 +194,22 @@ extension ExampleJournalTests {
         #expect(trade.postings.last?.amount == Self.dollars(-1))
         #expect(ledger.lots().filter { $0.account == "Assets:Trading" }.isEmpty)
     }
+
+    /// The gift's elided line takes the shares from their lot, and the
+    /// rebate to the gain account counts toward the balance, since no line
+    /// the file writes takes from a lot.
+    @Test
+    func `the example's gift by an elided line counts the gain posting`() throws {
+        let journal = try JournalParser().parse(Self.exampleText)
+        let gift = try #require(journal.transactions.first { $0.description.hasPrefix("Gave the shares to charity") })
+        #expect(gift.postings.map(\.amount) == [
+            Amount(quantity: 2, commodity: "VXUS"), Self.dollars(-5), Self.dollars(5),
+            Amount(quantity: -2, commodity: "VXUS"),
+        ])
+        let ledger = Ledger(journal: journal)
+        let reading = try #require(ledger.transactions().first { $0.id == gift.id })
+        #expect(reading.postings.map(\.lotType) == [nil, nil, nil, .dispose])
+        #expect(ledger.lots().filter { $0.account == "Assets:Gifts" }.isEmpty)
+        #expect(ledger.checkLots().isEmpty)
+    }
 }
