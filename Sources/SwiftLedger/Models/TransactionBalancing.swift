@@ -29,6 +29,10 @@ struct WrittenDigits {
     /// rounds a calculated amount to when the posting is an assignment
     /// (`JournalParser.roundingCalculated(_:)`), and toward nothing else.
     var assertion: Int?
+    /// The places the cost of a balance assignment, `= 4 ABC @ $70.00`, is
+    /// written with, which the leg that takes that cost writes its price
+    /// with (`JournalParser.assign`).
+    var assertionCost: Int?
     /// Whether the amount is an amount expression's result, which until
     /// its entry rounds it holds every digit it came to, `amount` being the
     /// places its expression counts toward the entry's.
@@ -61,6 +65,7 @@ enum TransactionBalancing {
         lots: LotContext = LotContext(),
     ) -> (real: BalanceVerdict, bracketed: BalanceVerdict) {
         var lots = lots
+        let postings = written == nil ? asRebuilt(postings, lots: lots) : postings
         let formats = written == nil ? formats.map { Self.formats($0, writing: postings, lots: lots) } : formats
         let amountPlaces = amountPlaces(of: postings, written: written, formats: formats)
         let priced = lots.balancing(postings, places: amountPlaces)
@@ -86,6 +91,26 @@ enum TransactionBalancing {
             verdict(of: balanced, places: places),
             verdict(of: priced.filter { $0.kind == .balancedVirtual }, places: places),
         )
+    }
+
+    /// `postings`, an entry built in code, with the lines it took from an
+    /// entry that elided their amounts (`Posting.isElided`) counted as
+    /// elided only while a rebuilt entry writes them without an amount
+    /// again (`JournalSerializer.infersElided(_:lots:)`). An edit that
+    /// changes what the line would be filled with has it written out, and
+    /// the next parse reads it as written: the elided `assets:a  -10 ABC`
+    /// of a gift, reused in a sale for `$550`, is a written disposal then,
+    /// and the gain beside it is left out of the balance
+    /// (`LotContext.gains(in:balances:)`). The parser's own entries are
+    /// elided exactly as the file wrote them and are not asked.
+    static func asRebuilt(_ postings: [Posting], lots: LotContext) -> [Posting] {
+        guard postings.contains(where: \.isElided), !JournalSerializer.infersElided(postings, lots: lots)
+        else { return postings }
+        return postings.map { posting in
+            var posting = posting
+            posting.isElided = false
+            return posting
+        }
     }
 
     /// The indices of the postings of `postings`, one entry's, that its

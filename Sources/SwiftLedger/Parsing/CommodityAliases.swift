@@ -169,7 +169,8 @@ struct CommodityAliases {
             if case let .comment(text) = $0 { text.isIndentedTagLine } else { false }
         }
         let comment = split(JournalParser.directive(line)).comment ?? ""
-        let tagLines = [comment] + below.compactMap { if case let .comment(text) = $0 { text } else { nil } }
+        let lines = below.compactMap { if case let .comment(text) = $0 { String(text.commentText) } else { nil } }
+        let tagLines = [comment] + lines
         return tagLines.flatMap(Tag.all(in:))
     }
 

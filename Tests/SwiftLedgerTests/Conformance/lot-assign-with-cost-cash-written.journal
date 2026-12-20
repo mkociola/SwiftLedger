@@ -1,0 +1,13 @@
+; A balance assignment with a cost on the lot parent, the cash it costs
+; written and the units elided: hledger 2.0 reads the assignment as one
+; posting of two amounts, the source of a transfer it cannot group.
+commodity ABC  ; lots:
+
+2026-01-10 buy
+    assets:stocks      10 ABC @ $50
+    assets:cash
+
+2026-02-01 balance assignment with a cost, the cash written
+    assets:stocks      = 4 ABC @ $70
+    assets:cash        $-280
+    assets:cash

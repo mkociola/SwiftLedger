@@ -8,13 +8,8 @@ import Testing
 /// written again with each entry rebuilt through `Transaction.init`, and read
 /// again, and has to give the same entries, balances, lots and lot failures.
 @Suite("rebuilding an entry that holds a lot") struct LotRebuildTests {
-    /// Journals whose rebuilt entries hledger itself reads differently:
-    /// hledger reads `= 4 ABC @ $70` on a lot parent in a way that looks
-    /// like a defect of its own (`knownDivergences`).
-    static let exceptions: Set = ["lot-assign-with-cost"]
-
     static var journals: [String] {
-        HledgerConformanceTests.journals.filter { $0.hasPrefix("lot-") && !exceptions.contains($0) }
+        HledgerConformanceTests.journals.filter { $0.hasPrefix("lot-") }
     }
 
     @Test(arguments: journals)
@@ -52,6 +47,32 @@ import Testing
         let written = JournalSerializer().serialize(manager.currentJournal)
         #expect(written.hasSuffix("2026-02-01 Sold, renamed\n    assets:stocks  -1 ABC @ $20\n    assets:cash\n"))
         #expect(try Ledger(journal: JournalParser().parse(written)).checkLots().isEmpty)
+    }
+
+    /// A gift's elided line reused in a sale is written out, since the
+    /// sale's amounts would fill it with nothing, and balances as the next
+    /// parse reads it: a written disposal, the gain beside it left out.
+    @Test
+    func `an elided disposal reused in a sale balances as written out`() throws {
+        let text = "commodity ABC  ; lots:\n\n"
+            + "2026-01-10 Bought\n    assets:a  10 ABC @ $0\n    assets:cash\n\n"
+            + "2026-02-01 Gave\n    expenses:gifts  10 ABC\n    assets:a\n"
+        var journal = try JournalParser().parse(text)
+        let gift = try #require(journal.transactions.last)
+        let source = try #require(gift.postings.last)
+        #expect(source.isElided)
+        let dollars = { (quantity: Decimal) in Amount(quantity: quantity, commodity: "$", commodityIsPrefix: true) }
+        let cash = Posting(accountName: "assets:cash", amount: dollars(550))
+        let gain = Posting(accountName: "revenues:gain", amount: dollars(-550))
+        let sale = try Transaction(
+            id: gift.id, date: gift.date, description: "Sold", postings: [cash, gain, source], balancedIn: journal,
+        )
+        let replaced = journal.replace(.transaction(gift), with: .transaction(sale))
+        #expect(replaced)
+        let written = JournalSerializer().serialize(journal)
+        #expect(written.hasSuffix("-10 ABC\n"))
+        #expect(try Ledger(journal: JournalParser().parse(written)).checkLots().isEmpty)
+        #expect(Ledger(journal: journal).checkLots().isEmpty)
     }
 
     /// A derived posting encodes what its file writes beside what it was
@@ -142,6 +163,50 @@ import Testing
             #expect(HledgerConformanceTests.renderLots(reading) == HledgerConformanceTests.renderLots(ledger))
             #expect(reading.checkLots().map(\.kind) == ledger.checkLots().map(\.kind), "\(name) \(when)")
         }
+    }
+
+    /// A balance assignment with a cost that sells two lots, which hledger
+    /// 2.0 reads as one posting of the units it takes, its `4 ABC @ $70`
+    /// dropped.
+    static let soldByAssignment = "commodity ABC  ; lots:\n\n"
+        + "2026-01-10 buy\n    assets:stocks      5 ABC @ $50\n    assets:cash\n\n"
+        + "2026-01-20 buy\n    assets:stocks      5 ABC @ $60\n    assets:cash\n\n"
+        + "2026-02-01 Sold\n    assets:stocks      = 4 ABC @ $70\n    assets:cash        $420\n"
+        + "    expenses:other\n"
+
+    /// The amount a line of several keeps, `= 4 ABC @ $70` taking two lots,
+    /// is written back with the line's other amounts once, even with a
+    /// posting an edit puts between its pieces.
+    @Test
+    func `a line kept as one posting is written back once around an inserted posting`() throws {
+        let ledger = try Ledger(journal: JournalParser().parse(Self.soldByAssignment))
+        var postings = try #require(ledger.transactions().last).postings
+        #expect(postings.prefix(2).map(\.lotType) == [.dispose, .dispose])
+        #expect(!postings.contains { $0.amount == Amount(quantity: 4, commodity: "ABC") })
+        postings.insert(Posting(accountName: "assets:note", amount: Amount(quantity: 0, commodity: "ABC")), at: 1)
+        let written = Transaction.written(postings)
+        #expect(written.count { $0.amount == Amount(quantity: 4, commodity: "ABC") } == 1)
+        #expect(written.count { $0.accountName == "assets:note" } == 1)
+    }
+
+    /// The same entry renamed through `LedgerManager` writes its assignment
+    /// line as the file wrote it, and reads back the same.
+    @Test
+    func `a renamed sale by assignment writes its assignment line again`() throws {
+        let journal = try JournalParser().parse(Self.soldByAssignment)
+        let manager = try LedgerManager(store: InMemoryLedgerStore(ledger: Ledger(journal: journal)))
+        let sold = try #require(Ledger(journal: manager.currentJournal).transactions().last)
+        let renamed = try Transaction(
+            id: sold.id, date: sold.date, description: "Sold, renamed", postings: sold.postings,
+            balancedIn: manager.currentJournal,
+        )
+        #expect(try manager.replace(.transaction(sold), with: .transaction(renamed)))
+        let written = JournalSerializer().serialize(manager.currentJournal)
+        let lines = written.split(separator: "\n").map { $0.split(separator: " ").joined(separator: " ") }
+        #expect(lines.contains("assets:stocks = 4 ABC @ $70"), "\(written)")
+        let reread = try JournalParser().parse(written)
+        #expect(reread.transactions.last?.postings == journal.transactions.last?.postings)
+        #expect(Ledger(journal: reread).checkLots().isEmpty)
     }
 
     /// A `{{TOTAL}}` lot on no units is read as the cost of one unit, as

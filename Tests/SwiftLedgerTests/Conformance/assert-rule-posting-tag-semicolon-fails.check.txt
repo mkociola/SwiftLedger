@@ -1,0 +1,7 @@
+hledger: Error: assert-rule-posting-tag-semicolon-fails.journal:4:
+4 | assert none  tag:^.trip
+
+This assert directive failed (checked over the whole journal).
+These postings matched:
+  2026-01-01  d  expenses  $1
+To see the report: hledger reg -I 'tag:^.trip'

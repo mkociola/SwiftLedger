@@ -58,7 +58,7 @@ extension JournalParser {
         for text in below.prefix(while: \.isIndentedLine) {
             let trimmed = text.trimmingCharacters(in: .whitespaces)
             if readingTags, text.isIndentedTagLine {
-                tagLines.append(text)
+                tagLines.append(String(text.commentText))
                 continue
             }
             readingTags = false

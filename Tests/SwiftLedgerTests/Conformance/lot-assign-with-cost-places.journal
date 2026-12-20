@@ -1,0 +1,12 @@
+; As lot-assign-with-cost-cash-written, the cost written with cents:
+; hledger 2.0 lists it at the places it was written with.
+commodity ABC  ; lots:
+
+2026-01-10 buy
+    assets:stocks      10 ABC @ $50
+    assets:cash
+
+2026-02-01 balance assignment with a cost, the cash written
+    assets:stocks      = 4 ABC @ $70.00
+    assets:cash        $-280
+    assets:cash

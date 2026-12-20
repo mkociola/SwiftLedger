@@ -1,0 +1,10 @@
+; A ; opening an account line's comment text makes ;type: a tag of another
+; name, so the jar is not declared an asset: it is an expense by its name,
+; and the rule fails.
+account expenses:jar  ; ;type: A
+
+assert none  type:X
+
+2026-01-01 d
+    expenses:jar   $1
+    assets

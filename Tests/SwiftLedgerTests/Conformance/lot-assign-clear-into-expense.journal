@@ -1,0 +1,13 @@
+; A `==` assignment clearing lotful units beside cash, into an expense:
+; hledger 2.0 reads the line as one disposal of two negative amounts, and
+; finds no one amount to dispose of.
+commodity ABC  ; lots:
+
+2026-01-10 opening
+    assets:broker      10 ABC @ $50
+    assets:broker      $100
+    equity:opening
+
+2026-02-01 clear the broker into an expense
+    assets:broker      == $0
+    expenses:gifts

@@ -73,6 +73,16 @@ extension JournalParser {
         }
     }
 
+    /// A price, or the cost a balance assignment writes, read from `raw`
+    /// as a total when `isTotal`, with the places it is written at. An
+    /// expression has no written places, since its digits are computed.
+    private func priced(
+        _ raw: String, isTotal: Bool, in style: inout JournalStyleCollector,
+    ) throws -> (price: PostingPrice?, places: Int?) {
+        let priced = try calculated(raw, in: &style)
+        return (isTotal ? .total(priced.amount) : .perUnit(priced.amount), priced.isCalculated ? nil : priced.places)
+    }
+
     func parsePosting(
         _ line: String,
         lineNumber: Int,
@@ -116,17 +126,16 @@ extension JournalParser {
                 (written.amount, written.isCalculated) = (parsed.places, parsed.isCalculated)
             }
             if let rawPrice = field.price {
-                let priced = try calculated(rawPrice, in: &style)
-                price = field.priceIsTotal ? .total(priced.amount) : .perUnit(priced.amount)
-                written.price = priced.isCalculated ? nil : priced.places
+                (price, written.price) = try priced(rawPrice, isTotal: field.priceIsTotal, in: &style)
             }
             if let rawAssertion = field.assertion {
                 (balanceAssertion, written.assertion) = try assertedAmount(rawAssertion, in: &style)
                 assertionOperator = field.assertionOperator
             }
             if let rawCost = field.assertionCost {
-                let cost = try calculated(rawCost, in: &style).amount
-                assertionCost = field.assertionCostIsTotal ? .total(cost) : .perUnit(cost)
+                (assertionCost, written.assertionCost) = try priced(
+                    rawCost, isTotal: field.assertionCostIsTotal, in: &style,
+                )
             }
         }
 
