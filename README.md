@@ -23,7 +23,7 @@ Add to your `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/mkociola/SwiftLedger", from: "1.0.0"),
+    .package(url: "https://github.com/mkociola/SwiftLedger", from: "2.0.0"),
 ],
 targets: [
     .target(name: "MyApp", dependencies: ["SwiftLedger"]),
@@ -31,6 +31,10 @@ targets: [
 ```
 
 Or in Xcode: **File → Add Package Dependencies…**, paste the URL above.
+
+SwiftLedger 2.x reads a journal the way hledger 2 reads it. If your users'
+journals are read by hledger 1, depend on `from: "1.2.0"` instead: the 1.x
+line reads them as hledger 1 does and still takes fixes backported from 2.x.
 
 ## Quick start
 
