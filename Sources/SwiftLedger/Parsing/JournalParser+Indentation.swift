@@ -157,7 +157,7 @@ extension JournalParser {
     /// included, and reads the type where it is needed
     /// (`Ledger.detailedType(of:)`).
     func requireAccountType(at index: Int, in lines: [String]) throws {
-        let comments = lines.dropFirst(index + 1).prefix(while: \.isIndentedTagLine)
+        let comments = lines.dropFirst(index + 1).prefix(while: \.isIndentedTagLine).map { String($0.commentText) }
         let comment = splitInlineComment(lines[index]).1
         _ = try DetailedAccountType.declared(in: [comment ?? ""] + comments, directive: lines[index])
     }

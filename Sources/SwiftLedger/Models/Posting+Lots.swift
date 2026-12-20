@@ -41,9 +41,15 @@ final class LotOrigin: Hashable, Sendable {
     let posting: Posting
     let index: Int
     let count: Int
+    /// The other postings of its line, before and after it, where the lot
+    /// engine kept this one alone of a line of several (`LotEngine.join`):
+    /// they are written back beside it.
+    let before: [Posting]
+    let after: [Posting]
 
-    init(posting: Posting, index: Int, count: Int) {
+    init(posting: Posting, index: Int, count: Int, before: [Posting] = [], after: [Posting] = []) {
         (self.posting, self.index, self.count) = (posting, index, count)
+        (self.before, self.after) = (before, after)
     }
 
     static func == (lhs: LotOrigin, rhs: LotOrigin) -> Bool {

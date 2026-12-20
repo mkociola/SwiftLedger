@@ -1,0 +1,11 @@
+hledger: Error: lot-assign-with-cost-cash-written.journal:11:
+   | 2026-02-01 balance assignment with a cost, the cash written
+11 |     assets:stocks                                    = 4 ABC @ $70
+   |     assets:cash                                $-280
+   |     assets:cash
+
+This transfer-from posting has amounts in several commodities (-10 ABC, 4 ABC @ $70).
+In a lot transfer, each posting should have just one commodity;
+please write these amounts on separate postings.
+
+Postings were read as: transfer-from, unclassified, transfer-to.

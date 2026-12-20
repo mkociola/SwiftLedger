@@ -138,6 +138,7 @@ import Testing
         let replacedFound = replaced.replace(.accountDirective(directive), with: .accountDirective(typed))
         #expect(replacedFound)
         #expect(Self.texts(replaced)["part.journal"] == "account Assets:Checking\n")
+        #expect(Self.texts(replaced)["top.journal"]?.contains("account Assets:Checking  ; type: A") == true)
     }
 
     @Test(arguments: [(top: "\r\n", part: "\n"), (top: "\n", part: "\r\n")])

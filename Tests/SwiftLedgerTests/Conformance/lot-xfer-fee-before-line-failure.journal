@@ -1,0 +1,17 @@
+; A transfer whose fee comes out of an empty account, beside a cleared
+; account read as a transfer of two commodities: hledger 2.0 disposes of
+; the fee before it groups the transfers, so the fee fails first.
+commodity ABC  ; lots:
+commodity XYZ  ; lots:
+
+2026-01-10 opening
+    assets:broker      5 XYZ @ $20
+    assets:broker      $100
+    equity:opening
+
+2026-02-01 a transfer with a fee from an empty account, and the broker cleared
+    assets:a           -10 ABC
+    assets:c           9 ABC
+    expenses:fees      1 ABC
+    assets:broker      == $0
+    assets:cash

@@ -1,0 +1,8 @@
+; A ; opening an entry's comment text is part of the tag's name: both
+; postings inherit ;trip, which the rule matches. The rule spells the ; as a
+; dot, since a ; on the assert line would open a comment.
+assert none  tag:^.trip
+
+2026-01-01 d  ; ;trip:
+    expenses   $1
+    assets

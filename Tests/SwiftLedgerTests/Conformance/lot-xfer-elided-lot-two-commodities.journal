@@ -1,0 +1,15 @@
+; Units moved with no price beside a lot moved by `{}`, into one elided
+; line: hledger 2.0 reads the line as the destination of the lot alone,
+; and the units find none.
+commodity ABC  ; lots:
+commodity XYZ  ; lots:
+
+2026-01-10 buy
+    assets:stocks      10 ABC @ $50
+    assets:dst         5 XYZ @ $20
+    assets:cash
+
+2026-02-01 move both into an elided line
+    assets:stocks      -10 ABC
+    assets:dst         -5 XYZ {}
+    assets:other

@@ -1,0 +1,10 @@
+; A ; opening a commodity line's comment text, or a comment line's under it,
+; makes ;lots: a tag of another name, so neither commodity is tracked by lot.
+commodity ABC  ; ;lots:
+commodity XYZ
+    ; ;lots:
+
+2026-01-15 buy
+    assets:stocks      10 ABC @ $50
+    assets:stocks      5 XYZ @ $20
+    assets:cash

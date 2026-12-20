@@ -1,0 +1,13 @@
+; A balance assignment with a cost on a liability holding a short lot:
+; hledger 2.0 reads the line as one posting, which opens the priced short
+; lot and drops the amount that cleared the old one.
+commodity ABC  ; lots:
+
+2026-01-10 open a short
+    liabilities:short      -10 ABC @ $50
+    assets:cash
+
+2026-02-01 cover by assignment with a cost
+    liabilities:short      = -4 ABC @ $40
+    assets:cash        $160
+    expenses:other

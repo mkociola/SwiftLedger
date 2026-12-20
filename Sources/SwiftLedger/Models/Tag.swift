@@ -13,13 +13,15 @@ struct Tag: Hashable {
     var value: String
 
     /// Every tag in `text`, in the order written. Each line of a multi-line
-    /// comment is read on its own, and the `;` opening a comment line is no
-    /// part of the first tag's name, `;type: L` naming `type`.
+    /// comment is read on its own. `text` is a comment's text, without the
+    /// `;` marker opening it (`String.commentText`): hledger 2.0 takes that
+    /// one marker off and reads a `;` after it as text, so `;type: L` names a
+    /// tag `;type`, and taking a second one off here would read a tag hledger
+    /// does not.
     static func all(in text: some StringProtocol) -> [Tag] {
         text.split(whereSeparator: \.isNewline).flatMap { line -> [Tag] in
             var tags: [Tag] = []
-            var rest = line.drop { $0 == " " || $0 == "\t" }
-            if rest.first == ";" { rest = rest.dropFirst() }
+            var rest = line
             while let colon = rest.firstIndex(of: ":") {
                 let name = rest[..<colon].split(omittingEmptySubsequences: false, whereSeparator: \.isWhitespace).last
                 rest = rest[rest.index(after: colon)...]

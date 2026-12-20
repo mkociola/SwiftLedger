@@ -1,0 +1,9 @@
+hledger: Error: lot-xfer-elided-lot-two-commodities.journal:12:
+12 | 2026-02-01 move both into an elided line
+   |     assets:stocks                                -10 ABC
+   |     assets:dst                                    -5 XYZ {}
+   |     assets:other
+
+transfer-from posting for ABC has no matching transfer-to posting
+
+Postings were read as: transfer-from, transfer-from, transfer-to.

@@ -1,0 +1,10 @@
+commodity ABC  ; lots:
+
+2026-01-10 buy
+    assets:stocks      10 ABC @ $50
+    assets:cash
+
+2026-02-01 sell by assignment
+    assets:stocks      = 4 ABC @ $70
+    assets:cash        $420
+    expenses:other
