@@ -32,6 +32,20 @@ import Testing
         #expect(directive.type == .asset)
     }
 
+    /// An empty comment is written as a line with nothing after its `;`, and
+    /// with a type it is the tag alone, which reads back as the value added.
+    /// A document 2.0.0 encoded with a type and an empty comment decodes the
+    /// same way.
+    @Test
+    func `an empty comment becomes the tag alone`() throws {
+        let directive = try AccountDirective(name: "jar", type: .asset, comment: "")
+        #expect(directive.comment == "type: A")
+        let text = JournalSerializer().serialize(Journal(items: [.accountDirective(directive)]))
+        #expect(try JournalParser().parse(text + "\n").accountDirective(named: "jar") == directive)
+        let document = Data(#"{"name":"jar","type":"asset","comment":""}"#.utf8)
+        #expect(try JSONDecoder().decode(AccountDirective.self, from: document) == directive)
+    }
+
     /// hledger 2.0 reads the first `type:` tag of a declaration, so the coded
     /// type is put in front of a tag that disagrees with it.
     @Test

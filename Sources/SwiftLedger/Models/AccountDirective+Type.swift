@@ -20,11 +20,14 @@ extension AccountDirective {
     /// comment carries the tag already, gains no second.
     ///
     /// The result is `comment` with a `type:` tag for `type` in front, unless
-    /// its first `type:` tag already declares it.
+    /// its first `type:` tag already declares it. An empty comment becomes
+    /// the tag alone, as a comma after it would leave the comment ending in
+    /// a space the trimmed rule refuses.
     static func comment(_ comment: String?, declaring type: AccountType?) -> String? {
         guard let type, let code = DetailedAccountType(rawValue: type.rawValue.capitalized)?.code,
               declaredType(in: comment) != type else { return comment }
-        return comment.map { "type: \(code), \($0)" } ?? "type: \(code)"
+        guard let comment, !comment.isEmpty else { return "type: \(code)" }
+        return "type: \(code), \(comment)"
     }
 
     /// The base type the first `type:` tag of `comment` declares, or `nil`
