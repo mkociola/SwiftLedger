@@ -18,6 +18,9 @@ import Foundation
 /// `Transaction.validateAccountDirectiveSyntax` gives.
 public struct AccountDirective: Sendable, Codable, Hashable {
     public let name: String
+    /// The type the comment's first `type:` tag declares, or `nil` when it
+    /// has none. A type given to `init` is kept in the comment as that tag,
+    /// for the reasons `comment(_:declaring:)` gives.
     public let type: AccountType?
     /// Inline comment text following the account name (the part after `; `).
     public let comment: String?
@@ -32,6 +35,10 @@ public struct AccountDirective: Sendable, Codable, Hashable {
     /// the reasons `Transaction.sourceText` is, and no part of the value.
     public internal(set) var sourceText: String?
 
+    /// A `type` is written into `comment` as a `type:` tag, in front of the
+    /// rest: `AccountDirective(name: "Food", type: .expense)` is written
+    /// `account Food  ; type: X`.
+    ///
     /// - Throws: `LedgerError.lineBreakInField` if `name` or `comment` holds
     ///   `\n` or `\r`; `LedgerError.syntaxInField` if `name` is empty, has
     ///   whitespace at either end or holds two spaces or tabs in a row, or if
@@ -45,6 +52,7 @@ public struct AccountDirective: Sendable, Codable, Hashable {
     /// The parser's way in, and the decoder's: the same checks, with the name
     /// the line wrote, which is the one hledger checks for an empty part.
     init(name: String, type: AccountType? = nil, comment: String?, writtenName: String?) throws {
+        let comment = Self.comment(comment, declaring: type)
         try Transaction.requireOneLine(name, at: "name")
         try Transaction.requireOneLine(comment, at: "comment")
         try Transaction.validateAccountDirectiveSyntax(name: name, comment: comment)
@@ -52,7 +60,7 @@ public struct AccountDirective: Sendable, Codable, Hashable {
         if let writtenName { try Transaction.validateAccountName(writtenName, at: "writtenName") }
         try Transaction.requireWholeParts(writtenName ?? name)
         self.name = name
-        self.type = type
+        self.type = Self.declaredType(in: comment)
         self.comment = comment
         self.writtenName = writtenName
     }

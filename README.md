@@ -304,6 +304,13 @@ Use a `type:` tag on an `account` directive to override the inferred type, as hl
 account Cash  ; type: A
 ```
 
+A type set in code is written as that tag, in front of the comment, so it wins over a `type:` tag the comment already holds, as the first one does in hledger. `AccountDirective.type` is the type the comment's first `type:` tag declares, for a parsed directive too:
+
+```swift
+let food = try AccountDirective(name: "Spending:Food", type: .expense, comment: "groceries")
+// food.comment == "type: X, groceries", written `account Spending:Food  ; type: X, groceries`
+```
+
 An `account` directive is identified by the account name it declares, not by
 the whole value — a directive parsed from `account NAME  ; note` carries that
 comment, so a value rebuilt without it will not compare equal. Look one up, or

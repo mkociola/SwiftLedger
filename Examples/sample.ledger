@@ -850,6 +850,14 @@ python
 
 account Expenses:Car    ; fuel, parking and the car wash
 
+; ── A type set in code ──────────────────────────────────────────────────────
+; An account line built in code with a type is written with the type as a
+; type: tag in front of its comment, by its one-letter code, as hledger 2.0
+; reads the first type: tag a line writes. Pocket money is not a name hledger
+; infers a type from, so the tag is what makes it an expense.
+
+account Pocket:Money  ; type: X, spent as it comes
+
 ; ── The mark in force where an entry stands ─────────────────────────────────
 ; A decimal-mark line speaks from where it stands to the next one, so a file
 ; can switch marks part way through, as this one does for the refund below,

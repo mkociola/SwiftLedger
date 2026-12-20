@@ -78,12 +78,10 @@ struct AccountDeclarations {
                 let lines = [directive.comment ?? ""] + Self.indentedComments(after: offset, in: journal.items)
                 let written = lines.flatMap { Tag.all(in: $0) }
                 tags[directive.name, default: []] += written
-                // A type set in code is what its caller asked for; one read
-                // from the file is the first `type:` tag the lines write. A
-                // tag naming no type refuses the file, so never gets here.
-                let coded = directive.type.flatMap { DetailedAccountType(rawValue: $0.rawValue.capitalized) }
-                let tagged = try? DetailedAccountType.declared(in: lines, directive: "")
-                guard let type = coded ?? tagged ?? nil else { continue }
+                // The type is the first `type:` tag the lines write, which is
+                // where a type set in code is kept too. A tag naming no type
+                // refuses the file, so never gets here.
+                guard let type = try? DetailedAccountType.declared(in: lines, directive: "") else { continue }
                 declared.insert(type)
                 types[directive.name] = types[directive.name].map { Self.higherRanked($0, type) } ?? type
             default: continue
@@ -159,10 +157,10 @@ struct AccountDeclarations {
 
 public extension Ledger {
     /// The account's type as hledger 2.0 decides it: a `type:` tag on its
-    /// `account` line or on an indented comment line under it, a type set on
-    /// an `AccountDirective` in code, the same for its nearest typed parent,
-    /// or else its name, by the patterns `DetailedAccountType` lists. `nil`
-    /// when none of these gives one.
+    /// `account` line or on an indented comment line under it, which is where
+    /// an `AccountDirective` keeps a type set in code too, the same for its
+    /// nearest typed parent, or else its name, by the patterns
+    /// `DetailedAccountType` lists. `nil` when none of these gives one.
     ///
     /// The declarations of every file the journal includes count, wherever
     /// they are written. `Account.type` in `accounts`, and every report

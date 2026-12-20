@@ -16,4 +16,18 @@ extension ExampleJournalTests {
         #expect(ledger.detailedType(of: "Assets:PoundAccount") == .asset)
         #expect(ledger.accounts.first { $0.name == "Assets:PettyCash" }?.type == .asset)
     }
+
+    /// The pocket money line is the one a directive built in code with a
+    /// type and a comment is written as, and it types the account as an
+    /// expense, which its name alone would not.
+    @Test
+    func `the example's pocket money line is a type set in code`() throws {
+        let journal = try JournalParser().parse(Self.exampleText)
+        let pocket = try #require(journal.accountDirective(named: "Pocket:Money"))
+        let built = try AccountDirective(name: "Pocket:Money", type: .expense, comment: "spent as it comes")
+        #expect(pocket == built)
+        #expect(JournalSerializer().serialize(Journal(items: [.accountDirective(built)]))
+            == "account Pocket:Money  ; type: X, spent as it comes")
+        #expect(try Ledger(journal: journal).detailedType(of: "Pocket:Money") == .expense)
+    }
 }

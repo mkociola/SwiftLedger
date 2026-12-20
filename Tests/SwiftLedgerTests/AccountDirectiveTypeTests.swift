@@ -1,0 +1,77 @@
+import Foundation
+@testable import SwiftLedger
+import Testing
+
+/// A type set on an `AccountDirective` in code is kept in its comment, as the
+/// `type:` tag hledger 2.0 reads it from, so that the line written for it
+/// types the account the same once the file is read back (issue #165).
+@Suite("account directive types") struct AccountDirectiveTypeTests {
+    /// The path the report took: a typed directive handed to the manager,
+    /// which reads back the file it writes. The value read back is the one
+    /// added, so removing the one added still finds it.
+    @Test
+    func `a type set in code is written to the file and types the account`() throws {
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("test-\(UUID().uuidString).ledger")
+        defer { try? FileManager.default.removeItem(at: url) }
+        try "".write(to: url, atomically: true, encoding: .utf8)
+        let manager = try LedgerManager(store: PlainTextJournalStore(url: url))
+        let directive = try AccountDirective(name: "Spending:Food", type: .expense)
+
+        try manager.add(.accountDirective(directive))
+        #expect(try String(contentsOf: url, encoding: .utf8) == "account Spending:Food  ; type: X\n")
+        #expect(manager.accounts().first { $0.name == "Spending:Food" }?.type == .expense)
+        #expect(try manager.remove(.accountDirective(directive)))
+        #expect(try String(contentsOf: url, encoding: .utf8) == "")
+    }
+
+    @Test
+    func `the tag goes in front of the comment`() throws {
+        let directive = try AccountDirective(name: "jar", type: .asset, comment: "coins")
+        #expect(directive.comment == "type: A, coins")
+        #expect(directive.type == .asset)
+    }
+
+    /// hledger 2.0 reads the first `type:` tag of a declaration, so the coded
+    /// type is put in front of a tag that disagrees with it.
+    @Test
+    func `a type set in code wins over a tag that disagrees`() throws {
+        let directive = try AccountDirective(name: "jar", type: .asset, comment: "type: L")
+        #expect(directive.comment == "type: A, type: L")
+        #expect(directive.type == .asset)
+    }
+
+    /// A tag naming the type, or a subtype of it, already says what the
+    /// caller asked for, and the comment is left as it is.
+    @Test(arguments: ["type: A", "type: Cash, coins"])
+    func `a tag that agrees is left alone`(comment: String) throws {
+        let directive = try AccountDirective(name: "jar", type: .asset, comment: comment)
+        #expect(directive.comment == comment)
+        #expect(directive.type == .asset)
+    }
+
+    /// hledger has no code for an unclassified account, so nothing is
+    /// written for one and the directive declares no type.
+    @Test
+    func `an unclassified type writes nothing`() throws {
+        let directive = try AccountDirective(name: "jar", type: .unclassified, comment: "coins")
+        #expect(directive.comment == "coins")
+        #expect(directive.type == nil)
+    }
+
+    @Test
+    func `a parsed directive reports the type its tag declares`() throws {
+        let journal = try JournalParser().parse("account jar  ; type: C, coins\naccount pot  ; coins\n")
+        #expect(journal.accountDirective(named: "jar")?.type == .asset)
+        #expect(journal.accountDirective(named: "pot")?.type == nil)
+    }
+
+    /// The encoded comment carries the tag already, so decoding it adds no
+    /// second one, and the decoded directive is the one encoded.
+    @Test
+    func `a decoded directive is the one encoded`() throws {
+        let directive = try AccountDirective(name: "jar", type: .expense, comment: "coins")
+        let decoded = try JSONDecoder().decode(AccountDirective.self, from: JSONEncoder().encode(directive))
+        #expect(decoded == directive)
+    }
+}
