@@ -46,6 +46,13 @@ import Testing
         #expect(try JSONDecoder().decode(AccountDirective.self, from: document) == directive)
     }
 
+    /// The comment the caller gives is held to the rules whether or not a
+    /// tag goes in front of it, so a space opening it is refused either way.
+    @Test(arguments: [AccountType.asset, nil])
+    func `a comment opening with a space is refused with or without a type`(type: AccountType?) {
+        #expect(throws: LedgerError.self) { try AccountDirective(name: "jar", type: type, comment: " note") }
+    }
+
     /// hledger 2.0 reads the first `type:` tag of a declaration, so the coded
     /// type is put in front of a tag that disagrees with it.
     @Test

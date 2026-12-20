@@ -52,10 +52,13 @@ public struct AccountDirective: Sendable, Codable, Hashable {
     /// The parser's way in, and the decoder's: the same checks, with the name
     /// the line wrote, which is the one hledger checks for an empty part.
     init(name: String, type: AccountType? = nil, comment: String?, writtenName: String?) throws {
-        let comment = Self.comment(comment, declaring: type)
         try Transaction.requireOneLine(name, at: "name")
         try Transaction.requireOneLine(comment, at: "comment")
         try Transaction.validateAccountDirectiveSyntax(name: name, comment: comment)
+        // Checked as the caller wrote it, so a tag put in front cannot make a
+        // space opening it pass. The tag adds no line break and no space at
+        // either end, so the merged comment needs no second check.
+        let comment = Self.comment(comment, declaring: type)
         try Transaction.requireOneLine(writtenName, at: "writtenName")
         if let writtenName { try Transaction.validateAccountName(writtenName, at: "writtenName") }
         try Transaction.requireWholeParts(writtenName ?? name)
