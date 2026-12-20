@@ -67,6 +67,9 @@ struct AccountNameRewrites {
     /// pattern does not have, as hledger 2.0 refuses it once the alias
     /// applies, and not before: an alias that rewrites nothing does no harm.
     func requireGroups(booking name: String) throws {
+        // With no alias in force nothing rewrites the name, and most
+        // postings are read so: it is not unwrapped only to be let go.
+        guard !aliases.isEmpty else { return }
         var current = Transaction.unwrapped(name)
         for alias in aliases.reversed() {
             let range = NSRange(current.startIndex..., in: current)
