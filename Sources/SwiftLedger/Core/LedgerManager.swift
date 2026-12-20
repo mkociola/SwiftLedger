@@ -14,6 +14,16 @@ public final class LedgerManager {
     /// (`LotContext`), kept beside `readsEntriesAlone` and for as long: an
     /// edit that is not read again changes no declaration.
     private var declaredLots: LotContext?
+    /// Each value handed to `add` or `replace` that the reading gave back
+    /// as another value (parser-only fields such as a price's places, or a
+    /// spelling the file it lands in does not write), mapped to that
+    /// reading, so the caller's value, which an undo step holds, still finds
+    /// the entry. Never pruned, because a stale value cannot misfire: it
+    /// resolves only to the exact entry its own write produced, and that
+    /// entry is gone once anyone edits it. Known limit: an entry whose
+    /// balance assignment a later edit above it recomputes no longer answers
+    /// to the value it was written from.
+    private var writtenAs: [Transaction: Transaction] = [:]
 
     public init(store: (any LedgerStore)? = nil) throws {
         self.store = store
@@ -89,6 +99,17 @@ public final class LedgerManager {
         try store?.save(reloaded)
         ledger = reloaded
         (readsEntriesAlone, declaredLots) = skips ? (true, declaredLots) : (nil, nil)
+        for case let .transaction(entry) in written where !skips {
+            let copies = reloaded.journal.transactions.filter { $0.id == entry.id }
+            if copies.count == 1, copies[0] != entry { writtenAs[entry] = copies[0] }
+        }
+    }
+
+    /// `item`, or the entry its write was read back as (`writtenAs`) when
+    /// the journal holds no exact match.
+    private func kept(_ item: JournalItem) -> JournalItem {
+        guard let entry = item.transaction, let kept = writtenAs[entry] else { return item }
+        return ledger.journal.file(holding: item) == nil ? .transaction(kept) : item
     }
 
     /// The journal's `LotContext`, read from it once per reading.
@@ -102,7 +123,9 @@ public final class LedgerManager {
     /// Removes the first occurrence of `item` from the journal.
     ///
     /// Equality is value-based: if the journal contains two structurally
-    /// identical items, only the first one is removed.
+    /// identical items, only the first one is removed. A value handed to
+    /// `add(_:)` or `replace(_:with:)` finds the entry it was written as,
+    /// until that entry is edited again (`writtenAs`).
     ///
     /// Removing a directive line rereads the journal, as adding one does, so
     /// the entries below it are booked as the saved file books them, and a
@@ -116,7 +139,7 @@ public final class LedgerManager {
     ///   raised by the parser for a directive line the file needs.
     @discardableResult
     public func remove(_ item: JournalItem) throws -> Bool {
-        let item = item.asWritten
+        let item = kept(item.asWritten)
         try requireEditable(item)
         var updated = ledger
         guard updated.remove(item) else { return false }
@@ -136,7 +159,8 @@ public final class LedgerManager {
     /// anything is written. An original that is not in the journal is reported
     /// first: `false`, whatever the replacement is. An entry `Ledger`
     /// derived by tracking lots, as `transactions(from:to:)` lists them,
-    /// finds the entry it was derived from and is written as that one.
+    /// finds the entry it was derived from and is written as that one. The
+    /// original is found as `remove(_:)` finds it.
     ///
     /// - Returns: `true` if a matching item was found and replaced;
     ///   `false` if no match exists, in which case nothing was written.
@@ -146,7 +170,7 @@ public final class LedgerManager {
     ///   lot the original wrote (`Transaction.requireKeepsLots(of:)`).
     @discardableResult
     public func replace(_ item: JournalItem, with replacement: JournalItem) throws -> Bool {
-        let (item, replacement) = (item.asWritten, replacement.asWritten)
+        let (item, replacement) = (kept(item.asWritten), replacement.asWritten)
         try requireEditable(item)
         var updated = ledger
         guard updated.replace(item, with: replacement) else { return false }
@@ -348,6 +372,6 @@ public final class LedgerManager {
     public func reload() throws {
         guard let activeStore = store else { return }
         ledger = try activeStore.load()
-        (readsEntriesAlone, declaredLots) = (nil, nil)
+        (readsEntriesAlone, declaredLots, writtenAs) = (nil, nil, [:])
     }
 }
