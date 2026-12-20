@@ -83,32 +83,45 @@ struct CommodityAliases {
         let parser = JournalParser()
         let locates = locatesErrors
         var inBlockComment = false
-        for (offset, item) in journal.items.enumerated() {
-            // A `commodity` line between `comment` and `end comment` is text,
-            // and hledger converts nothing for an alias it names.
-            if case let .directive(line) = item, inBlockComment || parser.isCommentBlockStart(line) {
-                inBlockComment = !inBlockComment || !parser.isCommentBlockEnd(line)
-                continue
-            }
-            // The line of an item is counted only for an error, as the
-            // serializer writes the file, which an unedited file it replays.
-            let here = { (error: LedgerError) in
+        /// The line of an item is counted only for an error, as the
+        /// serializer writes the file, which an unedited file it replays.
+        /// It is made only for an item that may locate one, an include or a
+        /// `commodity` line, and not for each of the entries around them.
+        func locating(_ offset: Int) -> (LedgerError) -> LedgerError {
+            { error in
                 guard locates else { return error }
                 let line = JournalSerializer().serializedFiles(journal)[0].itemLines[offset]
                 return locate(.inJournal(line: line, entry: nil, underlying: error))
             }
-            if case let .include(included) = item {
+        }
+        // Each item is read in place, so that no entry is copied out.
+        for offset in journal.items.indices {
+            let written: String
+            switch journal.items[offset] {
+            // A `commodity` line between `comment` and `end comment` is text,
+            // and hledger converts nothing for an alias it names.
+            case let .directive(line) where inBlockComment || parser.isCommentBlockStart(line):
+                inBlockComment = !inBlockComment || !parser.isCommentBlockEnd(line)
+                continue
+            case let .include(included):
+                let here = locating(offset)
                 for child in included.journals {
                     let path = child.file?.path ?? ""
                     try read(child, locate: { here(.inIncludedFile(path, underlying: $0)) }, lines: &lines)
                 }
+                continue
+            case let .directive(line):
+                written = line
+            default:
+                continue
             }
             // The keyword ends at a space or a tab, as `declareFormat` reads
             // it. hledger converts `$5` under `commodity<tab>USD 1.00 ; alias:
             // $` as it does under the line written with a space.
-            guard case let .directive(written) = item, case let line = JournalParser.directive(written),
-                  line.hasPrefix("commodity"), line.dropFirst("commodity".count).first?.isWhitespace == true
+            let line = JournalParser.directive(written)
+            guard line.hasPrefix("commodity"), line.dropFirst("commodity".count).first?.isWhitespace == true
             else { continue }
+            let here = locating(offset)
             do {
                 try declare(from: line, tags: Self.tags(declaredAt: offset, in: journal), lines: &lines, locate: here)
             } catch let located as Located {

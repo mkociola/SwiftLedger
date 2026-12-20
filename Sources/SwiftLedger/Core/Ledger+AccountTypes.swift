@@ -65,14 +65,14 @@ struct AccountDeclarations {
     private mutating func read(_ journal: Journal) {
         let parser = JournalParser()
         var inBlockComment = false
-        for (offset, item) in journal.items.enumerated() {
+        // Each item is read in place: copying every entry out to find the
+        // few declarations among them costs more than the rest of the walk.
+        for offset in journal.items.indices {
+            switch journal.items[offset] {
             // The parser keeps the lines of a block comment as directives,
             // but they are text: a `commodity` line there declares nothing.
-            if case let .directive(line) = item, inBlockComment || parser.isCommentBlockStart(line) {
+            case let .directive(line) where inBlockComment || parser.isCommentBlockStart(line):
                 inBlockComment = !parser.isCommentBlockEnd(line)
-                continue
-            }
-            switch item {
             case let .include(included): included.journals.forEach { read($0) }
             case let .accountDirective(directive):
                 let lines = [directive.comment ?? ""] + Self.indentedComments(after: offset, in: journal.items)
