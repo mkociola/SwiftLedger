@@ -29,6 +29,10 @@ struct WrittenDigits {
     /// rounds a calculated amount to when the posting is an assignment
     /// (`JournalParser.roundingCalculated(_:)`), and toward nothing else.
     var assertion: Int?
+    /// The places the cost of a balance assignment, `= 4 ABC @ $70.00`, is
+    /// written with, which the leg that takes that cost writes its price
+    /// with (`JournalParser.assign`).
+    var assertionCost: Int?
     /// Whether the amount is an amount expression's result, which until
     /// its entry rounds it holds every digit it came to, `amount` being the
     /// places its expression counts toward the entry's.

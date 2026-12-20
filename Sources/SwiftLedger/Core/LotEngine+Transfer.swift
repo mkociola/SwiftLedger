@@ -81,7 +81,11 @@ extension LotEngine {
             )
             portion.price = postings[fee].price.map { .perUnit($0.cost(of: units) / units) }
             portion.balanceAssertion = nil
-            guard let parts = take(portion, for: "disposal", entry, index) else { return unchanged() }
+            let count = failures.count
+            guard let parts = take(portion, for: "disposal", entry, index) else {
+                feeFailures.formUnion(count ..< failures.count)
+                return unchanged()
+            }
             let isInKind = portion.price == nil && !isBudgeted(portion, in: postings)
             let disposal = Disposal(posting: portion, index: index, parts: parts, isInKind: isInKind)
             moves.disposals.append(disposal)

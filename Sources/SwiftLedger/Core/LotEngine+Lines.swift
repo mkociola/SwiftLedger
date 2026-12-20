@@ -16,7 +16,9 @@ extension LotEngine {
         let isOptedOut: Bool
         /// Whether any of its amounts is in a commodity tracked by lots.
         let isLotful: Bool
-        let hasBasis: Bool
+        let isElided: Bool
+        /// Its amounts that name a lot.
+        let based: [Int]
         let hasPrice: Bool
         let amounts: [Amount]
         /// The amounts a transfer is matched by: the ones naming a lot, or,
@@ -25,6 +27,16 @@ extension LotEngine {
 
         var isNegative: Bool {
             amounts.contains { $0.quantity < 0 }
+        }
+
+        var hasBasis: Bool {
+            !based.isEmpty
+        }
+
+        /// The amount an elided asset line moves alone, the one that took
+        /// the lot of the posting it balances.
+        var basisLeg: Int? {
+            isElided && isAsset && based.count == 1 ? based.first : nil
         }
 
         /// Whether `amount` takes units out of lots: a negative one, or a
@@ -65,28 +77,39 @@ extension LotEngine {
     /// `4 ABC @ $70`, and an elided line filled with `$-280` and `10 ABC`,
     /// both dispose. A disposal moves the one amount that takes units out
     /// of lots alone, which may be in a commodity no lot holds, as `$-280`
-    /// is, and an acquisition the one that adds them; with several it moves
-    /// none, and hledger 2.0 reports it. A transfer of several amounts cannot be grouped by
-    /// commodity, which hledger 2.0 reports before it takes any lot.
+    /// is, and an acquisition the one that adds them. With several it moves
+    /// none, and hledger 2.0 reports it when its walk through the entry
+    /// reaches the line, so the failure is returned, by the amount it is
+    /// reported at, for `process(_:)` to report there. A transfer of several
+    /// amounts cannot be grouped by commodity, which hledger 2.0 reports
+    /// before it takes any lot, sources before destinations.
+    ///
+    /// An elided line one amount of which took the lot of the posting it
+    /// balances (`withElidedBases(_:)`) moves that amount alone, as hledger
+    /// 2.0 moves the amount its balancing gave a lot, and drops the rest.
     ///
     /// The entry's other postings keep the reading `classify(_:in:)` gave
     /// them, which takes the amounts of these lines one by one as their
-    /// counterparts, as the corpus has needed so far.
+    /// counterparts, but for those `hiddenLegs(_:in:)` names.
     ///
     /// A line that fails is reported at its first lotful amount and moves
     /// nothing, which holds back that commodity's transfers alone, as any
-    /// failing posting does (`process(_:)`). Its transfers are reported
-    /// first, sources before destinations, as hledger 2.0 groups them.
+    /// failing posting does (`process(_:)`).
     mutating func readLines(
         _ tracked: inout [Int], _ types: inout [Int: LotPostingType], in postings: [Posting], of entry: Transaction,
-    ) -> [Int: ClosedRange<Int>] {
+    ) -> (joined: [Int: ClosedRange<Int>], failing: [Int: String]) {
         let lines = Self.lines(of: postings).map { line($0, of: postings) }
         let fromEquity = lines.contains { $0.isEquity && !$0.hasBasis }
-        let readings = lines.filter { line in
-            line.legs.count > 1 && line.isReal && !line.hasBasis && line.legs.contains(where: tracked.contains)
-                && (line.isAsset || line.isShort && (line.hasPrice || !fromEquity))
+        let readings = lotLines(of: lines, tracked: tracked).filter { line in
+            !line.hasBasis && (line.isAsset || line.isShort && (line.hasPrice || !fromEquity))
         }.map { ($0, $0.isShort ? shortReading(of: $0, among: lines) : reading(of: $0, among: lines)) }
-        var joined: [Int: ClosedRange<Int>] = [:]
+        var (joined, failing): ([Int: ClosedRange<Int>], [Int: String]) = ([:], [:])
+        for line in lotLines(of: lines, tracked: tracked) {
+            guard let index = line.basisLeg else { continue }
+            tracked.removeAll { line.legs.contains($0) && $0 != index }
+            line.legs.filter { $0 != index }.forEach { types[$0] = nil }
+            joined[index] = line.legs
+        }
         let transfers: [LotPostingType?] = [.transferFrom, .transferTo]
         let ordered = transfers.flatMap { kind in readings.filter { $0.1 == kind } }
             + readings.filter { !transfers.contains($0.1) }
@@ -104,17 +127,41 @@ extension LotEngine {
                     + "(\(listed(line.legs, of: postings))).", in: entry, at: at)
             case let kind?:
                 let moved = line.legs.filter { line.isOutflow(postings[$0].amount) == (kind == .dispose) }
-                guard moved.count == 1, let index = moved.first else {
-                    fail(.noLotAmount, "\(kind.rawValue) posting has no cost basis", in: entry, at: at)
-                    continue
+                let index = moved.count == 1 ? moved[0] : at
+                if moved.count == 1 { joined[index] = line.legs } else {
+                    failing[index] = "\(kind.rawValue) posting has no cost basis"
                 }
                 tracked.append(index)
                 types[index] = kind
-                joined[index] = line.legs
             }
         }
         tracked.sort()
-        return joined
+        return (joined, failing)
+    }
+
+    /// The amounts of lines of several in `postings` that hledger 2.0 does
+    /// not take as the counterpart of another posting: the positive ones
+    /// of a line moving out of lots, which its posting does not receive,
+    /// and, in an elided line one amount of which took a lot, the others,
+    /// since a posting naming a lot is matched by that amount alone
+    /// (`transactionClassifyLotPostings`).
+    mutating func hiddenLegs(_ tracked: [Int], in postings: [Posting]) -> Set<Int> {
+        let lines = Self.lines(of: postings).map { line($0, of: postings) }
+        return Set(lotLines(of: lines, tracked: tracked).flatMap { line in
+            line.legs.filter { leg in
+                if let basisLeg = line.basisLeg { return leg != basisLeg }
+                return !line.hasBasis && line.isNegative && postings[leg].amount.quantity > 0
+            }
+        })
+    }
+
+    /// The lines of several among `lines` that the lot reading takes up:
+    /// real, in an asset or a liability, one amount of them `tracked`.
+    private func lotLines(of lines: [Line], tracked: [Int]) -> [Line] {
+        lines.filter { line in
+            line.legs.count > 1 && line.isReal && (line.isAsset || line.isShort)
+                && line.legs.contains(where: tracked.contains)
+        }
     }
 
     /// Makes each line of `joined` whose amount moved the one posting
@@ -156,13 +203,14 @@ extension LotEngine {
     private mutating func line(_ legs: ClosedRange<Int>, of postings: [Posting]) -> Line {
         let first = postings[legs.lowerBound]
         let base = context.type(of: first)?.base
-        let hasBasis = postings[legs].contains { $0.costBasis != nil }
+        let based = legs.filter { postings[$0].costBasis != nil }
+        let hasBasis = !based.isEmpty
         let lotsTag = context.accounts.lotsTag(of: first.accountName)?.tag.value.uppercased()
         return Line(
             legs: legs, account: first.accountName, isReal: first.kind == .real, isAsset: base == .asset,
             isShort: base == .liability, isEquity: base == .equity, isOptedOut: !hasBasis && lotsTag == "NONE",
             isLotful: postings[legs].contains { context.lotCommodities.contains($0.amount.commodity) },
-            hasBasis: hasBasis, hasPrice: postings[legs].contains { $0.price != nil },
+            isElided: first.isElided, based: based, hasPrice: postings[legs].contains { $0.price != nil },
             amounts: postings[legs].map(\.amount),
             keys: postings[legs].filter { !hasBasis || $0.costBasis != nil }.map(\.amount),
         )
@@ -242,7 +290,8 @@ extension LotEngine {
         return ordered.map { index in
             let posting = postings[index]
             let price = posting.price.map { price in
-                if case .total = price { " @@ " + shown(price.amount) } else { " @ " + shown(price.amount) }
+                let shown = shown(price.amount, places: posting.priceDigits)
+                if case .total = price { return " @@ " + shown } else { return " @ " + shown }
             }
             return shown(posting.amount) + (price ?? "")
         }.joined(separator: ", ")

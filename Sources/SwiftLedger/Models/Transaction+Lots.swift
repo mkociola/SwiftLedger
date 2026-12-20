@@ -16,10 +16,12 @@ extension Transaction {
     /// as become that posting again, and a gain posting `Ledger` made up is
     /// left out. Where some of them are gone, each left is the written
     /// posting with its own amount. The other postings of a line the lot
-    /// engine kept one of (`LotOrigin.before`) are put back beside it. Any
-    /// other posting is kept as it is.
+    /// engine kept one of (`LotOrigin.before`) are put back beside it, once,
+    /// however an edit split up its pieces. Any other posting is kept as it
+    /// is.
     static func written(_ postings: [Posting]) -> [Posting] {
         var written: [Posting] = []
+        var restored: Set<ObjectIdentifier> = []
         var start = postings.startIndex
         while start < postings.endIndex {
             let posting = postings[start]
@@ -36,7 +38,8 @@ extension Transaction {
                 if case .total = part.price { part.price = nil }
                 return part
             }
-            written += origin.before + parts + origin.after
+            let isFirst = restored.insert(ObjectIdentifier(origin)).inserted
+            written += isFirst ? origin.before + parts + origin.after : parts
             start = end
         }
         return written

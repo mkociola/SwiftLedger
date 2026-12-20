@@ -118,8 +118,9 @@ extension JournalParser {
                 assertionOperator = field.assertionOperator
             }
             if let rawCost = field.assertionCost {
-                let cost = try calculated(rawCost, in: &style).amount
-                assertionCost = field.assertionCostIsTotal ? .total(cost) : .perUnit(cost)
+                let cost = try calculated(rawCost, in: &style)
+                assertionCost = field.assertionCostIsTotal ? .total(cost.amount) : .perUnit(cost.amount)
+                written.assertionCost = cost.isCalculated ? nil : cost.places
             }
         }
 

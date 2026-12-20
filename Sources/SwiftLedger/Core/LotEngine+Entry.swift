@@ -58,7 +58,7 @@ extension LotEngine {
                 postings[index].price = price
             }
         }
-        var types = classify(tracked, in: postings)
+        var types = classify(tracked, in: postings, hiding: hiddenLegs(tracked, in: postings))
         let lines = readLines(&tracked, &types, in: postings, of: entry)
         if let index = tracked.first(where: { types[$0] == nil }) {
             fail(.unclassified, "\(postings[index].amount.commodity) is declared lotful (commodity lots: tag) but "
@@ -68,7 +68,11 @@ extension LotEngine {
         var out = postings.map { [$0] }
         var moves = Moves(gains: gains, fees: fees(of: types, in: postings))
         for index in tracked {
-            out[index] = move(index, as: types[index], postings, entry, &moves)
+            guard let message = lines.failing[index] else {
+                out[index] = move(index, as: types[index], postings, entry, &moves)
+                continue
+            }
+            fail(.noLotAmount, message, in: entry, at: index)
         }
         pricingZeros(&out, beside: tracked.filter { types[$0] == .acquire && postings[$0].price == nil })
         // A failure holds back the transfers of its own commodity alone: the
@@ -85,17 +89,26 @@ extension LotEngine {
             }
             deliver(kept, to: destinations, of: postings, in: entry, into: &out)
         }
-        let joined = join(lines, into: &out, types: types, of: postings, in: entry, failed: failures[before...])
         guard failures.count == before else {
-            // hledger 2.0 checks that the entry's transfers add up before
-            // it takes any lot, so that failure comes first.
+            orderFailures(from: before)
             let failed = failures[before...]
-            failures[before...] = failed.filter { $0.kind == .mismatchedTransfer }
-                + failed.filter { $0.kind != .mismatchedTransfer }
+            let joined = join(lines.joined, into: &out, types: types, of: postings, in: entry, failed: failed)
             return derived(entry, out, joined: joined)
         }
         let generated = realise(moves.disposals, gains: gains, in: entry, into: &out)
+        let joined = join(lines.joined, into: &out, types: types, of: postings, in: entry, failed: failures[before...])
         return derived(entry, out, generated: generated, joined: joined)
+    }
+
+    /// Puts the failures of an entry, from `before` on, in the order
+    /// hledger 2.0 meets them (`processTransaction`): a fee split off a
+    /// transfer is disposed of first, then the transfers are checked to add
+    /// up, and only then does it take any other lot, posting by posting.
+    private mutating func orderFailures(from before: Int) {
+        let staged = failures.indices[before...].map { offset in
+            (feeFailures.contains(offset) ? 0 : failures[offset].kind == .mismatchedTransfer ? 1 : 2, offset)
+        }
+        failures[before...] = ArraySlice(staged.sorted { $0 < $1 }.map { failures[$0.1] })
     }
 
     /// The posting at `index` as its type moves lots, in posting order.

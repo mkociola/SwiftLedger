@@ -268,6 +268,11 @@ extension JournalParser {
                 leg.costBasis = nil
                 leg.balanceAssertion = index == amounts.count - 1 ? asserted : nil
                 leg.price = price
+                // The costed leg writes its price as the assignment wrote
+                // the cost, `$70.00`, as hledger 2.0 shows it.
+                if price != nil, cost != nil, index == amounts.count - 1 {
+                    leg.written.price = raw.written.assertionCost
+                }
                 leg.comment = index == 0 ? raw.comment : nil
                 leg.date2 = date2
                 leg.movesNothing = amount == Self.zero

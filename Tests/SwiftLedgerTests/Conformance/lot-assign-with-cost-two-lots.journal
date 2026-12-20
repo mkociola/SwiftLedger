@@ -1,0 +1,16 @@
+; A balance assignment with a cost that disposes of two lots: hledger 2.0
+; keeps its assertion on the parent and drops the costed amount.
+commodity ABC  ; lots:
+
+2026-01-10 buy
+    assets:stocks      5 ABC @ $50
+    assets:cash
+
+2026-01-20 buy
+    assets:stocks      5 ABC @ $60
+    assets:cash
+
+2026-02-01 sell by assignment
+    assets:stocks      = 4 ABC @ $70
+    assets:cash        $420
+    expenses:other

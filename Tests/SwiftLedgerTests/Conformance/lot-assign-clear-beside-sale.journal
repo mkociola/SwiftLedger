@@ -1,0 +1,15 @@
+; A sale beside a `==` assignment that clears the other commodity: hledger
+; 2.0 reads the assignment as one disposal, which receives none of the
+; units sold, so the sale is a disposal too and realises its gain.
+commodity ABC  ; lots:
+commodity XYZ  ; lots:
+
+2026-01-10 buy
+    assets:stocks      10 ABC @ $50
+    assets:dst         5 XYZ @ $20
+    assets:cash
+
+2026-02-01 sell and reassign
+    assets:stocks      -10 ABC @ $70
+    assets:dst         == 10 ABC
+    expenses:misc

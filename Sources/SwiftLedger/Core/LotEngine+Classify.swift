@@ -33,8 +33,11 @@ extension LotEngine {
     ///
     /// Each posting is read on its own here. A line read as several, of
     /// one amount each, is read again as the one posting hledger 2.0 keeps
-    /// of it (`readLines`).
-    mutating func classify(_ tracked: [Int], in postings: [Posting]) -> [Int: LotPostingType] {
+    /// of it (`readLines`), and the amounts of such lines at `hidden`
+    /// receive no units another posting sends (`hiddenLegs(_:in:)`).
+    mutating func classify(
+        _ tracked: [Int], in postings: [Posting], hiding hidden: Set<Int> = [],
+    ) -> [Int: LotPostingType] {
         var types: [Int: LotPostingType] = [:]
         var assets: [Int] = []
         for index in tracked {
@@ -49,7 +52,9 @@ extension LotEngine {
         let outflows = assets.filter { postings[$0].amount.quantity < 0 }
         let inflows = assets.filter { postings[$0].amount.quantity > 0 }
         for index in outflows {
-            types[index] = isTransferFrom(index, to: inflows, of: assets, in: postings) ? .transferFrom : .dispose
+            let receiving = inflows.filter { !hidden.contains($0) }
+            types[index] = isTransferFrom(index, to: inflows, receiving: receiving, of: assets, in: postings)
+                ? .transferFrom : .dispose
         }
         let sources = outflows.filter { types[$0] == .transferFrom }
         for index in inflows {
@@ -59,10 +64,10 @@ extension LotEngine {
     }
 
     private mutating func isTransferFrom(
-        _ index: Int, to inflows: [Int], of assets: [Int], in postings: [Posting],
+        _ index: Int, to inflows: [Int], receiving: [Int], of assets: [Int], in postings: [Posting],
     ) -> Bool {
         let posting = postings[index]
-        if counterpart(of: index, among: inflows, in: postings) { return true }
+        if counterpart(of: index, among: receiving, in: postings) { return true }
         if posting.costBasis != nil, sumCounterpart(of: index, among: assets, in: postings) { return true }
         if posting.costBasis != nil, equityCounterpart(of: index, in: postings) { return true }
         return posting.price == nil && inflows.contains { other in
