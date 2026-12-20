@@ -111,12 +111,7 @@ extension LotEngine {
             commodities.append(commodity)
         }
         for commodity in commodities {
-            var into = destinations.filter { postings[$0].amount.commodity == commodity }
-            if let sources = moves.sources[commodity], !sources.contains(where: { postings[$0].costBasis != nil }) {
-                // The failure holds back this commodity's transfer alone, as
-                // `process(_:)` holds back the failed commodities'.
-                guard spread(&into, of: postings, in: entry) else { continue }
-            }
+            let into = destinations.filter { postings[$0].amount.commodity == commodity }
             let sent = (moves.moved[commodity] ?? []).reduce(Decimal.zero) { $0 + $1.quantity }
             let received = into.reduce(Decimal.zero) { $0 + postings[$1].amount.quantity }
             if moves.sources[commodity] == nil {
@@ -148,32 +143,6 @@ extension LotEngine {
                 }
             }
         }
-    }
-
-    /// Drops from `into`, the destinations of a transfer whose sources name
-    /// no lot, each posting the entry leaves out an amount of that also
-    /// takes another commodity. hledger 2.0 reads such a line as one
-    /// posting of several commodities: as a disposal where one of them is
-    /// negative, so that the transfer misses it, and otherwise as a
-    /// destination, which fails here, returning `false`.
-    private mutating func spread(_ into: inout [Int], of postings: [Posting], in entry: Transaction) -> Bool {
-        for index in into where postings[index].isElided {
-            let line = postings.filter { other in
-                other.isElided && other.kind == postings[index].kind && other.accountName == postings[index].accountName
-            }
-            guard line.count > 1 else { continue }
-            if line.contains(where: { $0.amount.quantity < 0 }) {
-                into.removeAll { $0 == index }
-                continue
-            }
-            let amounts = line.map(\.amount).sorted {
-                $0.commodity.unicodeScalars.lexicographicallyPrecedes($1.commodity.unicodeScalars)
-            }
-            fail(.mismatchedTransfer, "This transfer-to posting has amounts in several commodities "
-                + "(\(amounts.map { shown($0) }.joined(separator: ", "))).", in: entry, at: index)
-            return false
-        }
-        return true
     }
 
     /// The destination at `index`, taking its units off the front of

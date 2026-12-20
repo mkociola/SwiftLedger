@@ -79,17 +79,25 @@ extension JournalSerializer {
     /// rest of the group leaves, which is what they hold, since the entry
     /// balances. Otherwise each is written with its amount.
     static func elidedLeg(at index: Int, of postings: [Posting]) -> ElidedLeg? {
+        elidedLine(holding: index, of: postings).map { index == $0.lowerBound ? .first : .continued }
+    }
+
+    /// The postings the line of `postings` that wrote no amount was read
+    /// as, `index` among them, where `elidedLeg(at:of:)` writes them as one
+    /// line again; `nil` for any other posting. The lot engine reads them
+    /// as one posting too, as hledger 2.0 does (`LotEngine.lines(of:)`).
+    static func elidedLine(holding index: Int, of postings: [Posting]) -> ClosedRange<Int>? {
         let posting = postings[index]
         guard posting.isElided else { return nil }
         let legs = postings.indices.filter { postings[$0].isElided && postings[$0].kind == posting.kind }
-        guard let first = legs.first, legs == Array(first ..< first + legs.count),
+        guard let first = legs.first, let last = legs.last, legs == Array(first ... last),
               legs.allSatisfy({ leg in
                   postings[leg].accountName == posting.accountName
                       && postings[leg].writtenAccountName == posting.writtenAccountName
                       && postings[leg].price == nil && postings[leg].balanceAssertion == nil
               })
         else { return nil }
-        return index == first ? .first : .continued
+        return first ... last
     }
 
     /// A posting's place in a line written with no amount.

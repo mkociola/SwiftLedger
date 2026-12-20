@@ -15,7 +15,9 @@ extension Transaction {
     /// wrote it (`LotOrigin`): the postings one written posting was read
     /// as become that posting again, and a gain posting `Ledger` made up is
     /// left out. Where some of them are gone, each left is the written
-    /// posting with its own amount. Any other posting is kept as it is.
+    /// posting with its own amount. The other postings of a line the lot
+    /// engine kept one of (`LotOrigin.before`) are put back beside it. Any
+    /// other posting is kept as it is.
     static func written(_ postings: [Posting]) -> [Posting] {
         var written: [Posting] = []
         var start = postings.startIndex
@@ -27,17 +29,14 @@ extension Transaction {
                 continue
             }
             let end = postings[start...].firstIndex { $0.lotReading?.origin !== origin } ?? postings.endIndex
-            if end - start == origin.count {
-                written.append(origin.posting)
-            } else {
-                written += postings[start ..< end].map { piece in
-                    var part = origin.posting
-                    (part.amount, part.writtenAmounts) = (piece.amount, nil)
-                    (part.isElided, part.isElidedGain) = (false, false)
-                    if case .total = part.price { part.price = nil }
-                    return part
-                }
+            let parts = end - start == origin.count ? [origin.posting] : postings[start ..< end].map { piece in
+                var part = origin.posting
+                (part.amount, part.writtenAmounts) = (piece.amount, nil)
+                (part.isElided, part.isElidedGain) = (false, false)
+                if case .total = part.price { part.price = nil }
+                return part
             }
+            written += origin.before + parts + origin.after
             start = end
         }
         return written

@@ -30,6 +30,10 @@ extension LotEngine {
     /// is the other side of a transfer with no source, in a liability too,
     /// and opens the lot from the cost it writes, as the usual opening
     /// entry does (`LotContext.balancing(_:elided:)`).
+    ///
+    /// Each posting is read on its own here. A line read as several, of
+    /// one amount each, is read again as the one posting hledger 2.0 keeps
+    /// of it (`readLines`).
     mutating func classify(_ tracked: [Int], in postings: [Posting]) -> [Int: LotPostingType] {
         var types: [Int: LotPostingType] = [:]
         var assets: [Int] = []

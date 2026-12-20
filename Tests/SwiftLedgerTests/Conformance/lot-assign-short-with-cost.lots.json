@@ -1,0 +1,42 @@
+[
+  {
+    "account": "assets:cash",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 660,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "expenses:other",
+    "amounts": [
+      {
+        "commodity": "ABC",
+        "mantissa": -10,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "liabilities:short:{2026-01-10, $50}",
+    "amounts": [
+      {
+        "commodity": "ABC",
+        "mantissa": -10,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "liabilities:short:{2026-02-01, \"0001\", $40}",
+    "amounts": [
+      {
+        "commodity": "ABC",
+        "mantissa": -4,
+        "places": 0
+      }
+    ]
+  }
+]

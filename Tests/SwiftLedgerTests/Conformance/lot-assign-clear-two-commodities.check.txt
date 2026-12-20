@@ -1,0 +1,10 @@
+hledger: Error: lot-assign-clear-two-commodities.journal:12:
+   | 2026-02-01 clear the broker into cash
+12 |     assets:broker                                    == $0
+   |     assets:cash
+
+This transfer-from posting has amounts in several commodities ($-100, -10 ABC).
+In a lot transfer, each posting should have just one commodity;
+please write these amounts on separate postings.
+
+Postings were read as: transfer-from, transfer-to.

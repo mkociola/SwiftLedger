@@ -78,8 +78,9 @@ extension JournalSerializer {
     /// among them: assigned ones in a row, to one account, the last of
     /// which holds the assertion. `nil` for any other posting, and for one
     /// whose line lost the posting holding its assertion to an edit, which
-    /// is then written as the amount it holds.
-    private static func assignedLine(holding index: Int, in postings: [Posting]) -> ClosedRange<Int>? {
+    /// is then written as the amount it holds. The lot engine reads them
+    /// as one posting too, as hledger 2.0 does (`LotEngine.lines(of:)`).
+    static func assignedLine(holding index: Int, in postings: [Posting]) -> ClosedRange<Int>? {
         let posting = postings[index]
         guard posting.isAssigned else { return nil }
         let isLeg = { (other: Posting) in

@@ -41,7 +41,7 @@ extension LotEngine {
         var entry = entry
         if entry.writtenDigits?.count != entry.postings.count { entry.writtenDigits = writtenDigits(of: entry) }
         var postings = withElidedBases(entry)
-        let tracked = trackedPostings(postings)
+        var tracked = trackedPostings(postings)
         pricingBases(&postings, except: Set(tracked))
         // An entry whose lot postings are all untracked, in an expense or
         // an untyped account, still has its gain postings checked, against
@@ -58,7 +58,8 @@ extension LotEngine {
                 postings[index].price = price
             }
         }
-        let types = classify(tracked, in: postings)
+        var types = classify(tracked, in: postings)
+        let lines = readLines(&tracked, &types, in: postings, of: entry)
         if let index = tracked.first(where: { types[$0] == nil }) {
             fail(.unclassified, "\(postings[index].amount.commodity) is declared lotful (commodity lots: tag) but "
                 + "this posting was not classified as acquire, dispose, or transfer.", in: entry, at: index)
@@ -84,9 +85,17 @@ extension LotEngine {
             }
             deliver(kept, to: destinations, of: postings, in: entry, into: &out)
         }
-        guard failures.count == before else { return derived(entry, out) }
+        let joined = join(lines, into: &out, types: types, of: postings, in: entry, failed: failures[before...])
+        guard failures.count == before else {
+            // hledger 2.0 checks that the entry's transfers add up before
+            // it takes any lot, so that failure comes first.
+            let failed = failures[before...]
+            failures[before...] = failed.filter { $0.kind == .mismatchedTransfer }
+                + failed.filter { $0.kind != .mismatchedTransfer }
+            return derived(entry, out, joined: joined)
+        }
         let generated = realise(moves.disposals, gains: gains, in: entry, into: &out)
-        return derived(entry, out, generated: generated)
+        return derived(entry, out, generated: generated, joined: joined)
     }
 
     /// The posting at `index` as its type moves lots, in posting order.
@@ -104,12 +113,21 @@ extension LotEngine {
     /// `entry` with `postings`, what each posting its file writes was read
     /// as, and the gain postings `generated`, in place of the ones its file
     /// writes, which it keeps to be compared and written by. Each derived
-    /// posting knows the written one it comes from (`LotOrigin`).
-    private func derived(_ entry: Transaction, _ postings: [[Posting]], generated: [Posting] = []) -> Transaction {
+    /// posting knows the written one it comes from (`LotOrigin`), and the
+    /// amount a line of several moved (`join`) knows the line's others too.
+    private func derived(
+        _ entry: Transaction, _ postings: [[Posting]], generated: [Posting] = [],
+        joined: [Int: ClosedRange<Int>] = [:],
+    ) -> Transaction {
         var copy = entry
         copy.writtenPostings = entry.postings
         copy.postings = postings.enumerated().flatMap { index, pieces in
-            let origin = LotOrigin(posting: entry.postings[index], index: index, count: pieces.count)
+            let line = joined[index] ?? index ... index
+            let origin = LotOrigin(
+                posting: entry.postings[index], index: index, count: pieces.count,
+                before: Array(entry.postings[line.lowerBound ..< index]),
+                after: Array(entry.postings[index ... line.upperBound].dropFirst()),
+            )
             return pieces.map { piece in
                 var piece = piece
                 piece.lotReading = piece.lotReading ?? LotReading()

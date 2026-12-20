@@ -1,0 +1,13 @@
+; A `==` assignment clearing lotful units beside cash, into an elided line:
+; hledger 2.0 reads each line as one posting of two commodities, so the
+; transfer it finds cannot be grouped by commodity.
+commodity ABC  ; lots:
+
+2026-01-10 opening
+    assets:broker      10 ABC @ $50
+    assets:broker      $100
+    equity:opening
+
+2026-02-01 clear the broker into cash
+    assets:broker      == $0
+    assets:cash

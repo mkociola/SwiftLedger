@@ -1,0 +1,8 @@
+hledger: Error: lot-assign-clear-into-expense.journal:11:
+11 | 2026-02-01 clear the broker into an expense
+   |     assets:broker                                    == $0
+   |     expenses:gifts
+
+dispose posting has no cost basis
+
+Postings were read as: dispose, unclassified.
