@@ -87,6 +87,17 @@ import Testing
         #expect(journal.accountDirective(named: "pot")?.type == nil)
     }
 
+    /// hledger 2.0 does not take a `;` opening an `account` line's comment
+    /// as a second comment marker: `account jar  ; type: A, ;alias: jar`
+    /// declares a tag named `;alias`, and no alias. The tag put in front of
+    /// such a comment leaves it read the same way.
+    @Test
+    func `a semicolon after the tag stays part of the next tag's name`() throws {
+        let directive = try AccountDirective(name: "jar", type: .asset, comment: ";alias: jar")
+        #expect(directive.comment == "type: A, ;alias: jar")
+        #expect(try Tag.all(in: #require(directive.comment)).map(\.name) == ["type", ";alias"])
+    }
+
     /// The encoded comment carries the tag already, so decoding it adds no
     /// second one, and the decoded directive is the one encoded.
     @Test
