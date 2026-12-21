@@ -34,6 +34,7 @@ extension Transaction {
             let parts = end - start == origin.count ? [origin.posting] : postings[start ..< end].map { piece in
                 var part = origin.posting
                 (part.amount, part.writtenAmounts) = (piece.amount, nil)
+                part.expressionLine = nil
                 (part.isElided, part.isElidedGain) = (false, false)
                 if case .total = part.price { part.price = nil }
                 return part

@@ -195,6 +195,7 @@ extension JournalParser {
         // An amount the posting was given in place of the written one, a
         // leg of an assignment say, is not the one the line wrote.
         posting.writtenAmounts = amount == raw.amount ? raw.writtenAmounts : nil
+        posting.expressionLine = amount == raw.amount ? raw.expressionLine : nil
         (posting.date2, posting.isAssigned) = (raw.date2, raw.isAssigned)
         // A price an expression came to wrote no places of its own, and is
         // written back with every digit it holds.
