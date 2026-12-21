@@ -323,8 +323,10 @@ let removed = journal.removeAccountDirective(named: "Expenses:Rent")
 // reproduces the line verbatim, which is what an undo step needs. It lands
 // at the end of the journal (or in front of a block comment left open there),
 // not at the line's old position. The indented lines under the directive,
-// its subdirectives, are removed with it and not carried.
+// its subdirectives, are removed with it and carried, so they come back too.
 journal.append(.accountDirective(removed!))
+// `removed!.renamed(to: "Expenses:Housing")` is the same declaration, comment
+// and subdirectives included, for another account.
 ```
 
 `Ledger` and `LedgerManager` expose the same pair; the manager's removal is

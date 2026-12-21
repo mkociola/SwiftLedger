@@ -34,6 +34,13 @@ public struct AccountDirective: Sendable, Codable, Hashable {
     /// built in code. Written back in place of the line the fields make, for
     /// the reasons `Transaction.sourceText` is, and no part of the value.
     public internal(set) var sourceText: String?
+    /// The lines indented under this one, its `note`, `type` and comment
+    /// lines, as the journal held them when this directive was looked up or
+    /// removed by name (`Journal.removeAccountDirective(named:)`), so that
+    /// `Journal.append(_:)` writes them back under it. Empty for a directive
+    /// built in code. Not part of the value, and not encoded, as
+    /// `Transaction.precedingComments` is not.
+    var subdirectives: [JournalItem] = []
 
     /// A `type` is written into `comment` as a `type:` tag, in front of the
     /// rest: `AccountDirective(name: "Food", type: .expense)` is written
@@ -307,9 +314,9 @@ public struct Journal: Sendable, Codable, Hashable {
     /// before the directive: under another directive, a line hledger refuses
     /// and so does the parser, and under an entry, a posting nobody wrote
     /// that the next parse booked (issue #117). A blank line ends the block,
-    /// as it does for the parser, so the next declaration's lines stay. The
-    /// directive handed back does not carry them; an undo restores the line
-    /// alone.
+    /// as it does for the parser, so the next declaration's lines stay.
+    /// `removeAccountDirective(named:)` hands them back on the directive it
+    /// returns, for an undo to put back.
     private mutating func removeItem(at index: Int) {
         edited.isSet = true
         let removed = items[index]
@@ -318,12 +325,8 @@ public struct Journal: Sendable, Codable, Hashable {
         } else {
             index
         }
-        items.removeSubrange(start ... index)
-        if case .accountDirective = removed {
-            while start < items.count, let text = items[start].verbatimLine, text.isIndentedLine {
-                items.remove(at: start)
-            }
-        }
+        let end = if case .accountDirective = removed { subdirectiveRange(below: index).upperBound } else { index + 1 }
+        items.removeSubrange(start ..< end)
         attachComments(from: start)
     }
 
@@ -362,7 +365,8 @@ public struct Journal: Sendable, Codable, Hashable {
     /// an appended `account` directive lands (the end of the journal, or in front of a
     /// block comment left open there) and not at its old position.
     /// Removing by value through `remove(_:)` can do neither. The subdirectives
-    /// are not carried: an undo restores the declaration without them.
+    /// are carried too, so appending the returned value puts the whole block
+    /// back.
     ///
     /// If two lines declare the same account, only the first is removed, in
     /// the search order `remove(_:)` uses.
@@ -372,8 +376,9 @@ public struct Journal: Sendable, Codable, Hashable {
     public mutating func removeAccountDirective(named name: String) -> AccountDirective? {
         for (index, item) in items.enumerated() {
             guard case let .accountDirective(directive) = item, directive.name == name else { continue }
+            let block = withSubdirectives(directive, at: index)
             removeItem(at: index)
-            return directive
+            return block
         }
         return editIncluded { $0.removeAccountDirective(named: name) }
     }

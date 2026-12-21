@@ -270,8 +270,9 @@ public final class LedgerManager {
     ///
     /// - Returns: The directive removed — `type` and `comment` included, ready
     ///   to hand back to `add(_:)` as an undo step — or `nil` if `name` was not
-    ///   declared. The indented lines under the directive go with it and are
-    ///   not carried (`Journal.removeAccountDirective(named:)`).
+    ///   declared. The indented lines under the directive go with it, and
+    ///   `add(_:)` writes them back under it
+    ///   (`Journal.removeAccountDirective(named:)`).
     /// - Throws: The parser's error when the file would no longer load, a
     ///   lot sale left unbalanced by removing the Gain account it books its
     ///   gain to say, and nothing is written; or any error raised by the
