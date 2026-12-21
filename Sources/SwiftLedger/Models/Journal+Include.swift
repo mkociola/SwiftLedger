@@ -98,8 +98,9 @@ public extension Journal {
     /// it does not compare equal.
     func accountDirective(named name: String) -> AccountDirective? {
         for file in files {
-            for case let .accountDirective(directive) in file.items where directive.name == name {
-                return directive
+            for (index, item) in file.items.enumerated() {
+                guard case let .accountDirective(directive) = item, directive.name == name else { continue }
+                return file.withSubdirectives(directive, at: index)
             }
         }
         return nil

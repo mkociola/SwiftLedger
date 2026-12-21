@@ -110,10 +110,16 @@ extension Journal {
     }
 
     /// The items `append(_:)` inserts at `index` for `item`: an entry's
-    /// comment lines in front of it, then the entry carrying them. The
+    /// comment lines in front of it, then the entry carrying them, or an
+    /// `account` directive with the lines indented under it after it. The
     /// indented lines a posting or a block above `index` would take are
     /// written flush left, so they stay the entry's.
     func withAttachedComments(_ item: JournalItem, at index: Int) -> [JournalItem] {
+        if case var .accountDirective(directive) = item {
+            let below = directive.subdirectives
+            directive.subdirectives = []
+            return [.accountDirective(directive)] + below
+        }
         guard case var .transaction(transaction) = item else { return [item] }
         let entryAbove = if index > items.startIndex, case .transaction = items[index - 1] { true } else { false }
         if entryAbove || blockAbove(index) {

@@ -38,4 +38,52 @@ import Testing
         #expect(removed)
         #expect(JournalSerializer().serialize(journal) == Self.without)
     }
+
+    /// A block that ends the file, with no line ending after it, so appending
+    /// it puts it back where it was.
+    static let last = "account Assets:Checking\n    note current account\n\n"
+        + "account Assets:Savings  ; type: A\n    note savings\n    ; for the statement"
+
+    @Test
+    func `the directive removed by name carries its subdirectives back`() throws {
+        var journal = try JournalParser().parse(Self.last)
+        let taken = journal.removeAccountDirective(named: "Assets:Savings")
+        let removed = try #require(taken)
+        #expect(JournalSerializer().serialize(journal) == "account Assets:Checking\n    note current account\n")
+        journal.append(.accountDirective(removed))
+        #expect(JournalSerializer().serialize(journal) == Self.last)
+    }
+
+    @Test
+    func `the directive looked up by name carries its subdirectives`() throws {
+        var journal = try JournalParser().parse(Self.last)
+        let declared = try #require(journal.accountDirective(named: "Assets:Savings"))
+        journal.removeAccountDirective(named: "Assets:Savings")
+        journal.append(.accountDirective(declared))
+        #expect(JournalSerializer().serialize(journal) == Self.last)
+    }
+
+    @Test
+    func `a renamed directive keeps its comment and subdirectives`() throws {
+        var journal = try JournalParser().parse(Self.last)
+        let taken = journal.removeAccountDirective(named: "Assets:Savings")
+        let removed = try #require(taken)
+        let renamed = try removed.renamed(to: "Assets:Reserve")
+        #expect(renamed.type == .asset)
+        journal.append(.accountDirective(renamed))
+        #expect(JournalSerializer().serialize(journal)
+            == Self.last.replacingOccurrences(of: "Assets:Savings", with: "Assets:Reserve"))
+    }
+
+    /// Through the manager, which reads the file back after each save, the
+    /// block comes back whole at the end of the file.
+    @Test
+    func `a manager removal and add give the block back`() throws {
+        let ledger = try Ledger(journal: JournalParser().parse(Self.last))
+        let manager = try LedgerManager(store: InMemoryLedgerStore(ledger: ledger))
+        let removed = try #require(try manager.removeAccountDirective(named: "Assets:Savings"))
+        try manager.add(.accountDirective(removed))
+        #expect(JournalSerializer().serialize(manager.currentJournal)
+            .hasSuffix("account Assets:Savings  ; type: A\n    note savings\n    ; for the statement\n"))
+    }
 }
