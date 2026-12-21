@@ -88,12 +88,14 @@ public final class LedgerManager {
     /// written afresh. An entry that carries the lines it was parsed from
     /// replays them, read under whatever was in force where they stood, so
     /// it is always read where it lands, and so is one with a price built
-    /// in code, which the reading gives the places it is written with.
+    /// in code, which the reading gives the places it is written with. So is
+    /// one with an amount expression, whose line the serializer may write as
+    /// its value instead, which the reading then books without the line.
     private func commit(_ updated: Ledger, after items: [JournalItem], writing written: [JournalItem] = []) throws {
         let alone = readsEntriesAlone ?? ledger.journal.readsEntriesAlone
         let skips = alone && items.allSatisfy(\.isEntryReadAlone) && written.allSatisfy { item in
             guard let entry = item.transaction, entry.sourceText == nil else { return false }
-            return entry.postings.allSatisfy { $0.price == nil || $0.priceDigits != nil }
+            return entry.postings.allSatisfy { ($0.price == nil || $0.priceDigits != nil) && $0.expressionLine == nil }
         }
         let reloaded = skips ? updated : try Self.reloaded(updated, after: items, writing: written)
         try store?.save(reloaded)

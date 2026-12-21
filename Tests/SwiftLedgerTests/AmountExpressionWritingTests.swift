@@ -106,6 +106,24 @@ import Testing
         #expect(entry.postings.first?.amount.quantity == Decimal(string: "33.33"))
     }
 
+    @Test
+    func `the manager books a fallen back expression as the file reads it`() throws {
+        let text = "2026-01-05 Split\n    (a)  $100 / 3\n"
+        let ledger = try Ledger(journal: JournalParser().parse(text))
+        let manager = try LedgerManager(store: InMemoryLedgerStore(ledger: ledger))
+        let old = try #require(manager.currentJournal.transactions.first)
+        let cents = try Amount(quantity: #require(Decimal(string: "0.01")), commodity: "$", commodityIsPrefix: true)
+        let cleared = try Transaction(
+            id: old.id, date: old.date, status: .cleared, description: old.description,
+            postings: old.postings + [Posting(accountName: "c", kind: .virtual, amount: cents)],
+            balancedIn: manager.currentJournal,
+        )
+        #expect(try manager.replace(.transaction(old), with: .transaction(cleared)))
+        let saved = JournalSerializer().serialize(manager.currentJournal)
+        let reread = try JournalParser().parse(saved)
+        #expect(manager.currentJournal.transactions.map(\.postings) == reread.transactions.map(\.postings))
+    }
+
     @Test(arguments: ["    (a)  $50 * 2", "    ; hidden", "    (a)  $5 * 2\n    (b)  $7"])
     func `stale or malformed expression metadata cannot replace a posting`(_ line: String) throws {
         let saved = try clearing("2026-01-05 Split\n    (a)  $5 * 2\n") { $0[0].expressionLine = line }

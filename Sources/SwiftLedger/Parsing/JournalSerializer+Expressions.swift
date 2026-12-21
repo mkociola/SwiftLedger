@@ -8,7 +8,7 @@ extension JournalSerializer {
         var proposed = lines
         for (index, posting) in expressions {
             // A decoded posting must never supply an extra journal line.
-            guard let line = posting.expressionLine, !line.utf8.contains(10), !line.utf8.contains(13) else { continue }
+            guard let line = posting.expressionLine, !line.contains(where: \.isNewline) else { continue }
             proposed[index] = line
         }
 
@@ -34,8 +34,8 @@ extension JournalSerializer {
             }
             if !changed {
                 // An assignment needs the rest of the journal to resolve.
-                if entry.rawPostings.contains(where: JournalParser.isAssignment) { return proposed }
-                return (try? parser.transaction(of: entry)) == nil ? lines : proposed
+                let assigns = entry.rawPostings.contains(where: JournalParser.isAssignment)
+                return assigns || (try? parser.transaction(of: entry)) != nil ? proposed : lines
             }
         }
         return lines
