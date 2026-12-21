@@ -82,8 +82,9 @@ public enum LedgerError: Error, Sendable, Equatable {
     /// amount, `10 AAPL {$50}`, or in a lot subaccount's name, which the
     /// associated value quotes. The lot decides what the units cost and
     /// which disposal they answer, and nothing else in the entry records
-    /// it, so `LedgerManager.replace(_:with:)` refuses the edit rather than
-    /// write the entry without it. A replacement that carries the lot over,
+    /// it, so `LedgerManager.replace(_:with:allowingDroppedLots:)` refuses
+    /// the edit rather than write the entry without it, unless told the lot
+    /// is dropped on purpose. A replacement that carries the lot over,
     /// as `Posting.costBasis` or under the same account name, or puts
     /// another lot in its place, is written.
     case droppedCostBasis(String)
