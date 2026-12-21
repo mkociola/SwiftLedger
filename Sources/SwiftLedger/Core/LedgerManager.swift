@@ -164,19 +164,27 @@ public final class LedgerManager {
     /// finds the entry it was derived from and is written as that one. The
     /// original is found as `remove(_:)` finds it.
     ///
+    /// - Parameter allowingDroppedLots: Whether the replacement may leave out
+    ///   lots the original wrote. Pass `true` only for an edit that takes a
+    ///   lot away on purpose, one the user removed or an undo of one they
+    ///   added: it covers every lot in the entry, and the file keeps no other
+    ///   record of what the units cost.
     /// - Returns: `true` if a matching item was found and replaced;
     ///   `false` if no match exists, in which case nothing was written.
     /// - Throws: `LedgerError.generatedEntry` for an entry generated from
     ///   CSV data, before anything is written, and
     ///   `LedgerError.droppedCostBasis` for a replacement that leaves out a
-    ///   lot the original wrote (`Transaction.requireKeepsLots(of:)`).
+    ///   lot the original wrote (`Transaction.requireKeepsLots(of:)`), unless
+    ///   `allowingDroppedLots` is `true`.
     @discardableResult
-    public func replace(_ item: JournalItem, with replacement: JournalItem) throws -> Bool {
+    public func replace(
+        _ item: JournalItem, with replacement: JournalItem, allowingDroppedLots: Bool = false,
+    ) throws -> Bool {
         let (item, replacement) = (kept(item.asWritten), replacement.asWritten)
         try requireEditable(item)
         var updated = ledger
         guard updated.replace(item, with: replacement) else { return false }
-        if case let .transaction(original) = item, case let .transaction(rebuilt) = replacement {
+        if !allowingDroppedLots, case let .transaction(original) = item, case let .transaction(rebuilt) = replacement {
             try rebuilt.requireKeepsLots(of: original)
         }
         try requireReloadable(replacement, formats: formats(replacing: item))

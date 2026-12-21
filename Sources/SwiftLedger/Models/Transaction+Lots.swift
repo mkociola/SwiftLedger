@@ -52,7 +52,9 @@ extension Transaction {
     /// spelling no posting here keeps. Each lot is counted as often as it is
     /// written, so dropping one of two postings to a lot is caught too. A
     /// lot with another of its kind in its place, a cost or a date
-    /// corrected, is no lot left out, and passes.
+    /// corrected, is no lot left out, and passes. `LedgerManager.replace`
+    /// skips this check for a caller that drops a lot on purpose
+    /// (`allowingDroppedLots`).
     func requireKeepsLots(of original: Transaction) throws {
         try Self.requireKept(
             original.postings.compactMap { $0.costBasis?.written == nil ? nil : $0.costBasis },
