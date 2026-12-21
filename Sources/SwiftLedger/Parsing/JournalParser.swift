@@ -31,10 +31,10 @@ import Foundation
 ///   is no amount here either: `100 E R` and `E*R100` refuse the file, as
 ///   they do in hledger (`isBareSymbol`).
 /// - Amount expressions: a posting's amount or cost may be arithmetic, as
-///   hledger 2.0 reads it, `$50.20 + $16.54` or `($92.00 + $15.00) / 3`, and
-///   only the result is kept, a posting's rounded to its entry's places
-///   (`calculatedAmount`, `roundingCalculated`). An entry nobody edits writes
-///   its expressions back as they were written.
+///   hledger 2.0 reads it, `$50.20 + $16.54` or `($92.00 + $15.00) / 3`.
+///   A posting's result is rounded to its entry's places (`calculatedAmount`,
+///   `roundingCalculated`). The posting keeps its line so a change to the
+///   entry's header can leave the arithmetic intact.
 /// - Decimal marks: both marks are written `.` or `,` depending on where the
 ///   file comes from, so which is which is read out of the number, as hledger
 ///   reads it. Two different marks make the last one the decimal mark, so
@@ -288,6 +288,23 @@ public struct JournalParser {
         year: Int?,
         into style: inout JournalStyleCollector,
     ) throws -> (ParsedItem, Int) {
+        let (raw, count) = try rawTransaction(lines: lines, from: start, year: year, into: &style)
+        // An entry with a balance assignment is finished by `finish(_:)`,
+        // once every entry its assignment depends on has been read.
+        guard raw.rawPostings.contains(where: Self.isAssignment) else {
+            return try (.item(.transaction(transaction(of: raw))), count)
+        }
+        return (.entry(raw), count)
+    }
+
+    /// The posting lines after rounding and aliases, before an elision or
+    /// assignment can turn one line into several postings.
+    func rawTransaction(
+        lines: [String],
+        from start: Int,
+        year: Int?,
+        into style: inout JournalStyleCollector,
+    ) throws -> (RawEntry, Int) {
         let headerLine = lines[start]
         let lineNumber = start + 1 // 1-based for errors
         let entry = Self.entryHeader(headerLine)
@@ -346,11 +363,6 @@ public struct JournalParser {
             headerLine: entry,
             lots: style.lots,
         )
-        // An entry with a balance assignment is finished by `finish(_:)`,
-        // once every entry its assignment depends on has been read.
-        guard rawPostings.contains(where: Self.isAssignment) else {
-            return try (.item(.transaction(transaction(of: raw))), index - start)
-        }
-        return (.entry(raw), index - start)
+        return (raw, index - start)
     }
 }

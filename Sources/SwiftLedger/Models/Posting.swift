@@ -200,6 +200,11 @@ public struct Posting: Sendable, Codable, Hashable {
     /// Set by the parser alone; it takes part in `Posting ==` and is
     /// encoded, as `isElided` is.
     var priceDigits: Int?
+    /// The original line when the amount or its price was an expression.
+    /// A rebuilt entry can reuse it while it still reads as this posting.
+    /// Like the written account name, it travels with the posting through
+    /// Codable and distinguishes two spellings of the same value.
+    var expressionLine: String?
     /// How hledger 2.0's lot tracking read the posting, in the entries
     /// `Ledger` derives (`Ledger.transactions(from:to:)`), or `nil` for one a
     /// journal holds, which keeps what its file writes (`lotType`).
@@ -341,13 +346,13 @@ public struct Posting: Sendable, Codable, Hashable {
     private enum CodingKeys: String, CodingKey {
         case accountName, writtenAccountName, kind, amount, writtenAmounts, price, costBasis, isElidedGain, isElided
         case isAssigned, priceDigits, balanceAssertion, balanceAssertionOperator, status, comment, trailingComments
-        case date, date2
+        case date, date2, expressionLine
     }
 
     /// Decodes a posting, treating a missing `kind`, `trailingComments`,
     /// `price`, `balanceAssertion`, `balanceAssertionOperator`, `date`,
     /// `date2`, `writtenAccountName`, `writtenAmounts`, `costBasis`,
-    /// `isElidedGain`, `isElided`, `isAssigned` or `priceDigits` key as
+    /// `isElidedGain`, `isElided`, `isAssigned`, `priceDigits` or `expressionLine` key as
     /// absent so that JSON written before those keys existed still decodes. A
     /// posting with no `kind` is real, which is what every posting written
     /// before virtual ones were modelled was, and one with no operator
@@ -369,6 +374,7 @@ public struct Posting: Sendable, Codable, Hashable {
         isElided = try container.decodeIfPresent(Bool.self, forKey: .isElided) ?? false
         isAssigned = try container.decodeIfPresent(Bool.self, forKey: .isAssigned) ?? false
         priceDigits = try container.decodeIfPresent(Int.self, forKey: .priceDigits)
+        expressionLine = try container.decodeIfPresent(String.self, forKey: .expressionLine)
         balanceAssertion = try container.decodeIfPresent(Amount.self, forKey: .balanceAssertion)
         let written = try container.decodeIfPresent(BalanceAssertionOperator.self, forKey: .balanceAssertionOperator)
         balanceAssertionOperator = balanceAssertion == nil ? .single : written ?? .single

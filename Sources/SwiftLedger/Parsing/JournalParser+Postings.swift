@@ -37,6 +37,8 @@ extension JournalParser {
         /// What the line wrote, when a commodity alias converted it
         /// (`Posting.writtenAmounts`).
         var writtenAmounts: Posting.WrittenAmounts?
+        /// A line whose amount or price was calculated (`Posting.expressionLine`).
+        var expressionLine: String?
         /// The secondary date the line's comments write, for a leg of a
         /// balance assignment that does not carry the comment
         /// (`assign(_:running:keepingCosts:)`).
@@ -152,6 +154,7 @@ extension JournalParser {
             comment: comment?.trimmingCharacters(in: .whitespaces),
             written: written,
             lineNumber: lineNumber,
+            expressionLine: written.isCalculated || (price != nil && written.price == nil) ? line : nil,
         )
     }
 

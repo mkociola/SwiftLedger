@@ -33,7 +33,7 @@ extension Transaction {
             let end = postings[start...].firstIndex { $0.lotReading?.origin !== origin } ?? postings.endIndex
             let parts = end - start == origin.count ? [origin.posting] : postings[start ..< end].map { piece in
                 var part = origin.posting
-                (part.amount, part.writtenAmounts) = (piece.amount, nil)
+                (part.amount, part.writtenAmounts, part.expressionLine) = (piece.amount, nil, nil)
                 (part.isElided, part.isElidedGain) = (false, false)
                 if case .total = part.price { part.price = nil }
                 return part

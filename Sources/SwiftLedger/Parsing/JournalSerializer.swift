@@ -20,6 +20,8 @@ import Foundation
 ///
 /// The rules below describe the formatting applied to a transaction the caller
 /// built or changed — one with no source lines of its own:
+/// - A posting whose amount or price was an expression keeps its original
+///   line if it still reads as that posting in the rebuilt entry.
 /// - A posting the file left without an amount, kept as the parser read it,
 ///   is written without one again, and the postings a balance assignment
 ///   computed as the assignment alone (`writtenLegs(of:lots:)`): what the
@@ -255,6 +257,7 @@ public struct JournalSerializer {
 
         // Posting lines, each followed by the comment lines written below it
         let legs = Self.writtenLegs(of: transaction, lots: walk.lots)
+        var expressions: [Int: Posting] = [:]
         for written in legs {
             guard let posting = written.posting else { continue }
             let elided = written.isElided || Self.writesElided(posting, among: transaction.postings, declared: declared)
@@ -267,11 +270,12 @@ public struct JournalSerializer {
             if let tags = posting.unwrittenDateTags(year: transaction.date.year) {
                 line += (posting.comment.map { $0.isEmpty ? "" : ", " } ?? "  ; ") + tags
             }
+            if !elided, posting.expressionLine != nil { expressions[lines.count] = posting }
             lines.append(line)
             lines += posting.trailingComments.map(transactionCommentLine)
         }
 
-        return lines
+        return restoringExpressions(expressions, in: lines, walk: walk)
     }
 
     /// Writes one amount in the journal's own style for its commodity, falling

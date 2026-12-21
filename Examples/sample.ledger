@@ -351,18 +351,24 @@ end apply year
     Assets:Checking        -$1
 
 ; ── Amounts written as sums ─────────────────────────────────────────────────
-; An amount can be written as arithmetic, as hledger 2.0 reads it, and only
-; the result is kept: + and - are exact, and a product or quotient is rounded,
+; An amount can be written as arithmetic, as hledger 2.0 reads it.
+; Addition and subtraction are exact, and a product or quotient is rounded,
 ; half to even, to the most decimal places the entry writes dollars with. So
 ; each share of the dinner below is $35.67 and the elided line takes the
-; $35.66 left over. The entry is written back as it is here; one SwiftLedger
-; rebuilds writes the results.
+; $35.66 left over. Clearing the entry keeps both calculations as written.
 
 2024-03-03 Dinner split three ways
     Liabilities:CreditCard     -$107.00
     Assets:Receivable:Sam      ($92.00 + $15.00) / 3
     Assets:Receivable:Kim      ($92.00 + $15.00) / 3
     Expenses:Food:Restaurants
+
+; A change to the payee leaves this calculation in place too. The cash
+; posting takes the $25.00 that pays for both items.
+
+2024-03-04 Farm stand
+    Expenses:Food          $12.50 * 2
+    Assets:Cash
 
 ; ── Several commodities ─────────────────────────────────────────────────────
 ; Each commodity balances on its own, and one elided posting absorbs the
