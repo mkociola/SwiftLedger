@@ -1,0 +1,13 @@
+; A fee's lot cost and price may be totals, and its lot cost in another
+; commodity, which generates a gain in both.
+account revenue:gains  ; type: G
+
+2025-04-01 buy
+    assets:broker   10 ETSY {$80}
+    assets:cash  $-800
+
+2025-10-15 sell
+    assets:broker  -5 ETSY {$80} @ $90
+    expenses:fees  0.1 ETSY {{$8}} @@ $9
+    revenue:rebate  0.1 ETSY {EUR 70} @ $90
+    assets:cash  $432

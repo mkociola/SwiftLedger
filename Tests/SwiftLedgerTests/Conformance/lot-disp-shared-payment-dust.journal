@@ -1,0 +1,17 @@
+; Disposals sharing a payment that does not divide evenly fetch a last
+; digit less than it, so that a sale at cost still generates a gain posting,
+; one that shows as nothing: hledger leaves it out only where the gain is
+; exactly zero.
+
+commodity ABC  ; lots:
+
+2026-01-15 acquire
+    assets:stocks      1 ABC {$2}
+    assets:stocks      2 ABC {$4}
+    assets:cash        -$10
+
+2026-02-01 sell
+    assets:stocks      -1 ABC {$2}
+    assets:stocks      -1 ABC {$4}
+    assets:stocks      -1 ABC {$4}
+    assets:cash        $10

@@ -161,7 +161,7 @@ extension LotEngine {
             var piece = part
             if part.quantity > remaining {
                 piece.quantity = remaining
-                piece.cost = part.cost.map { Self.share(of: $0, remaining, of: part.quantity) }
+                piece.cost = part.cost.map { Self.share(of: $0, at: part.basis.cost, remaining, of: part.quantity) }
                 part.quantity -= remaining
                 if let cost = part.cost, let taken = piece.cost { part.cost = cost - taken }
                 queue[0] = part
@@ -184,8 +184,8 @@ extension LotEngine {
             let places = Self.places(of: piece.quantity)
             hold(HeldLot(basis: piece.basis, quantity: piece.quantity, cost: piece.cost, places: places), in: holding)
             if let key, let cost = piece.cost {
-                pools[key] = pools[key].map { Pool(quantity: $0.quantity + piece.quantity, cost: $0.cost + cost) }
-                    ?? Pool(quantity: piece.quantity, cost: cost)
+                let added = Pool(quantity: piece.quantity, cost: cost, unitCost: piece.basis.cost)
+                pools[key] = pools[key]?.adding(added) ?? added
             }
         }
         return split(posting, into: pieces, as: .transferTo)

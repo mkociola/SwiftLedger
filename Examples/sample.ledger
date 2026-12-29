@@ -230,6 +230,14 @@ assert some every 15th day to 2024-03-15  Income:Salary
     Expenses:Transport         $24.00
     Assets:Checking
 
+; A year has four digits or more, and an edited entry keeps every one of them,
+; as hledger prints it. The time capsule paid for here is to be opened on its
+; secondary date, ten thousand years on.
+
+2024-03-10=12024-03-10 Time capsule for the archive
+    Expenses:Transport         $1.00
+    Assets:Checking
+
 ; ── A year for a stretch of entries ─────────────────────────────────────────
 ; An apply year line gives every date below it that leaves out its year the
 ; year it names, up to its end apply year line, which brings back the year in
@@ -678,6 +686,33 @@ commodity "BRK.B"
     Assets:Trading         1 VTI {$97.00}
     Assets:Trading         -1 VTI {$97.00} @ $98.00
     Assets:Checking        $1.00
+
+; A broker may keep part of a share as its fee. The expense line below names
+; the lot's cost and the sale's price, so hledger 2.0 takes what that tenth
+; would have made, $3.00, back out of the $30.00 the whole share makes over
+; its cost, and generates a gain of $27.00. With no lot cost on the fee line
+; the gain would be the whole $30.00.
+
+2024-03-30 Sold a share, the broker keeping a tenth as its fee
+    Assets:Trading         1 VTI {$90.00}
+    Assets:Trading         -1 VTI {$90.00} @ $120.00
+    Expenses:Fees          0.1 VTI {$90.00} @ $120.00
+    Assets:Checking        $18.00
+
+; Several sales in one entry may share one payment. hledger 2.0 divides it by
+; the units sold and prices every sale per unit, the last one included, so the
+; three shares below, sold out of two lots for $279.00, go at $93.00 each.
+; They cost $272.00, and the $7.00 between is the gain, generated as above.
+
+2024-03-31 Bought three shares in two lots
+    Assets:Dealing         1 VTI {$90.00}
+    Assets:Dealing         2 VTI {$91.00}
+    Assets:Checking        -$272.00
+
+2024-03-31 Sold both lots for one payment
+    Assets:Dealing         -1 VTI {$90.00}
+    Assets:Dealing         -2 VTI {$91.00}
+    Assets:Checking        $279.00
 
 ; A commodity line tagged lots: tracks every unit of the commodity in lots,
 ; so a line giving units away takes them from one even when it writes no

@@ -1,0 +1,62 @@
+[
+  {
+    "account": "assets:checking",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -1300,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "budget:clothes",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 200,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "budget:food",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 1000,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "budget:misc",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 1000,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "expenses:clothes",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 300,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "expenses:food",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 1000,
+        "places": 0
+      }
+    ]
+  }
+]

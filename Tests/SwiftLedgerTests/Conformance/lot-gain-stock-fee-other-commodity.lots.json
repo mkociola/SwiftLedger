@@ -1,0 +1,57 @@
+[
+  {
+    "account": "assets:broker:{2025-04-01, $80}",
+    "amounts": [
+      {
+        "commodity": "ETSY",
+        "mantissa": 10,
+        "places": 0
+      },
+      {
+        "commodity": "ETSY",
+        "mantissa": -5,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:cash",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -351,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "expenses:fees",
+    "amounts": [
+      {
+        "commodity": "ETSY",
+        "mantissa": -1,
+        "places": 1
+      }
+    ]
+  },
+  {
+    "account": "expenses:gift",
+    "amounts": [
+      {
+        "commodity": "FOO",
+        "mantissa": 1,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "revenue:gains",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -49,
+        "places": 0
+      }
+    ]
+  }
+]

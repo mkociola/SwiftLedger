@@ -1,0 +1,50 @@
+[
+  {
+    "date": "2010-01-01",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "ß",
+    "postings": [
+      {
+        "account": "ß",
+        "kind": "VirtualPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ß",
+            "mantissa": 10,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2010-01-01",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "проверка",
+    "postings": [
+      {
+        "account": "проверка",
+        "kind": "VirtualPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "проверка",
+            "mantissa": 10,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  }
+]

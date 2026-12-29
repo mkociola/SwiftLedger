@@ -1,0 +1,5 @@
+hledger: Error: debconf/all.hledger:5:1:
+  |
+5 | include [0-9]*.hledger
+  | ^
+No files were matched by: [0-9]*.hledger

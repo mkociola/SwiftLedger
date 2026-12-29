@@ -1,0 +1,21 @@
+; A third of a pool costing $10 moved to another keeps its unit cost, a
+; quotient, so that selling both pools for $10 in all gains nothing.
+
+commodity ABC  ; lots:
+
+account assets:pool  ; lots: AVERAGE
+
+account assets:other  ; lots: AVERAGE
+
+2026-01-15 buy
+    assets:pool        3 ABC {{$10}}
+    assets:cash        -$10
+
+2026-02-01 move
+    assets:pool        -1 ABC {}
+    assets:other       1 ABC {}
+
+2026-02-02 sell
+    assets:pool        -2 ABC {}
+    assets:other       -1 ABC {}
+    assets:cash        $10

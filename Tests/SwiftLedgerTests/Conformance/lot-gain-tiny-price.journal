@@ -1,0 +1,16 @@
+; A price of $0.000000000000000000002 is twice a cost of half as much: small
+; numbers differ by their first digit, not by how far behind the mark it is.
+
+commodity ABC  ; lots:
+
+2026-01-15 buy
+    assets:stocks      1000000000000000000 ABC {$0.000000000000000000001}
+    assets:cash
+
+2026-02-01 sell
+    assets:stocks      -1000000000000000000 ABC {} @ $0.000000000000000000002
+    assets:cash
+
+2026-02-02 rebate, for hledger shows so small a gain as $0 and drops it from its balances
+    revenues:gain      -$1
+    assets:cash        $1

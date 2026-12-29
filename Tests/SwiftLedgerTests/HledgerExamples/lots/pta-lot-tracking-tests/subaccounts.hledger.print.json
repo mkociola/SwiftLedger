@@ -1,0 +1,459 @@
+[
+  {
+    "date": "2025-01-01",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "",
+    "postings": [
+      {
+        "account": "assets:broker:usd",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -11,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:broker:aaa:2025-01-01-1_$1.10",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "AAA",
+            "mantissa": 10,
+            "places": 0,
+            "cost": {
+              "total": false,
+              "commodity": "$",
+              "mantissa": 110,
+              "places": 2
+            }
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2025-01-01",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "",
+    "postings": [
+      {
+        "account": "assets:broker:usd",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -12,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:broker:aaa:2025-01-01-2_$1.20",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "AAA",
+            "mantissa": 10,
+            "places": 0,
+            "cost": {
+              "total": false,
+              "commodity": "$",
+              "mantissa": 120,
+              "places": 2
+            }
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2025-01-01",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "",
+    "postings": [
+      {
+        "account": "assets:broker:usd",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -12,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:broker:aaa:2025-01-01-3_$1.20",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "AAA",
+            "mantissa": 10,
+            "places": 0,
+            "cost": {
+              "total": false,
+              "commodity": "$",
+              "mantissa": 120,
+              "places": 2
+            }
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2025-02-01",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "",
+    "postings": [
+      {
+        "account": "revenues:gifts",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -4,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:broker:aaa:2021-01-01_$0.40",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "AAA",
+            "mantissa": 10,
+            "places": 0,
+            "cost": {
+              "total": false,
+              "commodity": "$",
+              "mantissa": 40,
+              "places": 2
+            }
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2025-02-02",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "",
+    "postings": [
+      {
+        "account": "revenues:gifts",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -5,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:broker:aaa:2022-01-01_$0.50",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "AAA",
+            "mantissa": 10,
+            "places": 0,
+            "cost": {
+              "total": false,
+              "commodity": "$",
+              "mantissa": 50,
+              "places": 2
+            }
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2025-03-01",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "",
+    "postings": [
+      {
+        "account": "assets:broker:aaa:2021-01-01_$0.40",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "AAA",
+            "mantissa": -5,
+            "places": 0,
+            "cost": {
+              "total": false,
+              "commodity": "$",
+              "mantissa": 40,
+              "places": 2
+            }
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:broker:usd",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": 655,
+            "places": 2,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "revenues:gains",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -455,
+            "places": 2,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2025-03-02",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "",
+    "postings": [
+      {
+        "account": "assets:broker:aaa:2021-01-01_$0.40",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "AAA",
+            "mantissa": -5,
+            "places": 0,
+            "cost": {
+              "total": false,
+              "commodity": "$",
+              "mantissa": 40,
+              "places": 2
+            }
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:broker:aaa:2022-01-01_$0.50",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "AAA",
+            "mantissa": -10,
+            "places": 0,
+            "cost": {
+              "total": false,
+              "commodity": "$",
+              "mantissa": 50,
+              "places": 2
+            }
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:broker:aaa:2025-01-01-1_$1.10",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "AAA",
+            "mantissa": -9,
+            "places": 0,
+            "cost": {
+              "total": false,
+              "commodity": "$",
+              "mantissa": 110,
+              "places": 2
+            }
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:broker:usd",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": 3168,
+            "places": 2,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "revenues:gains",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -1478,
+            "places": 2,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2025-03-03",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "",
+    "postings": [
+      {
+        "account": "assets:broker:aaa:2025-01-01-1_$1.10",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "AAA",
+            "mantissa": -1,
+            "places": 0,
+            "cost": {
+              "total": false,
+              "commodity": "$",
+              "mantissa": 110,
+              "places": 2
+            }
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:broker:aaa:2025-01-01-2_$1.20",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "AAA",
+            "mantissa": -9,
+            "places": 0,
+            "cost": {
+              "total": false,
+              "commodity": "$",
+              "mantissa": 120,
+              "places": 2
+            }
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:broker:usd",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": 1330,
+            "places": 2,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "revenues:gains",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -140,
+            "places": 2,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  }
+]

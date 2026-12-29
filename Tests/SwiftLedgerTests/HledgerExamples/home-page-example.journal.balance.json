@@ -1,0 +1,92 @@
+[
+  {
+    "account": "assets:checking",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 163550,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "assets:wallet",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 50,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "equity",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -1000,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "expenses:groceries",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 5450,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "expenses:home care",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 7,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "expenses:rent",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 800,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "expenses:snacks",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 3,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "income:consulting",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -1500,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "income:gifts",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -50,
+        "places": 0
+      }
+    ]
+  }
+]

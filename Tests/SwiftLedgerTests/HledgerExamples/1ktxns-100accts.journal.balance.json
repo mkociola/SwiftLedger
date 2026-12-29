@@ -1,0 +1,9917 @@
+[
+  {
+    "account": "1",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": 651,
+        "places": 0
+      },
+      {
+        "commodity": "A",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": 601,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": 551,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": 501,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": 451,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": 401,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": 351,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": 951,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": 301,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": 251,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": 901,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": 201,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": 851,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": 801,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": 151,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": 101,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": 751,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": 51,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": 701,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "1:2",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": -651,
+        "places": 0
+      },
+      {
+        "commodity": "B",
+        "mantissa": -71,
+        "places": 2
+      },
+      {
+        "commodity": "D",
+        "mantissa": -42671,
+        "places": 2
+      },
+      {
+        "commodity": "F",
+        "mantissa": -551,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": -501,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": -45551,
+        "places": 2
+      },
+      {
+        "commodity": "L",
+        "mantissa": -401,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": -351,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": -951,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": -21371,
+        "places": 2
+      },
+      {
+        "commodity": "R",
+        "mantissa": -89071,
+        "places": 2
+      },
+      {
+        "commodity": "S",
+        "mantissa": -201,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": -851,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": -801,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": -15251,
+        "places": 2
+      },
+      {
+        "commodity": "X",
+        "mantissa": -85951,
+        "places": 2
+      },
+      {
+        "commodity": "Y",
+        "mantissa": -51,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": -701,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "1:2:3",
+    "amounts": [
+      {
+        "commodity": "B",
+        "mantissa": 2,
+        "places": 0
+      },
+      {
+        "commodity": "B",
+        "mantissa": 652,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": 602,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": 552,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": 502,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": 452,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": 402,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": 352,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": 302,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": 952,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": 252,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": 902,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": 852,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": 202,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": 152,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": 802,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": 102,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": 752,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": 702,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": 52,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "1:2:3:4",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": -6344,
+        "places": 2
+      },
+      {
+        "commodity": "C",
+        "mantissa": -79744,
+        "places": 2
+      },
+      {
+        "commodity": "E",
+        "mantissa": -602,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": -552,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": -46184,
+        "places": 2
+      },
+      {
+        "commodity": "K",
+        "mantissa": -452,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": -402,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": -42944,
+        "places": 2
+      },
+      {
+        "commodity": "Q",
+        "mantissa": -146344,
+        "places": 2
+      },
+      {
+        "commodity": "R",
+        "mantissa": -252,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": -902,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": -852,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": -18584,
+        "places": 2
+      },
+      {
+        "commodity": "W",
+        "mantissa": -88984,
+        "places": 2
+      },
+      {
+        "commodity": "X",
+        "mantissa": -102,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": -752,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": -702,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "1:2:3:4:5",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": 53,
+        "places": 0
+      },
+      {
+        "commodity": "A",
+        "mantissa": 703,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": 3,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": 653,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": 603,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": 553,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": 503,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": 453,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": 403,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": 353,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": 303,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": 953,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": 903,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": 253,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": 203,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": 853,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": 153,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": 803,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": 753,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": 103,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "1:2:3:4:5:6",
+    "amounts": [
+      {
+        "commodity": "B",
+        "mantissa": -84739,
+        "places": 2
+      },
+      {
+        "commodity": "C",
+        "mantissa": -3,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": -653,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": -603,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": -45899,
+        "places": 2
+      },
+      {
+        "commodity": "J",
+        "mantissa": -503,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": -453,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": -45539,
+        "places": 2
+      },
+      {
+        "commodity": "P",
+        "mantissa": -353,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": -303,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": -953,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": -903,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": -20999,
+        "places": 2
+      },
+      {
+        "commodity": "V",
+        "mantissa": -91099,
+        "places": 2
+      },
+      {
+        "commodity": "W",
+        "mantissa": -153,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": -803,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": -753,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": -11639,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "1:2:3:4:5:6:7",
+    "amounts": [
+      {
+        "commodity": "B",
+        "mantissa": 54,
+        "places": 0
+      },
+      {
+        "commodity": "B",
+        "mantissa": 704,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": 654,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": 4,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": 604,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": 554,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": 504,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": 454,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": 404,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": 354,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": 954,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": 304,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": 254,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": 904,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": 204,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": 854,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": 804,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": 154,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": 104,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": 754,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "1:2:3:4:5:6:7:8",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": -88816,
+        "places": 2
+      },
+      {
+        "commodity": "B",
+        "mantissa": -54,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": -704,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": -654,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": -296,
+        "places": 2
+      },
+      {
+        "commodity": "G",
+        "mantissa": -44696,
+        "places": 2
+      },
+      {
+        "commodity": "I",
+        "mantissa": -554,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": -504,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": -47216,
+        "places": 2
+      },
+      {
+        "commodity": "O",
+        "mantissa": -404,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": -354,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": -954,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": -22496,
+        "places": 2
+      },
+      {
+        "commodity": "U",
+        "mantissa": -92296,
+        "places": 2
+      },
+      {
+        "commodity": "V",
+        "mantissa": -204,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": -854,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": -804,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": -16016,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "1:2:3:4:5:6:7:8:9",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": 105,
+        "places": 0
+      },
+      {
+        "commodity": "A",
+        "mantissa": 755,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": 705,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": 55,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": 5,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": 655,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": 605,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": 555,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": 505,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": 455,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": 405,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": 355,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": 305,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": 955,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": 255,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": 905,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": 855,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": 205,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": 155,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": 805,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "1:2:3:4:5:6:7:8:9:a",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": -105,
+        "places": 0
+      },
+      {
+        "commodity": "B",
+        "mantissa": -755,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": -705,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": -6875,
+        "places": 2
+      },
+      {
+        "commodity": "F",
+        "mantissa": -82375,
+        "places": 2
+      },
+      {
+        "commodity": "H",
+        "mantissa": -605,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": -555,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": -47975,
+        "places": 2
+      },
+      {
+        "commodity": "N",
+        "mantissa": -455,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": -405,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": -44375,
+        "places": 2
+      },
+      {
+        "commodity": "T",
+        "mantissa": -149875,
+        "places": 2
+      },
+      {
+        "commodity": "U",
+        "mantissa": -255,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": -905,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": -855,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": -19475,
+        "places": 2
+      },
+      {
+        "commodity": "Z",
+        "mantissa": -91975,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "15",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": 261,
+        "places": 0
+      },
+      {
+        "commodity": "A",
+        "mantissa": 911,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": 861,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": 211,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": 161,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": 811,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": 111,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": 761,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": 711,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": 61,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": 11,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": 661,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": 611,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": 561,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": 511,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": 461,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": 411,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": 361,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": 311,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": 961,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "15:16",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": -261,
+        "places": 0
+      },
+      {
+        "commodity": "B",
+        "mantissa": -911,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": -861,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": -21311,
+        "places": 2
+      },
+      {
+        "commodity": "F",
+        "mantissa": -98011,
+        "places": 2
+      },
+      {
+        "commodity": "G",
+        "mantissa": -111,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": -761,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": -711,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": -4331,
+        "places": 2
+      },
+      {
+        "commodity": "L",
+        "mantissa": -48031,
+        "places": 2
+      },
+      {
+        "commodity": "N",
+        "mantissa": -611,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": -561,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": -51611,
+        "places": 2
+      },
+      {
+        "commodity": "T",
+        "mantissa": -461,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": -411,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": -25631,
+        "places": 2
+      },
+      {
+        "commodity": "Z",
+        "mantissa": -99331,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "15:16:17",
+    "amounts": [
+      {
+        "commodity": "B",
+        "mantissa": 912,
+        "places": 0
+      },
+      {
+        "commodity": "B",
+        "mantissa": 262,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": 212,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": 862,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": 162,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": 812,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": 762,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": 112,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": 62,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": 712,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": 12,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": 662,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": 612,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": 562,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": 512,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": 462,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": 412,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": 362,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": 312,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": 962,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "15:16:17:18",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": -962,
+        "places": 0
+      },
+      {
+        "commodity": "B",
+        "mantissa": -912,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": -24104,
+        "places": 2
+      },
+      {
+        "commodity": "E",
+        "mantissa": -100504,
+        "places": 2
+      },
+      {
+        "commodity": "F",
+        "mantissa": -162,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": -812,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": -762,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": -13664,
+        "places": 2
+      },
+      {
+        "commodity": "K",
+        "mantissa": -93064,
+        "places": 2
+      },
+      {
+        "commodity": "L",
+        "mantissa": -12,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": -662,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": -612,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": -51704,
+        "places": 2
+      },
+      {
+        "commodity": "S",
+        "mantissa": -512,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": -462,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": -50264,
+        "places": 2
+      },
+      {
+        "commodity": "Y",
+        "mantissa": -362,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": -312,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "15:16:17:18:19",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": 963,
+        "places": 0
+      },
+      {
+        "commodity": "A",
+        "mantissa": 313,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": 263,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": 913,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": 213,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": 863,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": 813,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": 163,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": 113,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": 763,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": 63,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": 713,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": 663,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": 13,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": 613,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": 563,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": 513,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": 463,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": 413,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": 363,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "15:16:17:18:19:1a",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": -963,
+        "places": 0
+      },
+      {
+        "commodity": "B",
+        "mantissa": -25979,
+        "places": 2
+      },
+      {
+        "commodity": "D",
+        "mantissa": -102079,
+        "places": 2
+      },
+      {
+        "commodity": "E",
+        "mantissa": -213,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": -863,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": -813,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": -18419,
+        "places": 2
+      },
+      {
+        "commodity": "J",
+        "mantissa": -97519,
+        "places": 2
+      },
+      {
+        "commodity": "K",
+        "mantissa": -63,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": -713,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": -663,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": -1079,
+        "places": 2
+      },
+      {
+        "commodity": "P",
+        "mantissa": -50879,
+        "places": 2
+      },
+      {
+        "commodity": "R",
+        "mantissa": -563,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": -513,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": -52319,
+        "places": 2
+      },
+      {
+        "commodity": "X",
+        "mantissa": -413,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": -363,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "15:16:17:18:19:1a:1b",
+    "amounts": [
+      {
+        "commodity": "B",
+        "mantissa": 314,
+        "places": 0
+      },
+      {
+        "commodity": "B",
+        "mantissa": 964,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": 264,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": 914,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": 864,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": 214,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": 164,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": 814,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": 114,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": 764,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": 714,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": 64,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": 14,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": 664,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": 614,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": 564,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": 514,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": 464,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": 414,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": 364,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "15:16:17:18:19:1a:1b:1c",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": -26936,
+        "places": 2
+      },
+      {
+        "commodity": "C",
+        "mantissa": -102736,
+        "places": 2
+      },
+      {
+        "commodity": "D",
+        "mantissa": -264,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": -914,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": -864,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": -22256,
+        "places": 2
+      },
+      {
+        "commodity": "I",
+        "mantissa": -101056,
+        "places": 2
+      },
+      {
+        "commodity": "J",
+        "mantissa": -114,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": -764,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": -714,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": -4736,
+        "places": 2
+      },
+      {
+        "commodity": "O",
+        "mantissa": -50536,
+        "places": 2
+      },
+      {
+        "commodity": "Q",
+        "mantissa": -614,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": -564,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": -53456,
+        "places": 2
+      },
+      {
+        "commodity": "W",
+        "mantissa": -464,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": -414,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "15:16:17:18:19:1a:1b:1c:1d",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": 365,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": 315,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": 965,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": 915,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": 265,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": 215,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": 865,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": 165,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": 815,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": 765,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": 115,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": 65,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": 715,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": 15,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": 665,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": 615,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": 565,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": 515,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": 465,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": 415,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "15:16:17:18:19:1a:1b:1c:1d:1e",
+    "amounts": [
+      {
+        "commodity": "B",
+        "mantissa": -365,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": -315,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": -965,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": -915,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": -25175,
+        "places": 2
+      },
+      {
+        "commodity": "H",
+        "mantissa": -103675,
+        "places": 2
+      },
+      {
+        "commodity": "I",
+        "mantissa": -165,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": -815,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": -765,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": -14375,
+        "places": 2
+      },
+      {
+        "commodity": "N",
+        "mantissa": -95875,
+        "places": 2
+      },
+      {
+        "commodity": "O",
+        "mantissa": -15,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": -665,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": -615,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": -53675,
+        "places": 2
+      },
+      {
+        "commodity": "V",
+        "mantissa": -515,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": -465,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": -51875,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "1f",
+    "amounts": [
+      {
+        "commodity": "B",
+        "mantissa": 366,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": 966,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": 316,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": 266,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": 916,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": 216,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": 866,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": 816,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": 166,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": 116,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": 766,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": 66,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": 716,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": 666,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": 16,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": 616,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": 566,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": 516,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": 466,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": 416,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "1f:20",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": -416,
+        "places": 0
+      },
+      {
+        "commodity": "B",
+        "mantissa": -366,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": -966,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": -27176,
+        "places": 2
+      },
+      {
+        "commodity": "G",
+        "mantissa": -105376,
+        "places": 2
+      },
+      {
+        "commodity": "H",
+        "mantissa": -216,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": -866,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": -816,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": -19256,
+        "places": 2
+      },
+      {
+        "commodity": "M",
+        "mantissa": -100456,
+        "places": 2
+      },
+      {
+        "commodity": "N",
+        "mantissa": -66,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": -716,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": -666,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": -1376,
+        "places": 2
+      },
+      {
+        "commodity": "S",
+        "mantissa": -52976,
+        "places": 2
+      },
+      {
+        "commodity": "U",
+        "mantissa": -566,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": -516,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": -54056,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "1f:20:21",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": 417,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": 367,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": 317,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": 967,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": 267,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": 917,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": 867,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": 217,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": 167,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": 817,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": 117,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": 767,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": 717,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": 67,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": 17,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": 667,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": 617,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": 567,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": 517,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": 467,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "1f:20:21:22",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": -417,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": -28259,
+        "places": 2
+      },
+      {
+        "commodity": "F",
+        "mantissa": -106159,
+        "places": 2
+      },
+      {
+        "commodity": "G",
+        "mantissa": -267,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": -917,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": -867,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": -23219,
+        "places": 2
+      },
+      {
+        "commodity": "L",
+        "mantissa": -104119,
+        "places": 2
+      },
+      {
+        "commodity": "M",
+        "mantissa": -117,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": -767,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": -717,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": -5159,
+        "places": 2
+      },
+      {
+        "commodity": "R",
+        "mantissa": -53059,
+        "places": 2
+      },
+      {
+        "commodity": "T",
+        "mantissa": -617,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": -567,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": -55319,
+        "places": 2
+      },
+      {
+        "commodity": "Z",
+        "mantissa": -467,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "1f:20:21:22:23",
+    "amounts": [
+      {
+        "commodity": "B",
+        "mantissa": 418,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": 368,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": 318,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": 968,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": 918,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": 268,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": 218,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": 868,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": 168,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": 818,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": 768,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": 118,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": 68,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": 718,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": 18,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": 668,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": 618,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": 568,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": 518,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": 468,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "1f:20:21:22:23:24",
+    "amounts": [
+      {
+        "commodity": "C",
+        "mantissa": -53504,
+        "places": 2
+      },
+      {
+        "commodity": "E",
+        "mantissa": -368,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": -318,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": -968,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": -918,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": -26264,
+        "places": 2
+      },
+      {
+        "commodity": "K",
+        "mantissa": -106864,
+        "places": 2
+      },
+      {
+        "commodity": "L",
+        "mantissa": -168,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": -818,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": -768,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": -15104,
+        "places": 2
+      },
+      {
+        "commodity": "Q",
+        "mantissa": -98704,
+        "places": 2
+      },
+      {
+        "commodity": "R",
+        "mantissa": -18,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": -668,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": -618,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": -55664,
+        "places": 2
+      },
+      {
+        "commodity": "Y",
+        "mantissa": -518,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": -468,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "1f:20:21:22:23:24:25",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": 469,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": 419,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": 369,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": 969,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": 319,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": 269,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": 919,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": 219,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": 869,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": 819,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": 169,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": 119,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": 769,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": 69,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": 719,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": 669,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": 19,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": 619,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": 569,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": 519,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "1f:20:21:22:23:24:25:26",
+    "amounts": [
+      {
+        "commodity": "B",
+        "mantissa": -55811,
+        "places": 2
+      },
+      {
+        "commodity": "D",
+        "mantissa": -419,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": -369,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": -969,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": -28391,
+        "places": 2
+      },
+      {
+        "commodity": "J",
+        "mantissa": -108691,
+        "places": 2
+      },
+      {
+        "commodity": "K",
+        "mantissa": -219,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": -869,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": -819,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": -20111,
+        "places": 2
+      },
+      {
+        "commodity": "P",
+        "mantissa": -103411,
+        "places": 2
+      },
+      {
+        "commodity": "Q",
+        "mantissa": -69,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": -719,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": -669,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": -1691,
+        "places": 2
+      },
+      {
+        "commodity": "V",
+        "mantissa": -55091,
+        "places": 2
+      },
+      {
+        "commodity": "X",
+        "mantissa": -569,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": -519,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "1f:20:21:22:23:24:25:26:27",
+    "amounts": [
+      {
+        "commodity": "B",
+        "mantissa": 470,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": 420,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": 370,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": 320,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": 970,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": 270,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": 920,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": 870,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": 220,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": 170,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": 820,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": 120,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": 770,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": 720,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": 70,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": 20,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": 670,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": 620,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": 570,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": 520,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "1f:20:21:22:23:24:25:26:27:28",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": -572,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": -470,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": -420,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": -296,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": -1096,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": -270,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": -920,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": -870,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": -242,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": -1072,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": -120,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": -770,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": -720,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": -56,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": -556,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": -620,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": -570,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "29",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": 521,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": 471,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": 421,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": 371,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": 321,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": 971,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": 921,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": 271,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": 221,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": 871,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": 171,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": 821,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": 771,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": 121,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": 71,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": 721,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": 21,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": 671,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": 621,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": 571,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "29:2a",
+    "amounts": [
+      {
+        "commodity": "B",
+        "mantissa": -521,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": -471,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": -29891,
+        "places": 2
+      },
+      {
+        "commodity": "H",
+        "mantissa": -371,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": -321,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": -971,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": -921,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": -27371,
+        "places": 2
+      },
+      {
+        "commodity": "N",
+        "mantissa": -110071,
+        "places": 2
+      },
+      {
+        "commodity": "O",
+        "mantissa": -171,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": -821,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": -771,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": -8591,
+        "places": 2
+      },
+      {
+        "commodity": "T",
+        "mantissa": -58291,
+        "places": 2
+      },
+      {
+        "commodity": "U",
+        "mantissa": -21,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": -671,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": -621,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": -57671,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "29:2a:2b",
+    "amounts": [
+      {
+        "commodity": "B",
+        "mantissa": 522,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": 472,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": 422,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": 372,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": 972,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": 322,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": 272,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": 922,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": 222,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": 872,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": 822,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": 172,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": 122,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": 772,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": 72,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": 722,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": 672,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": 22,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": 622,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": 572,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "29:2a:2b:2c",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": -572,
+        "places": 0
+      },
+      {
+        "commodity": "B",
+        "mantissa": -522,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": -57584,
+        "places": 2
+      },
+      {
+        "commodity": "G",
+        "mantissa": -422,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": -372,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": -972,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": -29624,
+        "places": 2
+      },
+      {
+        "commodity": "M",
+        "mantissa": -112024,
+        "places": 2
+      },
+      {
+        "commodity": "N",
+        "mantissa": -222,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": -872,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": -822,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": -20984,
+        "places": 2
+      },
+      {
+        "commodity": "S",
+        "mantissa": -106384,
+        "places": 2
+      },
+      {
+        "commodity": "T",
+        "mantissa": -72,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": -722,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": -672,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": -2024,
+        "places": 2
+      },
+      {
+        "commodity": "Y",
+        "mantissa": -57224,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "29:2a:2b:2c:2d",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": 573,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": 523,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": 473,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": 423,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": 373,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": 323,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": 973,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": 273,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": 923,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": 873,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": 223,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": 173,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": 823,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": 123,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": 773,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": 723,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": 73,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": 23,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": 673,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": 623,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "29:2a:2b:2c:2d:2e",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": -573,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": -59099,
+        "places": 2
+      },
+      {
+        "commodity": "F",
+        "mantissa": -473,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": -423,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": -30959,
+        "places": 2
+      },
+      {
+        "commodity": "L",
+        "mantissa": -113059,
+        "places": 2
+      },
+      {
+        "commodity": "M",
+        "mantissa": -273,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": -923,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": -873,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": -25199,
+        "places": 2
+      },
+      {
+        "commodity": "R",
+        "mantissa": -110299,
+        "places": 2
+      },
+      {
+        "commodity": "S",
+        "mantissa": -123,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": -773,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": -723,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": -6059,
+        "places": 2
+      },
+      {
+        "commodity": "X",
+        "mantissa": -58159,
+        "places": 2
+      },
+      {
+        "commodity": "Z",
+        "mantissa": -623,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "29:2a:2b:2c:2d:2e:2f",
+    "amounts": [
+      {
+        "commodity": "B",
+        "mantissa": 574,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": 524,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": 474,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": 424,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": 374,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": 324,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": 974,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": 924,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": 274,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": 224,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": 874,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": 174,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": 824,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": 774,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": 124,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": 74,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": 724,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": 24,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": 674,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": 624,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "29:2a:2b:2c:2d:2e:2f:30",
+    "amounts": [
+      {
+        "commodity": "C",
+        "mantissa": -59696,
+        "places": 2
+      },
+      {
+        "commodity": "E",
+        "mantissa": -524,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": -474,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": -31376,
+        "places": 2
+      },
+      {
+        "commodity": "K",
+        "mantissa": -374,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": -324,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": -974,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": -924,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": -28496,
+        "places": 2
+      },
+      {
+        "commodity": "Q",
+        "mantissa": -113296,
+        "places": 2
+      },
+      {
+        "commodity": "R",
+        "mantissa": -174,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": -824,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": -774,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": -9176,
+        "places": 2
+      },
+      {
+        "commodity": "W",
+        "mantissa": -60976,
+        "places": 2
+      },
+      {
+        "commodity": "X",
+        "mantissa": -24,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": -674,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": -624,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "29:2a:2b:2c:2d:2e:2f:30:31",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": 625,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": 575,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": 525,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": 475,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": 425,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": 375,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": 975,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": 325,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": 275,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": 925,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": 225,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": 875,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": 825,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": 175,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": 125,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": 775,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": 75,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": 725,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": 675,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": 25,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "29:2a:2b:2c:2d:2e:2f:30:31:32",
+    "amounts": [
+      {
+        "commodity": "B",
+        "mantissa": -59375,
+        "places": 2
+      },
+      {
+        "commodity": "D",
+        "mantissa": -575,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": -525,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": -59375,
+        "places": 2
+      },
+      {
+        "commodity": "J",
+        "mantissa": -425,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": -375,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": -975,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": -30875,
+        "places": 2
+      },
+      {
+        "commodity": "P",
+        "mantissa": -115375,
+        "places": 2
+      },
+      {
+        "commodity": "Q",
+        "mantissa": -225,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": -875,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": -825,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": -21875,
+        "places": 2
+      },
+      {
+        "commodity": "V",
+        "mantissa": -109375,
+        "places": 2
+      },
+      {
+        "commodity": "W",
+        "mantissa": -75,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": -725,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": -675,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": -2375,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "33",
+    "amounts": [
+      {
+        "commodity": "B",
+        "mantissa": 626,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": 576,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": 526,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": 476,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": 426,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": 376,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": 326,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": 976,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": 276,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": 926,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": 876,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": 226,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": 176,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": 826,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": 126,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": 776,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": 726,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": 76,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": 26,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": 676,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "33:34",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": -60736,
+        "places": 2
+      },
+      {
+        "commodity": "C",
+        "mantissa": -626,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": -576,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": -61016,
+        "places": 2
+      },
+      {
+        "commodity": "I",
+        "mantissa": -476,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": -426,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": -32336,
+        "places": 2
+      },
+      {
+        "commodity": "O",
+        "mantissa": -116536,
+        "places": 2
+      },
+      {
+        "commodity": "P",
+        "mantissa": -276,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": -926,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": -876,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": -26216,
+        "places": 2
+      },
+      {
+        "commodity": "U",
+        "mantissa": -113416,
+        "places": 2
+      },
+      {
+        "commodity": "V",
+        "mantissa": -126,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": -776,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": -726,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": -6536,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "33:34:35",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": 27,
+        "places": 0
+      },
+      {
+        "commodity": "A",
+        "mantissa": 677,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": 627,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": 577,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": 527,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": 477,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": 427,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": 377,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": 327,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": 977,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": 927,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": 277,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": 227,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": 877,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": 177,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": 827,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": 777,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": 127,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": 77,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": 727,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "33:34:35:36",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": -27,
+        "places": 0
+      },
+      {
+        "commodity": "B",
+        "mantissa": -677,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": -627,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": -61739,
+        "places": 2
+      },
+      {
+        "commodity": "H",
+        "mantissa": -527,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": -477,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": -32879,
+        "places": 2
+      },
+      {
+        "commodity": "N",
+        "mantissa": -377,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": -327,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": -977,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": -927,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": -29639,
+        "places": 2
+      },
+      {
+        "commodity": "T",
+        "mantissa": -116539,
+        "places": 2
+      },
+      {
+        "commodity": "U",
+        "mantissa": -177,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": -827,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": -777,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": -9779,
+        "places": 2
+      },
+      {
+        "commodity": "Z",
+        "mantissa": -63679,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "33:34:35:36:37",
+    "amounts": [
+      {
+        "commodity": "B",
+        "mantissa": 678,
+        "places": 0
+      },
+      {
+        "commodity": "B",
+        "mantissa": 28,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": 628,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": 578,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": 528,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": 478,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": 428,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": 378,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": 978,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": 328,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": 278,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": 928,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": 228,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": 878,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": 828,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": 178,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": 128,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": 778,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": 78,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": 728,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "33:34:35:36:37:38",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": -728,
+        "places": 0
+      },
+      {
+        "commodity": "B",
+        "mantissa": -678,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": -2744,
+        "places": 2
+      },
+      {
+        "commodity": "E",
+        "mantissa": -61544,
+        "places": 2
+      },
+      {
+        "commodity": "G",
+        "mantissa": -578,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": -528,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": -61184,
+        "places": 2
+      },
+      {
+        "commodity": "M",
+        "mantissa": -428,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": -378,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": -978,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": -32144,
+        "places": 2
+      },
+      {
+        "commodity": "S",
+        "mantissa": -118744,
+        "places": 2
+      },
+      {
+        "commodity": "T",
+        "mantissa": -228,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": -878,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": -828,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": -22784,
+        "places": 2
+      },
+      {
+        "commodity": "Y",
+        "mantissa": -112384,
+        "places": 2
+      },
+      {
+        "commodity": "Z",
+        "mantissa": -78,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "33:34:35:36:37:38:39",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": 729,
+        "places": 0
+      },
+      {
+        "commodity": "A",
+        "mantissa": 79,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": 29,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": 679,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": 629,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": 579,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": 529,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": 479,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": 429,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": 379,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": 329,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": 979,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": 279,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": 929,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": 879,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": 229,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": 179,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": 829,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": 129,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": 779,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "33:34:35:36:37:38:39:3a",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": -729,
+        "places": 0
+      },
+      {
+        "commodity": "B",
+        "mantissa": -7031,
+        "places": 2
+      },
+      {
+        "commodity": "D",
+        "mantissa": -63331,
+        "places": 2
+      },
+      {
+        "commodity": "F",
+        "mantissa": -629,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": -579,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": -62951,
+        "places": 2
+      },
+      {
+        "commodity": "L",
+        "mantissa": -479,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": -429,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": -33731,
+        "places": 2
+      },
+      {
+        "commodity": "R",
+        "mantissa": -120031,
+        "places": 2
+      },
+      {
+        "commodity": "S",
+        "mantissa": -279,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": -929,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": -879,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": -27251,
+        "places": 2
+      },
+      {
+        "commodity": "X",
+        "mantissa": -116551,
+        "places": 2
+      },
+      {
+        "commodity": "Y",
+        "mantissa": -129,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": -779,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "33:34:35:36:37:38:39:3a:3b",
+    "amounts": [
+      {
+        "commodity": "B",
+        "mantissa": 80,
+        "places": 0
+      },
+      {
+        "commodity": "B",
+        "mantissa": 730,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": 30,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": 680,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": 630,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": 580,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": 530,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": 480,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": 430,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": 380,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": 330,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": 980,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": 930,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": 280,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": 230,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": 880,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": 180,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": 830,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": 780,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": 130,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "33:34:35:36:37:38:39:3a:3b:3c",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": -104,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": -664,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": -30,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": -680,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": -630,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": -638,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": -530,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": -480,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": -344,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": -380,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": -330,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": -980,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": -930,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": -308,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": -1198,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": -180,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": -830,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": -780,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "3d",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": 131,
+        "places": 0
+      },
+      {
+        "commodity": "A",
+        "mantissa": 781,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": 81,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": 731,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": 681,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": 31,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": 631,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": 581,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": 531,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": 481,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": 431,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": 381,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": 981,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": 331,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": 281,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": 931,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": 231,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": 881,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": 831,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": 181,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "3d:3e",
+    "amounts": [
+      {
+        "commodity": "B",
+        "mantissa": -68551,
+        "places": 2
+      },
+      {
+        "commodity": "C",
+        "mantissa": -81,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": -731,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": -681,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": -3131,
+        "places": 2
+      },
+      {
+        "commodity": "H",
+        "mantissa": -63731,
+        "places": 2
+      },
+      {
+        "commodity": "J",
+        "mantissa": -581,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": -531,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": -34151,
+        "places": 2
+      },
+      {
+        "commodity": "P",
+        "mantissa": -431,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": -381,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": -981,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": -33431,
+        "places": 2
+      },
+      {
+        "commodity": "V",
+        "mantissa": -122131,
+        "places": 2
+      },
+      {
+        "commodity": "W",
+        "mantissa": -231,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": -881,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": -831,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": -12851,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "3d:3e:3f",
+    "amounts": [
+      {
+        "commodity": "B",
+        "mantissa": 132,
+        "places": 0
+      },
+      {
+        "commodity": "B",
+        "mantissa": 782,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": 732,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": 82,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": 32,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": 682,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": 632,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": 582,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": 532,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": 482,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": 432,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": 382,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": 332,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": 982,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": 282,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": 932,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": 882,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": 232,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": 182,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": 832,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "3d:3e:3f:40",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": -119704,
+        "places": 2
+      },
+      {
+        "commodity": "B",
+        "mantissa": -132,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": -782,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": -732,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": -7544,
+        "places": 2
+      },
+      {
+        "commodity": "G",
+        "mantissa": -65944,
+        "places": 2
+      },
+      {
+        "commodity": "I",
+        "mantissa": -632,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": -582,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": -64904,
+        "places": 2
+      },
+      {
+        "commodity": "O",
+        "mantissa": -482,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": -432,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": -35144,
+        "places": 2
+      },
+      {
+        "commodity": "U",
+        "mantissa": -123544,
+        "places": 2
+      },
+      {
+        "commodity": "V",
+        "mantissa": -282,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": -932,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": -882,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": -28304,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "3d:3e:3f:40:41",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": 183,
+        "places": 0
+      },
+      {
+        "commodity": "A",
+        "mantissa": 833,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": 783,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": 133,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": 83,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": 733,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": 33,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": 683,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": 633,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": 583,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": 533,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": 483,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": 433,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": 383,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": 333,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": 983,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": 933,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": 283,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": 233,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": 883,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "3d:3e:3f:40:41:42",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": -183,
+        "places": 0
+      },
+      {
+        "commodity": "B",
+        "mantissa": -833,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": -783,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": -11039,
+        "places": 2
+      },
+      {
+        "commodity": "F",
+        "mantissa": -69139,
+        "places": 2
+      },
+      {
+        "commodity": "G",
+        "mantissa": -33,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": -683,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": -633,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": -65879,
+        "places": 2
+      },
+      {
+        "commodity": "N",
+        "mantissa": -533,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": -483,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": -35939,
+        "places": 2
+      },
+      {
+        "commodity": "T",
+        "mantissa": -383,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": -333,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": -983,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": -933,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": -31979,
+        "places": 2
+      },
+      {
+        "commodity": "Z",
+        "mantissa": -123079,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "3d:3e:3f:40:41:42:43",
+    "amounts": [
+      {
+        "commodity": "B",
+        "mantissa": 834,
+        "places": 0
+      },
+      {
+        "commodity": "B",
+        "mantissa": 184,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": 134,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": 784,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": 84,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": 734,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": 684,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": 34,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": 634,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": 584,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": 534,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": 484,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": 434,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": 384,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": 984,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": 334,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": 284,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": 934,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": 234,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": 884,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "3d:3e:3f:40:41:42:43:44",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": -884,
+        "places": 0
+      },
+      {
+        "commodity": "B",
+        "mantissa": -834,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": -13616,
+        "places": 2
+      },
+      {
+        "commodity": "E",
+        "mantissa": -71416,
+        "places": 2
+      },
+      {
+        "commodity": "F",
+        "mantissa": -84,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": -734,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": -684,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": -3536,
+        "places": 2
+      },
+      {
+        "commodity": "K",
+        "mantissa": -65936,
+        "places": 2
+      },
+      {
+        "commodity": "M",
+        "mantissa": -584,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": -534,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": -35816,
+        "places": 2
+      },
+      {
+        "commodity": "S",
+        "mantissa": -434,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": -384,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": -984,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": -34736,
+        "places": 2
+      },
+      {
+        "commodity": "Y",
+        "mantissa": -125536,
+        "places": 2
+      },
+      {
+        "commodity": "Z",
+        "mantissa": -234,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "3d:3e:3f:40:41:42:43:44:45",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": 885,
+        "places": 0
+      },
+      {
+        "commodity": "A",
+        "mantissa": 235,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": 185,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": 835,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": 135,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": 785,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": 735,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": 85,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": 35,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": 685,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": 635,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": 585,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": 535,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": 485,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": 435,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": 385,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": 335,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": 985,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": 285,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": 935,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "3d:3e:3f:40:41:42:43:44:45:46",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": -885,
+        "places": 0
+      },
+      {
+        "commodity": "B",
+        "mantissa": -29375,
+        "places": 2
+      },
+      {
+        "commodity": "D",
+        "mantissa": -122875,
+        "places": 2
+      },
+      {
+        "commodity": "E",
+        "mantissa": -135,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": -785,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": -735,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": -8075,
+        "places": 2
+      },
+      {
+        "commodity": "J",
+        "mantissa": -68575,
+        "places": 2
+      },
+      {
+        "commodity": "L",
+        "mantissa": -635,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": -585,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": -66875,
+        "places": 2
+      },
+      {
+        "commodity": "R",
+        "mantissa": -485,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": -435,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": -36575,
+        "places": 2
+      },
+      {
+        "commodity": "X",
+        "mantissa": -127075,
+        "places": 2
+      },
+      {
+        "commodity": "Y",
+        "mantissa": -285,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": -935,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "47",
+    "amounts": [
+      {
+        "commodity": "B",
+        "mantissa": 236,
+        "places": 0
+      },
+      {
+        "commodity": "B",
+        "mantissa": 886,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": 186,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": 836,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": 786,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": 136,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": 86,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": 736,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": 36,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": 686,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": 636,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": 586,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": 536,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": 486,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": 436,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": 386,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": 336,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": 986,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": 936,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": 286,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "47:48",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": -33176,
+        "places": 2
+      },
+      {
+        "commodity": "C",
+        "mantissa": -126376,
+        "places": 2
+      },
+      {
+        "commodity": "D",
+        "mantissa": -186,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": -836,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": -786,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": -11696,
+        "places": 2
+      },
+      {
+        "commodity": "I",
+        "mantissa": -71896,
+        "places": 2
+      },
+      {
+        "commodity": "J",
+        "mantissa": -36,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": -686,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": -636,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": -67976,
+        "places": 2
+      },
+      {
+        "commodity": "Q",
+        "mantissa": -536,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": -486,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": -37496,
+        "places": 2
+      },
+      {
+        "commodity": "W",
+        "mantissa": -386,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": -336,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": -986,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": -936,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "47:48:49",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": 287,
+        "places": 0
+      },
+      {
+        "commodity": "A",
+        "mantissa": 937,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": 237,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": 887,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": 837,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": 187,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": 137,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": 787,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": 87,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": 737,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": 687,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": 37,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": 637,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": 587,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": 537,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": 487,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": 437,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": 387,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": 987,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": 337,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "47:48:49:4a",
+    "amounts": [
+      {
+        "commodity": "B",
+        "mantissa": -128959,
+        "places": 2
+      },
+      {
+        "commodity": "C",
+        "mantissa": -237,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": -887,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": -837,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": -14399,
+        "places": 2
+      },
+      {
+        "commodity": "H",
+        "mantissa": -74299,
+        "places": 2
+      },
+      {
+        "commodity": "I",
+        "mantissa": -87,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": -737,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": -687,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": -3959,
+        "places": 2
+      },
+      {
+        "commodity": "N",
+        "mantissa": -68159,
+        "places": 2
+      },
+      {
+        "commodity": "P",
+        "mantissa": -587,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": -537,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": -37499,
+        "places": 2
+      },
+      {
+        "commodity": "V",
+        "mantissa": -437,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": -387,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": -987,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": -36059,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "47:48:49:4a:4b",
+    "amounts": [
+      {
+        "commodity": "B",
+        "mantissa": 288,
+        "places": 0
+      },
+      {
+        "commodity": "B",
+        "mantissa": 938,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": 888,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": 238,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": 188,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": 838,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": 138,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": 788,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": 738,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": 88,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": 38,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": 688,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": 638,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": 588,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": 538,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": 488,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": 438,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": 388,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": 338,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": 988,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "47:48:49:4a:4b:4c",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": -130624,
+        "places": 2
+      },
+      {
+        "commodity": "B",
+        "mantissa": -288,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": -938,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": -888,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": -30464,
+        "places": 2
+      },
+      {
+        "commodity": "G",
+        "mantissa": -126064,
+        "places": 2
+      },
+      {
+        "commodity": "H",
+        "mantissa": -138,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": -788,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": -738,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": -8624,
+        "places": 2
+      },
+      {
+        "commodity": "M",
+        "mantissa": -71224,
+        "places": 2
+      },
+      {
+        "commodity": "O",
+        "mantissa": -638,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": -588,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": -68864,
+        "places": 2
+      },
+      {
+        "commodity": "U",
+        "mantissa": -488,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": -438,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": -38024,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "47:48:49:4a:4b:4c:4d",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": 339,
+        "places": 0
+      },
+      {
+        "commodity": "A",
+        "mantissa": 989,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": 939,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": 289,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": 239,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": 889,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": 189,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": 839,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": 789,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": 139,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": 89,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": 739,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": 39,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": 689,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": 639,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": 589,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": 539,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": 489,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": 439,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": 389,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "47:48:49:4a:4b:4c:4d:4e",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": -339,
+        "places": 0
+      },
+      {
+        "commodity": "B",
+        "mantissa": -989,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": -939,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": -34391,
+        "places": 2
+      },
+      {
+        "commodity": "F",
+        "mantissa": -129691,
+        "places": 2
+      },
+      {
+        "commodity": "G",
+        "mantissa": -189,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": -839,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": -789,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": -12371,
+        "places": 2
+      },
+      {
+        "commodity": "L",
+        "mantissa": -74671,
+        "places": 2
+      },
+      {
+        "commodity": "M",
+        "mantissa": -39,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": -689,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": -639,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": -70091,
+        "places": 2
+      },
+      {
+        "commodity": "T",
+        "mantissa": -539,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": -489,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": -39071,
+        "places": 2
+      },
+      {
+        "commodity": "Z",
+        "mantissa": -389,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "47:48:49:4a:4b:4c:4d:4e:4f",
+    "amounts": [
+      {
+        "commodity": "B",
+        "mantissa": 990,
+        "places": 0
+      },
+      {
+        "commodity": "B",
+        "mantissa": 340,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": 290,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": 940,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": 240,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": 890,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": 840,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": 190,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": 140,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": 790,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": 90,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": 740,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": 690,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": 40,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": 640,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": 590,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": 540,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": 490,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": 440,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": 390,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "47:48:49:4a:4b:4c:4d:4e:4f:50",
+    "amounts": [
+      {
+        "commodity": "B",
+        "mantissa": -990,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": -374,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": -1324,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": -240,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": -890,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": -840,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": -152,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": -772,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": -90,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": -740,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": -690,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": -44,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": -704,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": -590,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": -540,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": -392,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": -440,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": -390,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "51",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": 391,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": 341,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": 991,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": 291,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": 941,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": 891,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": 241,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": 191,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": 841,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": 141,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": 791,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": 741,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": 91,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": 41,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": 691,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": 641,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": 591,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": 541,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": 491,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": 441,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "51:52",
+    "amounts": [
+      {
+        "commodity": "B",
+        "mantissa": -39491,
+        "places": 2
+      },
+      {
+        "commodity": "D",
+        "mantissa": -134191,
+        "places": 2
+      },
+      {
+        "commodity": "E",
+        "mantissa": -291,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": -941,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": -891,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": -17111,
+        "places": 2
+      },
+      {
+        "commodity": "J",
+        "mantissa": -78811,
+        "places": 2
+      },
+      {
+        "commodity": "K",
+        "mantissa": -141,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": -791,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": -741,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": -9191,
+        "places": 2
+      },
+      {
+        "commodity": "P",
+        "mantissa": -73891,
+        "places": 2
+      },
+      {
+        "commodity": "R",
+        "mantissa": -641,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": -591,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": -38411,
+        "places": 2
+      },
+      {
+        "commodity": "X",
+        "mantissa": -491,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": -441,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "51:52:53",
+    "amounts": [
+      {
+        "commodity": "B",
+        "mantissa": 392,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": 342,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": 992,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": 942,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": 292,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": 242,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": 892,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": 192,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": 842,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": 792,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": 142,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": 92,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": 742,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": 42,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": 692,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": 642,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": 592,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": 542,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": 492,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": 442,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "51:52:53:54",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": -40664,
+        "places": 2
+      },
+      {
+        "commodity": "C",
+        "mantissa": -392,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": -342,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": -992,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": -942,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": -35624,
+        "places": 2
+      },
+      {
+        "commodity": "I",
+        "mantissa": -133024,
+        "places": 2
+      },
+      {
+        "commodity": "J",
+        "mantissa": -192,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": -842,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": -792,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": -13064,
+        "places": 2
+      },
+      {
+        "commodity": "O",
+        "mantissa": -77464,
+        "places": 2
+      },
+      {
+        "commodity": "P",
+        "mantissa": -42,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": -692,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": -642,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": -72224,
+        "places": 2
+      },
+      {
+        "commodity": "W",
+        "mantissa": -542,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": -492,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "51:52:53:54:55",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": 443,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": 393,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": 993,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": 343,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": 293,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": 943,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": 243,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": 893,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": 843,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": 193,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": 143,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": 793,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": 93,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": 743,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": 693,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": 43,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": 643,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": 593,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": 543,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": 493,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "51:52:53:54:55:56",
+    "amounts": [
+      {
+        "commodity": "B",
+        "mantissa": -443,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": -393,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": -993,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": -38759,
+        "places": 2
+      },
+      {
+        "commodity": "H",
+        "mantissa": -135859,
+        "places": 2
+      },
+      {
+        "commodity": "I",
+        "mantissa": -243,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": -893,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": -843,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": -16019,
+        "places": 2
+      },
+      {
+        "commodity": "N",
+        "mantissa": -80119,
+        "places": 2
+      },
+      {
+        "commodity": "O",
+        "mantissa": -93,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": -743,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": -693,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": -4859,
+        "places": 2
+      },
+      {
+        "commodity": "T",
+        "mantissa": -72659,
+        "places": 2
+      },
+      {
+        "commodity": "V",
+        "mantissa": -593,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": -543,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": -40919,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "51:52:53:54:55:56:57",
+    "amounts": [
+      {
+        "commodity": "B",
+        "mantissa": 444,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": 394,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": 344,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": 994,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": 294,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": 944,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": 894,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": 244,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": 194,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": 844,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": 144,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": 794,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": 744,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": 94,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": 44,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": 694,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": 644,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": 594,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": 544,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": 494,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "51:52:53:54:55:56:57:58",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": -494,
+        "places": 0
+      },
+      {
+        "commodity": "B",
+        "mantissa": -444,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": -40976,
+        "places": 2
+      },
+      {
+        "commodity": "G",
+        "mantissa": -137776,
+        "places": 2
+      },
+      {
+        "commodity": "H",
+        "mantissa": -294,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": -944,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": -894,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": -18056,
+        "places": 2
+      },
+      {
+        "commodity": "M",
+        "mantissa": -81856,
+        "places": 2
+      },
+      {
+        "commodity": "N",
+        "mantissa": -144,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": -794,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": -744,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": -9776,
+        "places": 2
+      },
+      {
+        "commodity": "S",
+        "mantissa": -76576,
+        "places": 2
+      },
+      {
+        "commodity": "U",
+        "mantissa": -644,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": -594,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": -40256,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "51:52:53:54:55:56:57:58:59",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": 495,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": 445,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": 395,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": 345,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": 995,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": 945,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": 295,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": 245,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": 895,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": 195,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": 845,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": 795,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": 145,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": 95,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": 745,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": 45,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": 695,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": 645,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": 595,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": 545,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "51:52:53:54:55:56:57:58:59:5a",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": -495,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": -42275,
+        "places": 2
+      },
+      {
+        "commodity": "F",
+        "mantissa": -395,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": -345,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": -995,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": -945,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": -36875,
+        "places": 2
+      },
+      {
+        "commodity": "L",
+        "mantissa": -136375,
+        "places": 2
+      },
+      {
+        "commodity": "M",
+        "mantissa": -195,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": -845,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": -795,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": -13775,
+        "places": 2
+      },
+      {
+        "commodity": "R",
+        "mantissa": -80275,
+        "places": 2
+      },
+      {
+        "commodity": "S",
+        "mantissa": -45,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": -695,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": -645,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": -74375,
+        "places": 2
+      },
+      {
+        "commodity": "Z",
+        "mantissa": -545,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "5b",
+    "amounts": [
+      {
+        "commodity": "B",
+        "mantissa": 496,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": 446,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": 396,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": 996,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": 346,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": 296,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": 946,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": 246,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": 896,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": 846,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": 196,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": 146,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": 796,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": 96,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": 746,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": 696,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": 46,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": 646,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": 596,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": 546,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "5b:5c",
+    "amounts": [
+      {
+        "commodity": "C",
+        "mantissa": -42656,
+        "places": 2
+      },
+      {
+        "commodity": "E",
+        "mantissa": -446,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": -396,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": -996,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": -40136,
+        "places": 2
+      },
+      {
+        "commodity": "K",
+        "mantissa": -139336,
+        "places": 2
+      },
+      {
+        "commodity": "L",
+        "mantissa": -246,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": -896,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": -846,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": -16856,
+        "places": 2
+      },
+      {
+        "commodity": "Q",
+        "mantissa": -83056,
+        "places": 2
+      },
+      {
+        "commodity": "R",
+        "mantissa": -96,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": -746,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": -696,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": -5336,
+        "places": 2
+      },
+      {
+        "commodity": "W",
+        "mantissa": -74936,
+        "places": 2
+      },
+      {
+        "commodity": "Y",
+        "mantissa": -596,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": -546,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "5b:5c:5d",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": 547,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": 497,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": 447,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": 397,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": 347,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": 997,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": 297,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": 947,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": 897,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": 247,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": 197,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": 847,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": 147,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": 797,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": 747,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": 97,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": 47,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": 697,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": 647,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": 597,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "5b:5c:5d:5e",
+    "amounts": [
+      {
+        "commodity": "B",
+        "mantissa": -42119,
+        "places": 2
+      },
+      {
+        "commodity": "D",
+        "mantissa": -497,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": -447,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": -42479,
+        "places": 2
+      },
+      {
+        "commodity": "J",
+        "mantissa": -141379,
+        "places": 2
+      },
+      {
+        "commodity": "K",
+        "mantissa": -297,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": -947,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": -897,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": -19019,
+        "places": 2
+      },
+      {
+        "commodity": "P",
+        "mantissa": -84919,
+        "places": 2
+      },
+      {
+        "commodity": "Q",
+        "mantissa": -147,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": -797,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": -747,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": -10379,
+        "places": 2
+      },
+      {
+        "commodity": "V",
+        "mantissa": -79279,
+        "places": 2
+      },
+      {
+        "commodity": "X",
+        "mantissa": -647,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": -597,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "5b:5c:5d:5e:5f",
+    "amounts": [
+      {
+        "commodity": "B",
+        "mantissa": 548,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": 498,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": 448,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": 398,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": 348,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": 998,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": 948,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": 298,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": 248,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": 898,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": 198,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": 848,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": 798,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": 148,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": 98,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": 748,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": 48,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": 698,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": 648,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": 598,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "5b:5c:5d:5e:5f:60",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": -76544,
+        "places": 2
+      },
+      {
+        "commodity": "C",
+        "mantissa": -548,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": -498,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": -43904,
+        "places": 2
+      },
+      {
+        "commodity": "I",
+        "mantissa": -398,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": -348,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": -998,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": -948,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": -38144,
+        "places": 2
+      },
+      {
+        "commodity": "O",
+        "mantissa": -139744,
+        "places": 2
+      },
+      {
+        "commodity": "P",
+        "mantissa": -198,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": -848,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": -798,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": -14504,
+        "places": 2
+      },
+      {
+        "commodity": "U",
+        "mantissa": -83104,
+        "places": 2
+      },
+      {
+        "commodity": "V",
+        "mantissa": -48,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": -698,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": -648,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "5b:5c:5d:5e:5f:60:61",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": 599,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": 549,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": 499,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": 449,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": 399,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": 999,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": 349,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": 299,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": 949,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": 249,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": 899,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": 849,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": 199,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": 149,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": 799,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": 99,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": 749,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": 699,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": 49,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": 649,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "5b:5c:5d:5e:5f:60:61:62",
+    "amounts": [
+      {
+        "commodity": "B",
+        "mantissa": -599,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": -549,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": -44411,
+        "places": 2
+      },
+      {
+        "commodity": "H",
+        "mantissa": -449,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": -399,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": -999,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": -41531,
+        "places": 2
+      },
+      {
+        "commodity": "N",
+        "mantissa": -142831,
+        "places": 2
+      },
+      {
+        "commodity": "O",
+        "mantissa": -249,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": -899,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": -849,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": -17711,
+        "places": 2
+      },
+      {
+        "commodity": "T",
+        "mantissa": -86011,
+        "places": 2
+      },
+      {
+        "commodity": "U",
+        "mantissa": -99,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": -749,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": -699,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": -5831,
+        "places": 2
+      },
+      {
+        "commodity": "Z",
+        "mantissa": -77231,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "5b:5c:5d:5e:5f:60:61:62:63",
+    "amounts": [
+      {
+        "commodity": "B",
+        "mantissa": 600,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": 550,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": 500,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": 450,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": 400,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": 350,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": 1000,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": 300,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": 950,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": 900,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": 250,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": 200,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": 850,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": 150,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": 800,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": 750,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": 100,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": 50,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": 700,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": 650,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "5b:5c:5d:5e:5f:60:61:62:63:64",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": -650,
+        "places": 0
+      },
+      {
+        "commodity": "B",
+        "mantissa": -600,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": -440,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": -500,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": -450,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": -440,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": -1450,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": -300,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": -950,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": -900,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": -200,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": -880,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": -150,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": -800,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": -750,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": -110,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": -820,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "b",
+    "amounts": [
+      {
+        "commodity": "B",
+        "mantissa": 756,
+        "places": 0
+      },
+      {
+        "commodity": "B",
+        "mantissa": 106,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": 56,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": 706,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": 6,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": 656,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": 606,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": 556,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": 506,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": 456,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": 406,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": 356,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": 306,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": 956,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": 906,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": 256,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": 206,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": 856,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": 156,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": 806,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "b:c",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": -806,
+        "places": 0
+      },
+      {
+        "commodity": "B",
+        "mantissa": -756,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": -12296,
+        "places": 2
+      },
+      {
+        "commodity": "E",
+        "mantissa": -87496,
+        "places": 2
+      },
+      {
+        "commodity": "F",
+        "mantissa": -6,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": -656,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": -606,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": -47816,
+        "places": 2
+      },
+      {
+        "commodity": "M",
+        "mantissa": -506,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": -456,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": -47096,
+        "places": 2
+      },
+      {
+        "commodity": "S",
+        "mantissa": -356,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": -306,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": -956,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": -906,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": -22016,
+        "places": 2
+      },
+      {
+        "commodity": "Y",
+        "mantissa": -94216,
+        "places": 2
+      },
+      {
+        "commodity": "Z",
+        "mantissa": -156,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "b:c:d",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": 807,
+        "places": 0
+      },
+      {
+        "commodity": "A",
+        "mantissa": 157,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": 107,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": 757,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": 57,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": 707,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": 657,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": 7,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": 607,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": 557,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": 507,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": 457,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": 407,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": 357,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": 957,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": 307,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": 257,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": 907,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": 207,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": 857,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "b:c:d:e",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": -807,
+        "places": 0
+      },
+      {
+        "commodity": "B",
+        "mantissa": -16799,
+        "places": 2
+      },
+      {
+        "commodity": "D",
+        "mantissa": -91699,
+        "places": 2
+      },
+      {
+        "commodity": "E",
+        "mantissa": -57,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": -707,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": -657,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": -539,
+        "places": 2
+      },
+      {
+        "commodity": "J",
+        "mantissa": -46739,
+        "places": 2
+      },
+      {
+        "commodity": "L",
+        "mantissa": -557,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": -507,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": -48899,
+        "places": 2
+      },
+      {
+        "commodity": "R",
+        "mantissa": -407,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": -357,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": -957,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": -23639,
+        "places": 2
+      },
+      {
+        "commodity": "X",
+        "mantissa": -95539,
+        "places": 2
+      },
+      {
+        "commodity": "Y",
+        "mantissa": -207,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": -857,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "b:c:d:e:f",
+    "amounts": [
+      {
+        "commodity": "B",
+        "mantissa": 158,
+        "places": 0
+      },
+      {
+        "commodity": "B",
+        "mantissa": 808,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": 108,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": 758,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": 708,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": 58,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": 8,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": 658,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": 608,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": 558,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": 508,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": 458,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": 408,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": 358,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": 308,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": 958,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": 258,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": 908,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": 858,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": 208,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "b:c:d:e:f:10",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": -20384,
+        "places": 2
+      },
+      {
+        "commodity": "C",
+        "mantissa": -94984,
+        "places": 2
+      },
+      {
+        "commodity": "D",
+        "mantissa": -108,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": -758,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": -708,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": -7424,
+        "places": 2
+      },
+      {
+        "commodity": "I",
+        "mantissa": -85024,
+        "places": 2
+      },
+      {
+        "commodity": "K",
+        "mantissa": -608,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": -558,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": -49784,
+        "places": 2
+      },
+      {
+        "commodity": "Q",
+        "mantissa": -458,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": -408,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": -45824,
+        "places": 2
+      },
+      {
+        "commodity": "W",
+        "mantissa": -153424,
+        "places": 2
+      },
+      {
+        "commodity": "X",
+        "mantissa": -258,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": -908,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": -858,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "b:c:d:e:f:10:11",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": 209,
+        "places": 0
+      },
+      {
+        "commodity": "A",
+        "mantissa": 859,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": 159,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": 809,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": 759,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": 109,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": 59,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": 709,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": 9,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": 659,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": 609,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": 559,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": 509,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": 459,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": 409,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": 359,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": 309,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": 959,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": 909,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": 259,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "b:c:d:e:f:10:11:12",
+    "amounts": [
+      {
+        "commodity": "B",
+        "mantissa": -97351,
+        "places": 2
+      },
+      {
+        "commodity": "C",
+        "mantissa": -159,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": -809,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": -759,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": -12971,
+        "places": 2
+      },
+      {
+        "commodity": "H",
+        "mantissa": -90271,
+        "places": 2
+      },
+      {
+        "commodity": "I",
+        "mantissa": -9,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": -659,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": -609,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": -49751,
+        "places": 2
+      },
+      {
+        "commodity": "P",
+        "mantissa": -509,
+        "places": 0
+      },
+      {
+        "commodity": "Q",
+        "mantissa": -459,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": -48671,
+        "places": 2
+      },
+      {
+        "commodity": "V",
+        "mantissa": -359,
+        "places": 0
+      },
+      {
+        "commodity": "W",
+        "mantissa": -309,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": -959,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": -909,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": -23051,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "b:c:d:e:f:10:11:12:13",
+    "amounts": [
+      {
+        "commodity": "B",
+        "mantissa": 210,
+        "places": 0
+      },
+      {
+        "commodity": "B",
+        "mantissa": 860,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": 810,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": 160,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": 110,
+        "places": 0
+      },
+      {
+        "commodity": "F",
+        "mantissa": 760,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": 60,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": 710,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": 660,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": 10,
+        "places": 0
+      },
+      {
+        "commodity": "L",
+        "mantissa": 610,
+        "places": 0
+      },
+      {
+        "commodity": "N",
+        "mantissa": 560,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": 510,
+        "places": 0
+      },
+      {
+        "commodity": "R",
+        "mantissa": 460,
+        "places": 0
+      },
+      {
+        "commodity": "T",
+        "mantissa": 410,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": 360,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": 960,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": 310,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": 260,
+        "places": 0
+      },
+      {
+        "commodity": "Z",
+        "mantissa": 910,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "b:c:d:e:f:10:11:12:13:14",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": -988,
+        "places": 0
+      },
+      {
+        "commodity": "B",
+        "mantissa": -210,
+        "places": 0
+      },
+      {
+        "commodity": "C",
+        "mantissa": -860,
+        "places": 0
+      },
+      {
+        "commodity": "D",
+        "mantissa": -810,
+        "places": 0
+      },
+      {
+        "commodity": "E",
+        "mantissa": -176,
+        "places": 0
+      },
+      {
+        "commodity": "G",
+        "mantissa": -946,
+        "places": 0
+      },
+      {
+        "commodity": "H",
+        "mantissa": -60,
+        "places": 0
+      },
+      {
+        "commodity": "I",
+        "mantissa": -710,
+        "places": 0
+      },
+      {
+        "commodity": "J",
+        "mantissa": -660,
+        "places": 0
+      },
+      {
+        "commodity": "K",
+        "mantissa": -8,
+        "places": 0
+      },
+      {
+        "commodity": "M",
+        "mantissa": -488,
+        "places": 0
+      },
+      {
+        "commodity": "O",
+        "mantissa": -560,
+        "places": 0
+      },
+      {
+        "commodity": "P",
+        "mantissa": -510,
+        "places": 0
+      },
+      {
+        "commodity": "S",
+        "mantissa": -506,
+        "places": 0
+      },
+      {
+        "commodity": "U",
+        "mantissa": -410,
+        "places": 0
+      },
+      {
+        "commodity": "V",
+        "mantissa": -360,
+        "places": 0
+      },
+      {
+        "commodity": "X",
+        "mantissa": -960,
+        "places": 0
+      },
+      {
+        "commodity": "Y",
+        "mantissa": -248,
+        "places": 0
+      }
+    ]
+  }
+]

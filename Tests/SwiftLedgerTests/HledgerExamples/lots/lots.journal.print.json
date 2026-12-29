@@ -1,0 +1,1183 @@
+[
+  {
+    "date": "2025-01-01",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "buy shares",
+    "postings": [
+      {
+        "account": "assets:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -500,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:broker:{2025-01-01, $50}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ETSY",
+            "mantissa": 10,
+            "places": 0,
+            "cost": {
+              "total": false,
+              "commodity": "$",
+              "mantissa": 50,
+              "places": 0
+            },
+            "basis": {
+              "date": null,
+              "label": null,
+              "commodity": "$",
+              "mantissa": 50,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "acquire"
+      }
+    ]
+  },
+  {
+    "date": "2025-02-01",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "buy shares, $ fee",
+    "postings": [
+      {
+        "account": "assets:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -610,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "expenses:fees",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": 10,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:broker:{2025-02-01, $60}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ETSY",
+            "mantissa": 10,
+            "places": 0,
+            "cost": {
+              "total": false,
+              "commodity": "$",
+              "mantissa": 60,
+              "places": 0
+            },
+            "basis": {
+              "date": null,
+              "label": null,
+              "commodity": "$",
+              "mantissa": 60,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "acquire"
+      }
+    ]
+  },
+  {
+    "date": "2025-03-01",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "buy shares, stock fee",
+    "postings": [
+      {
+        "account": "assets:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -700,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "expenses:fees",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ETSY",
+            "mantissa": 1,
+            "places": 1,
+            "cost": {
+              "total": false,
+              "commodity": "$",
+              "mantissa": 70,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:broker:{2025-03-01, $70}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ETSY",
+            "mantissa": 99,
+            "places": 1,
+            "cost": {
+              "total": false,
+              "commodity": "$",
+              "mantissa": 70,
+              "places": 0
+            },
+            "basis": {
+              "date": null,
+              "label": null,
+              "commodity": "$",
+              "mantissa": 70,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "acquire"
+      }
+    ]
+  },
+  {
+    "date": "2025-04-01",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "buy shares, both fees",
+    "postings": [
+      {
+        "account": "assets:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -810,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "expenses:fees",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": 10,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "expenses:fees",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ETSY",
+            "mantissa": 1,
+            "places": 1,
+            "cost": {
+              "total": false,
+              "commodity": "$",
+              "mantissa": 80,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:broker:{2025-04-01, $80}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ETSY",
+            "mantissa": 99,
+            "places": 1,
+            "cost": {
+              "total": false,
+              "commodity": "$",
+              "mantissa": 80,
+              "places": 0
+            },
+            "basis": {
+              "date": null,
+              "label": null,
+              "commodity": "$",
+              "mantissa": 80,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "acquire"
+      }
+    ]
+  },
+  {
+    "date": "2025-05-01",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "transfer to another broker",
+    "postings": [
+      {
+        "account": "assets:broker:{2025-01-01, $50}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ETSY",
+            "mantissa": -10,
+            "places": 0,
+            "cost": null,
+            "basis": {
+              "date": "2025-01-01",
+              "label": null,
+              "commodity": "$",
+              "mantissa": 50,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "transfer-from"
+      },
+      {
+        "account": "assets:broker2:{2025-01-01, $50}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ETSY",
+            "mantissa": 10,
+            "places": 0,
+            "cost": null,
+            "basis": {
+              "date": "2025-01-01",
+              "label": null,
+              "commodity": "$",
+              "mantissa": 50,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "transfer-to"
+      }
+    ]
+  },
+  {
+    "date": "2025-06-01",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "transfer, $ fee",
+    "postings": [
+      {
+        "account": "assets:broker:{2025-02-01, $60}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ETSY",
+            "mantissa": -10,
+            "places": 0,
+            "cost": null,
+            "basis": {
+              "date": "2025-02-01",
+              "label": null,
+              "commodity": "$",
+              "mantissa": 60,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "transfer-from"
+      },
+      {
+        "account": "assets:broker2:{2025-02-01, $60}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ETSY",
+            "mantissa": 10,
+            "places": 0,
+            "cost": null,
+            "basis": {
+              "date": "2025-02-01",
+              "label": null,
+              "commodity": "$",
+              "mantissa": 60,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "transfer-to"
+      },
+      {
+        "account": "assets:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -5,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "expenses:fees",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": 5,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2025-07-01",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "transfer, stock fee",
+    "postings": [
+      {
+        "account": "assets:broker:{2025-03-01, $70}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ETSY",
+            "mantissa": -1,
+            "places": 1,
+            "cost": null,
+            "basis": {
+              "date": "2025-03-01",
+              "label": null,
+              "commodity": "$",
+              "mantissa": 70,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "generated": true,
+        "ptype": "dispose"
+      },
+      {
+        "account": "assets:broker:{2025-03-01, $70}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ETSY",
+            "mantissa": -49,
+            "places": 1,
+            "cost": null,
+            "basis": {
+              "date": "2025-03-01",
+              "label": null,
+              "commodity": "$",
+              "mantissa": 70,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "transfer-from"
+      },
+      {
+        "account": "expenses:fees",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ETSY",
+            "mantissa": 1,
+            "places": 1,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:broker2:{2025-03-01, $70}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ETSY",
+            "mantissa": 49,
+            "places": 1,
+            "cost": null,
+            "basis": {
+              "date": "2025-03-01",
+              "label": null,
+              "commodity": "$",
+              "mantissa": 70,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "transfer-to"
+      }
+    ]
+  },
+  {
+    "date": "2025-08-01",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "sell at a gain, using specific identification",
+    "postings": [
+      {
+        "account": "assets:broker2:{2025-01-01, $50}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ETSY",
+            "mantissa": -10,
+            "places": 0,
+            "cost": {
+              "total": false,
+              "commodity": "$",
+              "mantissa": 90,
+              "places": 0
+            },
+            "basis": {
+              "date": "2025-01-01",
+              "label": null,
+              "commodity": "$",
+              "mantissa": 50,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "dispose"
+      },
+      {
+        "account": "assets:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": 900,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "revenue:gains",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -400,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null,
+        "ptype": "gain"
+      }
+    ]
+  },
+  {
+    "date": "2025-09-01",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "sell at a loss",
+    "postings": [
+      {
+        "account": "assets:broker2:{2025-02-01, $60}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ETSY",
+            "mantissa": -10,
+            "places": 0,
+            "cost": {
+              "total": false,
+              "commodity": "$",
+              "mantissa": 55,
+              "places": 0
+            },
+            "basis": {
+              "date": "2025-02-01",
+              "label": null,
+              "commodity": "$",
+              "mantissa": 60,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "dispose"
+      },
+      {
+        "account": "assets:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": 550,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "revenue:gains",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": 50,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null,
+        "ptype": "gain"
+      }
+    ]
+  },
+  {
+    "date": "2025-10-01",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "sell with $ fee",
+    "postings": [
+      {
+        "account": "assets:broker:{2025-03-01, $70}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ETSY",
+            "mantissa": -48,
+            "places": 1,
+            "cost": {
+              "total": false,
+              "commodity": "$",
+              "mantissa": 90,
+              "places": 0
+            },
+            "basis": {
+              "date": "2025-03-01",
+              "label": null,
+              "commodity": "$",
+              "mantissa": 70,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "dispose"
+      },
+      {
+        "account": "assets:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": 422,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "expenses:fees",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": 10,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "revenue:gains",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -96,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null,
+        "ptype": "gain"
+      }
+    ]
+  },
+  {
+    "date": "2025-10-15",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "sell with stock fee",
+    "postings": [
+      {
+        "account": "assets:broker:{2025-04-01, $80}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ETSY",
+            "mantissa": -5,
+            "places": 0,
+            "cost": {
+              "total": false,
+              "commodity": "$",
+              "mantissa": 90,
+              "places": 0
+            },
+            "basis": {
+              "date": "2025-04-01",
+              "label": null,
+              "commodity": "$",
+              "mantissa": 80,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "dispose"
+      },
+      {
+        "account": "expenses:fees",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ETSY",
+            "mantissa": 1,
+            "places": 1,
+            "cost": {
+              "total": false,
+              "commodity": "$",
+              "mantissa": 90,
+              "places": 0
+            },
+            "basis": {
+              "date": null,
+              "label": null,
+              "commodity": "$",
+              "mantissa": 80,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": 441,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "revenue:gains",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -49,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null,
+        "ptype": "gain"
+      }
+    ]
+  },
+  {
+    "date": "2025-11-01",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "sell using auto selection and inferred gain amount",
+    "postings": [
+      {
+        "account": "assets:broker:{2025-03-01, $70}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ETSY",
+            "mantissa": -1,
+            "places": 1,
+            "cost": {
+              "total": false,
+              "commodity": "$",
+              "mantissa": 90,
+              "places": 0
+            },
+            "basis": {
+              "date": "2025-03-01",
+              "label": null,
+              "commodity": "$",
+              "mantissa": 70,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "dispose",
+        "split": true
+      },
+      {
+        "account": "assets:broker:{2025-04-01, $80}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ETSY",
+            "mantissa": -48,
+            "places": 1,
+            "cost": {
+              "total": false,
+              "commodity": "$",
+              "mantissa": 90,
+              "places": 0
+            },
+            "basis": {
+              "date": "2025-04-01",
+              "label": null,
+              "commodity": "$",
+              "mantissa": 80,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "dispose",
+        "split": true
+      },
+      {
+        "account": "assets:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": 441,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "revenue:gains",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -50,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null,
+        "ptype": "gain"
+      }
+    ]
+  },
+  {
+    "date": "2025-12-01",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "sell, with inferred gain posting",
+    "postings": [
+      {
+        "account": "assets:broker2:{2025-03-01, $70}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ETSY",
+            "mantissa": -49,
+            "places": 1,
+            "cost": {
+              "total": false,
+              "commodity": "$",
+              "mantissa": 90,
+              "places": 0
+            },
+            "basis": {
+              "date": "2025-03-01",
+              "label": null,
+              "commodity": "$",
+              "mantissa": 70,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "dispose"
+      },
+      {
+        "account": "assets:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": 441,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "revenue:gains",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -98,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null,
+        "generated": true,
+        "ptype": "gain"
+      }
+    ]
+  },
+  {
+    "date": "2026-01-01",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "stock compensation",
+    "postings": [
+      {
+        "account": "revenue:salary",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -900,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:broker2:{2026-01-01, $90}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ETSY",
+            "mantissa": 10,
+            "places": 0,
+            "cost": {
+              "total": false,
+              "commodity": "$",
+              "mantissa": 90,
+              "places": 0
+            },
+            "basis": {
+              "date": null,
+              "label": null,
+              "commodity": "$",
+              "mantissa": 90,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "acquire"
+      }
+    ]
+  },
+  {
+    "date": "2026-03-01",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "charitable donation",
+    "postings": [
+      {
+        "account": "assets:broker2:{2026-01-01, $90}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ETSY",
+            "mantissa": -5,
+            "places": 0,
+            "cost": {
+              "total": false,
+              "commodity": "$",
+              "mantissa": 100,
+              "places": 0
+            },
+            "basis": {
+              "date": "2026-01-01",
+              "label": null,
+              "commodity": "$",
+              "mantissa": 90,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "dispose"
+      },
+      {
+        "account": "expenses:donations",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": 500,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "revenue:gains",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -50,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null,
+        "ptype": "gain"
+      }
+    ]
+  },
+  {
+    "date": "2026-04-01",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "pay contractor",
+    "postings": [
+      {
+        "account": "assets:broker2:{2026-01-01, $90}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ETSY",
+            "mantissa": -5,
+            "places": 0,
+            "cost": {
+              "total": false,
+              "commodity": "$",
+              "mantissa": 100,
+              "places": 0
+            },
+            "basis": {
+              "date": "2026-01-01",
+              "label": null,
+              "commodity": "$",
+              "mantissa": 90,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "dispose"
+      },
+      {
+        "account": "expenses:contractors",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": 500,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "revenue:gains",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -50,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null,
+        "ptype": "gain"
+      }
+    ]
+  }
+]

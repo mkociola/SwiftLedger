@@ -1,0 +1,19 @@
+; Two postings covering a short position share what is paid by their units,
+; as sales share what they fetch.
+
+commodity ABC  ; lots:
+
+2026-01-15 acquire
+    assets:stocks      5 ABC {$2}
+    assets:stocks      5 ABC {$3}
+    assets:cash        -$25
+
+2026-01-20 sell short
+    liabilities:broker  -10 ABC @ $4
+    assets:cash        $40
+
+2026-02-01 cover
+    liabilities:broker  3 ABC
+    liabilities:broker  4 ABC
+    assets:cash        -$10
+    revenues:gains

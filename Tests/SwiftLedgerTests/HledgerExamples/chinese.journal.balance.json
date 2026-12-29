@@ -1,0 +1,42 @@
+[
+  {
+    "account": "㐀:㐁",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": -1,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "㐀:㐁:㐂",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": 1,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "㐀:㐁:㐂:㐃",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": -1,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "㐀:㐁:㐂:㐃:㐄",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": 1,
+        "places": 0
+      }
+    ]
+  }
+]

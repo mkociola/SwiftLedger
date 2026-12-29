@@ -1,0 +1,32 @@
+[
+  {
+    "account": "assets:bank:checking",
+    "amounts": [
+      {
+        "commodity": "",
+        "mantissa": 6,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "expenses:interest:bank",
+    "amounts": [
+      {
+        "commodity": "",
+        "mantissa": 9,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "expenses:late fees:bank",
+    "amounts": [
+      {
+        "commodity": "",
+        "mantissa": 15,
+        "places": 0
+      }
+    ]
+  }
+]

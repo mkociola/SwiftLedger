@@ -1,0 +1,12 @@
+hledger: Error: lot-gain-stock-fee-wrong.journal:9:
+9 | 2025-10-15 sell
+  |     assets:broker                                 -5 ETSY {$80} @ $90
+  |     expenses:fees                                  0.1 ETSY {$80} @ $90
+  |     assets:cash                                 $441
+  |     revenue:gains                               $-50
+
+This disposal's realised gain amount is wrong.
+  written:    $-50
+  calculated: $-49
+
+Postings were read as: dispose, unclassified, unclassified, gain.

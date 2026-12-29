@@ -1,0 +1,169 @@
+[
+  {
+    "date": "2015-01-01",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Opening state 1",
+    "postings": [
+      {
+        "account": "Equity:Opening Balances",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "HRK",
+            "mantissa": -10000,
+            "places": 2,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "Assets:Cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "HRK",
+            "mantissa": 10000,
+            "places": 2,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2015-01-02",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Random gift",
+    "postings": [
+      {
+        "account": "Income:Random",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "EUR",
+            "mantissa": -20,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "Assets:Cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "EUR",
+            "mantissa": 20,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2015-01-03",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Money exchange office",
+    "postings": [
+      {
+        "account": "Assets:Cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "EUR",
+            "mantissa": -20,
+            "places": 0,
+            "cost": {
+              "total": false,
+              "commodity": "HRK",
+              "mantissa": 753,
+              "places": 2
+            }
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "Assets:Cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "HRK",
+            "mantissa": 15060,
+            "places": 2,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2015-12-31",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "retain earnings",
+    "postings": [
+      {
+        "account": "Income",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "EUR",
+            "mantissa": 20,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": {
+          "commodity": "",
+          "mantissa": 0,
+          "places": 0,
+          "total": true,
+          "inclusive": true
+        }
+      },
+      {
+        "account": "Equity:Retained Earnings",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "EUR",
+            "mantissa": -20,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  }
+]

@@ -1,0 +1,13 @@
+; The fee counts at the cost and price it writes, not at the sale's: 0.1 at
+; $100 less $70 is $3 off the gain.
+account revenue:gains  ; type: G
+
+2025-04-01 buy
+    assets:broker   10 ETSY {$80}
+    assets:cash  $-800
+
+2025-10-15 sell
+    assets:broker  -5 ETSY {$80} @ $90
+    expenses:fees  0.1 ETSY {$70} @ $100
+    assets:cash  $440
+    revenue:gains  $-47

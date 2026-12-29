@@ -1,0 +1,14 @@
+; A purchase into an asset and a cover of a short position share one
+; payment by their units: $2 a unit each, which is what the lot bought costs.
+
+commodity ABC  ; lots:
+
+2026-01-15 sell short
+    liabilities:broker  -10 ABC @ $4
+    assets:cash        $40
+
+2026-02-01 cover and buy
+    liabilities:broker  3 ABC
+    assets:stocks      4 ABC
+    assets:cash        -$14
+    revenues:gains

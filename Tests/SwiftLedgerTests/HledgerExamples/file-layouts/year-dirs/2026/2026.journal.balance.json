@@ -1,0 +1,62 @@
+[
+  {
+    "account": "assets:cash",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 50,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:bank:checking",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 2000,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "liabilities:bank:credit card",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -5012,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "equity:start",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -104988,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "revenues:salary",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -1000,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "expenses:food",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 50,
+        "places": 0
+      }
+    ]
+  }
+]

@@ -51,7 +51,10 @@ import Testing
     @Test(arguments: journals)
     func `reads the journal as hledger does`(name: String) throws {
         try withKnownIssue("SwiftLedger does not yet read \(name).journal as hledger does") {
-            try Self.compare(name)
+            try Self.compare(
+                "\(name).journal", at: Self.directory.appending(path: "\(name).journal"),
+                with: Self.directory.appending(path: name),
+            )
         } when: {
             Self.knownDivergences.contains(name)
         }
@@ -64,17 +67,21 @@ import Testing
 
     // MARK: - Comparison
 
-    private static func compare(_ name: String) throws {
-        let file = fixture("\(name).journal")
+    /// Compares SwiftLedger's reading of the journal `file` with the fixtures
+    /// the script wrote for it, whose paths all start with `fixtures`. `name`
+    /// is what a failure calls the journal.
+    static func compare(_ name: String, at file: URL, with fixtures: URL) throws {
+        let fixture = { (suffix: String) in URL(fileURLWithPath: fixtures.path + suffix) }
+        let text = { (suffix: String) in try? String(contentsOf: fixture(suffix), encoding: .utf8) }
 
-        if let message = text("\(name).error.txt") {
+        if let message = text(".error.txt") {
             // hledger refused the file, so SwiftLedger has to refuse it too.
             // What it refuses it for is not compared: the messages are
             // hledger's, and only the verdict is the contract.
             if let journal = try? JournalParser().parse(fileAt: file) {
                 Issue.record(
                     """
-                    hledger refuses \(name).journal and SwiftLedger read \(journal.transactions.count) \
+                    hledger refuses \(name) and SwiftLedger read \(journal.transactions.count) \
                     transaction(s) from it.
                     --- hledger
                     \(message)
@@ -87,29 +94,29 @@ import Testing
         let journal = try JournalParser().parse(fileAt: file)
         let ledger = Ledger(journal: journal)
         let failures = checkFailures(ledger)
-        if let message = text("\(name).check.txt") {
+        if let message = text(".check.txt") {
             expectReported(failures, as: message, name)
             return
         }
         for failure in failures {
-            Issue.record("hledger loads \(name).journal and SwiftLedger reports \(failure.text)")
+            Issue.record("hledger loads \(name) and SwiftLedger reports \(failure.text)")
         }
 
         let decoder = JSONDecoder()
         let expectedTransactions = try decoder.decode(
-            [HledgerTransaction].self, from: Data(contentsOf: fixture("\(name).print.json")),
+            [HledgerTransaction].self, from: Data(contentsOf: fixture(".print.json")),
         )
         let expectedBalances = try decoder.decode(
-            [HledgerBalanceRow].self, from: Data(contentsOf: fixture("\(name).balance.json")),
+            [HledgerBalanceRow].self, from: Data(contentsOf: fixture(".balance.json")),
         )
-        let lotsFile = FileManager.default.fileExists(atPath: fixture("\(name).lots.json").path)
-            ? fixture("\(name).lots.json") : fixture("\(name).balance.json")
+        let lotsFile = FileManager.default.fileExists(atPath: fixture(".lots.json").path)
+            ? fixture(".lots.json") : fixture(".balance.json")
         let expectedLots = try decoder.decode([HledgerBalanceRow].self, from: Data(contentsOf: lotsFile))
 
         let transactions = render(ledger.transactions(), in: ledger.journal)
-        expectSame(transactions, render(expectedTransactions), "transactions of \(name).journal")
-        expectSame(renderBalances(ledger), renderBalances(expectedBalances), "balances of \(name).journal")
-        expectSame(renderLots(ledger), renderBalances(expectedLots), "lots of \(name).journal")
+        expectSame(transactions, render(expectedTransactions), "transactions of \(name)")
+        expectSame(renderBalances(ledger), renderBalances(expectedBalances), "balances of \(name)")
+        expectSame(renderLots(ledger), renderBalances(expectedLots), "lots of \(name)")
     }
 
     /// One failure SwiftLedger's checks report, and the lot failure it is,
@@ -137,7 +144,7 @@ import Testing
         guard let first = failures.first else {
             Issue.record(
                 """
-                hledger's checks fail on \(name).journal and SwiftLedger reports \
+                hledger's checks fail on \(name) and SwiftLedger reports \
                 \(failures.isEmpty ? "nothing" : failures.map(\.text).joined(separator: "; ")).
                 --- hledger
                 \(message)
@@ -150,19 +157,11 @@ import Testing
         guard !flat(message).contains(flat(lot.message)) else { return }
         Issue.record(
             """
-            hledger's checks fail on \(name).journal for another reason than SwiftLedger's first, \(lot.message)
+            hledger's checks fail on \(name) for another reason than SwiftLedger's first, \(lot.message)
             --- hledger
             \(message)
             """,
         )
-    }
-
-    private static func fixture(_ file: String) -> URL {
-        directory.appending(path: file)
-    }
-
-    private static func text(_ file: String) -> String? {
-        try? String(contentsOf: fixture(file), encoding: .utf8)
     }
 
     /// Records one issue showing both readings in full, so a failure reads as

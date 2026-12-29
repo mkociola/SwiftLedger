@@ -1,0 +1,52 @@
+[
+  {
+    "account": "assets:bank",
+    "amounts": [
+      {
+        "commodity": "EUR",
+        "mantissa": 10000,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "equity:me",
+    "amounts": [
+      {
+        "commodity": "EUR",
+        "mantissa": -5000,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "equity:partner",
+    "amounts": [
+      {
+        "commodity": "EUR",
+        "mantissa": -5000,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "expenses",
+    "amounts": [
+      {
+        "commodity": "EUR",
+        "mantissa": -10000,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "expenses:foo",
+    "amounts": [
+      {
+        "commodity": "EUR",
+        "mantissa": 10000,
+        "places": 2
+      }
+    ]
+  }
+]

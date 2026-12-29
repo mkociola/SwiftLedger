@@ -1,0 +1,32 @@
+[
+  {
+    "account": "Assets:Coinbase:BCH Available 2018",
+    "amounts": [
+      {
+        "commodity": "BCH",
+        "mantissa": 12345678,
+        "places": 8
+      }
+    ]
+  },
+  {
+    "account": "Assets:Coinbase:BTC Wallet",
+    "amounts": [
+      {
+        "commodity": "BTC",
+        "mantissa": 12345678,
+        "places": 8
+      }
+    ]
+  },
+  {
+    "account": "Income:Cryptocoin Split",
+    "amounts": [
+      {
+        "commodity": "BCH",
+        "mantissa": -12345678,
+        "places": 8
+      }
+    ]
+  }
+]

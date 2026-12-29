@@ -1,0 +1,47 @@
+[
+  {
+    "account": "assets",
+    "amounts": [
+      {
+        "commodity": "",
+        "mantissa": 22,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "equity:opening/closing balances",
+    "amounts": [
+      {
+        "commodity": "",
+        "mantissa": -21,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "expenses",
+    "amounts": [
+      {
+        "commodity": "B",
+        "mantissa": 1,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "income",
+    "amounts": [
+      {
+        "commodity": "",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "A",
+        "mantissa": -1,
+        "places": 0
+      }
+    ]
+  }
+]

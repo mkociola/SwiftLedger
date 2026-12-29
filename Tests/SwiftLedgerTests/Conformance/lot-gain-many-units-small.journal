@@ -1,0 +1,16 @@
+; A gain of a tenth of a cent on 1000000000000000000 units is a gain, however
+; little of it each unit makes.
+
+commodity ABC  ; lots:
+
+2026-01-15 buy
+    assets:stocks      1000000000000000000 ABC {{$3000}}
+    assets:cash
+
+2026-02-01 sell
+    assets:stocks      -1000000000000000000 ABC {} @@ $3000.001
+    assets:cash
+
+2026-02-02 rebate, for hledger shows so small a gain as $0 and drops it from its balances
+    revenues:gain      -$1
+    assets:cash        $1

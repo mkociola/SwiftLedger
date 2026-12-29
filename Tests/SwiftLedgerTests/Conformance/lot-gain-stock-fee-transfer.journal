@@ -1,0 +1,19 @@
+; Beside a transfer nothing is sold, so a priced posting generates no gain,
+; though an elided gain posting takes it.
+commodity ETSY  ; lots:
+account revenue:gains  ; type: G
+
+2025-04-01 buy
+    assets:broker   10 ETSY {$80}
+    assets:cash  $-800
+
+2025-10-15 sell
+    assets:broker  -5 ETSY
+    assets:other  5 ETSY
+    (expenses:v)  0.1 ETSY {$80} @ $90
+
+2025-10-16 move
+    assets:broker  -5 ETSY
+    assets:other  5 ETSY
+    (expenses:v)  0.1 ETSY {$80} @ $90
+    revenue:gains

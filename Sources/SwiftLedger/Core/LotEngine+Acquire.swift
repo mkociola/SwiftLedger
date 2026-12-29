@@ -28,7 +28,7 @@ extension LotEngine {
             // An entry that moves the units it acquires, rather than paying
             // for them, shows no price, as hledger 2.0 prints it.
             if context.balancing(postings)[index].price != nil { posting.price = .perUnit(basisCost) }
-        } else if let price = inferredPrice(for: index, in: postings, gains: gains) {
+        } else if let price = inferredPrice(for: index, in: postings, of: entry, gains: gains) {
             posting.price = price
             let paid = Self.paid(by: price, for: posting.amount.quantity)
             // Paid is what the units cost, a short sale's included, so it is
@@ -48,7 +48,7 @@ extension LotEngine {
     }
 
     /// What an inferred `price` pays for `quantity` units, signed as the
-    /// total `inferredPrice(for:in:gains:)` gives.
+    /// total `inferredPrice(for:in:of:gains:)` gives.
     private static func paid(by price: PostingPrice, for quantity: Decimal) -> Amount {
         switch price {
         case let .total(paid): paid
@@ -132,8 +132,8 @@ extension LotEngine {
         let places = writtenPlaces(of: [index], in: entry) ?? Self.places(of: quantity)
         held[holding, default: []].append(HeldLot(basis: basis, quantity: quantity, cost: cost, places: places))
         guard let key = poolKey(of: holding), let cost else { return (basis, false) }
-        pools[key] = pools[key].map { Pool(quantity: $0.quantity + quantity, cost: $0.cost + cost) }
-            ?? Pool(quantity: quantity, cost: cost)
+        let added = Pool(quantity: quantity, cost: cost)
+        pools[key] = pools[key]?.adding(added) ?? added
         return (basis, true)
     }
 

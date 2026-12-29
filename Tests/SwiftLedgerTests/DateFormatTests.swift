@@ -138,6 +138,31 @@ import Testing
         #expect(text.hasPrefix("2024-01-05=2024-01-09 x\n"))
     }
 
+    /// A year hledger reads can take more than 32 bits, and a rebuilt entry
+    /// used to be written with what was left of it, -2030433443 for this one:
+    /// a date no parser reads, in place of the one the file had.
+    @Test
+    func `a rebuilt entry writes a far future year whole`() throws {
+        let year = 25_252_734_927_768_413
+        var posting = Posting(accountName: "a", amount: Amount(quantity: 1, commodity: "EUR"))
+        posting.date = try JournalDate(year: year, month: 7, day: 29)
+        let entry = try Transaction(
+            date: JournalDate(year: year, month: 7, day: 27), auxDate: JournalDate(year: year, month: 7, day: 28),
+            description: "far",
+            postings: [posting, Posting(accountName: "b", amount: Amount(quantity: -1, commodity: "EUR"))],
+        )
+        let text = JournalSerializer().serialize(Journal(items: [.transaction(entry)]))
+        #expect(text.hasPrefix("25252734927768413-07-27=25252734927768413-07-28 far\n"))
+        #expect(text.contains("date:25252734927768413-07-29"))
+        let reread = try #require(try JournalParser().parse(text).transactions.first)
+        #expect(reread.date == entry.date)
+        #expect(reread.auxDate == entry.auxDate)
+        #expect(reread.postings.first?.date == posting.date)
+        #expect(throws: LedgerError.invalidDate("25252734927768413-02-30")) {
+            try JournalDate(year: year, month: 2, day: 30)
+        }
+    }
+
     private func expectRefused(
         _ text: String, atLine line: Int, matching: (LedgerError) -> Bool = { _ in true },
         sourceLocation: SourceLocation = #_sourceLocation,

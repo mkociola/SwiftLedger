@@ -1,0 +1,52 @@
+[
+  {
+    "account": "Assets:Trading:Cash",
+    "amounts": [
+      {
+        "commodity": "",
+        "mantissa": 18550,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:Trading:RY",
+    "amounts": [
+      {
+        "commodity": "RY",
+        "mantissa": 10,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "Equity:Opening",
+    "amounts": [
+      {
+        "commodity": "",
+        "mantissa": -72240,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Fees",
+    "amounts": [
+      {
+        "commodity": "",
+        "mantissa": 500,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Income:Dividend:RY",
+    "amounts": [
+      {
+        "commodity": "",
+        "mantissa": -18550,
+        "places": 2
+      }
+    ]
+  }
+]

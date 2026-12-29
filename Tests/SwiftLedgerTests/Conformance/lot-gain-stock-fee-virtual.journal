@@ -1,0 +1,13 @@
+; A virtual posting naming a lot cost and a price counts toward the gain,
+; whatever its account.
+account revenue:gains  ; type: G
+
+2025-04-01 buy
+    assets:broker   10 ETSY {$80}
+    assets:cash  $-800
+
+2025-10-15 sell
+    assets:broker  -5 ETSY {$80} @ $90
+    (assets:budget)  0.1 ETSY {$80} @ $90
+    (equity:budget)  0.1 ETSY {$80} @ $90
+    assets:cash  $450

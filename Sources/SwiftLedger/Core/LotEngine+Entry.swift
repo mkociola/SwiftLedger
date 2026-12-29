@@ -54,9 +54,8 @@ extension LotEngine {
         // Disposals are priced first, so that an acquisition beside them is
         // paid for by what they fetch.
         for index in tracked where context.reduces(postings[index]) && !isInKind(index, in: postings) {
-            if postings[index].price == nil, let price = inferredPrice(for: index, in: postings, gains: gains) {
-                postings[index].price = price
-            }
+            guard postings[index].price == nil else { continue }
+            postings[index].price = inferredPrice(for: index, in: postings, of: entry, gains: gains)
         }
         var types = classify(tracked, in: postings, hiding: hiddenLegs(tracked, in: postings))
         let lines = readLines(&tracked, &types, in: postings, of: entry)
@@ -74,7 +73,8 @@ extension LotEngine {
             }
             fail(.noLotAmount, message, in: entry, at: index)
         }
-        pricingZeros(&out, beside: tracked.filter { types[$0] == .acquire && postings[$0].price == nil })
+        let shared = tracked.filter { entry.postings[$0].price == nil && [.acquire, .dispose].contains(types[$0]) }
+        pricingZeros(&out, beside: shared)
         // A failure holds back the transfers of its own commodity alone: the
         // others took their lots already, and would lose them otherwise.
         let failed = failures[before...]
@@ -269,16 +269,17 @@ extension LotEngine {
         }
     }
 
-    /// The zeros of `out` in the commodity of an acquisition at `acquired`
-    /// the entry pays for, priced as it is, as hledger 2.0 shares the
-    /// payment with them: `0 ABC` beside a bare `10 ABC` and `$-500` is
-    /// `0 ABC @ $50`.
-    private func pricingZeros(_ out: inout [[Posting]], beside acquired: [Int]) {
-        let acquisitions = acquired.compactMap { out[$0].first }
+    /// The zeros of `out` in the commodity of an acquisition or a disposal
+    /// at `shared` priced by the entry's payment, priced as it is, as
+    /// hledger 2.0 shares the payment with them: `0 ABC` beside a bare
+    /// `10 ABC` and `$-500` is `0 ABC @ $50`. Beside a transfer a zero has
+    /// no price.
+    private func pricingZeros(_ out: inout [[Posting]], beside shared: [Int]) {
+        let priced = shared.compactMap { out[$0].first }
         for index in out.indices where out[index].count == 1 {
             let zero = out[index][0]
             guard zero.kind == .real, zero.amount.quantity == 0, zero.price == nil, zero.costBasis == nil,
-                  let price = acquisitions.first(where: { $0.amount.commodity == zero.amount.commodity })?.price,
+                  let price = priced.first(where: { $0.amount.commodity == zero.amount.commodity })?.price,
                   case .perUnit = price else { continue }
             out[index][0].price = price
         }
@@ -317,9 +318,20 @@ extension LotEngine {
     /// total. Two postings of the commodity with no cost on the same side
     /// share what is paid by their units, at a price per unit, as hledger
     /// 2.0 prices them: `9 ABC` and `1 ABC` beside `-$500` at $50 each.
-    mutating func inferredPrice(for index: Int, in postings: [Posting], gains: [Int]) -> PostingPrice? {
+    ///
+    /// The postings of the commodity are looked at with the prices `entry`
+    /// writes, and not the ones this gave some of them already: the last of
+    /// several would find the others priced, and take what they leave of the
+    /// payment as a total of its own.
+    mutating func inferredPrice(
+        for index: Int, in postings: [Posting], of entry: Transaction, gains: [Int],
+    ) -> PostingPrice? {
         let posting = postings[index]
-        let priced = context.balancing(postings)
+        var priced = postings
+        for other in priced.indices where priced[other].amount.commodity == posting.amount.commodity {
+            priced[other].price = entry.postings[other].price
+        }
+        priced = context.balancing(priced)
         var sums: [String: Amount] = [:]
         var units = abs(posting.amount.quantity)
         var isShared = false
@@ -378,6 +390,7 @@ extension Amount {
 
     /// This amount divided among `quantity` units.
     static func / (lhs: Amount, rhs: Decimal) -> Amount {
-        Amount(quantity: lhs.quantity / rhs, commodity: lhs.commodity, commodityIsPrefix: lhs.commodityIsPrefix)
+        let quantity = LotEngine.quotient(lhs.quantity, rhs)
+        return Amount(quantity: quantity, commodity: lhs.commodity, commodityIsPrefix: lhs.commodityIsPrefix)
     }
 }

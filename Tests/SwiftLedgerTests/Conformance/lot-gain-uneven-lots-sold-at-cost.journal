@@ -1,0 +1,14 @@
+; Three lots sharing a payment of $10 sold by one posting for $10: each
+; unit fetches the $3.33333333 it costs, so no gain is generated.
+
+commodity ABC  ; lots:
+
+2026-01-15 buy
+    assets:stocks      1 ABC
+    assets:stocks      1 ABC
+    assets:stocks      1 ABC
+    assets:cash        -$10
+
+2026-02-01 sell
+    assets:stocks      -3 ABC {}
+    assets:cash        $10

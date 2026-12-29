@@ -1,0 +1,13 @@
+; A fee taken in stock, naming its lot cost and a price, is left out of the
+; gain.
+account revenue:gains  ; type: G
+
+2025-04-01 buy
+    assets:broker   10 ETSY {$80}
+    assets:cash  $-800
+
+2025-10-15 sell
+    assets:broker  -5 ETSY {$80} @ $90
+    expenses:fees  0.1 ETSY {$80} @ $90
+    assets:cash  $441
+    revenue:gains  $-49

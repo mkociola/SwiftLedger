@@ -1,0 +1,5 @@
+hledger: Error: budgeting/goal-budget-4.journal:2:1:
+  |
+2 | include forecast-budget-4.budget.journal
+  | ^
+No files were matched by: forecast-budget-4.budget.journal
