@@ -1,0 +1,9 @@
+; A year may have more digits than 32 bits hold, in every date an entry writes.
+25252734927768413-07-27=07-28 far
+    a  1  ; date:25252734927768413-07-29, date2:07-30
+    b
+
+; This is the first year past what 32 bits hold with a sign.
+2147483648-01-05 nearer
+    a  1
+    b

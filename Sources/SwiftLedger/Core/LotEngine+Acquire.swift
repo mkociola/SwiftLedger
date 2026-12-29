@@ -3,37 +3,30 @@ import Foundation
 extension LotEngine {
     /// The posting at `index`, which adds to a lot, as hledger 2.0 reads
     /// it: its lot dated by the lot it writes or by the entry, and costed by
-    /// the lot it writes, by its price, or by what the other postings pay.
+    /// the lot it writes, or by its price, written or worked out from what
+    /// the other postings pay (`priceAcquisitions(_:of:in:by:gains:)`).
     ///
     /// The lot keeps the places its cost was written with, where it was,
     /// for a selector to name it by (`matches(_:_:)`).
-    mutating func acquire(_ index: Int, of postings: [Posting], in entry: Transaction, gains: [Int]) -> Posting {
+    mutating func acquire(_ index: Int, of postings: [Posting], in entry: Transaction) -> Posting {
         var posting = postings[index]
         let quantity = abs(posting.amount.quantity)
         let written = posting.costBasis
         let cost: Amount
         var total: Amount
         var places: Int?
-        if let price = posting.price {
+        if let basisCost = written?.cost, entry.postings[index].price == nil {
+            // A price the entry does not write says nothing about the lot,
+            // which keeps the cost it names.
+            (cost, total) = (basisCost, written?.total(of: quantity) ?? basisCost * quantity)
+            places = written?.places
+        } else if let price = posting.price {
             let paid = price.cost(of: posting.amount.quantity)
             let unit = paid / posting.amount.quantity
-            let digits = entry.writtenDigits?[index]
-            let unitPlaces = if case .perUnit = price { digits?.price } else { Int?.none }
+            let unitPlaces = Self.unitPlaces(of: price, at: index, in: entry)
             cost = checkedCost(written, unit, unitPlaces, entry, index)
             total = cost.commodity == paid.commodity && cost == unit ? paid : cost * quantity
             places = cost != unit ? written?.places : unitPlaces
-        } else if let basisCost = written?.cost {
-            (cost, total) = (basisCost, written?.total(of: quantity) ?? basisCost * quantity)
-            places = written?.places
-            // An entry that moves the units it acquires, rather than paying
-            // for them, shows no price, as hledger 2.0 prints it.
-            if context.balancing(postings)[index].price != nil { posting.price = .perUnit(basisCost) }
-        } else if let price = inferredPrice(for: index, in: postings, gains: gains) {
-            posting.price = price
-            let paid = Self.paid(by: price, for: posting.amount.quantity)
-            // Paid is what the units cost, a short sale's included, so it is
-            // shared among them by their number, whichever way they move.
-            (cost, total) = (paid / quantity, paid)
         } else {
             fail(.noAcquisitionCost, noCost(posting), in: entry, at: index)
             return posting
@@ -47,13 +40,19 @@ extension LotEngine {
         return posting
     }
 
-    /// What an inferred `price` pays for `quantity` units, signed as the
-    /// total `inferredPrice(for:in:gains:)` gives.
-    private static func paid(by price: PostingPrice, for quantity: Decimal) -> Amount {
-        switch price {
-        case let .total(paid): paid
-        case let .perUnit(unit): unit * abs(quantity)
-        }
+    /// Reports the posting at `index` of `entry` where it writes a price and
+    /// a lot cost that differ.
+    mutating func checkedCost(at index: Int, in entry: Transaction) {
+        let posting = entry.postings[index]
+        guard let price = posting.price else { return }
+        let unit = price.cost(of: posting.amount.quantity) / posting.amount.quantity
+        _ = checkedCost(posting.costBasis, unit, Self.unitPlaces(of: price, at: index, in: entry), entry, index)
+    }
+
+    /// The places the posting at `index` writes `price` with, one per unit.
+    private static func unitPlaces(of price: PostingPrice, at index: Int, in entry: Transaction) -> Int? {
+        guard case .perUnit = price else { return nil }
+        return entry.writtenDigits?[index].price
     }
 
     /// The cost of a lot `written` with a price costing `unit` apiece: the
@@ -132,8 +131,8 @@ extension LotEngine {
         let places = writtenPlaces(of: [index], in: entry) ?? Self.places(of: quantity)
         held[holding, default: []].append(HeldLot(basis: basis, quantity: quantity, cost: cost, places: places))
         guard let key = poolKey(of: holding), let cost else { return (basis, false) }
-        pools[key] = pools[key].map { Pool(quantity: $0.quantity + quantity, cost: $0.cost + cost) }
-            ?? Pool(quantity: quantity, cost: cost)
+        let added = Pool(quantity: quantity, cost: cost)
+        pools[key] = pools[key]?.adding(added) ?? added
         return (basis, true)
     }
 

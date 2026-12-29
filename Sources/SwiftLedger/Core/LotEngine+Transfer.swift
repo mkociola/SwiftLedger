@@ -1,150 +1,127 @@
 import Foundation
 
 extension LotEngine {
-    /// The fees taken out of each transfer, by the index of the posting
-    /// they are taken from.
+    /// Moves the lots of every posting that transfers the commodity of the
+    /// posting at `index`, once the entry's walk reaches the first of them,
+    /// as hledger 2.0 moves them: all at once, so that a sale written after
+    /// it may take units the transfer brought in, and one written before it
+    /// none. The sources, and the destinations, are gone through by the lot
+    /// they write, those writing none first, so that a lot named on both
+    /// sides goes from the one to the other.
     ///
-    /// hledger 2.0 reads a transfer whose accounts receive less than its
-    /// source sends, the rest going to postings of the commodity in no
-    /// asset or liability account, an expense say, as paying those units
-    /// away: they are disposed of first, out of the source, each fee at its
-    /// own price, and only the rest is transferred. A fee of as many units
-    /// as one of the postings receiving them is no fee to hledger 2.0,
-    /// which reports the transfer mismatched instead. With several sources,
-    /// each fee is the whole of a source sending as many units, and the
-    /// transfer is mismatched where one is not.
-    mutating func fees(of types: [Int: LotPostingType], in postings: [Posting]) -> [Int: [Int]] {
-        var fees: [Int: [Int]] = [:]
-        let sources = types.keys.sorted().filter { types[$0] == .transferFrom && postings[$0].price == nil }
-        for commodity in Set(sources.map { postings[$0].amount.commodity }) {
-            let from = sources.filter { postings[$0].amount.commodity == commodity }
-            let sent = from.reduce(Decimal.zero) { $0 - postings[$1].amount.quantity }
-            let into = types.keys.filter { types[$0] == .transferTo && postings[$0].amount.commodity == commodity }
-            let received = into.reduce(Decimal.zero) { $0 + postings[$1].amount.quantity }
-            let paid = paid(commodity, in: postings)
-            let fee = paid.reduce(Decimal.zero) { $0 + postings[$1].amount.quantity }
-            guard received > 0, fee > 0, sent - received == fee, !paid.contains(where: { fee in
-                into.contains { postings[$0].amount.quantity == postings[fee].amount.quantity }
-            }) else { continue }
-            guard from.count > 1 else {
-                if let source = from.first, -postings[source].amount.quantity >= fee { fees[source] = paid }
-                continue
-            }
-            var unpaired = from
-            let pairs = paid.compactMap { fee in
-                unpaired.firstIndex { -postings[$0].amount.quantity == postings[fee].amount.quantity }
-                    .map { (unpaired.remove(at: $0), fee) }
-            }
-            guard pairs.count == paid.count else { continue }
-            for (source, fee) in pairs {
-                fees[source, default: []].append(fee)
-            }
+    /// A posting of the commodity that failed holds back what its transfers
+    /// took, but for an acquisition, which says nothing about the lots they
+    /// move. What fails in another commodity holds back nothing here.
+    mutating func transfer(
+        _ index: Int, of postings: [Posting], in entry: Transaction, _ moves: inout Moves,
+        into out: inout [[Posting]],
+    ) {
+        let (commodity, types) = (postings[index].amount.commodity, moves.types)
+        guard moves.destinations[commodity] == nil else { return }
+        let group = types.keys.filter { postings[$0].amount.commodity == commodity }.sorted { lhs, rhs in
+            let (left, right) = (postings[lhs].costBasis, postings[rhs].costBasis)
+            return Self.writes(left, before: right)
+                || !Self.writes(right, before: left) && moves.fees.precedes(lhs, rhs)
         }
-        return fees
+        moves.destinations[commodity] = group.filter { types[$0] == .transferTo }
+        for source in group where types[source] == .transferFrom {
+            out[source] = transferFrom(source, of: postings, in: entry, into: &moves)
+        }
+        let isBroken = failures[moves.before...].contains { failure in
+            guard let failed = failure.postingIndex else { return false }
+            return postings[failed].amount.commodity == commodity && types[failed] != .acquire
+        }
+        if !isBroken { deliver(commodity, of: moves, postings, in: entry, into: &out) }
     }
 
-    /// The postings of `postings` that a transfer of `commodity` may pay
-    /// as fees: real ones receiving it in no asset or liability account.
-    private mutating func paid(_ commodity: String, in postings: [Posting]) -> [Int] {
-        postings.indices.filter { index in
-            let posting = postings[index]
-            return posting.kind == .real && posting.amount.commodity == commodity && posting.amount.quantity > 0
-                && !isTracked(posting) && ![.asset, .liability].contains(context.type(of: posting)?.base)
+    /// Whether a transfer goes through a posting writing the lot `lhs`
+    /// before one writing `rhs`: by date, label and cost, a part left out
+    /// before any written.
+    private static func writes(_ lhs: CostBasis?, before rhs: CostBasis?) -> Bool {
+        func precedes<Value: Comparable>(_ lhs: Value?, _ rhs: Value?) -> Bool? {
+            if lhs == rhs { return nil }
+            guard let lhs, let rhs else { return lhs == nil }
+            return lhs < rhs
         }
+        return precedes(lhs?.date, rhs?.date) ?? precedes(lhs?.label, rhs?.label)
+            ?? precedes(lhs?.cost?.commodity, rhs?.cost?.commodity)
+            ?? precedes(lhs?.cost?.quantity, rhs?.cost?.quantity) ?? false
     }
 
     /// The posting at `index`, which sends units to other accounts, as
-    /// hledger 2.0 reads it: the fees at `fees` disposed of first, out of
-    /// its lots, each a posting of its own, and then the rest, one posting
-    /// per lot it takes from. What it takes is kept in `moves` for the
-    /// postings receiving it (`deliver`).
-    ///
-    /// A source that cannot take what it sends takes nothing, its fees
-    /// included: the lots its fees took are put back, so that the posting
-    /// left as written still holds them for the entries after it.
-    mutating func transferFrom(
-        _ index: Int, fees: [Int], of postings: [Posting], in entry: Transaction, into moves: inout Moves,
+    /// hledger 2.0 reads it: one posting per lot it takes from. What it
+    /// takes is kept in `moves` for the postings receiving it (`deliver`).
+    /// One that writes a price takes nothing, which `deliver` reports.
+    private mutating func transferFrom(
+        _ index: Int, of postings: [Posting], in entry: Transaction, into moves: inout Moves,
     ) -> [Posting] {
-        var source = postings[index]
-        var out: [Posting] = []
-        let before = (held, pools, moves)
-        func unchanged() -> [Posting] {
-            (held, pools, moves) = before
-            return [postings[index]]
+        let source = postings[index]
+        guard entry.postings[index].price == nil else {
+            moves.sources[source.amount.commodity, default: []].append(index)
+            return [source]
         }
-        for fee in fees {
-            let units = postings[fee].amount.quantity
-            var portion = source
-            let written = source.amount
-            portion.amount = Amount(
-                quantity: -units, commodity: written.commodity, commodityIsPrefix: written.commodityIsPrefix,
-            )
-            portion.price = postings[fee].price.map { .perUnit($0.cost(of: units) / units) }
-            portion.balanceAssertion = nil
-            let count = failures.count
-            guard let parts = take(portion, for: "disposal", entry, index) else {
-                feeFailures.formUnion(count ..< failures.count)
-                return unchanged()
-            }
-            let isInKind = portion.price == nil && !isBudgeted(portion, in: postings)
-            let disposal = Disposal(posting: portion, index: index, parts: parts, isInKind: isInKind)
-            moves.disposals.append(disposal)
-            // A source the fee takes whole is the disposal its line wrote.
-            let isWhole = source.amount.quantity == -units
-            out += split(portion, into: parts, as: .dispose, generated: !isWhole)
-            source.amount += Amount(quantity: units, commodity: source.amount.commodity)
-        }
-        guard !source.amount.isZero || fees.isEmpty else { return out }
-        guard let parts = take(source, for: "transfer", entry, index) else { return unchanged() }
-        moves.moved[source.amount.commodity, default: []] += parts
+        guard let parts = take(source, for: "transfer", entry, index) else { return [source] }
+        moves.taken[index] = parts
         moves.sources[source.amount.commodity, default: []].append(index)
-        return out + split(source, into: parts, as: .transferFrom)
+        let isFee = moves.fees.indices.contains(index)
+        return split(source, into: parts, as: .transferFrom, generated: isFee)
     }
 
-    /// Hands the lots the entry's transfers took (`transferFrom`) to the
-    /// postings at `destinations`, which receive them: in the order they
-    /// were taken, to each destination in posting order, split per lot.
+    /// Hands the lots of `commodity` the entry's transfers took
+    /// (`transferFrom`) to the postings that receive them: in the order they were
+    /// taken, to each destination in turn, split per lot. Those of a fee
+    /// that has a price move at that price, on both sides.
     /// The lots keep their date, label and cost; a destination may write
-    /// them, and has to write them as they are.
-    mutating func deliver(
-        _ moves: Moves, to destinations: [Int], of postings: [Posting], in entry: Transaction,
+    /// them, and has to write them as they are. Where equity sends them they
+    /// are opened in the order the entry writes them, which numbers them.
+    private mutating func deliver(
+        _ commodity: String, of moves: Moves, _ postings: [Posting], in entry: Transaction,
         into out: inout [[Posting]],
     ) {
-        var commodities = moves.sources.keys.sorted()
-        for commodity in destinations.map({ postings[$0].amount.commodity }) where !commodities.contains(commodity) {
-            commodities.append(commodity)
+        let into = moves.destinations[commodity] ?? []
+        let total = { (indices: [Int]) in indices.reduce(Decimal.zero) { $0 + abs(postings[$1].amount.quantity) } }
+        let equity = postings.filter { context.type(of: $0)?.base == .equity }
+        guard let sources = moves.sources[commodity], let first = sources.first else {
+            guard !equity.isEmpty else {
+                fail(.mismatchedTransfer, "transfer-to posting for \(commodity) has no matching transfer-from posting",
+                     in: entry, at: into.min())
+                return
+            }
+            for index in into.sorted(by: moves.fees.precedes) {
+                out[index] = [open(index, of: postings, in: entry)]
+            }
+            return
         }
-        for commodity in commodities {
-            let into = destinations.filter { postings[$0].amount.commodity == commodity }
-            let sent = (moves.moved[commodity] ?? []).reduce(Decimal.zero) { $0 + $1.quantity }
-            let received = into.reduce(Decimal.zero) { $0 + postings[$1].amount.quantity }
-            if moves.sources[commodity] == nil {
-                for index in into {
-                    out[index] = [open(index, of: postings, in: entry)]
+        let (sent, received) = (total(sources), total(into))
+        if into.isEmpty {
+            // A closing entry hands its lots to equity, and no account of
+            // the entry receives them. hledger 2.0 asks only that equity
+            // moves some, either way.
+            guard postings[first].costBasis == nil || !equity.contains(where: { other in
+                other.kind == .real && other.amount.commodity == commodity && other.amount.quantity != 0
+            }) else { return }
+            fail(.mismatchedTransfer, "transfer-from posting for \(commodity) has no matching transfer-to posting",
+                 in: entry, at: first)
+        } else if sent != received {
+            fail(.mismatchedTransfer, "Mismatched transfer quantities for lot-tracked commodity \(commodity): "
+                + "\(shown(sent, places: writtenPlaces(of: sources, in: entry))) "
+                + "transferred out but \(shown(received, places: writtenPlaces(of: into, in: entry))) received.",
+                in: entry)
+        } else if let priced = (sources + into).first(where: { entry.postings[$0].price != nil }) {
+            // hledger 2.0 compares a lot's two costs before it knows the
+            // posting for a transfer.
+            into.forEach { checkedCost(at: $0, in: entry) }
+            fail(.pricedTransfer, "lot transfers should have no transacted price", in: entry, at: priced)
+        } else {
+            var queue = sources.flatMap { source in
+                (moves.taken[source] ?? []).map { part in
+                    var part = part
+                    part.price = moves.fees.indices.contains(source) ? postings[source].price : nil
+                    return part
                 }
-            } else if into.isEmpty {
-                guard let source = moves.sources[commodity]?.first,
-                      !equityTakes(commodity, from: postings[source], in: postings) else { continue }
-                fail(.mismatchedTransfer, "transfer-from posting for \(commodity) has no matching transfer-to posting",
-                     in: entry, at: source)
-            } else if sent != received {
-                // hledger 2.0 shows what was sent at the places its sources
-                // write, or, beside a fee of as many units as are received
-                // (`fees(of:in:)`), at the most any posting of the transfer
-                // writes. What was received is shown at the destinations'.
-                let sources = moves.sources[commodity] ?? []
-                let fees = paid(commodity, in: postings)
-                let isFee = !fees.isEmpty && fees.reduce(Decimal.zero) { $0 + postings[$1].amount.quantity } == received
-                let all = sources + (isFee ? fees + into : [])
-                fail(.mismatchedTransfer, "Mismatched transfer quantities for lot-tracked commodity \(commodity): "
-                    + "\(shown(sent, places: writtenPlaces(of: all, in: entry))) "
-                    + "transferred out but \(shown(received, places: writtenPlaces(of: into, in: entry))) received.",
-                    in: entry)
-            } else {
-                var queue = moves.moved[commodity] ?? []
-                for index in into {
-                    out[index] = receive(index, from: &queue, of: postings, in: entry)
-                }
+            }
+            for index in into {
+                out[index] = receive(index, from: &queue, of: postings, in: entry)
             }
         }
     }
@@ -161,7 +138,7 @@ extension LotEngine {
             var piece = part
             if part.quantity > remaining {
                 piece.quantity = remaining
-                piece.cost = part.cost.map { Self.share(of: $0, remaining, of: part.quantity) }
+                piece.cost = part.cost.map { Self.share(of: $0, at: part.basis.cost, remaining, of: part.quantity) }
                 part.quantity -= remaining
                 if let cost = part.cost, let taken = piece.cost { part.cost = cost - taken }
                 queue[0] = part
@@ -177,33 +154,37 @@ extension LotEngine {
             return [posting]
         }
         guard !refusesAverage(pieces.compactMap(\.cost), into: holding, entry, nil) else { return [posting] }
-        let key = poolKey(of: holding)
         for index in pieces.indices {
-            pieces[index].isPooled = key != nil
-            let piece = pieces[index]
-            let places = Self.places(of: piece.quantity)
-            hold(HeldLot(basis: piece.basis, quantity: piece.quantity, cost: piece.cost, places: places), in: holding)
-            if let key, let cost = piece.cost {
-                pools[key] = pools[key].map { Pool(quantity: $0.quantity + piece.quantity, cost: $0.cost + cost) }
-                    ?? Pool(quantity: piece.quantity, cost: cost)
-            }
+            pieces[index].isPooled = poolKey(of: holding) != nil
+            hold(pieces[index], in: holding)
         }
-        return split(posting, into: pieces, as: .transferTo)
+        return zip(split(posting, into: pieces, as: .transferTo), pieces).map { split, piece in
+            var split = split
+            split.price = piece.price
+            return split
+        }
     }
 
-    /// Adds `lot` to what `holding` holds: to the units it holds of that lot
-    /// already, where it went away and came back, so that one lot is taken
-    /// from as one, as hledger 2.0 takes it, or else as a lot of its own.
-    private mutating func hold(_ lot: HeldLot, in holding: Holding) {
-        guard let index = held[holding]?.firstIndex(where: { $0.basis.isSameLot(as: lot.basis) }),
+    /// Adds the units of `part` to what `holding` holds: to the units it
+    /// holds of that lot already, where it went away and came back, so that
+    /// one lot is taken from as one, as hledger 2.0 takes it, or else as a
+    /// lot of its own, and to its AVERAGE pool, if it has one.
+    mutating func hold(_ part: Part, in holding: Holding) {
+        if let key = poolKey(of: holding), let cost = part.cost {
+            let added = Pool(quantity: part.quantity, cost: cost, unitCost: part.basis.cost)
+            pools[key] = pools[key]?.adding(added) ?? added
+        }
+        let places = Self.places(of: part.quantity)
+        guard let index = held[holding]?.firstIndex(where: { $0.basis.isSameLot(as: part.basis) }),
               var same = held[holding]?[index]
         else {
+            let lot = HeldLot(basis: part.basis, quantity: part.quantity, cost: part.cost, places: places)
             held[holding, default: []].append(lot)
             return
         }
-        same.quantity += lot.quantity
-        same.places = max(same.places, lot.places)
-        same.cost = same.cost.flatMap { cost in lot.cost.map { cost + $0 } }
+        same.quantity += part.quantity
+        same.places = max(same.places, places)
+        same.cost = same.cost.flatMap { cost in part.cost.map { cost + $0 } }
         held[holding]?[index] = same
     }
 
@@ -216,16 +197,6 @@ extension LotEngine {
         var named = selector
         named.places = written.places
         return Self.matches(named, part.basis)
-    }
-
-    /// Whether equity takes the units the transfer at `source` sends, as a
-    /// closing entry hands lots to equity, so that they are received by no
-    /// account of the entry.
-    private mutating func equityTakes(_ commodity: String, from source: Posting, in postings: [Posting]) -> Bool {
-        source.costBasis != nil && postings.contains { other in
-            other.kind == .real && other.amount.commodity == commodity && other.amount.quantity > 0
-                && context.type(of: other)?.base == .equity
-        }
     }
 
     /// The destination at `index`, receiving units no posting of the entry

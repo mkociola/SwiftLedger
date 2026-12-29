@@ -1,0 +1,937 @@
+[
+  {
+    "account": "assets:havel:cash",
+    "amounts": [
+      {
+        "commodity": "gp",
+        "mantissa": 112,
+        "places": 0
+      },
+      {
+        "commodity": "sp",
+        "mantissa": 0,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:havel:gear",
+    "amounts": [
+      {
+        "commodity": "arcane grimoire, +1",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "arrows",
+        "mantissa": 20,
+        "places": 0
+      },
+      {
+        "commodity": "backpack",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "bag of holding",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "component pouch",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "diamond, 1/4 carat",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "flail, +1",
+        "mantissa": 0,
+        "places": 0
+      },
+      {
+        "commodity": "helm of comprehending languages",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "herbalism kit",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "leatherworker's tools",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "longbow",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "potion of healing",
+        "mantissa": 0,
+        "places": 0
+      },
+      {
+        "commodity": "quiver",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "rations (1 day)",
+        "mantissa": 0,
+        "places": 0
+      },
+      {
+        "commodity": "robes",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "spell scroll, feather fall",
+        "mantissa": 0,
+        "places": 0
+      },
+      {
+        "commodity": "spell scroll, unseen servant",
+        "mantissa": 0,
+        "places": 0
+      },
+      {
+        "commodity": "spellbook",
+        "mantissa": 0,
+        "places": 0
+      },
+      {
+        "commodity": "woodcarver's tools",
+        "mantissa": 1,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:havel:spellbook:0",
+    "amounts": [
+      {
+        "commodity": "spell, fire bolt",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "spell, mage hand",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "spell, minor illusion",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "spell, prestidigitation",
+        "mantissa": 0,
+        "places": 0
+      },
+      {
+        "commodity": "spell, shape water",
+        "mantissa": 1,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:havel:spellbook:1",
+    "amounts": [
+      {
+        "commodity": "spell, absorb elements",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "spell, chromatic orb",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "spell, comprehend languages",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "spell, detect magic",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "spell, feather fall",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "spell, find familiar",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "spell, magic missile",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "spell, shield",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "spell, sleep",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "spell, thunderwave",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "spell, unseen servant",
+        "mantissa": 1,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:havel:spellbook:2",
+    "amounts": [
+      {
+        "commodity": "spell, dragon's breath",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "spell, enhance ability",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "spell, invisibility",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "spell, web",
+        "mantissa": 1,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:havel:spellbook:3",
+    "amounts": [
+      {
+        "commodity": "spell, fireball",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "spell, hypnotic pattern",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "spell, leomund's tiny hut",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "spell, phantom steed",
+        "mantissa": 1,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:pyrite:gear",
+    "amounts": [
+      {
+        "commodity": "backpack",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "dart",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "rope, hempen (50 feet)",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "shortsword",
+        "mantissa": 1,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:rikdu:cash",
+    "amounts": [
+      {
+        "commodity": "gp",
+        "mantissa": 413,
+        "places": 0
+      },
+      {
+        "commodity": "sp",
+        "mantissa": 0,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:rikdu:gear",
+    "amounts": [
+      {
+        "commodity": "backpack",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "ball bearings",
+        "mantissa": 1000,
+        "places": 0
+      },
+      {
+        "commodity": "belt of stone giant strength",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "calligrapher's supplies",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "caltrops",
+        "mantissa": 20,
+        "places": 0
+      },
+      {
+        "commodity": "charm of heroism",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "dagger",
+        "mantissa": 2,
+        "places": 0
+      },
+      {
+        "commodity": "goggles of night",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "hammer",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "light armor, studded leather",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "mirror, steel",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "piton",
+        "mantissa": 10,
+        "places": 0
+      },
+      {
+        "commodity": "potion of healing",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "potion of mind reading",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "rapier",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "rations (1 day)",
+        "mantissa": 0,
+        "places": 0
+      },
+      {
+        "commodity": "rope, silk (50 feet)",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "sending stone",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "slippers of spider climbing",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "thieves' tools",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "void",
+        "mantissa": 1,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:rikdu:spellbook:0",
+    "amounts": [
+      {
+        "commodity": "spell, booming blade",
+        "mantissa": 1,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:thunk:gear",
+    "amounts": [
+      {
+        "commodity": "backpack",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "disguise kit",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "drum",
+        "mantissa": 1,
+        "places": 0
+      },
+      {
+        "commodity": "rope, hempen (50 feet)",
+        "mantissa": 1,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "equity:andrew",
+    "amounts": [
+      {
+        "commodity": "backpack",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "disguise kit",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "drum",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "rope, hempen (50 feet)",
+        "mantissa": -1,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "equity:eric",
+    "amounts": [
+      {
+        "commodity": "alchemical materials, 50 gp",
+        "mantissa": 0,
+        "places": 0
+      },
+      {
+        "commodity": "arcane grimoire, +1",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "arrows",
+        "mantissa": -20,
+        "places": 0
+      },
+      {
+        "commodity": "backpack",
+        "mantissa": -2,
+        "places": 0
+      },
+      {
+        "commodity": "bag of holding",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "ball bearings",
+        "mantissa": -1000,
+        "places": 0
+      },
+      {
+        "commodity": "belt of stone giant strength",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "book, fallen tethyamar",
+        "mantissa": 0,
+        "places": 0
+      },
+      {
+        "commodity": "book, mazfroth's mighty digressions",
+        "mantissa": 0,
+        "places": 0
+      },
+      {
+        "commodity": "book, the dark hunger",
+        "mantissa": 0,
+        "places": 0
+      },
+      {
+        "commodity": "calligrapher's supplies",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "caltrops",
+        "mantissa": -20,
+        "places": 0
+      },
+      {
+        "commodity": "charm of heroism",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "component pouch",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "dagger",
+        "mantissa": -2,
+        "places": 0
+      },
+      {
+        "commodity": "diamond, 1/4 carat",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "flail, +1",
+        "mantissa": 0,
+        "places": 0
+      },
+      {
+        "commodity": "goggles of night",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "gp",
+        "mantissa": -525,
+        "places": 0
+      },
+      {
+        "commodity": "hammer",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "helm of comprehending languages",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "herbalism kit",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "holy symbol of sune, 25 gp",
+        "mantissa": 0,
+        "places": 0
+      },
+      {
+        "commodity": "ivory drinking horn, 120 gp",
+        "mantissa": 0,
+        "places": 0
+      },
+      {
+        "commodity": "jeweled letter opener, 20 gp",
+        "mantissa": 0,
+        "places": 0
+      },
+      {
+        "commodity": "leatherworker's tools",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "light armor, studded leather",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "longbow",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "lukas's pendant, 20 gp",
+        "mantissa": 0,
+        "places": 0
+      },
+      {
+        "commodity": "mirror, steel",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "orcus figurine",
+        "mantissa": 0,
+        "places": 0
+      },
+      {
+        "commodity": "piton",
+        "mantissa": -10,
+        "places": 0
+      },
+      {
+        "commodity": "platinum chunk, 25 gp",
+        "mantissa": 0,
+        "places": 0
+      },
+      {
+        "commodity": "platinum inlaid shield, 50 gp",
+        "mantissa": 0,
+        "places": 0
+      },
+      {
+        "commodity": "platinum inlaid shortsword, 25 gp",
+        "mantissa": 0,
+        "places": 0
+      },
+      {
+        "commodity": "potion of healing",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "potion of mind reading",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "puzzle book, B",
+        "mantissa": 0,
+        "places": 0
+      },
+      {
+        "commodity": "puzzle book, E",
+        "mantissa": 0,
+        "places": 0
+      },
+      {
+        "commodity": "puzzle book, I",
+        "mantissa": 0,
+        "places": 0
+      },
+      {
+        "commodity": "puzzle book, L",
+        "mantissa": 0,
+        "places": 0
+      },
+      {
+        "commodity": "puzzle book, R",
+        "mantissa": 0,
+        "places": 0
+      },
+      {
+        "commodity": "puzzle book, T",
+        "mantissa": 0,
+        "places": 0
+      },
+      {
+        "commodity": "puzzle book, Y",
+        "mantissa": 0,
+        "places": 0
+      },
+      {
+        "commodity": "quiver",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "rapier",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "rare book",
+        "mantissa": 0,
+        "places": 0
+      },
+      {
+        "commodity": "rations (1 day)",
+        "mantissa": 0,
+        "places": 0
+      },
+      {
+        "commodity": "robes",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "rope, silk (50 feet)",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "sending stone",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "signet ring, 75 gp",
+        "mantissa": 0,
+        "places": 0
+      },
+      {
+        "commodity": "silverware, 20 gp",
+        "mantissa": 0,
+        "places": 0
+      },
+      {
+        "commodity": "slippers of spider climbing",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "sp",
+        "mantissa": 0,
+        "places": 0
+      },
+      {
+        "commodity": "spell scroll, feather fall",
+        "mantissa": 0,
+        "places": 0
+      },
+      {
+        "commodity": "spell scroll, unseen servant",
+        "mantissa": 0,
+        "places": 0
+      },
+      {
+        "commodity": "spell, absorb elements",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "spell, booming blade",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "spell, chromatic orb",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "spell, comprehend languages",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "spell, detect magic",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "spell, dragon's breath",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "spell, enhance ability",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "spell, feather fall",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "spell, find familiar",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "spell, fire bolt",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "spell, fireball",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "spell, hypnotic pattern",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "spell, invisibility",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "spell, leomund's tiny hut",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "spell, mage hand",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "spell, magic missile",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "spell, minor illusion",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "spell, phantom steed",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "spell, prestidigitation",
+        "mantissa": 0,
+        "places": 0
+      },
+      {
+        "commodity": "spell, shape water",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "spell, shield",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "spell, sleep",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "spell, thunderwave",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "spell, unseen servant",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "spell, web",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "spellbook",
+        "mantissa": 0,
+        "places": 0
+      },
+      {
+        "commodity": "thieves' tools",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "vermeillon mayor's journal",
+        "mantissa": 0,
+        "places": 0
+      },
+      {
+        "commodity": "vial of pure arsenic",
+        "mantissa": 0,
+        "places": 0
+      },
+      {
+        "commodity": "void",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "woodcarver's tools",
+        "mantissa": -1,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "equity:katrina",
+    "amounts": [
+      {
+        "commodity": "backpack",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "dart",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "rope, hempen (50 feet)",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "shortsword",
+        "mantissa": -1,
+        "places": 0
+      }
+    ]
+  }
+]

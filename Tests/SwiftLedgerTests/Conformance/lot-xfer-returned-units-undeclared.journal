@@ -1,0 +1,11 @@
+; A tenth of a unit goes back to the source's own account, bare, in a journal
+; that tags no commodity. It counts for the source to be a transfer, and not
+; among what the transfer delivers.
+2024-01-05 opening
+    assets:a            10 ABC {$3}
+    equity:open
+
+2024-02-05 move
+    assets:a            0.1 ABC
+    assets:a            -5.1 ABC {$3}
+    assets:b            5 ABC

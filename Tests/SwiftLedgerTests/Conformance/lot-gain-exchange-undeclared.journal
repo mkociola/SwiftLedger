@@ -1,0 +1,13 @@
+; No line declares ABC lotful, but one posting writes a lot of it, so the bare
+; -1 ABC beside it moves lots too. What the cash leaves over would pay for it,
+; so hledger 2.0 takes the fee for a gain, and refuses what is left.
+
+2026-01-01 buy
+    assets:a      10 ABC {$2}
+    assets:cash
+
+2026-02-01 sell
+    assets:a      -1 ABC
+    expenses:fee  1 ABC
+    assets:a      -3 ABC {} @ $3.333
+    assets:cash   $10

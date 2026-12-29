@@ -1,0 +1,10 @@
+hledger: Error: lot-unclassified-after-insufficient.journal:9:
+9 | 2024-02-05 move
+  |     revenue:in                                    -4 ABC
+  |     assets:b                                      -4 ABC
+  |     assets:b                                       4 ABC
+  |     assets:cash
+
+Insufficient lots for commodity ABC in account assets:b: need 4 but only 2 available
+
+Postings were read as: unclassified, transfer-from, transfer-to, unclassified.

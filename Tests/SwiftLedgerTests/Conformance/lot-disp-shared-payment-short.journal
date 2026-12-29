@@ -1,0 +1,16 @@
+; A sale out of an asset and a short sale out of a liability share one
+; payment by their units: $7 a unit each, which is what the short lot opens
+; at.
+
+commodity ABC  ; lots:
+
+2026-01-15 acquire
+    assets:stocks      5 ABC {$2}
+    assets:stocks      5 ABC {$3}
+    assets:cash        -$25
+
+2026-02-01 sell
+    liabilities:broker  -3 ABC
+    assets:stocks      -5 ABC {$2}
+    assets:cash        $56
+    revenues:gains

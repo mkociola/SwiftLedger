@@ -1,0 +1,209 @@
+[
+  {
+    "date": "2025-04-01",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "buy",
+    "postings": [
+      {
+        "account": "assets:broker:{2025-04-01, $80}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ETSY",
+            "mantissa": 5,
+            "places": 0,
+            "cost": {
+              "total": false,
+              "commodity": "$",
+              "mantissa": 80,
+              "places": 0
+            },
+            "basis": {
+              "date": null,
+              "label": null,
+              "commodity": "$",
+              "mantissa": 80,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "acquire"
+      },
+      {
+        "account": "assets:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -400,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2025-05-01",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "buy",
+    "postings": [
+      {
+        "account": "assets:broker:{2025-05-01, $90}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ETSY",
+            "mantissa": 5,
+            "places": 0,
+            "cost": {
+              "total": false,
+              "commodity": "$",
+              "mantissa": 90,
+              "places": 0
+            },
+            "basis": {
+              "date": null,
+              "label": null,
+              "commodity": "$",
+              "mantissa": 90,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "acquire"
+      },
+      {
+        "account": "assets:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -450,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2025-10-15",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "move",
+    "postings": [
+      {
+        "account": "assets:broker:{2025-04-01, $80}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ETSY",
+            "mantissa": -5,
+            "places": 0,
+            "cost": null,
+            "basis": {
+              "date": "2025-04-01",
+              "label": null,
+              "commodity": "$",
+              "mantissa": 80,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "transfer-from",
+        "split": true
+      },
+      {
+        "account": "assets:broker:{2025-05-01, $90}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ETSY",
+            "mantissa": -5,
+            "places": 0,
+            "cost": null,
+            "basis": {
+              "date": "2025-05-01",
+              "label": null,
+              "commodity": "$",
+              "mantissa": 90,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "transfer-from",
+        "split": true
+      },
+      {
+        "account": "assets:late:{2025-05-01, $90}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ETSY",
+            "mantissa": 5,
+            "places": 0,
+            "cost": null,
+            "basis": {
+              "date": "2025-05-01",
+              "label": null,
+              "commodity": "$",
+              "mantissa": 90,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "transfer-to"
+      },
+      {
+        "account": "assets:early:{2025-04-01, $80}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ETSY",
+            "mantissa": 5,
+            "places": 0,
+            "cost": null,
+            "basis": {
+              "date": "2025-04-01",
+              "label": null,
+              "commodity": "$",
+              "mantissa": 80,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "transfer-to"
+      }
+    ]
+  }
+]

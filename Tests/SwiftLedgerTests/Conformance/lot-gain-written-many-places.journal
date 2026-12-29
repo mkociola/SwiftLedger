@@ -1,0 +1,13 @@
+; A gain written to 26 places is the units at their price less at their cost,
+; to the last place.
+
+commodity ABC  ; lots:
+
+2026-01-15 buy
+    assets:stocks      0.123456789012345678 ABC {$1000.00000001}
+    assets:cash
+
+2026-02-01 sell
+    assets:stocks      -0.123456789012345678 ABC {} @ $1234.12345678
+    assets:cash        $152.36091921887517022965279684
+    revenues:gain      -$28.90413020529492433952934006

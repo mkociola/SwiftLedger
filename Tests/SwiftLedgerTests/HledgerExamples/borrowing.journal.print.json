@@ -1,0 +1,428 @@
+[
+  {
+    "date": "2026-01-01",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "borrow from alice",
+    "postings": [
+      {
+        "account": "assets:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "",
+            "mantissa": 10,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "liabilities:payable:alice",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "",
+            "mantissa": -10,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2026-01-02",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "repay alice",
+    "postings": [
+      {
+        "account": "assets:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "",
+            "mantissa": -10,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "liabilities:payable:alice",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "",
+            "mantissa": 10,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": {
+          "commodity": "",
+          "mantissa": 0,
+          "places": 0,
+          "total": false,
+          "inclusive": false
+        }
+      }
+    ]
+  },
+  {
+    "date": "2026-01-03",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "lend to bob",
+    "postings": [
+      {
+        "account": "assets:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "",
+            "mantissa": -25,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:receivable:bob",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "",
+            "mantissa": 25,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2026-01-04",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "receive repayment from bob",
+    "postings": [
+      {
+        "account": "assets:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "",
+            "mantissa": 25,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:receivable:bob",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "",
+            "mantissa": -25,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": {
+          "commodity": "",
+          "mantissa": 0,
+          "places": 0,
+          "total": false,
+          "inclusive": false
+        }
+      }
+    ]
+  },
+  {
+    "date": "2026-02-01",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "assume some money in checking at the start",
+    "postings": [
+      {
+        "account": "assets:bank:checking",
+        "kind": "VirtualPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "",
+            "mantissa": 30,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2026-02-01",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "borrow from bank",
+    "postings": [
+      {
+        "account": "liabilities:payable:bank",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "",
+            "mantissa": -1000,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:bank:checking",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "",
+            "mantissa": 1000,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2026-03-01",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "a bank repayment",
+    "postings": [
+      {
+        "account": "liabilities:payable:bank",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "",
+            "mantissa": 97,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": {
+          "commodity": "",
+          "mantissa": -903,
+          "places": 0,
+          "total": false,
+          "inclusive": false
+        }
+      },
+      {
+        "account": "expenses:interest:bank",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "",
+            "mantissa": 3,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:bank:checking",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "",
+            "mantissa": -100,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2026-04-15",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "a bank repayment, late",
+    "postings": [
+      {
+        "account": "liabilities:payable:bank",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "",
+            "mantissa": 97,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": {
+          "commodity": "",
+          "mantissa": -806,
+          "places": 0,
+          "total": false,
+          "inclusive": false
+        }
+      },
+      {
+        "account": "expenses:interest:bank",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "",
+            "mantissa": 3,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:bank:checking",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "",
+            "mantissa": -100,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2026-05-01",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "repay bank in full",
+    "postings": [
+      {
+        "account": "liabilities:payable:bank",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "",
+            "mantissa": 806,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": {
+          "commodity": "",
+          "mantissa": 0,
+          "places": 0,
+          "total": false,
+          "inclusive": false
+        }
+      },
+      {
+        "account": "expenses:interest:bank",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "",
+            "mantissa": 3,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "expenses:late fees:bank",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "",
+            "mantissa": 15,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:bank:checking",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "",
+            "mantissa": -824,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  }
+]

@@ -1,0 +1,16 @@
+; A zero beside the disposals sharing one payment shares their price per
+; unit, and takes nothing of it, wherever it stands.
+
+commodity ABC  ; lots:
+
+2026-01-15 acquire
+    assets:stocks      5 ABC {$2}
+    assets:stocks      5 ABC {$3}
+    assets:cash        -$25
+
+2026-02-01 sell
+    assets:stocks      -1 ABC {$2}
+    assets:stocks      0 ABC
+    assets:stocks      -2 ABC {$3}
+    assets:cash        $10
+    revenues:gains

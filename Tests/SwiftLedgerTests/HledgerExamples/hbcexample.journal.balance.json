@@ -1,0 +1,1117 @@
+[
+  {
+    "account": "Assets:US:BofA:Checking",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 59605,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:ETrade:Cash",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 512050,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:ETrade:GLD",
+    "amounts": [
+      {
+        "commodity": "GLD",
+        "mantissa": 1000,
+        "places": 2
+      },
+      {
+        "commodity": "GLD",
+        "mantissa": 900,
+        "places": 2
+      },
+      {
+        "commodity": "GLD",
+        "mantissa": 1800,
+        "places": 2
+      },
+      {
+        "commodity": "GLD",
+        "mantissa": 500,
+        "places": 2
+      },
+      {
+        "commodity": "GLD",
+        "mantissa": 400,
+        "places": 2
+      },
+      {
+        "commodity": "GLD",
+        "mantissa": 2400,
+        "places": 2
+      },
+      {
+        "commodity": "GLD",
+        "mantissa": -16,
+        "places": 0
+      },
+      {
+        "commodity": "GLD",
+        "mantissa": 1600,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:ETrade:ITOT",
+    "amounts": [
+      {
+        "commodity": "ITOT",
+        "mantissa": 1000,
+        "places": 2
+      },
+      {
+        "commodity": "ITOT",
+        "mantissa": 1000,
+        "places": 2
+      },
+      {
+        "commodity": "ITOT",
+        "mantissa": 600,
+        "places": 2
+      },
+      {
+        "commodity": "ITOT",
+        "mantissa": 500,
+        "places": 2
+      },
+      {
+        "commodity": "ITOT",
+        "mantissa": 1500,
+        "places": 2
+      },
+      {
+        "commodity": "ITOT",
+        "mantissa": -800,
+        "places": 2
+      },
+      {
+        "commodity": "ITOT",
+        "mantissa": -10,
+        "places": 0
+      },
+      {
+        "commodity": "ITOT",
+        "mantissa": 1000,
+        "places": 2
+      },
+      {
+        "commodity": "ITOT",
+        "mantissa": -15,
+        "places": 0
+      },
+      {
+        "commodity": "ITOT",
+        "mantissa": -6,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:ETrade:VEA",
+    "amounts": [
+      {
+        "commodity": "VEA",
+        "mantissa": 300,
+        "places": 2
+      },
+      {
+        "commodity": "VEA",
+        "mantissa": 700,
+        "places": 2
+      },
+      {
+        "commodity": "VEA",
+        "mantissa": 1200,
+        "places": 2
+      },
+      {
+        "commodity": "VEA",
+        "mantissa": 1400,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:ETrade:VHT",
+    "amounts": [
+      {
+        "commodity": "VHT",
+        "mantissa": 1800,
+        "places": 2
+      },
+      {
+        "commodity": "VHT",
+        "mantissa": 3800,
+        "places": 2
+      },
+      {
+        "commodity": "VHT",
+        "mantissa": 9000,
+        "places": 2
+      },
+      {
+        "commodity": "VHT",
+        "mantissa": 3300,
+        "places": 2
+      },
+      {
+        "commodity": "VHT",
+        "mantissa": -3700,
+        "places": 2
+      },
+      {
+        "commodity": "VHT",
+        "mantissa": 800,
+        "places": 2
+      },
+      {
+        "commodity": "VHT",
+        "mantissa": -32,
+        "places": 0
+      },
+      {
+        "commodity": "VHT",
+        "mantissa": -18,
+        "places": 0
+      },
+      {
+        "commodity": "VHT",
+        "mantissa": 1000,
+        "places": 2
+      },
+      {
+        "commodity": "VHT",
+        "mantissa": -33,
+        "places": 0
+      },
+      {
+        "commodity": "VHT",
+        "mantissa": 3200,
+        "places": 2
+      },
+      {
+        "commodity": "VHT",
+        "mantissa": 7300,
+        "places": 2
+      },
+      {
+        "commodity": "VHT",
+        "mantissa": 3300,
+        "places": 2
+      },
+      {
+        "commodity": "VHT",
+        "mantissa": 7900,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Hoogle:Vacation",
+    "amounts": [
+      {
+        "commodity": "VACHR",
+        "mantissa": 33726,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:Cash",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": -2,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 129110000000,
+        "places": 10
+      },
+      {
+        "commodity": "RGAGX",
+        "mantissa": 202420000000,
+        "places": 10
+      },
+      {
+        "commodity": "RGAGX",
+        "mantissa": 127170000000,
+        "places": 10
+      },
+      {
+        "commodity": "RGAGX",
+        "mantissa": 125090000000,
+        "places": 10
+      },
+      {
+        "commodity": "RGAGX",
+        "mantissa": 124960000000,
+        "places": 10
+      },
+      {
+        "commodity": "RGAGX",
+        "mantissa": 123590000000,
+        "places": 10
+      },
+      {
+        "commodity": "RGAGX",
+        "mantissa": 122920000000,
+        "places": 10
+      },
+      {
+        "commodity": "RGAGX",
+        "mantissa": 122760000000,
+        "places": 10
+      },
+      {
+        "commodity": "RGAGX",
+        "mantissa": 121990000000,
+        "places": 10
+      },
+      {
+        "commodity": "RGAGX",
+        "mantissa": 120860000000,
+        "places": 10
+      },
+      {
+        "commodity": "RGAGX",
+        "mantissa": 120490000000,
+        "places": 10
+      },
+      {
+        "commodity": "RGAGX",
+        "mantissa": 119750000000,
+        "places": 10
+      },
+      {
+        "commodity": "RGAGX",
+        "mantissa": 119550000000,
+        "places": 10
+      },
+      {
+        "commodity": "RGAGX",
+        "mantissa": 118980000000,
+        "places": 10
+      },
+      {
+        "commodity": "RGAGX",
+        "mantissa": 118920000000,
+        "places": 10
+      },
+      {
+        "commodity": "RGAGX",
+        "mantissa": 1188,
+        "places": 2
+      },
+      {
+        "commodity": "RGAGX",
+        "mantissa": 118150000000,
+        "places": 10
+      },
+      {
+        "commodity": "RGAGX",
+        "mantissa": 118140000000,
+        "places": 10
+      },
+      {
+        "commodity": "RGAGX",
+        "mantissa": 68810000000,
+        "places": 10
+      },
+      {
+        "commodity": "RGAGX",
+        "mantissa": 117870000000,
+        "places": 10
+      },
+      {
+        "commodity": "RGAGX",
+        "mantissa": 117740000000,
+        "places": 10
+      },
+      {
+        "commodity": "RGAGX",
+        "mantissa": 117670000000,
+        "places": 10
+      },
+      {
+        "commodity": "RGAGX",
+        "mantissa": 116490000000,
+        "places": 10
+      },
+      {
+        "commodity": "RGAGX",
+        "mantissa": 1164,
+        "places": 2
+      },
+      {
+        "commodity": "RGAGX",
+        "mantissa": 116200000000,
+        "places": 10
+      },
+      {
+        "commodity": "RGAGX",
+        "mantissa": 115650000000,
+        "places": 10
+      },
+      {
+        "commodity": "RGAGX",
+        "mantissa": 113430000000,
+        "places": 10
+      },
+      {
+        "commodity": "RGAGX",
+        "mantissa": 113010000000,
+        "places": 10
+      },
+      {
+        "commodity": "RGAGX",
+        "mantissa": 112920000000,
+        "places": 10
+      },
+      {
+        "commodity": "RGAGX",
+        "mantissa": 103350000000,
+        "places": 10
+      },
+      {
+        "commodity": "RGAGX",
+        "mantissa": 102740000000,
+        "places": 10
+      },
+      {
+        "commodity": "RGAGX",
+        "mantissa": 1017,
+        "places": 2
+      },
+      {
+        "commodity": "RGAGX",
+        "mantissa": 101150000000,
+        "places": 10
+      },
+      {
+        "commodity": "RGAGX",
+        "mantissa": 100580000000,
+        "places": 10
+      },
+      {
+        "commodity": "RGAGX",
+        "mantissa": 99490000000,
+        "places": 10
+      },
+      {
+        "commodity": "RGAGX",
+        "mantissa": 99490000000,
+        "places": 10
+      },
+      {
+        "commodity": "RGAGX",
+        "mantissa": 99280000000,
+        "places": 10
+      },
+      {
+        "commodity": "RGAGX",
+        "mantissa": 99220000000,
+        "places": 10
+      },
+      {
+        "commodity": "RGAGX",
+        "mantissa": 97310000000,
+        "places": 10
+      },
+      {
+        "commodity": "RGAGX",
+        "mantissa": 16160000000,
+        "places": 10
+      },
+      {
+        "commodity": "RGAGX",
+        "mantissa": 95740000000,
+        "places": 10
+      },
+      {
+        "commodity": "RGAGX",
+        "mantissa": 95440000000,
+        "places": 10
+      },
+      {
+        "commodity": "RGAGX",
+        "mantissa": 94090000000,
+        "places": 10
+      },
+      {
+        "commodity": "RGAGX",
+        "mantissa": 93990000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 82870000000,
+        "places": 10
+      },
+      {
+        "commodity": "VBMPX",
+        "mantissa": 163380000000,
+        "places": 10
+      },
+      {
+        "commodity": "VBMPX",
+        "mantissa": 81030000000,
+        "places": 10
+      },
+      {
+        "commodity": "VBMPX",
+        "mantissa": 80940000000,
+        "places": 10
+      },
+      {
+        "commodity": "VBMPX",
+        "mantissa": 807,
+        "places": 2
+      },
+      {
+        "commodity": "VBMPX",
+        "mantissa": 80450000000,
+        "places": 10
+      },
+      {
+        "commodity": "VBMPX",
+        "mantissa": 13380000000,
+        "places": 10
+      },
+      {
+        "commodity": "VBMPX",
+        "mantissa": 79020000000,
+        "places": 10
+      },
+      {
+        "commodity": "VBMPX",
+        "mantissa": 78910000000,
+        "places": 10
+      },
+      {
+        "commodity": "VBMPX",
+        "mantissa": 77690000000,
+        "places": 10
+      },
+      {
+        "commodity": "VBMPX",
+        "mantissa": 76450000000,
+        "places": 10
+      },
+      {
+        "commodity": "VBMPX",
+        "mantissa": 76270000000,
+        "places": 10
+      },
+      {
+        "commodity": "VBMPX",
+        "mantissa": 75310000000,
+        "places": 10
+      },
+      {
+        "commodity": "VBMPX",
+        "mantissa": 72930000000,
+        "places": 10
+      },
+      {
+        "commodity": "VBMPX",
+        "mantissa": 72150000000,
+        "places": 10
+      },
+      {
+        "commodity": "VBMPX",
+        "mantissa": 71170000000,
+        "places": 10
+      },
+      {
+        "commodity": "VBMPX",
+        "mantissa": 70560000000,
+        "places": 10
+      },
+      {
+        "commodity": "VBMPX",
+        "mantissa": 69760000000,
+        "places": 10
+      },
+      {
+        "commodity": "VBMPX",
+        "mantissa": 69660000000,
+        "places": 10
+      },
+      {
+        "commodity": "VBMPX",
+        "mantissa": 69650000000,
+        "places": 10
+      },
+      {
+        "commodity": "VBMPX",
+        "mantissa": 69030000000,
+        "places": 10
+      },
+      {
+        "commodity": "VBMPX",
+        "mantissa": 68520000000,
+        "places": 10
+      },
+      {
+        "commodity": "VBMPX",
+        "mantissa": 68430000000,
+        "places": 10
+      },
+      {
+        "commodity": "VBMPX",
+        "mantissa": 68390000000,
+        "places": 10
+      },
+      {
+        "commodity": "VBMPX",
+        "mantissa": 68340000000,
+        "places": 10
+      },
+      {
+        "commodity": "VBMPX",
+        "mantissa": 68330000000,
+        "places": 10
+      },
+      {
+        "commodity": "VBMPX",
+        "mantissa": 108130000000,
+        "places": 10
+      },
+      {
+        "commodity": "VBMPX",
+        "mantissa": 68160000000,
+        "places": 10
+      },
+      {
+        "commodity": "VBMPX",
+        "mantissa": 68040000000,
+        "places": 10
+      },
+      {
+        "commodity": "VBMPX",
+        "mantissa": 67880000000,
+        "places": 10
+      },
+      {
+        "commodity": "VBMPX",
+        "mantissa": 67570000000,
+        "places": 10
+      },
+      {
+        "commodity": "VBMPX",
+        "mantissa": 67490000000,
+        "places": 10
+      },
+      {
+        "commodity": "VBMPX",
+        "mantissa": 67070000000,
+        "places": 10
+      },
+      {
+        "commodity": "VBMPX",
+        "mantissa": 66930000000,
+        "places": 10
+      },
+      {
+        "commodity": "VBMPX",
+        "mantissa": 66570000000,
+        "places": 10
+      },
+      {
+        "commodity": "VBMPX",
+        "mantissa": 66530000000,
+        "places": 10
+      },
+      {
+        "commodity": "VBMPX",
+        "mantissa": 66350000000,
+        "places": 10
+      },
+      {
+        "commodity": "VBMPX",
+        "mantissa": 66220000000,
+        "places": 10
+      },
+      {
+        "commodity": "VBMPX",
+        "mantissa": 38550000000,
+        "places": 10
+      },
+      {
+        "commodity": "VBMPX",
+        "mantissa": 65850000000,
+        "places": 10
+      },
+      {
+        "commodity": "VBMPX",
+        "mantissa": 65030000000,
+        "places": 10
+      },
+      {
+        "commodity": "VBMPX",
+        "mantissa": 64950000000,
+        "places": 10
+      },
+      {
+        "commodity": "VBMPX",
+        "mantissa": 64860000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Liabilities:US:Chase:Slate",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": -289185,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Equity:Opening-Balances",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": -307770,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Income:US:ETrade:Gains",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": -37334,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Income:US:Federal:PreTax401k",
+    "amounts": [
+      {
+        "commodity": "IRAUSD",
+        "mantissa": -5200000,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Income:US:Hoogle:GroupTermLife",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": -177536,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Income:US:Hoogle:Match401k",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": -2600000,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Income:US:Hoogle:Salary",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": -33692274,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Income:US:Hoogle:Vacation",
+    "amounts": [
+      {
+        "commodity": "VACHR",
+        "mantissa": -33726,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Financial:Commissions",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 34010,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Financial:Fees",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 13600,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Food:Alcohol",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 2235,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Food:Coffee",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 8372,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Food:Groceries",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 601438,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Food:Restaurant",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 1296853,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Health:Dental:Insurance",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 21170,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Health:Life:GroupTermLife",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 177536,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Health:Medical:Insurance",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 199874,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Health:Vision:Insurance",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 308790,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Home:Electricity",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 214500,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Home:Internet",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 264080,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Home:Rent",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 7920000,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Taxes:Y2024:US:CityNYC",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 454792,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Taxes:Y2024:US:Federal",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 2821687,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Taxes:Y2024:US:Federal:PreTax401k",
+    "amounts": [
+      {
+        "commodity": "IRAUSD",
+        "mantissa": 1700000,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Taxes:Y2024:US:Medicare",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 277212,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Taxes:Y2024:US:SDI",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 2912,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Taxes:Y2024:US:SocSec",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 700004,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Taxes:Y2024:US:State",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 982856,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Taxes:Y2025:US:CityNYC",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 454792,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Taxes:Y2025:US:Federal",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 2817781,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Taxes:Y2025:US:Federal:PreTax401k",
+    "amounts": [
+      {
+        "commodity": "IRAUSD",
+        "mantissa": 1750000,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Taxes:Y2025:US:Medicare",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 277212,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Taxes:Y2025:US:SDI",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 2912,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Taxes:Y2025:US:SocSec",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 700004,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Taxes:Y2025:US:State",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 980928,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Taxes:Y2026:US:CityNYC",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 367332,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Taxes:Y2026:US:Federal",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 2232132,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Taxes:Y2026:US:Federal:PreTax401k",
+    "amounts": [
+      {
+        "commodity": "IRAUSD",
+        "mantissa": 1750000,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Taxes:Y2026:US:Medicare",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 223902,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Taxes:Y2026:US:SDI",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 2352,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Taxes:Y2026:US:SocSec",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 591234,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Taxes:Y2026:US:State",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 766668,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Transport:Tram",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 372000,
+        "places": 2
+      }
+    ]
+  }
+]

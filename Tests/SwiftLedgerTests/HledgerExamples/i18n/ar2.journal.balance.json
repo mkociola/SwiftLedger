@@ -1,0 +1,22 @@
+[
+  {
+    "account": "جاري",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -1250,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "حساب جاري",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 1250,
+        "places": 0
+      }
+    ]
+  }
+]

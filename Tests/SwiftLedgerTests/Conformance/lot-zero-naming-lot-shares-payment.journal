@@ -1,0 +1,26 @@
+; A zero that names a lot shares the payment of the postings beside it as a
+; bare zero does, in any account and whatever price it writes, and has no
+; price beside postings that write their own.
+
+commodity ABC  ; lots:
+
+2026-01-15 acquire
+    assets:stocks      0 ABC {$2}
+    assets:stocks      10 ABC
+    assets:cash        $-50
+
+2026-02-01 sell
+    assets:stocks      -1 ABC {}
+    assets:stocks      0 ABC {$2}
+    expenses:fees      0 ABC {}
+    assets:cash        $10
+
+2026-02-02 sell at a price
+    assets:stocks      -1 ABC {} @ $10
+    assets:stocks      0 ABC {$2}
+    assets:cash        $10
+
+2026-02-03 sell beside a zero writing a price
+    assets:stocks      -1 ABC {}
+    assets:stocks      0 ABC {$2} @ $3
+    assets:cash        $10

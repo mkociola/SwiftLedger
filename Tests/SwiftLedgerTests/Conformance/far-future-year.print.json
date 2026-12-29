@@ -1,0 +1,81 @@
+[
+  {
+    "date": "2147483648-01-05",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "nearer",
+    "postings": [
+      {
+        "account": "a",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "b",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "25252734927768413-07-27",
+    "date2": "25252734927768413-07-28",
+    "status": "Unmarked",
+    "code": "",
+    "description": "far",
+    "postings": [
+      {
+        "account": "a",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": "25252734927768413-07-29",
+        "date2": "25252734927768413-07-30",
+        "amounts": [
+          {
+            "commodity": "",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "b",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  }
+]

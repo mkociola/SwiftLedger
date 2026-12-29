@@ -1,0 +1,129 @@
+[
+  {
+    "date": "2000-01-01",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "transaction 1",
+    "postings": [
+      {
+        "account": "1",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "A",
+            "mantissa": 1,
+            "places": 0,
+            "cost": {
+              "total": false,
+              "commodity": "B",
+              "mantissa": 71,
+              "places": 2
+            }
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "1:2",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "B",
+            "mantissa": -71,
+            "places": 2,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2000-01-02",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "transaction 2",
+    "postings": [
+      {
+        "account": "1:2:3",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "B",
+            "mantissa": 2,
+            "places": 0,
+            "cost": {
+              "total": true,
+              "commodity": "C",
+              "mantissa": 2,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "1:2:3:4",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "C",
+            "mantissa": -2,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2000-01-03",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "transaction 3",
+    "postings": [
+      {
+        "account": "1:2:3:4:5",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "C",
+            "mantissa": 3,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "1",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "C",
+            "mantissa": -3,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  }
+]

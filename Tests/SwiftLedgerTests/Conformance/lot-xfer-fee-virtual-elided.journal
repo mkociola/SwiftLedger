@@ -1,0 +1,13 @@
+; An elided envelope line cannot pay for a real fee written with a total price.
+commodity ABC  ; lots:
+
+2026-01-01 buy
+    assets:a    10 ABC {$2}
+    assets:cash  $-20
+
+2026-02-01 move
+    assets:a    -5 ABC
+    assets:b    3 ABC
+    expenses:fee    2 ABC @@ $40
+    [envelope:a]    $1
+    [envelope:b]

@@ -1,0 +1,62 @@
+[
+  {
+    "account": "Assets:Cash",
+    "amounts": [
+      {
+        "commodity": "EUR",
+        "mantissa": 20,
+        "places": 0
+      },
+      {
+        "commodity": "EUR",
+        "mantissa": -20,
+        "places": 0
+      },
+      {
+        "commodity": "HRK",
+        "mantissa": 25060,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Equity:Opening Balances",
+    "amounts": [
+      {
+        "commodity": "HRK",
+        "mantissa": -10000,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Equity:Retained Earnings",
+    "amounts": [
+      {
+        "commodity": "EUR",
+        "mantissa": -20,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "Income",
+    "amounts": [
+      {
+        "commodity": "EUR",
+        "mantissa": 20,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "Income:Random",
+    "amounts": [
+      {
+        "commodity": "EUR",
+        "mantissa": -20,
+        "places": 0
+      }
+    ]
+  }
+]

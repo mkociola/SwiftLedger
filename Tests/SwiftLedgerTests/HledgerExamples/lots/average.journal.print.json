@@ -1,0 +1,267 @@
+[
+  {
+    "date": "2024-09-09",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Buy USD, with multiple costs",
+    "postings": [
+      {
+        "account": "assets:bank:JPY",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "JPY",
+            "mantissa": -31000,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:bank:USD:{2024-09-09, \"0001\"}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "USD",
+            "mantissa": 100,
+            "places": 0,
+            "cost": {
+              "total": false,
+              "commodity": "JPY",
+              "mantissa": 150,
+              "places": 0
+            },
+            "basis": {
+              "date": null,
+              "label": null,
+              "commodity": "JPY",
+              "mantissa": 150,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "acquire"
+      },
+      {
+        "account": "assets:bank:USD:{2024-09-09, \"0002\"}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "USD",
+            "mantissa": 100,
+            "places": 0,
+            "cost": {
+              "total": false,
+              "commodity": "JPY",
+              "mantissa": 160,
+              "places": 0
+            },
+            "basis": {
+              "date": null,
+              "label": null,
+              "commodity": "JPY",
+              "mantissa": 160,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "acquire"
+      }
+    ]
+  },
+  {
+    "date": "2024-09-10",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "transfer USD",
+    "postings": [
+      {
+        "account": "assets:bank:USD:{2024-09-09, \"0001\"}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "USD",
+            "mantissa": -100,
+            "places": 0,
+            "cost": null,
+            "basis": {
+              "date": "2024-09-09",
+              "label": "0001",
+              "commodity": "JPY",
+              "mantissa": 155,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "transfer-from",
+        "split": true
+      },
+      {
+        "account": "assets:bank:USD:{2024-09-09, \"0002\"}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "USD",
+            "mantissa": -100,
+            "places": 0,
+            "cost": null,
+            "basis": {
+              "date": "2024-09-09",
+              "label": "0002",
+              "commodity": "JPY",
+              "mantissa": 155,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "transfer-from",
+        "split": true
+      },
+      {
+        "account": "assets:broker:USD:{2024-09-09, \"0001\"}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "USD",
+            "mantissa": 100,
+            "places": 0,
+            "cost": null,
+            "basis": {
+              "date": "2024-09-09",
+              "label": "0001",
+              "commodity": "JPY",
+              "mantissa": 155,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "transfer-to",
+        "split": true
+      },
+      {
+        "account": "assets:broker:USD:{2024-09-09, \"0002\"}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "USD",
+            "mantissa": 100,
+            "places": 0,
+            "cost": null,
+            "basis": {
+              "date": "2024-09-09",
+              "label": "0002",
+              "commodity": "JPY",
+              "mantissa": 155,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "transfer-to",
+        "split": true
+      }
+    ]
+  },
+  {
+    "date": "2024-09-11",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Buy USD, with multiple costs",
+    "postings": [
+      {
+        "account": "assets:bank:JPY",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "JPY",
+            "mantissa": -35000,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:bank:USD:{2024-09-11, \"0001\"}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "USD",
+            "mantissa": 100,
+            "places": 0,
+            "cost": {
+              "total": false,
+              "commodity": "JPY",
+              "mantissa": 170,
+              "places": 0
+            },
+            "basis": {
+              "date": null,
+              "label": null,
+              "commodity": "JPY",
+              "mantissa": 170,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "acquire"
+      },
+      {
+        "account": "assets:bank:USD:{2024-09-11, \"0002\"}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "USD",
+            "mantissa": 100,
+            "places": 0,
+            "cost": {
+              "total": false,
+              "commodity": "JPY",
+              "mantissa": 180,
+              "places": 0
+            },
+            "basis": {
+              "date": null,
+              "label": null,
+              "commodity": "JPY",
+              "mantissa": 180,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "acquire"
+      }
+    ]
+  }
+]

@@ -1,0 +1,884 @@
+[
+  {
+    "date": "2010-12-31",
+    "date2": null,
+    "status": "Cleared",
+    "code": "1-imm",
+    "description": "bill client1 for december",
+    "postings": [
+      {
+        "account": "assets:bank:bank1:checking",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": 5000,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "revenue:consulting:client1",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -5000,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "liabilities:tax:federal:2010",
+        "kind": "VirtualPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -1250,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "liabilities:tax:state:2010",
+        "kind": "VirtualPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -300,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2011-01-01",
+    "date2": null,
+    "status": "Cleared",
+    "code": "2a-inv-cash",
+    "description": "bill client1 for december",
+    "postings": [
+      {
+        "account": "assets:accounts receivable:client1:20110101",
+        "kind": "VirtualPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": 5000,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2011-01-01",
+    "date2": null,
+    "status": "Cleared",
+    "code": "3-inv-cash",
+    "description": "bill client1 for december",
+    "postings": [
+      {
+        "account": "assets:accounts receivable:client1:20110101",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": "2011-01-01",
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": 5000,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:accounts receivable:client1:20110101",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": "2011-02-17",
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -5000,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "revenue:consulting:client1",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": "2011-02-17",
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -5000,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "liabilities:tax:federal:2011",
+        "kind": "VirtualPosting",
+        "status": "Unmarked",
+        "date": "2011-02-17",
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -1250,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "liabilities:tax:state:2011",
+        "kind": "VirtualPosting",
+        "status": "Unmarked",
+        "date": "2011-02-17",
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -300,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:bank:bank1:checking",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": "2011-02-18",
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": 5000,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2011-01-01",
+    "date2": null,
+    "status": "Cleared",
+    "code": "4a-inv-accrual",
+    "description": "bill client1 for december",
+    "postings": [
+      {
+        "account": "assets:accounts receivable:client1:20110101",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": 5000,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "revenue:consulting:client1",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": "2010-12-31",
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -5000,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "liabilities:tax:federal:2010",
+        "kind": "VirtualPosting",
+        "status": "Unmarked",
+        "date": "2010-12-31",
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -1250,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "liabilities:tax:state:2010",
+        "kind": "VirtualPosting",
+        "status": "Unmarked",
+        "date": "2010-12-31",
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -300,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2011-01-01",
+    "date2": null,
+    "status": "Cleared",
+    "code": "5-inv-accrual",
+    "description": "bill client1 for december",
+    "postings": [
+      {
+        "account": "revenue:consulting:client1",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": "2010-12-31",
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -5000,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "liabilities:tax:federal:2010",
+        "kind": "VirtualPosting",
+        "status": "Unmarked",
+        "date": "2010-12-31",
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -1250,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "liabilities:tax:state:2010",
+        "kind": "VirtualPosting",
+        "status": "Unmarked",
+        "date": "2010-12-31",
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -300,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:accounts receivable:client1:20110101",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": "2011-01-01",
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": 5000,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:accounts receivable:client1:20110101",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": "2011-02-17",
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -5000,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:bank:bank1:checking",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": "2011-02-18",
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": 5000,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2011-02-17",
+    "date2": null,
+    "status": "Cleared",
+    "code": "2b-inv-cash",
+    "description": "receive payment",
+    "postings": [
+      {
+        "account": "assets:accounts receivable:client1:20110101",
+        "kind": "VirtualPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -5000,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "revenue:consulting:client1",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -5000,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "liabilities:tax:federal:2011",
+        "kind": "VirtualPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -1250,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "liabilities:tax:state:2011",
+        "kind": "VirtualPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -300,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:bank:bank1:checking",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": "2011-02-18",
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": 5000,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2011-02-17",
+    "date2": null,
+    "status": "Cleared",
+    "code": "4b-inv-accrual",
+    "description": "receive payment",
+    "postings": [
+      {
+        "account": "assets:accounts receivable:client1:20110101",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -5000,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:bank:bank1:checking",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": "2011-02-18",
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": 5000,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2013-01-01",
+    "date2": null,
+    "status": "Cleared",
+    "code": "6a-pre-cash",
+    "description": "client1 prepayment",
+    "postings": [
+      {
+        "account": "assets:bank:bank1:prepaid revenue:client1",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": 5000,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "revenue:consulting:client1",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -5000,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "liabilities:tax:federal:2011",
+        "kind": "VirtualPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -1250,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "liabilities:tax:state:2011",
+        "kind": "VirtualPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -300,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "liabilities:prepaid revenue:client1",
+        "kind": "VirtualPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -5000,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2013-01-01",
+    "date2": null,
+    "status": "Cleared",
+    "code": "7a-pre-accrual",
+    "description": "client1 prepayment",
+    "postings": [
+      {
+        "account": "assets:bank:bank1:prepaid revenue:client1",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": 5000,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "liabilities:prepaid revenue:client1",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -5000,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2013-01-01",
+    "date2": null,
+    "status": "Cleared",
+    "code": "8-pay-tax",
+    "description": "pay estimated federal tax",
+    "postings": [
+      {
+        "account": "liabilities:tax:federal:2011",
+        "kind": "VirtualPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": 1250,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "expenses:personal:tax:federal:2011",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": 1250,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:bank:bank1:checking",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -1250,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2013-01-01",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "something",
+    "postings": [
+      {
+        "account": "expenses:unknown",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": 50,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:online:paypal",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -50,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:online:paypal",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": 50,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:bank:checking",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -50,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2013-01-31",
+    "date2": null,
+    "status": "Cleared",
+    "code": "6b-pre-cash",
+    "description": "draw from client1 prepayment",
+    "postings": [
+      {
+        "account": "assets:bank:bank1:prepaid revenue:client1",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -1000,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:bank:bank1:checking",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": 1000,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "liabilities:prepaid revenue:client1",
+        "kind": "VirtualPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": 1000,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2013-01-31",
+    "date2": null,
+    "status": "Cleared",
+    "code": "7b-pre-accrual",
+    "description": "draw from client1 prepayment",
+    "postings": [
+      {
+        "account": "assets:bank:bank1:prepaid revenue:client1",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -1000,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:bank:bank1:checking",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": 1000,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "liabilities:prepaid revenue:client1",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": 1000,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "revenue:consulting:client1",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -1000,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "liabilities:tax:federal:2011",
+        "kind": "VirtualPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -1250,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "liabilities:tax:state:2011",
+        "kind": "VirtualPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -300,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  }
+]

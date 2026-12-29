@@ -1,0 +1,14 @@
+; Dollars changed for euros beside a transfer are an exchange, and the expense
+; is no gain.
+commodity ABC  ; lots:
+
+2026-01-01 buy
+    assets:a    10 ABC {$2}
+    assets:cash  $-20
+
+2026-02-01 sell
+    assets:a    -3 ABC
+    assets:b    3 ABC
+    assets:c    $2
+    assets:d    -5 EUR
+    expenses:x    $1

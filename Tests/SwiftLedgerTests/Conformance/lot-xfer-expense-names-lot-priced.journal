@@ -1,0 +1,11 @@
+; An expense that writes the lot of all the units sold receives them in a transfer.
+commodity ETSY  ; lots:
+
+2025-04-01 buy
+    assets:broker    10 ETSY {$80}
+    assets:cash    $-800
+
+2025-10-15 sell to an expense
+    assets:broker  -5 ETSY {$80} @ $90
+    expenses:fees   5 ETSY {$80} @ $90
+    assets:cash    $0

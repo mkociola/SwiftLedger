@@ -1,0 +1,9 @@
+hledger: Error: lot-xfer-expense-names-lot-priced.journal:8:
+8 | 2025-10-15 sell to an expense
+  |     assets:broker                                 -5 ETSY {$80} @ $90
+  |     expenses:fees                                  5 ETSY {$80} @ $90
+  |     assets:cash                                   $0
+
+lot transfers should have no transacted price
+
+Postings were read as: transfer-from, transfer-to, unclassified.

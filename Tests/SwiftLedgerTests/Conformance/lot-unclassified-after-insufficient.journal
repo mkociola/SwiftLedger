@@ -1,0 +1,13 @@
+; hledger 2.0 takes the lots in the order written, and so meets the account
+; that holds too few before the elided line it cannot classify.
+commodity ABC  ; lots:
+
+2024-01-05 opening
+    assets:b            2 ABC {$10}
+    equity:open
+
+2024-02-05 move
+    revenue:in          -4 ABC
+    assets:b            -4 ABC
+    assets:b            4 ABC
+    assets:cash

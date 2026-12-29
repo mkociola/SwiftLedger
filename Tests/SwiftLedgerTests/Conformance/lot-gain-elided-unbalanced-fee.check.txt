@@ -1,0 +1,10 @@
+hledger: Error: lot-gain-elided-unbalanced-fee.journal:10-14:
+10 | 2024-02-05 move
+   |     assets:a                                     -10 ABC {$10}
+   |     assets:b                                       9 ABC {$10} @ $10
+   |     expenses:fee                                   1 ABC @ $40
+   |     revenue:gain
+
+This multi-commodity transaction is unbalanced.
+The real postings' sum should be 0 but is $130, -10 ABC
+  -10 ABC  +  $90  +  $40  =  $130, -10 ABC  (excluding gain postings)

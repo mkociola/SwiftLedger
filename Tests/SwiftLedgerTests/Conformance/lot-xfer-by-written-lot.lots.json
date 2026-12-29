@@ -1,0 +1,62 @@
+[
+  {
+    "account": "assets:broker:{2026-01-15, \"0002\", $4}",
+    "amounts": [
+      {
+        "commodity": "ABC",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "ABC",
+        "mantissa": 5,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:cash",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -35,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:other:{2026-01-15, \"0001\", $3}",
+    "amounts": [
+      {
+        "commodity": "ABC",
+        "mantissa": 2,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:other:{2026-01-15, \"0002\", $4}",
+    "amounts": [
+      {
+        "commodity": "ABC",
+        "mantissa": 1,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:stocks:{2026-01-15, \"0001\", $3}",
+    "amounts": [
+      {
+        "commodity": "ABC",
+        "mantissa": -2,
+        "places": 0
+      },
+      {
+        "commodity": "ABC",
+        "mantissa": 5,
+        "places": 0
+      }
+    ]
+  }
+]

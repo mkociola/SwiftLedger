@@ -1,0 +1,236 @@
+[
+  {
+    "date": "2025-01-01",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Purchase office supplies",
+    "postings": [
+      {
+        "account": "expenses:office supplies",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "£",
+            "mantissa": 100,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:vat:input",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "£",
+            "mantissa": 20,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "£",
+            "mantissa": -120,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2025-01-02",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Sale of goods",
+    "postings": [
+      {
+        "account": "assets:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "£",
+            "mantissa": 600,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "income:sales",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "£",
+            "mantissa": -500,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "liabilities:vat:output",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "£",
+            "mantissa": -100,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2025-01-31",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "VAT adjustment",
+    "postings": [
+      {
+        "account": "assets:vat:input",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "£",
+            "mantissa": -20,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": {
+          "commodity": "£",
+          "mantissa": 0,
+          "places": 0,
+          "total": false,
+          "inclusive": false
+        }
+      },
+      {
+        "account": "liabilities:vat:output",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "£",
+            "mantissa": 20,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "liabilities:vat:output",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "£",
+            "mantissa": 80,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": {
+          "commodity": "£",
+          "mantissa": 0,
+          "places": 0,
+          "total": false,
+          "inclusive": false
+        }
+      },
+      {
+        "account": "liabilities:vat:payable",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "£",
+            "mantissa": -80,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2025-02-15",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "VAT payment",
+    "postings": [
+      {
+        "account": "liabilities:vat:payable",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "£",
+            "mantissa": 80,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": {
+          "commodity": "£",
+          "mantissa": 0,
+          "places": 0,
+          "total": false,
+          "inclusive": false
+        }
+      },
+      {
+        "account": "assets:bank",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "£",
+            "mantissa": -80,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  }
+]

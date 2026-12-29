@@ -1,0 +1,13 @@
+; A lot received while another account sells as many units counts as sent from
+; there, and has no cost, so the entry does not balance.
+
+commodity ABC  ; lots:
+
+2026-01-15 buy
+    assets:stocks      5 ABC {$3}
+    assets:cash        -$15
+
+2026-02-01 trade
+    assets:broker      5 ABC {$5}
+    assets:stocks      -5 ABC @ $6
+    assets:cash        $5

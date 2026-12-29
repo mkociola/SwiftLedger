@@ -1,0 +1,57 @@
+[
+  {
+    "account": "assets:broker:aaa",
+    "amounts": [
+      {
+        "commodity": "AAA",
+        "mantissa": 0,
+        "places": 0
+      },
+      {
+        "commodity": "AAA",
+        "mantissa": 0,
+        "places": 0
+      },
+      {
+        "commodity": "AAA",
+        "mantissa": 0,
+        "places": 0
+      },
+      {
+        "commodity": "AAA",
+        "mantissa": 11,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:broker:usd",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 1653,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "revenues:gains",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": -2073,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "revenues:gifts",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": -9,
+        "places": 0
+      }
+    ]
+  }
+]

@@ -1,0 +1,66 @@
+[
+  {
+    "date": "2023-06-27",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "06:40 Wakeup",
+    "postings": []
+  },
+  {
+    "date": "2023-06-27",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "06:40 Last_night_sleep_time: 07h21",
+    "postings": []
+  },
+  {
+    "date": "2023-06-27",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "06:40 Last_night_sleep_interruptions: 1",
+    "postings": []
+  },
+  {
+    "date": "2023-06-27",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "06:40 Yesterdays_Steps: 11898",
+    "postings": []
+  },
+  {
+    "date": "2023-06-27",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "08:49 Temperature: 24.8",
+    "postings": []
+  },
+  {
+    "date": "2023-06-27",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "08:49 Humidity: 40%",
+    "postings": []
+  },
+  {
+    "date": "2023-06-27",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "09:21 Take_Iron? No",
+    "postings": []
+  },
+  {
+    "date": "2023-06-27",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "09:21 Take_VitaminD3? No",
+    "postings": []
+  }
+]

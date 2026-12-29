@@ -1,0 +1,13 @@
+; As beside a fee with a price alone, with the fee naming a lot and the
+; destination written before the source.
+commodity ABC  ; lots:
+
+2024-01-05 opening
+    assets:a            100 ABC {$10}
+    equity:open
+
+2024-02-05 move
+    assets:c            18 ABC {$10}
+    assets:a            -20 ABC {$10}
+    expenses:fee        2 ABC {} @ $40
+    assets:cash

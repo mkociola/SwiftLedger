@@ -1,0 +1,32 @@
+[
+  {
+    "account": "CR revenues",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 200,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "cr revenues",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 800,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "dR assets",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": -1000,
+        "places": 0
+      }
+    ]
+  }
+]

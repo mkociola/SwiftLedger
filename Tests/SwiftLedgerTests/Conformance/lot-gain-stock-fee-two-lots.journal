@@ -1,0 +1,15 @@
+; The fee comes off the gain once, not once per lot the sale takes.
+account revenue:gains  ; type: G
+
+2025-04-01 buy
+    assets:broker   10 ETSY {$80}
+    assets:cash  $-800
+
+2025-10-15 sell
+    assets:broker  2 ETSY {$60}
+    assets:cash  $-120
+
+2025-10-16 sell
+    assets:broker  -11 ETSY {} @ $90
+    expenses:fees  0.1 ETSY {$80} @ $90
+    assets:cash  $981

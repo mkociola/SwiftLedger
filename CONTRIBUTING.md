@@ -35,8 +35,12 @@ pre-commit run --all-files
 ### Tests
 
 ```bash
+git submodule update --init --checkout --depth 1 Examples/hledger
 swift test
 ```
+
+The submodule holds hledger's own example journals (see "hledger's examples"
+below). Without it the tests that read them are skipped.
 
 ## The example journal
 
@@ -86,6 +90,10 @@ brew install hledger jq
 Scripts/hledger-fixtures.sh
 ```
 
+The script needs the `Examples/hledger` submodule. To regenerate only the
+fixtures of the journals kept here, run `Scripts/hledger-fixtures.sh
+conformance`.
+
 The script writes `NAME.print.json` and `NAME.balance.json` for a journal
 hledger reads, with `NAME.lots.json` where showing lots changes the balance
 report, `NAME.check.txt` for one only its checks refuse, or `NAME.error.txt`
@@ -105,3 +113,27 @@ To pin down a behaviour: write the smallest journal that shows it, run the
 script, commit the fixtures, and add the name to `knownDivergences` if the
 test fails. A file whose name starts with `_` is a part other journals
 `include`, not a case of its own.
+
+### hledger's examples
+
+`HledgerExampleTests` makes the same comparison over every journal in the
+`examples/` directory of hledger's repository, which is a submodule at
+`Examples/hledger`, pinned to a release. Their fixtures are under
+`Tests/SwiftLedgerTests/HledgerExamples/`, at the path the journal has under
+`examples/`, and the suite has a `knownDivergences` of its own. The CSV,
+timeclock and timedot examples are left out: they are not journals.
+
+hledger is GPL licensed and SwiftLedger is not, which is one reason the
+journals are a submodule and not copies. `.gitmodules` sets `update = none` on
+it because SwiftPM clones the submodules of every package it checks out, and an
+app that depends on SwiftLedger has no use for hledger's source. That is also
+why a plain `git submodule update --init` skips it and `--checkout` is needed.
+
+To move to a newer hledger release, check out its tag in the submodule and run
+`Scripts/hledger-fixtures.sh examples`:
+
+```bash
+git -C Examples/hledger fetch --depth 1 origin tag 2.0.3
+git -C Examples/hledger checkout 2.0.3
+Scripts/hledger-fixtures.sh examples
+```

@@ -39,10 +39,36 @@ struct LotEngine {
     }
 
     /// The units an AVERAGE or AVERAGEALL pool holds and what they cost in
-    /// all, which every lot in it shares per unit.
+    /// all, which every lot in it shares per unit. The unit cost is worked
+    /// out only as units come in, and stays while they leave, as hledger 2.0
+    /// keeps it: worked out again from what an uneven share left, it would
+    /// drift in its last digits from one disposal to the next.
     struct Pool {
         var quantity: Decimal
         var cost: Amount
+        let unitCost: Amount
+
+        init(quantity: Decimal, cost: Amount, unitCost: Amount? = nil) {
+            (self.quantity, self.cost) = (quantity, cost)
+            self.unitCost = unitCost ?? cost / quantity
+        }
+
+        /// This pool with the units of `other` added. Their unit costs are
+        /// averaged, rather than what they cost in all, which a transfer of
+        /// part of a lot rounds (`LotEngine.share(of:at:_:of:)`).
+        func adding(_ other: Pool) -> Pool {
+            let whole = quantity + other.quantity
+            var average = (unitCost * quantity + other.unitCost * other.quantity) / whole
+            // A third of $10 three times over is $9.99…9, and an average that
+            // comes out even without that last digit is the even one.
+            let even = LotEngine.rounded(average.quantity, LotEngine.significantPlaces(of: average.quantity))
+            if LotEngine.places(of: even) <= 20 {
+                average = Amount(
+                    quantity: even, commodity: average.commodity, commodityIsPrefix: average.commodityIsPrefix,
+                )
+            }
+            return Pool(quantity: whole, cost: cost + other.cost, unitCost: average)
+        }
     }
 
     /// The methods hledger 2.0 knows, as a `lots:` tag names them.
@@ -68,9 +94,6 @@ struct LotEngine {
     /// lots does not count up from one for each.
     var nextNumber: [String: Int] = [:]
     var failures: [LotFailure] = []
-    /// The places in `failures` of those a fee split off a transfer met,
-    /// which hledger 2.0 disposes of before anything else in its entry.
-    var feeFailures: Set<Int> = []
     private var gainAccountName: String?
 
     init(journal: Journal) {

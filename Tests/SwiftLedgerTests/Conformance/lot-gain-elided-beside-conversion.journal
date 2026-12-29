@@ -1,0 +1,15 @@
+; Conversion postings record the price of the sale, so hledger 2.0 fills the
+; elided gain as it fills any line, with what is left over, and then finds it
+; to be the gain.
+commodity ABC  ; lots:
+
+2026-01-01 buy
+    assets:a    1 ABC {$2}
+    assets:cash  $-2
+
+2026-02-01 sell
+    assets:a    -1 ABC @ $5
+    equity:conversion    1 ABC
+    equity:conversion    $-5
+    assets:cash    $8
+    revenues:gain

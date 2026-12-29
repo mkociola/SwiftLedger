@@ -24,6 +24,11 @@ jobs:
         with:
           swift-version: "6.3"
 
+      # The submodule sets `update = none` so that SwiftPM does not clone it for
+      # everyone who depends on the package, so it has to be asked for.
+      - name: 📒 Fetch hledger's examples
+        run: git submodule update --init --checkout --depth 1 Examples/hledger
+
       - name: 📦 Resolve Swift dependencies
         run: swift package resolve
 
@@ -43,6 +48,9 @@ jobs:
       - name: 📦 Install hledger
         run: brew install hledger jq
 
+      - name: 📒 Fetch hledger's examples
+        run: git submodule update --init --checkout --depth 1 Examples/hledger
+
       - name: 🔁 Regenerate fixtures
         run: Scripts/hledger-fixtures.sh
 
@@ -55,7 +63,7 @@ jobs:
         run: |
           echo "committed with: $(git show HEAD:Tests/SwiftLedgerTests/Conformance/hledger-version.txt)"
           echo "regenerated with: $(cat Tests/SwiftLedgerTests/Conformance/hledger-version.txt)"
-          git diff --exit-code -- Tests/SwiftLedgerTests/Conformance ':!Tests/SwiftLedgerTests/Conformance/hledger-version.txt'
+          git diff --exit-code -- Tests/SwiftLedgerTests/Conformance Tests/SwiftLedgerTests/HledgerExamples ':!Tests/SwiftLedgerTests/Conformance/hledger-version.txt'
 
       # The example is what the README points a reader at, so hledger has to
       # open it too, not only SwiftLedger.

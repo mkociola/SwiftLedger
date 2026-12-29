@@ -1,0 +1,97 @@
+[
+  {
+    "account": "assets:broker:{2025-04-01, $80}",
+    "amounts": [
+      {
+        "commodity": "ETSY",
+        "mantissa": 99,
+        "places": 1
+      },
+      {
+        "commodity": "ETSY",
+        "mantissa": -98,
+        "places": 1
+      }
+    ]
+  },
+  {
+    "account": "assets:cash",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 570,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "expenses:contractors",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 500,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "expenses:donations",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 500,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "expenses:fees",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 35,
+        "places": 0
+      },
+      {
+        "commodity": "ETSY",
+        "mantissa": 1,
+        "places": 1
+      },
+      {
+        "commodity": "ETSY",
+        "mantissa": 1,
+        "places": 1
+      },
+      {
+        "commodity": "ETSY",
+        "mantissa": 1,
+        "places": 1
+      },
+      {
+        "commodity": "ETSY",
+        "mantissa": 1,
+        "places": 1
+      }
+    ]
+  },
+  {
+    "account": "revenue:gains",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -743,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "revenue:salary",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -900,
+        "places": 0
+      }
+    ]
+  }
+]

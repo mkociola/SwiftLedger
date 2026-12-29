@@ -1,0 +1,17 @@
+; Three lots sharing a payment of $19 at $3.16666667 a unit cost exactly what
+; a sale sharing the same payment fetches, so no gain is generated: the unit
+; cost is not worked out again from what each lot comes to.
+
+commodity ABC  ; lots:
+
+2026-01-15 buy
+    assets:stocks      2 ABC
+    assets:stocks      1 ABC
+    assets:stocks      3 ABC
+    assets:cash        -$19
+
+2026-02-01 sell
+    assets:stocks      -2 ABC {}
+    assets:stocks      -3 ABC {}
+    assets:stocks      -1 ABC {}
+    assets:cash        $19

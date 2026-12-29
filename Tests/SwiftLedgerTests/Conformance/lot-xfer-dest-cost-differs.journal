@@ -1,0 +1,7 @@
+; Both sides of a transfer write a price, and the destination a lot cost that
+; differs from it, which hledger 2.0 reports before either price.
+commodity ABC  ; lots:
+
+2024-02-05 grant
+    income:s            -5 ABC {} @@ $450
+    assets:b            5 ABC {$80} @ $90

@@ -1,0 +1,9 @@
+hledger: Error: lot-acq-beside-sale-of-as-many.journal:8-11:
+8 | 2025-10-15 sell
+  |     assets:broker                                 -5 ABC @ $90
+  |     expenses:gifts                                 5 ABC {$80}
+  |     assets:cash                                  $50
+
+This multi-commodity transaction is unbalanced.
+The real postings' sum should be 0 but is $-400, 5 ABC
+  $-450  +  5 ABC  +  $50  =  $-400, 5 ABC

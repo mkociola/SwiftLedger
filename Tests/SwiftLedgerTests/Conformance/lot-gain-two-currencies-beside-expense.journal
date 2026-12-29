@@ -1,0 +1,14 @@
+; As above, with part of the dollar side in an expense account, which hledger 2.0
+; reads as gain too, having no Gain account to go by.
+commodity ABC  ; lots:
+
+2026-01-01 buy
+    assets:a    10 ABC {$2}
+    assets:cash  $-20
+
+2026-02-01 sell
+    assets:a    -1 ABC {$2} @ 5 EUR
+    assets:cash    5 EUR
+    expenses:x    $1
+    income:profit    $1
+    income:profit    -5 EUR

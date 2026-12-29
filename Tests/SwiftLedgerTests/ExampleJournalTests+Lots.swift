@@ -195,6 +195,79 @@ extension ExampleJournalTests {
         #expect(ledger.lots().filter { $0.account == "Assets:Trading" }.isEmpty)
     }
 
+    /// The tenth of a share the broker keeps, at the lot's cost and the
+    /// sale's price, is left out of the gain generated for the sale.
+    @Test
+    func `the example's fee in shares is left out of the gain`() throws {
+        let ledger = try Ledger(journal: JournalParser().parse(Self.exampleText))
+        let sold = try #require(ledger.transactions().first { $0.description.hasSuffix("a tenth as its fee") })
+        #expect(sold.postings.map(\.lotType) == [.acquire, .dispose, nil, nil, .gain])
+        #expect(sold.postings.last?.amount == Self.dollars(-27))
+        #expect(ledger.checkLots().isEmpty)
+    }
+
+    /// The tenth of a share kept back on the way to another broker is handed
+    /// to the expense that names its lot, with nothing disposed of. It is
+    /// sent on its own, so the account receiving the rest shows it apart.
+    @Test
+    func `the example's fee kept back from a move is a side of the transfer`() throws {
+        let ledger = try Ledger(journal: JournalParser().parse(Self.exampleText))
+        let moved = try #require(ledger.transactions().first { $0.description.hasSuffix("a tenth in kind") })
+        #expect(moved.postings.map(\.lotType) == [.transferFrom, .transferFrom, .transferTo, .transferTo, .transferTo])
+        #expect(moved.postings.allSatisfy { $0.costBasis?.cost == Self.dollars(94) && $0.price == nil })
+        #expect(ledger.lots().filter { $0.account == "Assets:Custody" }.map(\.amount)
+            == [Amount(quantity: Decimal(string: "0.9") ?? 0, commodity: "VTI")])
+        #expect(ledger.checkLots().isEmpty)
+    }
+
+    /// The two sales sharing one payment are both priced per unit, and the
+    /// last takes no total of what the first leaves.
+    @Test
+    func `the example's sales sharing one payment are priced per unit`() throws {
+        let ledger = try Ledger(journal: JournalParser().parse(Self.exampleText))
+        let sold = try #require(ledger.transactions().first { $0.description == "Sold both lots for one payment" })
+        #expect(sold.postings.map(\.lotType) == [.dispose, .dispose, nil, .gain])
+        let unit = PostingPrice.perUnit(Self.dollars(93))
+        #expect(sold.postings.prefix(2).allSatisfy { $0.price == unit })
+        #expect(sold.postings.last?.amount == Self.dollars(-7))
+        #expect(ledger.lots().filter { $0.account == "Assets:Dealing" }.isEmpty)
+    }
+
+    /// The income left over by a sale in another currency than the lot's is
+    /// its gain, in both.
+    @Test
+    func `the example's sale for euros gains in two currencies`() throws {
+        let ledger = try Ledger(journal: JournalParser().parse(Self.exampleText))
+        let sold = try #require(ledger.transactions().first { $0.description == "Sold it for euros" })
+        #expect(sold.postings.map(\.lotType) == [.dispose, nil, .gain, .gain])
+        #expect(sold.postings.suffix(2).map(\.amount.quantity) == [96, -90])
+    }
+
+    /// The line moving no shares is priced as the sale beside it, though it
+    /// names a lot.
+    @Test
+    func `the example's zero naming a lot shares the payment`() throws {
+        let ledger = try Ledger(journal: JournalParser().parse(Self.exampleText))
+        let sold = try #require(ledger.transactions().first { $0.description.hasSuffix("for a lot left alone") })
+        #expect(sold.postings.map(\.lotType) == [.dispose, nil, nil, .gain])
+        let unit = PostingPrice.perUnit(Self.dollars(95))
+        #expect(sold.postings.prefix(2).allSatisfy { $0.price == unit })
+        #expect(sold.postings.last?.amount == Self.dollars(-5))
+    }
+
+    /// The payment is for the two shares bought, and the one moved beside
+    /// them has no price and keeps its lot.
+    @Test
+    func `the example's purchase beside a transfer takes the whole payment`() throws {
+        let ledger = try Ledger(journal: JournalParser().parse(Self.exampleText))
+        let entry = try #require(ledger.transactions().first { $0.description.hasSuffix("bought two beside it") })
+        #expect(entry.postings.map(\.lotType) == [.transferFrom, .transferTo, .acquire, nil])
+        #expect(entry.postings.map(\.price) == [nil, nil, .total(Self.dollars(190)), nil])
+        let costs = ledger.lots().filter { $0.account == "Assets:Reserve" }.map(\.basis.cost)
+        #expect(costs == [Self.dollars(94), Self.dollars(95)])
+        #expect(ledger.checkLots().isEmpty)
+    }
+
     /// The gift's elided line takes the shares from their lot, and the
     /// rebate to the gain account counts toward the balance, since no line
     /// the file writes takes from a lot.

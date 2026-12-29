@@ -1,0 +1,12 @@
+; A source and equity both give units to an expense. The lot leaves with the
+; equity posting as its other side, though equity receives nothing.
+commodity ABC  ; lots:
+
+2024-01-05 opening
+    assets:a            10 ABC {$3}
+    equity:open
+
+2024-02-05 gift
+    assets:a            -1 ABC {}
+    equity:q            -1 ABC
+    expenses:x          2 ABC

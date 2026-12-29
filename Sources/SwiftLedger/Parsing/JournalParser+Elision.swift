@@ -61,7 +61,9 @@ extension JournalParser {
             if elided == 1 {
                 // The `0` an assignment posts when it moves nothing is left out.
                 let counted = group.filter { amounts[$0] != nil && !rawPostings[$0].movesNothing }
-                fills[kind] = remainders(of: counted.map { priced[ordinals[$0]] })
+                // The fees split off transfers, all real, come after them.
+                let fees = kind == .real ? priced[amounts.count(where: { $0 != nil })...] : []
+                fills[kind] = remainders(of: counted.map { priced[ordinals[$0]] } + fees)
             }
         }
 
@@ -143,7 +145,8 @@ extension JournalParser {
 
     /// Which of `rawPostings` are Gain postings the balance leaves out, index
     /// for index with them, and the postings that write an amount as the
-    /// balance prices them (`LotContext.balancing`), in their order.
+    /// balance prices them (`LotContext.balancing`), in their order, the fees
+    /// it splits off after them.
     /// `amounts` holds, index for index, the posting each raw one reads as
     /// when it writes an amount.
     ///
@@ -161,13 +164,23 @@ extension JournalParser {
             let noGains = [Bool](repeating: false, count: rawPostings.count)
             return (noGains, lots.withoutRedundantCosts(written, places: nil))
         }
-        let gainAccounts = lots.gains(rawPostings.map(\.accountName), among: written)
+        // A sale whose price conversion postings record is no disposal here:
+        // hledger 2.0 fills an elided gain beside it as it fills any line,
+        // and checks it as a gain only then. It pairs conversion postings
+        // written next to each other, so the elided lines count as lines.
+        let lines = rawPostings.indices.map { amounts[$0] ?? Self.posting(from: rawPostings[$0], amount: Self.zero) }
+        let sold = zip(lots.withoutRedundantCosts(lines, places: nil), amounts).filter { $1 != nil }.map(\.0)
+        let gainAccounts = lots.gains(rawPostings.map(\.accountName), among: sold)
         let gains = rawPostings.indices.map { rawPostings[$0].kind == .real && gainAccounts[$0] }
         // hledger 2.0 infers one gain at most, the disposal's.
         guard gains.indices.count(where: { gains[$0] && amounts[$0] == nil }) <= 1 else {
             throw LedgerError.multipleElidedPostings
         }
-        return (gains, lots.balancing(written, elided: rawPostings.filter { $0.amount == nil }.map(\.accountName)))
+        let elided = rawPostings.indices.filter { rawPostings[$0].amount == nil && !gains[$0] }
+        return (gains, lots.balancing(
+            written, elided: elided.map { rawPostings[$0].accountName },
+            fillsReal: elided.contains { rawPostings[$0].kind == .real },
+        ))
     }
 
     /// What an elided amount with nothing to balance against reads as: zero

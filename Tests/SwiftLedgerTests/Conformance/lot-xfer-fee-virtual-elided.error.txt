@@ -1,0 +1,11 @@
+hledger: Error: lot-xfer-fee-virtual-elided.journal:8-13:
+8 | 2026-02-01 move
+  |     assets:a                                      -5 ABC
+  |     assets:b                                       3 ABC
+  |     expenses:fee                                   2 ABC @@ $40
+  |     [envelope:a]                                  $1
+  |     [envelope:b]                                 $-1
+
+This multi-commodity transaction is unbalanced.
+The real postings' sum should be 0 but is $40, -2 ABC
+  -5 ABC  +  3 ABC  +  $40  =  $40, -2 ABC

@@ -1,0 +1,119 @@
+[
+  {
+    "date": "2017-01-01",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "opening balance",
+    "postings": [
+      {
+        "account": "Assets:Coinbase:BTC Wallet",
+        "kind": "VirtualPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "BTC",
+            "mantissa": 12345678,
+            "places": 8,
+            "cost": null
+          }
+        ],
+        "assertion": {
+          "commodity": "BTC",
+          "mantissa": 12345678,
+          "places": 8,
+          "total": false,
+          "inclusive": false
+        }
+      }
+    ]
+  },
+  {
+    "date": "2017-08-01",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "BTC-BCH split.",
+    "postings": [
+      {
+        "account": "Assets:Coinbase:BTC Wallet",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "BTC",
+            "mantissa": 0,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": {
+          "commodity": "BTC",
+          "mantissa": 12345678,
+          "places": 8,
+          "total": false,
+          "inclusive": false
+        }
+      },
+      {
+        "account": "Assets:Coinbase:BCH Available 2018",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "BCH",
+            "mantissa": 0,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": {
+          "commodity": "BCH",
+          "mantissa": 0,
+          "places": 0,
+          "total": false,
+          "inclusive": false
+        }
+      },
+      {
+        "account": "Assets:Coinbase:BCH Available 2018",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "BCH",
+            "mantissa": 12345678,
+            "places": 8,
+            "cost": null
+          }
+        ],
+        "assertion": {
+          "commodity": "BCH",
+          "mantissa": 12345678,
+          "places": 8,
+          "total": false,
+          "inclusive": false
+        }
+      },
+      {
+        "account": "Income:Cryptocoin Split",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "BCH",
+            "mantissa": -12345678,
+            "places": 8,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  }
+]

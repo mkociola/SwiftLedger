@@ -1,0 +1,15 @@
+; A price the file writes in full is exact, down to a gain in its last place.
+commodity ABC  ; lots:
+
+2026-01-01 earlier profit
+    assets:cash    $5
+    income:profit    $-5
+
+2026-01-01 buy
+    assets:a    1 ABC {$2}
+    assets:cash  $-2
+
+2026-02-01 sell
+    assets:a    -1 ABC {$2} @ $2.00000000000000000000000000000001
+    assets:cash    $2.00000000000000000000000000000001
+    income:profit    $-0.00000000000000000000000000000001

@@ -1,0 +1,302 @@
+[
+  {
+    "account": "assets:business:bank:wf:bchecking:available",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 15291,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "assets:business:bank:wf:bchecking:month:books",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -233,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "assets:business:bank:wf:bchecking:month:dues",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 10,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:business:bank:wf:bchecking:month:equipment",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 40,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:business:bank:wf:bchecking:month:online",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 20,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:business:bank:wf:bchecking:month:research",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 20,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:business:bank:wf:bchecking:month:software",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 20,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:business:bank:wf:bchecking:month:supplies",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 10,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:business:bank:wf:bchecking:year:conferences",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 20,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:business:bank:wf:bchecking:year:education",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 10,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:business:bank:wf:bchecking:year:legal/accounting",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 40,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:business:bank:wf:savings:reserve",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 100,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:personal:bank:wf:checking:available",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 4709,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "assets:personal:bank:wf:checking:month:clothing",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 30,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:personal:bank:wf:checking:month:food",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 288,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:personal:bank:wf:checking:month:gifts",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 27,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:personal:bank:wf:checking:month:health",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 300,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:personal:bank:wf:checking:month:home",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 1000,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:personal:bank:wf:checking:month:personal care",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 20,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:personal:bank:wf:checking:month:phone",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 80,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:personal:bank:wf:checking:month:recreation",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 20,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:personal:bank:wf:checking:month:spiritual",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 20,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:personal:bank:wf:checking:month:transport",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 50,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:personal:bank:wf:checking:year:vacation",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 50,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:personal:bank:wf:savings:reserve",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 100,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "expenses:business:books/periodicals",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 1233,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "expenses:business:online:hosting",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 50,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "expenses:personal:food:dining",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 10,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "expenses:personal:food:snacks",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 2,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "expenses:personal:gifts",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 3,
+        "places": 0
+      }
+    ]
+  }
+]

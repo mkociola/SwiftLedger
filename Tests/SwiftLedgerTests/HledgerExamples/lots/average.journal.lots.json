@@ -1,0 +1,52 @@
+[
+  {
+    "account": "assets:bank:JPY",
+    "amounts": [
+      {
+        "commodity": "JPY",
+        "mantissa": -66000,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:bank:USD:{2024-09-11, \"0001\"}",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 100,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:bank:USD:{2024-09-11, \"0002\"}",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 100,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:broker:USD:{2024-09-09, \"0001\"}",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 100,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:broker:USD:{2024-09-09, \"0002\"}",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 100,
+        "places": 0
+      }
+    ]
+  }
+]

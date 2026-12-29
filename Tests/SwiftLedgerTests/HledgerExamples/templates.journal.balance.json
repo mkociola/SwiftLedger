@@ -1,0 +1,112 @@
+[
+  {
+    "account": "assets:bank:bank1:checking",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 25750,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:bank:bank1:prepaid revenue:client1",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 8000,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:bank:checking",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -50,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "expenses:personal:tax:federal:2011",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 1250,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "expenses:unknown",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 50,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "liabilities:prepaid revenue:client1",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -8000,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "liabilities:tax:federal:2010",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -3750,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "liabilities:tax:federal:2011",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -3750,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "liabilities:tax:state:2010",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -900,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "liabilities:tax:state:2011",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -1200,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "revenue:consulting:client1",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -31000,
+        "places": 0
+      }
+    ]
+  }
+]

@@ -22,6 +22,24 @@ extension ExampleJournalTests {
         ])
     }
 
+    /// The year of the time capsule's secondary date has five digits, and
+    /// rebuilt, the entry is written with all of them. The example stays at a
+    /// year `date(timeZone:)` can turn into a `Date`, so that an app can load
+    /// it, and `DateFormatTests` has the years past 32 bits.
+    @Test
+    func `the example's far future year is written back whole`() throws {
+        var journal = try JournalParser().parse(Self.exampleText)
+        let capsule = try #require(journal.transactions.first { $0.description.hasPrefix("Time capsule") })
+        #expect(try capsule.auxDate == JournalDate(year: 12024, month: 3, day: 10))
+        let rebuilt = try Transaction(
+            id: capsule.id, date: capsule.date, auxDate: capsule.auxDate, description: "Time capsule",
+            postings: capsule.postings,
+        )
+        let replaced = journal.replace(.transaction(capsule), with: .transaction(rebuilt))
+        #expect(replaced)
+        #expect(JournalSerializer().serialize(journal).contains("\n2024-03-10=12024-03-10 Time capsule\n"))
+    }
+
     /// The parking entry leaves out its year and takes the block's, and
     /// rebuilt, it is written with the year in full.
     @Test

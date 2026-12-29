@@ -1,0 +1,52 @@
+[
+  {
+    "account": "equity:conversion:A-B:A",
+    "amounts": [
+      {
+        "commodity": "A",
+        "mantissa": 1,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "equity:conversion:A-B:B",
+    "amounts": [
+      {
+        "commodity": "B",
+        "mantissa": -1,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "equity:opening/closing balances",
+    "amounts": [
+      {
+        "commodity": "",
+        "mantissa": 1,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "equity:retained earnings",
+    "amounts": [
+      {
+        "commodity": "",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "A",
+        "mantissa": -1,
+        "places": 0
+      },
+      {
+        "commodity": "B",
+        "mantissa": 1,
+        "places": 0
+      }
+    ]
+  }
+]

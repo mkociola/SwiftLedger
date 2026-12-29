@@ -1,0 +1,16 @@
+; Units taken out of an expense realise a gain too, when a gain posting asks
+; for it, and generate none.
+account revenue:gains  ; type: G
+
+2025-04-01 buy
+    assets:broker   10 ETSY {$80}
+    assets:cash  $-800
+
+2025-10-15 sell
+    expenses:fees  -0.1 ETSY {$80} @ $90
+    assets:cash  $9
+
+2025-10-16 sell
+    expenses:fees  -0.1 ETSY {$80} @ $90
+    assets:cash  $9
+    revenue:gains  $-1

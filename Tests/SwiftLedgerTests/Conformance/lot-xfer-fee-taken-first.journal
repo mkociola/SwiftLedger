@@ -1,0 +1,13 @@
+; hledger 2.0 disposes of a fee before it moves the rest of its source, so
+; the fee takes the oldest lot, whatever the order written.
+commodity ABC  ; lots:
+
+2026-02-02 entry
+    assets:x            1 ABC {2026-01-01, $1}
+    assets:x            5 ABC {2026-01-02, $2}
+    assets:cash
+
+2026-02-03 entry
+    assets:b            2 ABC
+    assets:x            -3 ABC
+    expenses:fee        1 ABC @ $5

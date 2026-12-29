@@ -1,0 +1,47 @@
+[
+  {
+    "account": "assets:broker",
+    "amounts": [
+      {
+        "commodity": "ETSY",
+        "mantissa": 10,
+        "places": 0
+      },
+      {
+        "commodity": "ETSY",
+        "mantissa": -5,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:cash",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -360,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "expenses:fees",
+    "amounts": [
+      {
+        "commodity": "ETSY",
+        "mantissa": 1,
+        "places": 1
+      }
+    ]
+  },
+  {
+    "account": "revenue:gains",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -47,
+        "places": 0
+      }
+    ]
+  }
+]

@@ -1,0 +1,13 @@
+; A priced fee in a virtual posting is split off the source at its price, and
+; the entry balances only without the split.
+commodity ABC  ; lots:
+
+2026-01-15 buy
+    assets:a      10 ABC {$3}
+    assets:cash
+
+2026-02-01 entry
+    assets:b            1 ABC
+    assets:a            -1.1 ABC
+    (expenses:v)        0.1 ABC @ $7
+    equity:x            0.1 ABC

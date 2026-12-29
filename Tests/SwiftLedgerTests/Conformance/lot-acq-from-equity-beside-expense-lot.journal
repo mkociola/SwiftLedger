@@ -1,0 +1,7 @@
+; Paid from equity, an expense shares the price of what is bought, whatever its own lot says.
+commodity ABC  ; lots:
+
+2025-10-15 buy
+    assets:broker      2 ABC
+    expenses:gifts     1 ABC {$3}
+    equity:opening  $-20

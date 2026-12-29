@@ -1,0 +1,98 @@
+[
+  {
+    "date": "25252734927768413-06-12",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "PeriodData's max date",
+    "postings": [
+      {
+        "account": "expenses",
+        "kind": "VirtualPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "25252734927768413-06-13",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "one day past PeriodData's max date",
+    "postings": [
+      {
+        "account": "expenses",
+        "kind": "VirtualPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "",
+            "mantissa": 2,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "25252734927768413-12-01",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "farther past PeriodData's max date, same year",
+    "postings": [
+      {
+        "account": "expenses",
+        "kind": "VirtualPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "",
+            "mantissa": 3,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "25252734927768414-01-01",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "next year past PeriodData's max date",
+    "postings": [
+      {
+        "account": "expenses",
+        "kind": "VirtualPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "",
+            "mantissa": 4,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  }
+]

@@ -1,0 +1,2472 @@
+[
+  {
+    "account": "Assets:US:BofA:Checking",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 59605,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:ETrade:Cash",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 512050,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:ETrade:GLD:{2025-03-20, 84.76 USD}",
+    "amounts": [
+      {
+        "commodity": "GLD",
+        "mantissa": 900,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:ETrade:GLD:{2025-04-10, 83.93 USD}",
+    "amounts": [
+      {
+        "commodity": "GLD",
+        "mantissa": 1000,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:ETrade:GLD:{2025-05-20, 86.44 USD}",
+    "amounts": [
+      {
+        "commodity": "GLD",
+        "mantissa": 500,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:ETrade:GLD:{2025-08-20, 86.08 USD}",
+    "amounts": [
+      {
+        "commodity": "GLD",
+        "mantissa": 1800,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:ETrade:GLD:{2025-09-22, 87.34 USD}",
+    "amounts": [
+      {
+        "commodity": "GLD",
+        "mantissa": 400,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:ETrade:GLD:{2025-10-23, 88.77 USD}",
+    "amounts": [
+      {
+        "commodity": "GLD",
+        "mantissa": 2400,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:ETrade:ITOT:{2025-03-20, 140.46 USD}",
+    "amounts": [
+      {
+        "commodity": "ITOT",
+        "mantissa": 500,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:ETrade:ITOT:{2025-09-22, 146.01 USD}",
+    "amounts": [
+      {
+        "commodity": "ITOT",
+        "mantissa": 200,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:ETrade:ITOT:{2026-07-26, 155.78 USD}",
+    "amounts": [
+      {
+        "commodity": "ITOT",
+        "mantissa": 1000,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:ETrade:VEA:{2024-10-25, 117.63 USD}",
+    "amounts": [
+      {
+        "commodity": "VEA",
+        "mantissa": 1200,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:ETrade:VEA:{2025-03-20, 112.02 USD}",
+    "amounts": [
+      {
+        "commodity": "VEA",
+        "mantissa": 700,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:ETrade:VEA:{2025-09-22, 109.74 USD}",
+    "amounts": [
+      {
+        "commodity": "VEA",
+        "mantissa": 300,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:ETrade:VEA:{2026-08-18, 119.19 USD}",
+    "amounts": [
+      {
+        "commodity": "VEA",
+        "mantissa": 1400,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:ETrade:VHT:{2025-05-20, 45.56 USD}",
+    "amounts": [
+      {
+        "commodity": "VHT",
+        "mantissa": 1000,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:ETrade:VHT:{2025-08-20, 44.39 USD}",
+    "amounts": [
+      {
+        "commodity": "VHT",
+        "mantissa": 3600,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:ETrade:VHT:{2025-09-22, 44.60 USD}",
+    "amounts": [
+      {
+        "commodity": "VHT",
+        "mantissa": 800,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:ETrade:VHT:{2025-10-06, 44.00 USD}",
+    "amounts": [
+      {
+        "commodity": "VHT",
+        "mantissa": 3800,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:ETrade:VHT:{2026-03-18, 44.23 USD}",
+    "amounts": [
+      {
+        "commodity": "VHT",
+        "mantissa": 9000,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:ETrade:VHT:{2026-07-26, 47.52 USD}",
+    "amounts": [
+      {
+        "commodity": "VHT",
+        "mantissa": 3300,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:ETrade:VHT:{2026-09-14, 50.28 USD}",
+    "amounts": [
+      {
+        "commodity": "VHT",
+        "mantissa": 7900,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Hoogle:Vacation",
+    "amounts": [
+      {
+        "commodity": "VACHR",
+        "mantissa": 33726,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:Cash",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": -2,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2024-01-09, \"0001\", 114.78 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 62730000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2024-01-09, \"0002\", 114.78 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 31360000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2024-01-23, \"0001\", 114.90 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 62660000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2024-01-23, \"0002\", 114.90 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 31330000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2024-02-06, \"0001\", 112.81 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 63830000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2024-02-06, \"0002\", 112.81 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 31910000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2024-02-20, \"0001\", 108.84 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 66150000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2024-02-20, \"0002\", 108.84 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 33070000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2024-03-05, \"0001\", 106.20 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 678,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2024-03-05, \"0002\", 106.20 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 339,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2024-03-19, \"0001\", 108.55 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 66330000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2024-03-19, \"0002\", 108.55 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 33160000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2024-04-02, \"0001\", 108.56 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 66330000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2024-04-02, \"0002\", 108.56 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 33160000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2024-04-16, \"0001\", 106.77 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 67430000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2024-04-16, \"0002\", 106.77 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 33720000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2024-04-30, \"0001\", 104.49 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 689,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2024-04-30, \"0002\", 104.49 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 34450000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2024-05-14, \"0001\", 105.12 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 68490000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2024-05-14, \"0002\", 105.12 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 34250000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2024-05-28, \"0001\", 110.99 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 64870000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2024-05-28, \"0002\", 110.99 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 32440000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2024-06-11, \"0001\", 113.16 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 63630000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2024-06-11, \"0002\", 113.16 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 31810000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2024-06-25, \"0001\", 107.38 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 67050000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2024-06-25, \"0002\", 107.38 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 33530000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2024-07-09, \"0001\", 108.78 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 66190000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2024-07-09, \"0002\", 108.78 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 33090000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2024-07-23, \"0001\", 111.42 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 10770000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2024-07-23, \"0002\", 111.42 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 5390000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2025-01-07, \"0001\", 89.63 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 80330000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2025-01-07, \"0002\", 89.63 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 40160000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2025-01-21, \"0001\", 92.78 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 776,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2025-01-21, \"0002\", 92.78 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 388,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2025-02-04, \"0001\", 88.53 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 81330000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2025-02-04, \"0002\", 88.53 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 40660000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2025-02-18, \"0001\", 87.86 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 81950000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2025-02-18, \"0002\", 87.86 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 40970000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2025-03-04, \"0001\", 91.73 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 78490000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2025-03-04, \"0002\", 91.73 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 39250000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2025-03-18, \"0001\", 90.77 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 79320000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2025-03-18, \"0002\", 90.77 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 39660000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2025-04-01, \"0001\", 91.78 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 78450000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2025-04-01, \"0002\", 91.78 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 39220000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2025-04-15, \"0001\", 91.42 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 78760000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2025-04-15, \"0002\", 91.42 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 39380000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2025-04-29, \"0001\", 95.64 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 75280000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2025-04-29, \"0002\", 95.64 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 37640000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2025-05-13, \"0001\", 95.57 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 75340000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2025-05-13, \"0002\", 95.57 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 37670000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2025-05-27, \"0001\", 92.71 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 77660000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2025-05-27, \"0002\", 92.71 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 38830000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2025-06-10, \"0001\", 91.41 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 78770000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2025-06-10, \"0002\", 91.41 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 39380000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2025-06-24, \"0001\", 90.19 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 79830000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2025-06-24, \"0002\", 90.19 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 39920000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2025-07-08, \"0001\", 95.21 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 75620000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2025-07-08, \"0002\", 95.21 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 37810000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2025-07-22, \"0001\", 91.55 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 45880000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2025-07-22, \"0002\", 91.55 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 22930000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2026-01-06, \"0001\", 92.94 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 77470000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2026-01-06, \"0002\", 92.94 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 38730000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2026-01-20, \"0001\", 93.38 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 771,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2026-01-20, \"0002\", 93.38 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 38550000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2026-02-03, \"0001\", 90.82 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 79280000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2026-02-03, \"0002\", 90.82 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 39640000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2026-02-17, \"0001\", 90.34 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 797,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2026-02-17, \"0002\", 90.34 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 39850000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2026-03-03, \"0001\", 87.38 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 82390000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2026-03-03, \"0002\", 87.38 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 412,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2026-03-17, \"0001\", 84.92 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 84780000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2026-03-17, \"0002\", 84.92 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 42390000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2026-03-31, \"0001\", 83.65 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 86070000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2026-03-31, \"0002\", 83.65 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 43040000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2026-04-14, \"0001\", 86.34 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 83390000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2026-04-14, \"0002\", 86.34 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 417,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2026-04-28, \"0001\", 87.97 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 81840000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2026-04-28, \"0002\", 87.97 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 40920000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2026-05-12, \"0001\", 89.36 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 80580000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2026-05-12, \"0002\", 89.36 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 40280000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2026-05-26, \"0001\", 91.63 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 78580000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2026-05-26, \"0002\", 91.63 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 39290000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2026-06-09, \"0001\", 90.91 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 792,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2026-06-09, \"0002\", 90.91 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 396,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2026-06-23, \"0001\", 86.43 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 83310000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2026-06-23, \"0002\", 86.43 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 41650000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2026-07-07, \"0001\", 84.48 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 85220000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2026-07-07, \"0002\", 84.48 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 42620000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2026-07-21, \"0001\", 84.48 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 49720000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:RGAGX:{2026-07-21, \"0002\", 84.48 USD}",
+    "amounts": [
+      {
+        "commodity": "RGAGX",
+        "mantissa": 24860000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2024-01-09, \"0001\", 98.73 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 48620000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2024-01-09, \"0002\", 98.73 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 24310000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2024-01-23, \"0001\", 94.40 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 50850000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2024-01-23, \"0002\", 94.40 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 25420000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2024-02-06, \"0001\", 95.61 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 50210000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2024-02-06, \"0002\", 95.61 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 251,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2024-02-20, \"0001\", 94.18 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 50970000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2024-02-20, \"0002\", 94.18 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 25480000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2024-03-05, \"0001\", 92.68 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 51790000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2024-03-05, \"0002\", 92.68 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 259,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2024-03-19, \"0001\", 91.24 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 52610000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2024-03-19, \"0002\", 91.24 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 263,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2024-04-02, \"0001\", 91.12 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 52680000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2024-04-02, \"0002\", 91.12 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 26340000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2024-04-16, \"0001\", 88.96 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 53960000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2024-04-16, \"0002\", 88.96 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 26980000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2024-04-30, \"0001\", 88.14 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 54460000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2024-04-30, \"0002\", 88.14 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 27230000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2024-05-14, \"0001\", 89.50 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 53630000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2024-05-14, \"0002\", 89.50 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 26820000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2024-05-28, \"0001\", 89.21 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 538,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2024-05-28, \"0002\", 89.21 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 269,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2024-06-11, \"0001\", 88.86 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 54020000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2024-06-11, \"0002\", 88.86 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 27010000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2024-06-25, \"0001\", 86.88 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 55250000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2024-06-25, \"0002\", 86.88 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 27620000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2024-07-09, \"0001\", 88.14 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 54460000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2024-07-09, \"0002\", 88.14 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 27230000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2024-07-23, \"0001\", 89.67 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 8920000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2024-07-23, \"0002\", 89.67 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 4460000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2025-01-07, \"0001\", 99.79 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 481,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2025-01-07, \"0002\", 99.79 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 24050000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2025-01-21, \"0001\", 102.05 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 47040000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2025-01-21, \"0002\", 102.05 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 23520000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2025-02-04, \"0001\", 101.17 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 47450000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2025-02-04, \"0002\", 101.17 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 23720000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2025-02-18, \"0001\", 103.21 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 46510000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2025-02-18, \"0002\", 103.21 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 23250000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2025-03-04, \"0001\", 103.36 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 46440000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2025-03-04, \"0002\", 103.36 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 23220000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2025-03-18, \"0001\", 105.08 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 45680000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2025-03-18, \"0002\", 105.08 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 22840000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2025-04-01, \"0001\", 105.36 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 45560000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2025-04-01, \"0002\", 105.36 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 22780000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2025-04-15, \"0001\", 103.38 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 46430000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2025-04-15, \"0002\", 103.38 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 23220000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2025-04-29, \"0001\", 105.43 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 45530000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2025-04-29, \"0002\", 105.43 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 22760000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2025-05-13, \"0001\", 105.28 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 45590000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2025-05-13, \"0002\", 105.28 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 228,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2025-05-27, \"0001\", 105.21 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 45620000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2025-05-27, \"0002\", 105.21 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 22810000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2025-06-10, \"0001\", 106.07 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 45250000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2025-06-10, \"0002\", 106.07 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 22630000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2025-06-24, \"0001\", 105.37 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 45550000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2025-06-24, \"0002\", 105.37 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 22780000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2025-07-08, \"0001\", 104.31 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 46020000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2025-07-08, \"0002\", 104.31 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 23010000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2025-07-22, \"0001\", 105.43 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 26560000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2025-07-22, \"0002\", 105.43 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 13280000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2026-01-06, \"0001\", 105.64 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 45440000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2026-01-06, \"0002\", 105.64 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 22720000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2026-01-20, \"0001\", 106.69 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 44990000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2026-01-20, \"0002\", 106.69 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 225,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2026-02-03, \"0001\", 106.55 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 45050000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2026-02-03, \"0002\", 106.55 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 22520000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2026-02-17, \"0001\", 111.02 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 43240000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2026-02-17, \"0002\", 111.02 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 21620000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2026-03-03, \"0001\", 110.72 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 43350000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2026-03-03, \"0002\", 110.72 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 21680000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2026-03-17, \"0001\", 109.35 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 439,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2026-03-17, \"0002\", 109.35 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 21950000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2026-03-31, \"0001\", 108.16 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 44380000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2026-03-31, \"0002\", 108.16 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 22190000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2026-04-14, \"0001\", 108.22 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 44350000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2026-04-14, \"0002\", 108.22 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 22180000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2026-04-28, \"0001\", 107.57 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 44620000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2026-04-28, \"0002\", 107.57 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 22310000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2026-05-12, \"0001\", 107.35 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 44720000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2026-05-12, \"0002\", 107.35 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 22350000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2026-05-26, \"0001\", 110.85 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 433,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2026-05-26, \"0002\", 110.85 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 21650000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2026-06-09, \"0001\", 108.73 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 44150000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2026-06-09, \"0002\", 108.73 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 22070000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2026-06-23, \"0001\", 108.52 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 44230000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2026-06-23, \"0002\", 108.52 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 22120000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2026-07-07, \"0001\", 105.81 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 45360000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2026-07-07, \"0002\", 105.81 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 22680000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2026-07-21, \"0001\", 108.95 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 257,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Assets:US:Vanguard:VBMPX:{2026-07-21, \"0002\", 108.95 USD}",
+    "amounts": [
+      {
+        "commodity": "VBMPX",
+        "mantissa": 12850000000,
+        "places": 10
+      }
+    ]
+  },
+  {
+    "account": "Liabilities:US:Chase:Slate",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": -289185,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Equity:Opening-Balances",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": -307770,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Income:US:ETrade:Gains",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": -37334,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Income:US:Federal:PreTax401k",
+    "amounts": [
+      {
+        "commodity": "IRAUSD",
+        "mantissa": -5200000,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Income:US:Hoogle:GroupTermLife",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": -177536,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Income:US:Hoogle:Match401k",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": -2600000,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Income:US:Hoogle:Salary",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": -33692274,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Income:US:Hoogle:Vacation",
+    "amounts": [
+      {
+        "commodity": "VACHR",
+        "mantissa": -33726,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Financial:Commissions",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 34010,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Financial:Fees",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 13600,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Food:Alcohol",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 2235,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Food:Coffee",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 8372,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Food:Groceries",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 601438,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Food:Restaurant",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 1296853,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Health:Dental:Insurance",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 21170,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Health:Life:GroupTermLife",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 177536,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Health:Medical:Insurance",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 199874,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Health:Vision:Insurance",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 308790,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Home:Electricity",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 214500,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Home:Internet",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 264080,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Home:Rent",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 7920000,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Taxes:Y2024:US:CityNYC",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 454792,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Taxes:Y2024:US:Federal",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 2821687,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Taxes:Y2024:US:Federal:PreTax401k",
+    "amounts": [
+      {
+        "commodity": "IRAUSD",
+        "mantissa": 1700000,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Taxes:Y2024:US:Medicare",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 277212,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Taxes:Y2024:US:SDI",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 2912,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Taxes:Y2024:US:SocSec",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 700004,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Taxes:Y2024:US:State",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 982856,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Taxes:Y2025:US:CityNYC",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 454792,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Taxes:Y2025:US:Federal",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 2817781,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Taxes:Y2025:US:Federal:PreTax401k",
+    "amounts": [
+      {
+        "commodity": "IRAUSD",
+        "mantissa": 1750000,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Taxes:Y2025:US:Medicare",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 277212,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Taxes:Y2025:US:SDI",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 2912,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Taxes:Y2025:US:SocSec",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 700004,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Taxes:Y2025:US:State",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 980928,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Taxes:Y2026:US:CityNYC",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 367332,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Taxes:Y2026:US:Federal",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 2232132,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Taxes:Y2026:US:Federal:PreTax401k",
+    "amounts": [
+      {
+        "commodity": "IRAUSD",
+        "mantissa": 1750000,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Taxes:Y2026:US:Medicare",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 223902,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Taxes:Y2026:US:SDI",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 2352,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Taxes:Y2026:US:SocSec",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 591234,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Taxes:Y2026:US:State",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 766668,
+        "places": 2
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Transport:Tram",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 372000,
+        "places": 2
+      }
+    ]
+  }
+]

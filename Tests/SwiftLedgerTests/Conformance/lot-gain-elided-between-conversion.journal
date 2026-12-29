@@ -1,0 +1,15 @@
+; The elided gain stands between the conversion postings, so hledger 2.0 pairs
+; neither with the sale, whose price counts, and leaves the gain out of an
+; entry that does not balance.
+commodity ABC  ; lots:
+
+2026-01-01 buy
+    assets:a      5 ABC {$2}
+    assets:cash   $-10
+
+2026-02-01 sell
+    assets:cash        $16
+    assets:a           -2 ABC {$2} @ $5
+    equity:conversion  $-10
+    revenues:gain
+    equity:conversion  2 ABC

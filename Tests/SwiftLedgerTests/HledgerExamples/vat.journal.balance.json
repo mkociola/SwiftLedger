@@ -1,0 +1,42 @@
+[
+  {
+    "account": "assets:bank",
+    "amounts": [
+      {
+        "commodity": "£",
+        "mantissa": -80,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:cash",
+    "amounts": [
+      {
+        "commodity": "£",
+        "mantissa": 480,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "expenses:office supplies",
+    "amounts": [
+      {
+        "commodity": "£",
+        "mantissa": 100,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "income:sales",
+    "amounts": [
+      {
+        "commodity": "£",
+        "mantissa": -500,
+        "places": 0
+      }
+    ]
+  }
+]

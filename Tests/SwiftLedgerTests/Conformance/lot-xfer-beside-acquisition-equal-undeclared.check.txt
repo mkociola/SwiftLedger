@@ -1,0 +1,10 @@
+hledger: Error: lot-xfer-beside-acquisition-equal-undeclared.journal:8:
+8 | 2026-02-01 trade
+  |     assets:stocks                                 -1 ABC {$3}
+  |     assets:broker                                  1 ABC
+  |     assets:other                                   1 ABC
+  |     assets:cash                                 $-10
+
+transfer-from posting for ABC has no matching transfer-to posting
+
+Postings were read as: transfer-from, unclassified, unclassified, unclassified.

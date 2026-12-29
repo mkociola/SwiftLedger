@@ -1,0 +1,18 @@
+; An AVERAGE pool costing $11 for three sold off by three postings sharing
+; $11: each fetches the $3.66666667 it costs, so there is no gain, and none
+; is generated.
+
+commodity ABC  ; lots:
+
+account assets:stocks  ; lots: AVERAGE
+
+2026-01-15 buy
+    assets:stocks      1 ABC {$3}
+    assets:stocks      2 ABC {$4}
+    assets:cash        -$11
+
+2026-02-01 sell
+    assets:stocks      -1 ABC {}
+    assets:stocks      -1 ABC {}
+    assets:stocks      -1 ABC {}
+    assets:cash        $11

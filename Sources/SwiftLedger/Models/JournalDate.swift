@@ -20,7 +20,7 @@ public struct JournalDate: Sendable, Codable, Hashable, Comparable, CustomString
               (1 ... 12).contains(month),
               (1 ... monthLengths[month - 1]).contains(day)
         else {
-            throw LedgerError.invalidDate(String(format: "%04d-%02d-%02d", year, month, day))
+            throw LedgerError.invalidDate(Self.text(year, month, day))
         }
         self.year = year
         self.month = month
@@ -59,7 +59,16 @@ public struct JournalDate: Sendable, Codable, Hashable, Comparable, CustomString
     }
 
     public var description: String {
-        String(format: "%04d-%02d-%02d", year, month, day)
+        Self.text(year, month, day)
+    }
+
+    /// The date as `YYYY-MM-DD`, the year with more digits where it has them.
+    ///
+    /// The `l` makes the format read the whole of each `Int`. A plain `%d`
+    /// reads 32 bits, which wrote the year 25252734927768413, one hledger
+    /// reads, as -2030433443.
+    private static func text(_ year: Int, _ month: Int, _ day: Int) -> String {
+        String(format: "%04ld-%02ld-%02ld", year, month, day)
     }
 
     public static func < (lhs: JournalDate, rhs: JournalDate) -> Bool {

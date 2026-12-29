@@ -1,0 +1,17 @@
+; Three disposals of a lotful commodity share one payment that does not
+; divide evenly, and each is priced per unit at $3.33333333, the last like
+; the others, rather than at what they leave of the payment.
+
+commodity ABC  ; lots:
+
+2026-01-15 acquire
+    assets:stocks      5 ABC {$2}
+    assets:stocks      5 ABC {$3}
+    assets:cash        -$25
+
+2026-02-01 sell
+    assets:stocks      -1 ABC {$2}
+    assets:stocks      -1 ABC {$3}
+    assets:stocks      -1 ABC {$2}
+    assets:cash        $10
+    revenues:gains

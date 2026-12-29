@@ -1,0 +1,16 @@
+hledger: Error: lot-xfer-fee-virtual-elided-cash.journal:9:
+9 | 2026-02-01 entry
+  |     assets:cash
+  |     assets:b                                       1 ABC
+  |     assets:a                                      -1.2 ABC
+  |     (expenses:v)                                   0.1 ABC @ $0
+  |     income:x                                       0.1 ABC {}
+
+Mismatched transfer quantities for lot-tracked commodity ABC: 1.2 transferred out but 1.1 received.
+If the difference is a fee, you can either
+- record the fee expense in the lot-tracked commodity, with posting(s)
+  adding up to the missing quantity
+- or split the sending posting into a transfer part and fee part(s)
+  matching the fee expense(s).
+
+Postings were read as: unclassified, transfer-to, transfer-from, unclassified, transfer-to; and generated: transfer-from, transfer-from.

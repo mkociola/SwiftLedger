@@ -1,6 +1,15 @@
 #!/usr/bin/env bash
-# Regenerates the hledger conformance fixtures under
-# Tests/SwiftLedgerTests/Conformance from the journals kept there.
+# Regenerates the hledger conformance fixtures, from two sets of journals:
+#
+#   conformance  the journals under Tests/SwiftLedgerTests/Conformance, whose
+#                fixtures sit beside them
+#   examples     hledger's own examples, from the submodule at
+#                Examples/hledger, whose fixtures go under
+#                Tests/SwiftLedgerTests/HledgerExamples at the same path. NAME
+#                keeps the extension there, since sample.journal and sample.j1
+#                are two files
+#
+# Name one of them to regenerate only that set.
 #
 # For every NAME.journal (files starting with "_" are parts other journals
 # include and are skipped) this writes either:
@@ -39,7 +48,9 @@
 # the result; hledger-version.txt records which hledger produced it.
 set -euo pipefail
 
-cd "$(dirname "$0")/../Tests/SwiftLedgerTests/Conformance"
+cd "$(dirname "$0")/.."
+root="$PWD"
+tests="$root/Tests/SwiftLedgerTests"
 
 PRINT_FILTER='[ .[] | {
   date: .tdate,
@@ -98,26 +109,60 @@ BALANCE_FILTER='[ .[0][] | {
   } ]
 } ]'
 
-hledger --version > hledger-version.txt
+# Writes the fixtures of the journal $1, a path from the current directory, as
+# $2.print.json and so on.
+write_fixtures() {
+  local journal="$1" out="$2" error
+  rm -f "$out.print.json" "$out.balance.json" "$out.lots.json" "$out.check.txt" "$out.error.txt"
 
-for journal in *.journal; do
-  name="${journal%.journal}"
-  case "$name" in _*) continue ;; esac
-  rm -f "$name.print.json" "$name.balance.json" "$name.lots.json" "$name.check.txt" "$name.error.txt"
-
-  if error=$(hledger -f "$journal" print --lots -x -O json 2>&1 >"$name.print.raw"); then
-    jq --indent 2 "$PRINT_FILTER" "$name.print.raw" > "$name.print.json"
-    hledger -f "$journal" balance --flat -N -O json | jq --indent 2 "$BALANCE_FILTER" > "$name.balance.json"
-    hledger -f "$journal" balance --lots --flat -N -O json | jq --indent 2 "$BALANCE_FILTER" > "$name.lots.json"
-    if cmp -s "$name.balance.json" "$name.lots.json"; then rm "$name.lots.json"; fi
-    echo "ok     $name"
+  if error=$(hledger -f "$journal" print --lots -x -O json 2>&1 >"$out.print.raw"); then
+    jq --indent 2 "$PRINT_FILTER" "$out.print.raw" > "$out.print.json"
+    hledger -f "$journal" balance --flat -N -O json | jq --indent 2 "$BALANCE_FILTER" > "$out.balance.json"
+    hledger -f "$journal" balance --lots --flat -N -O json | jq --indent 2 "$BALANCE_FILTER" > "$out.lots.json"
+    if cmp -s "$out.balance.json" "$out.lots.json"; then rm "$out.lots.json"; fi
+    echo "ok     $journal"
   elif hledger -f "$journal" print -I >/dev/null 2>&1 \
     || hledger -f "$journal" print --ignore-assertions >/dev/null 2>&1; then
-    printf '%s\n' "$error" | sed "s|$PWD/||g" > "$name.check.txt"
-    echo "check  $name"
+    printf '%s\n' "$error" | sed "s|$PWD/||g" > "$out.check.txt"
+    echo "check  $journal"
   else
-    printf '%s\n' "$error" | sed "s|$PWD/||g" > "$name.error.txt"
-    echo "error  $name"
+    printf '%s\n' "$error" | sed "s|$PWD/||g" > "$out.error.txt"
+    echo "error  $journal"
   fi
-  rm -f "$name.print.raw"
-done
+  rm -f "$out.print.raw"
+}
+
+conformance() {
+  cd "$tests/Conformance"
+  hledger --version > hledger-version.txt
+  for journal in *.journal; do
+    case "$journal" in _*) continue ;; esac
+    write_fixtures "$journal" "${journal%.journal}"
+  done
+}
+
+examples() {
+  if [ ! -d "$root/Examples/hledger/examples" ]; then
+    echo "hledger's examples are missing: git submodule update --init --checkout Examples/hledger" >&2
+    exit 1
+  fi
+  cd "$root/Examples/hledger/examples"
+  # Some examples leave the year out of their dates, which hledger reads as
+  # this year. HledgerExampleTests reads them in the same one.
+  hledger() { command hledger --today=2026-01-01 "$@"; }
+  rm -rf "$tests/HledgerExamples"
+  # The extensions HledgerExampleTests looks for.
+  find . -type f \( -name '*.journal' -o -name '*.hledger' -o -name '*.ledger' \
+    -o -name '*.j' -o -name '*.j1' -o -name '*.journaldc' -o -name '*.dat' \) | sed 's|^\./||' | sort |
+    while IFS= read -r journal; do
+      mkdir -p "$tests/HledgerExamples/$(dirname "$journal")"
+      write_fixtures "$journal" "$tests/HledgerExamples/$journal"
+    done
+}
+
+case "${1:-all}" in
+  conformance) conformance ;;
+  examples) examples ;;
+  all) (conformance); (examples) ;;
+  *) echo "usage: $0 [conformance|examples]" >&2; exit 2 ;;
+esac

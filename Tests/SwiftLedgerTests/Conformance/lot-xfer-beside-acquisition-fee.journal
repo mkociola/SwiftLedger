@@ -1,0 +1,15 @@
+; The dollar fee of a purchase beside a transfer is no gain, though the
+; transfer takes units from a lot: the purchase costs the $9 left.
+
+commodity ABC  ; lots:
+
+2026-01-15 buy
+    assets:stocks      5 ABC {$3}
+    assets:cash        -$15
+
+2026-02-01 trade
+    assets:stocks      -1 ABC
+    assets:broker      1 ABC
+    assets:broker      2 ABC
+    expenses:fees      $1
+    assets:cash        -$10

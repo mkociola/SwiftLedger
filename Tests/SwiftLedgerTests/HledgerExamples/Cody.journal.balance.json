@@ -1,0 +1,247 @@
+[
+  {
+    "account": "Assets:Current",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 79400,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "Assets:Farm",
+    "amounts": [
+      {
+        "commodity": "",
+        "mantissa": 2,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "Assets:Property:MiCasa",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 180000,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "Assets:Savings",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 18146836,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "Assets:Shares",
+    "amounts": [
+      {
+        "commodity": "APPL",
+        "mantissa": 5,
+        "places": 0
+      },
+      {
+        "commodity": "APPL",
+        "mantissa": 5,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "Equity",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -210000,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "Equity:Opening",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 28000,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Car:Maintenance",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 210,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Children:School",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 1600,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Clothes",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 186,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Gift",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 550,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Groceries",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 230,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Hotel",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 6800,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Insurance",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 900,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Mortgage:Interest",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 14400,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Shoes",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 318,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Taxes",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 7938,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Travel",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 863,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Utilities:Broadband",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 150,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "Expenses:Utilities:ElectricCompany",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 135,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "Income:Gift",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -18000000,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "Income:Interest",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -150316,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "Income:Salary",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -93800,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "Liabilities:Mortgage",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -28000,
+        "places": 0
+      }
+    ]
+  }
+]

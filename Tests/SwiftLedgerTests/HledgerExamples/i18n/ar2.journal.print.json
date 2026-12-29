@@ -1,0 +1,41 @@
+[
+  {
+    "date": "2020-01-01",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "جاري",
+    "postings": [
+      {
+        "account": "حساب جاري",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": 1250,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "جاري",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "$",
+            "mantissa": -1250,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  }
+]

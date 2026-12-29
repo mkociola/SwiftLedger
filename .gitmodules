@@ -1,0 +1,5 @@
+[submodule "hledger"]
+	path = Examples/hledger
+	url = https://github.com/hledgerorg/hledger
+	update = none
+	shallow = true

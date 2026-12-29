@@ -1,0 +1,11 @@
+hledger: Error: lot-gain-elided-between-conversion.journal:10-15:
+10 | 2026-02-01 sell
+   |     assets:cash                                  $16
+   |     assets:a                                      -2 ABC {$2} @ $5
+   |     equity:conversion                           $-10
+   |     revenues:gain
+   |     equity:conversion                              2 ABC
+
+This multi-commodity transaction is unbalanced.
+The real postings' sum should be 0 but is $-4, 2 ABC
+  $16  +  $-10  +  $-10  +  2 ABC  =  $-4, 2 ABC  (excluding gain postings)

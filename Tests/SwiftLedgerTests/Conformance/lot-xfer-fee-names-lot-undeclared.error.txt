@@ -1,0 +1,9 @@
+hledger: Error: lot-xfer-fee-names-lot-undeclared.journal:7-10:
+7 | 2025-10-15 move, fee at a price
+  |     assets:broker                                 -5 ETSY {}
+  |     assets:other                                   4.9 ETSY {}
+  |     expenses:fees                                  0.1 ETSY {$80} @ $90
+
+This transaction is unbalanced.
+The real postings' sum should be 0 but is $9, -0.1 ETSY
+  -5 ETSY  +  4.9 ETSY  +  $9  =  $9, -0.1 ETSY

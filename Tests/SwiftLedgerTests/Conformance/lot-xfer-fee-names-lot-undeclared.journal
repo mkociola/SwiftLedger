@@ -1,0 +1,10 @@
+; No fee is split off a transfer where no commodity is tagged `lots:`, so its price is owed.
+
+2025-04-01 buy
+    assets:broker    10 ETSY {$80}
+    assets:cash    $-800
+
+2025-10-15 move, fee at a price
+    assets:broker   -5 ETSY {}
+    assets:other   4.9 ETSY {}
+    expenses:fees  0.1 ETSY {$80} @ $90

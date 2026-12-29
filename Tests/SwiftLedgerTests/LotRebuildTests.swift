@@ -116,6 +116,56 @@ import Testing
         #expect(try Ledger(journal: JournalParser().parse(written)).checkLots().map(\.kind) == inMemory)
     }
 
+    /// The fee's total pays for the units split off the source for it, as a
+    /// price per unit does, so the elided line has nothing left to pay, and
+    /// the two units realise $20 less $2 each. hledger 2.0 charges the line
+    /// $80 instead (`HledgerConformanceTests.knownDivergences`).
+    @Test
+    func `a fee at a total price reads as at the same price per unit`() throws {
+        let (_, total) = try #require(try Self.read("lot-xfer-fee-total-price-elided"))
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .appending(path: "Conformance/lot-xfer-fee-total-price-elided.journal")
+        let text = try String(contentsOf: url, encoding: .utf8)
+            .replacingOccurrences(of: "ABC @@ $40", with: "ABC @ $20")
+        let unit = try Ledger(journal: JournalParser().parse(text))
+        for ledger in [total, unit] {
+            #expect(ledger.checkLots().isEmpty)
+            let postings = try #require(ledger.transactions().last).postings
+            #expect(!postings.contains { $0.accountName == "assets:cash" && !$0.amount.isZero })
+            #expect(postings.last?.accountName == "revenues:gain")
+            #expect(postings.last?.amount.quantity == -36)
+        }
+    }
+
+    /// An entry off balance beside its elided gain is read and reported, not
+    /// refused, and so it is once written back or encoded.
+    @Test
+    func `an unbalanced entry eliding its gain loads and is reported`() throws {
+        let (journal, ledger) = try #require(try Self.read("lot-gain-elided-unbalanced-sale"))
+        #expect(ledger.checkLots().map(\.kind) == [.wrongGain])
+        let rebuilt = try Self.rebuilt(journal, from: journal.transactions)
+        let written = try JournalParser().parse(JournalSerializer().serialize(rebuilt))
+        let decoded = try JSONDecoder().decode(Journal.self, from: JSONEncoder().encode(journal))
+        for copy in [rebuilt, written, decoded] {
+            #expect(Ledger(journal: copy).checkLots().map(\.kind) == [.wrongGain])
+        }
+    }
+
+    /// A posting keeps the mark of an elided gain when an app reuses it, and
+    /// the mark excuses nothing in an entry that disposes of no lot.
+    @Test
+    func `an elided gain reused beside no disposal has to balance`() throws {
+        let (journal, _) = try #require(try Self.read("lot-gain-elided-unbalanced-sale"))
+        let sale = try #require(journal.transactions.last)
+        let gain = try #require(sale.postings.first { $0.isElidedGain })
+        let cash = Posting(accountName: "assets:cash", amount: Amount(quantity: 10, commodity: "$"))
+        for lots in [nil, journal] {
+            #expect(throws: LedgerError.unbalancedTransaction(commodity: "$", imbalance: 10)) {
+                try Transaction(date: sale.date, description: "x", postings: [cash, gain], balancedIn: lots)
+            }
+        }
+    }
+
     // MARK: - Helpers
 
     /// The journal `name` and its ledger, or `nil` for one the parser

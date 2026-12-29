@@ -1,0 +1,52 @@
+[
+  {
+    "account": "assets:a:{2024-01-05, $3}",
+    "amounts": [
+      {
+        "commodity": "ABC",
+        "mantissa": 49,
+        "places": 1
+      }
+    ]
+  },
+  {
+    "account": "assets:b:{2024-01-05, $3}",
+    "amounts": [
+      {
+        "commodity": "ABC",
+        "mantissa": 5,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:cash:{2024-01-05, $3}",
+    "amounts": [
+      {
+        "commodity": "ABC",
+        "mantissa": 1,
+        "places": 1
+      }
+    ]
+  },
+  {
+    "account": "equity:f:{2024-02-05, $7}",
+    "amounts": [
+      {
+        "commodity": "ABC",
+        "mantissa": 1,
+        "places": 1
+      }
+    ]
+  },
+  {
+    "account": "equity:open",
+    "amounts": [
+      {
+        "commodity": "ABC",
+        "mantissa": -10,
+        "places": 0
+      }
+    ]
+  }
+]

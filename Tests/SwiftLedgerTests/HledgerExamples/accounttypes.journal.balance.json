@@ -1,0 +1,102 @@
+[
+  {
+    "account": "x:assets:bank:checking",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 750,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "x:assets:broker:aaa",
+    "amounts": [
+      {
+        "commodity": "AAA",
+        "mantissa": 1,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "x:assets:broker:usd",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 1000,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "x:assets:cash",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 100,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "x:liabilities:credit card",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": -200,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "x:equity:start",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": -17012,
+        "places": 1
+      }
+    ]
+  },
+  {
+    "account": "x:revenues:salary",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": -1000,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "x:expenses:food",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 200,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "x:expenses:rent",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 800,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "x:expenses:supplies",
+    "amounts": [
+      {
+        "commodity": "USD",
+        "mantissa": 50,
+        "places": 0
+      }
+    ]
+  }
+]

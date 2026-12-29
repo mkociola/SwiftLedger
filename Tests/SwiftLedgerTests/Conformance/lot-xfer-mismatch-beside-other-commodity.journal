@@ -1,0 +1,22 @@
+; A transfer of one commodity whose sides do not add up, beside a sound one
+; of another: only the first is reported, and the lots of the other move, so
+; the sale after it finds them.
+commodity ABC  ; lots:
+commodity DEF  ; lots:
+
+2026-01-15 buy
+    assets:a      10 ABC {$3}
+    assets:a      10 DEF {$3}
+    assets:b      10 DEF {$3}
+    assets:cash
+
+2026-02-01 entry
+    assets:a            -2 ABC
+    assets:b            1 ABC
+    revenues:r          1 ABC
+    assets:a            -2 DEF
+    assets:b            2 DEF
+
+2026-02-02 entry
+    assets:b            -2 DEF {} @ $5
+    assets:cash

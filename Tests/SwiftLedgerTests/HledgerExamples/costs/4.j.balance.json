@@ -1,0 +1,37 @@
+[
+  {
+    "account": "assets:dollars",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -135,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:euros",
+    "amounts": [
+      {
+        "commodity": "€",
+        "mantissa": 100,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "equity:conversion",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 135,
+        "places": 0
+      },
+      {
+        "commodity": "€",
+        "mantissa": -100,
+        "places": 0
+      }
+    ]
+  }
+]

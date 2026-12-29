@@ -1,0 +1,4637 @@
+[
+  {
+    "date": "2023-04-01",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Rikdu Creation",
+    "postings": [
+      {
+        "account": "assets:rikdu:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "gp",
+            "mantissa": 50,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:rikdu:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "backpack",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:rikdu:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "light armor, studded leather",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:rikdu:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "rapier",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:rikdu:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "dagger",
+            "mantissa": 2,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:rikdu:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ball bearings",
+            "mantissa": 1000,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:rikdu:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "caltrops",
+            "mantissa": 20,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:rikdu:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "hammer",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:rikdu:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "piton",
+            "mantissa": 10,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:rikdu:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "mirror, steel",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:rikdu:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "rope, silk (50 feet)",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:rikdu:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "thieves' tools",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:rikdu:spellbook:0",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "spell, booming blade",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "backpack",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "ball bearings",
+            "mantissa": -1000,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "caltrops",
+            "mantissa": -20,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "dagger",
+            "mantissa": -2,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "gp",
+            "mantissa": -50,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "hammer",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "light armor, studded leather",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "mirror, steel",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "piton",
+            "mantissa": -10,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "rapier",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "rope, silk (50 feet)",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "spell, booming blade",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "thieves' tools",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-04-01",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Pyrite Creation",
+    "postings": [
+      {
+        "account": "assets:pyrite:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "backpack",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:pyrite:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "shortsword",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:pyrite:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "dart",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:pyrite:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "rope, hempen (50 feet)",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:katrina",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "backpack",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "dart",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "rope, hempen (50 feet)",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "shortsword",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-04-01",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Thunk Creation",
+    "postings": [
+      {
+        "account": "assets:thunk:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "backpack",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:thunk:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "drum",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:thunk:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "disguise kit",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:thunk:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "rope, hempen (50 feet)",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:andrew",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "backpack",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "disguise kit",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "drum",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "rope, hempen (50 feet)",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-04-14",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Item grant",
+    "postings": [
+      {
+        "account": "assets:rikdu:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "gp",
+            "mantissa": 15,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:rikdu:story",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "rare book",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:rikdu:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "void",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:rikdu:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "belt of stone giant strength",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:rikdu:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "sending stone",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "belt of stone giant strength",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "gp",
+            "mantissa": -15,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "rare book",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "sending stone",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "void",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-04-14",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Havel Creation",
+    "postings": [
+      {
+        "account": "assets:havel:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "gp",
+            "mantissa": 10,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:havel:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "longbow",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:havel:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "quiver",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:havel:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "arrows",
+            "mantissa": 20,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:havel:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "robes",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:havel:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "backpack",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:havel:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "spellbook",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:havel:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "component pouch",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:havel:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "woodcarver's tools",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:havel:spellbook:0",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "spell, minor illusion",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:havel:spellbook:0",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "spell, prestidigitation",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:havel:spellbook:0",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "spell, shape water",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:havel:spellbook:1",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "spell, comprehend languages",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:havel:spellbook:1",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "spell, detect magic",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:havel:spellbook:1",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "spell, find familiar",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:havel:spellbook:1",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "spell, shield",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:havel:spellbook:1",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "spell, sleep",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:havel:spellbook:1",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "spell, thunderwave",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "arrows",
+            "mantissa": -20,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "backpack",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "component pouch",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "gp",
+            "mantissa": -10,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "longbow",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "quiver",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "robes",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "spell, comprehend languages",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "spell, detect magic",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "spell, find familiar",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "spell, minor illusion",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "spell, prestidigitation",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "spell, shape water",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "spell, shield",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "spell, sleep",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "spell, thunderwave",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "spellbook",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "woodcarver's tools",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-04-16",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Road to Candlekeep: Jackalweres",
+    "postings": [
+      {
+        "account": "assets:havel:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "arrows",
+            "mantissa": -2,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "arrows",
+            "mantissa": 2,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-04-16",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Road to Candlekeep: Fur Traders",
+    "postings": [
+      {
+        "account": "assets:rikdu:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "gp",
+            "mantissa": 3,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "gp",
+            "mantissa": -3,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-04-16",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Road to Candlekeep: A Good Night's Rest",
+    "postings": [
+      {
+        "account": "assets:havel:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "arrows",
+            "mantissa": 2,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "arrows",
+            "mantissa": -2,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-04-18",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Entry into Candlekeep",
+    "postings": [
+      {
+        "account": "assets:rikdu:story",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "rare book",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "rare book",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-04-18",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "The Joy of Extra-dimensional Spaces: The library",
+    "postings": [
+      {
+        "account": "assets:rikdu:story",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "puzzle book, R",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:rikdu:story",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "jeweled letter opener, 20 gp",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "jeweled letter opener, 20 gp",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "puzzle book, R",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-04-18",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "The Joy of Extra-dimensional Spaces: Study",
+    "postings": [
+      {
+        "account": "assets:rikdu:story",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "puzzle book, I",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "puzzle book, I",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-04-19",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "The Joy of Extra-dimensional Spaces: Alchemy Lab",
+    "postings": [
+      {
+        "account": "assets:rikdu:story",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "puzzle book, B",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:rikdu:story",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "alchemical materials, 50 gp",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:rikdu:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "potion of healing",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:havel:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "potion of healing",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "alchemical materials, 50 gp",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "potion of healing",
+            "mantissa": -2,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "puzzle book, B",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-04-19",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "The Joy of Extra-dimensional Spaces: Dining Room",
+    "postings": [
+      {
+        "account": "assets:rikdu:story",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "silverware, 20 gp",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:havel:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "arrows",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "arrows",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "silverware, 20 gp",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-04-20",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "The Joy of Extra-dimensional Spaces: Attic",
+    "postings": [
+      {
+        "account": "assets:rikdu:story",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "puzzle book, L",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:havel:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "flail, +1",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:havel:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "arrows",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "arrows",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "flail, +1",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "puzzle book, L",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-04-20",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "The Joy of Extra-dimensional Spaces: Laboratory",
+    "postings": [
+      {
+        "account": "assets:rikdu:story",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "puzzle book, T",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "puzzle book, T",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-04-20",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "The Joy of Extra-dimensional Spaces: Parlor",
+    "postings": [
+      {
+        "account": "assets:rikdu:story",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "puzzle book, Y",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:havel:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "arrows",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "arrows",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "puzzle book, Y",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-04-20",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "The Joy of Extra-dimensional Spaces: Parlor",
+    "postings": [
+      {
+        "account": "assets:rikdu:story",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "puzzle book, E",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "puzzle book, E",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-04-20",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "The Joy of Extra-dimensional Spaces: Balcony",
+    "postings": [
+      {
+        "account": "assets:rikdu:story",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "puzzle book, L",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:rikdu:story",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "puzzle book, I",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:rikdu:story",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "puzzle book, B",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:rikdu:story",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "puzzle book, E",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:rikdu:story",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "puzzle book, R",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:rikdu:story",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "puzzle book, T",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:rikdu:story",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "puzzle book, Y",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "puzzle book, B",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "puzzle book, E",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "puzzle book, I",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "puzzle book, L",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "puzzle book, R",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "puzzle book, T",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "puzzle book, Y",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-04-20",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Havel Riverthorn | Level 2",
+    "postings": [
+      {
+        "account": "assets:havel:spellbook:1",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "spell, absorb elements",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:havel:spellbook:1",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "spell, magic missile",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "spell, absorb elements",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "spell, magic missile",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-04-23",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Chromatic Orb research",
+    "postings": [
+      {
+        "account": "assets:havel:spellbook:1",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "spell, chromatic orb",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:rikdu:story",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "alchemical materials, 50 gp",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "alchemical materials, 50 gp",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "spell, chromatic orb",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-04-23",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Diamond purchase",
+    "postings": [
+      {
+        "account": "assets:havel:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "diamond, 1/4 carat",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:rikdu:story",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "silverware, 20 gp",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:rikdu:story",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "jeweled letter opener, 20 gp",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:havel:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "gp",
+            "mantissa": -10,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "diamond, 1/4 carat",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "gp",
+            "mantissa": 10,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "jeweled letter opener, 20 gp",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "silverware, 20 gp",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-04-23",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Mazfroth's Mighty Digressions: Gingwatzim attack",
+    "postings": [
+      {
+        "account": "assets:havel:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "arrows",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "arrows",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-04-23",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Mazfroth's Mighty Digressions: Travel",
+    "postings": [
+      {
+        "account": "assets:havel:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "arrows",
+            "mantissa": 4,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "arrows",
+            "mantissa": -4,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-04-25",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Transfer",
+    "postings": [
+      {
+        "account": "assets:havel:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "gp",
+            "mantissa": 50,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:rikdu:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "gp",
+            "mantissa": -50,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-04-25",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Wizards of The Wide | Scroll purchase",
+    "postings": [
+      {
+        "account": "assets:havel:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "spell scroll, unseen servant",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:havel:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "gp",
+            "mantissa": -25,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "gp",
+            "mantissa": 25,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "spell scroll, unseen servant",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-04-25",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Successfully copy Unseen Servant scroll to spellbook",
+    "postings": [
+      {
+        "account": "assets:havel:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "spell scroll, unseen servant",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:havel:spellbook:1",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "spell, unseen servant",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "spell scroll, unseen servant",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "spell, unseen servant",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-04-25",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Wizards of The Wide | Scroll barter",
+    "postings": [
+      {
+        "account": "assets:havel:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "spell scroll, feather fall",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:havel:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "potion of healing",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "potion of healing",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "spell scroll, feather fall",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-04-25",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Successfully copied Feather Fall scroll to spellbook",
+    "postings": [
+      {
+        "account": "assets:havel:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "spell scroll, feather fall",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:havel:spellbook:1",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "spell, feather fall",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "spell scroll, feather fall",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "spell, feather fall",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-04-25",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Recovered rare books",
+    "postings": [
+      {
+        "account": "assets:rikdu:story",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "book, mazfroth's mighty digressions",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:rikdu:story",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "book, the dark hunger",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:rikdu:story",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "book, fallen tethyamar",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "book, fallen tethyamar",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "book, mazfroth's mighty digressions",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "book, the dark hunger",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-04-25",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Selling Martial Attack Techniques",
+    "postings": [
+      {
+        "account": "assets:havel:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "gp",
+            "mantissa": -25,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:havel:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "gp",
+            "mantissa": 600,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:havel:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "flail, +1",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "flail, +1",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "gp",
+            "mantissa": -575,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-04-25",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Buying tools",
+    "postings": [
+      {
+        "account": "assets:havel:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "gp",
+            "mantissa": -10,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:havel:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "leatherworker's tools",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:havel:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "herbalism kit",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "gp",
+            "mantissa": 10,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "herbalism kit",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "leatherworker's tools",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-04-26",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Mazfroth's Mighty Digressions: Completion",
+    "postings": [
+      {
+        "account": "assets:rikdu:story",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "book, mazfroth's mighty digressions",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:rikdu:story",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "book, the dark hunger",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:rikdu:story",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "book, fallen tethyamar",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:havel:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "helm of comprehending languages",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "book, fallen tethyamar",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "book, mazfroth's mighty digressions",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "book, the dark hunger",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "helm of comprehending languages",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-04-26",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Havel Riverthorn | Level 3",
+    "postings": [
+      {
+        "account": "assets:havel:spellbook:2",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "spell, dragon's breath",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:havel:spellbook:2",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "spell, enhance ability",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "spell, dragon's breath",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "spell, enhance ability",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-04-26",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Crafting an Arcane Grimoire",
+    "postings": [
+      {
+        "account": "assets:havel:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "gp",
+            "mantissa": -200,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:havel:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "spellbook",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:havel:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "arcane grimoire, +1",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "arcane grimoire, +1",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "gp",
+            "mantissa": 200,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "spellbook",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-04-26",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Cantrip Formulas",
+    "postings": [
+      {
+        "account": "assets:havel:spellbook:0",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "spell, prestidigitation",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:havel:spellbook:0",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "spell, fire bolt",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "spell, fire bolt",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "spell, prestidigitation",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-05-07",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Druid ambush",
+    "postings": [
+      {
+        "account": "assets:rikdu:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "slippers of spider climbing",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:rikdu:story",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "vial of pure arsenic",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "slippers of spider climbing",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "vial of pure arsenic",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-05-07",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Bugbears and the Faerie Dragon",
+    "postings": [
+      {
+        "account": "assets:rikdu:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "gp",
+            "mantissa": 15,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:havel:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "gp",
+            "mantissa": 15,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "gp",
+            "mantissa": -30,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-05-07",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Bugbears and the Faerie Dragon",
+    "postings": [
+      {
+        "account": "assets:rikdu:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "sp",
+            "mantissa": 5,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:havel:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "sp",
+            "mantissa": 5,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "sp",
+            "mantissa": -10,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-05-10",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Brontifax Chalet | Well diving",
+    "postings": [
+      {
+        "account": "assets:rikdu:story",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "holy symbol of sune, 25 gp",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "holy symbol of sune, 25 gp",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-05-11",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Brontifax Chalet | Study desk",
+    "postings": [
+      {
+        "account": "assets:rikdu:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "calligrapher's supplies",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "calligrapher's supplies",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-05-11",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Brontifax Chalet | Amulet activation",
+    "postings": [
+      {
+        "account": "assets:rikdu:story",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "holy symbol of sune, 25 gp",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:rikdu:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "charm of heroism",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "charm of heroism",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "holy symbol of sune, 25 gp",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-05-12",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Brontifax Chalet | Midnight Return",
+    "postings": [
+      {
+        "account": "assets:rikdu:story",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "orcus figurine",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:rikdu:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "potion of mind reading",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "orcus figurine",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "potion of mind reading",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-05-12",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Havel Riverthorn | Level 4",
+    "postings": [
+      {
+        "account": "assets:havel:spellbook:0",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "spell, mage hand",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:havel:spellbook:2",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "spell, invisibility",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:havel:spellbook:2",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "spell, web",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "spell, invisibility",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "spell, mage hand",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "spell, web",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-05-12",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Sending loot to the dragon",
+    "postings": [
+      {
+        "account": "assets:rikdu:story",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "orcus figurine",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:rikdu:story",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "vial of pure arsenic",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "orcus figurine",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "vial of pure arsenic",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-05-25",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Bored Weasel | Lodging",
+    "postings": [
+      {
+        "account": "assets:rikdu:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "sp",
+            "mantissa": -5,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:havel:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "sp",
+            "mantissa": -5,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "sp",
+            "mantissa": 10,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-05-25",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Maerin | Supplies",
+    "postings": [
+      {
+        "account": "assets:rikdu:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "rations (1 day)",
+            "mantissa": 6,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:rikdu:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "gp",
+            "mantissa": -3,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:havel:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "rations (1 day)",
+            "mantissa": 6,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:havel:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "gp",
+            "mantissa": -3,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "gp",
+            "mantissa": 6,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "rations (1 day)",
+            "mantissa": -12,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-05-25",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Traveling",
+    "postings": [
+      {
+        "account": "assets:rikdu:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "rations (1 day)",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:havel:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "rations (1 day)",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "rations (1 day)",
+            "mantissa": 2,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-05-25",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Red Dragon | Tip",
+    "postings": [
+      {
+        "account": "assets:havel:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "gp",
+            "mantissa": 10,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "gp",
+            "mantissa": -10,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-05-25",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Traveling",
+    "postings": [
+      {
+        "account": "assets:rikdu:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "rations (1 day)",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:havel:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "rations (1 day)",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "rations (1 day)",
+            "mantissa": 2,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-05-25",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Traveling",
+    "postings": [
+      {
+        "account": "assets:rikdu:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "rations (1 day)",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:havel:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "rations (1 day)",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "rations (1 day)",
+            "mantissa": 2,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-05-25",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Vermeillon | Merchant cart",
+    "postings": [
+      {
+        "account": "assets:rikdu:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "gp",
+            "mantissa": 15,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "gp",
+            "mantissa": -15,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-05-25",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Vermeillon | Pendant in tree",
+    "postings": [
+      {
+        "account": "assets:rikdu:story",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "lukas's pendant, 20 gp",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "lukas's pendant, 20 gp",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-05-25",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Vermeillon | Mayor's house",
+    "postings": [
+      {
+        "account": "assets:rikdu:story",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "platinum chunk, 25 gp",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:rikdu:story",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "signet ring, 75 gp",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:havel:story",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "vermeillon mayor's journal",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "platinum chunk, 25 gp",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "signet ring, 75 gp",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "vermeillon mayor's journal",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-05-25",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Vermeillon | Blacksmith",
+    "postings": [
+      {
+        "account": "assets:rikdu:story",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "platinum inlaid shortsword, 25 gp",
+            "mantissa": 2,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:rikdu:story",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "platinum inlaid shield, 50 gp",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "platinum inlaid shield, 50 gp",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "platinum inlaid shortsword, 25 gp",
+            "mantissa": -2,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-05-25",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Platinum mines | Corroded dagger",
+    "postings": [
+      {
+        "account": "assets:rikdu:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "dagger",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "dagger",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-05-25",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Vermeillon | Meenlock treasure",
+    "postings": [
+      {
+        "account": "assets:rikdu:story",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ivory drinking horn, 120 gp",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:rikdu:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "goggles of night",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:rikdu:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "gp",
+            "mantissa": 50,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "goggles of night",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "gp",
+            "mantissa": -50,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "ivory drinking horn, 120 gp",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-05-25",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Traveling",
+    "postings": [
+      {
+        "account": "assets:rikdu:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "rations (1 day)",
+            "mantissa": -3,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:havel:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "rations (1 day)",
+            "mantissa": -3,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "rations (1 day)",
+            "mantissa": 6,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-05-25",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Maerin | Returning the pendant",
+    "postings": [
+      {
+        "account": "assets:rikdu:story",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "lukas's pendant, 20 gp",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "lukas's pendant, 20 gp",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-05-25",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Maerin | Selling loot",
+    "postings": [
+      {
+        "account": "assets:rikdu:story",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "platinum inlaid shortsword, 25 gp",
+            "mantissa": -2,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:rikdu:story",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "platinum inlaid shield, 50 gp",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:rikdu:story",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "platinum chunk, 25 gp",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:rikdu:story",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ivory drinking horn, 120 gp",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:rikdu:story",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "signet ring, 75 gp",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:rikdu:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "gp",
+            "mantissa": 320,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "gp",
+            "mantissa": -320,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "ivory drinking horn, 120 gp",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "platinum chunk, 25 gp",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "platinum inlaid shield, 50 gp",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "platinum inlaid shortsword, 25 gp",
+            "mantissa": 2,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "signet ring, 75 gp",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-05-25",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Maerin | Replacement dagger",
+    "postings": [
+      {
+        "account": "assets:rikdu:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "dagger",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:rikdu:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "gp",
+            "mantissa": -2,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "dagger",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "gp",
+            "mantissa": 2,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-05-25",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Candlekeep | Journal donation",
+    "postings": [
+      {
+        "account": "assets:havel:story",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "vermeillon mayor's journal",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "vermeillon mayor's journal",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-05-25",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Havel Riverthorn | Level 5",
+    "postings": [
+      {
+        "account": "assets:havel:spellbook:3",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "spell, fireball",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:havel:spellbook:3",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "spell, hypnotic pattern",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "spell, fireball",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "spell, hypnotic pattern",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-05-25",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Havel Riverthorn | Copying spellbooks",
+    "postings": [
+      {
+        "account": "assets:havel:spellbook:3",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "spell, leomund's tiny hut",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:havel:spellbook:3",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "spell, phantom steed",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "assets:havel:cash",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "gp",
+            "mantissa": -300,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "gp",
+            "mantissa": 300,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "spell, leomund's tiny hut",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          },
+          {
+            "commodity": "spell, phantom steed",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2023-05-25",
+    "date2": null,
+    "status": "Cleared",
+    "code": "",
+    "description": "Avowed | Reward",
+    "postings": [
+      {
+        "account": "assets:havel:gear",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "bag of holding",
+            "mantissa": 1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "equity:eric",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "bag of holding",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  }
+]

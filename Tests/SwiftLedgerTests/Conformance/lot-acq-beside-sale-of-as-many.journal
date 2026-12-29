@@ -1,0 +1,11 @@
+; An expense writing a lot cost for as many units as another account sells is not priced at it.
+commodity ABC  ; lots:
+
+2025-04-01 buy
+    assets:broker     10 ABC {$80}
+    assets:cash    $-800
+
+2025-10-15 sell
+    assets:broker     -5 ABC @ $90
+    expenses:gifts     5 ABC {$80}
+    assets:cash      $50

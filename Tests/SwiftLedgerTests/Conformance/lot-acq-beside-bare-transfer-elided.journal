@@ -1,0 +1,8 @@
+; A lot is brought in beside bare units moved between accounts and a sale in
+; euros. The elided line sends bare units too, and none of the lot's.
+2024-02-05 move
+    assets:a            -10 ABC
+    assets:b            10 ABC
+    assets:a            -10 ABC @ €9
+    assets:a            10 ABC {$20}
+    assets:cash

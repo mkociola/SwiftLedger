@@ -1,0 +1,10 @@
+hledger: Error: lot-gain-exchange-undeclared.journal:9-13:
+9 | 2026-02-01 sell
+  |     assets:a                                      -1 ABC
+  |     expenses:fee                                   1 ABC
+  |     assets:a                                      -3 ABC {} @ $3.333
+  |     assets:cash                                  $10
+
+This multi-commodity transaction is unbalanced.
+The real postings' sum should be 0 but is $0.001, -1 ABC
+  -1 ABC  +  $-9.999  +  $10  =  $0.001, -1 ABC  (excluding gain postings)

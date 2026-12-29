@@ -1,0 +1,47 @@
+[
+  {
+    "account": "assets:cash",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": 26,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:stocks:{2026-02-01, $2.00}",
+    "amounts": [
+      {
+        "commodity": "ABC",
+        "mantissa": 4,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "liabilities:broker:{2026-01-15, $4}",
+    "amounts": [
+      {
+        "commodity": "ABC",
+        "mantissa": 3,
+        "places": 0
+      },
+      {
+        "commodity": "ABC",
+        "mantissa": -10,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "revenues:gains",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -6,
+        "places": 0
+      }
+    ]
+  }
+]

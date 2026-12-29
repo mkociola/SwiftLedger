@@ -1,0 +1,10 @@
+hledger: Error: investing/investment-gains-balancing.journal:4:
+  | 2019-03-01 Sell
+4 |     Assets:Shares                                 -1 ETF {10 EUR} @ 15 EUR
+  |     Assets:Cash                                   15 EUR
+  |     Income:Capital Gains                              ; -5 EUR
+
+no ETF lots available for disposal from account Assets:Shares on 2019-03-01
+(To record a short position, use a liability account.)
+
+Postings were read as: dispose, unclassified, gain.

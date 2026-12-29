@@ -1,0 +1,11 @@
+hledger: Error: lot-xfer-beside-equity-units.journal:9:
+9 | 2024-02-05 move
+  |     assets:a                                      -1 ABC {}
+  |     assets:b                                       2 ABC
+  |     equity:q                                      -1 ABC
+
+Mismatched transfer quantities for lot-tracked commodity ABC: 1 transferred out but 2 received.
+More was received than sent, which a fee can't explain;
+check the entry for sign errors or rounding adjustments.
+
+Postings were read as: transfer-from, transfer-to, unclassified.

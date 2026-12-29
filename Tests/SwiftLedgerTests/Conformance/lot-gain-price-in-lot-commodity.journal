@@ -1,0 +1,13 @@
+; What is left over in ABC comes from the price of the euros. It passes for an
+; exchange with the ten cents all the same, so the income is the gain.
+commodity ABC  ; lots:
+
+2026-01-01 buy
+    assets:a    1 ABC {$1.9}
+    assets:cash  $-1.9
+
+2026-02-01 sell
+    assets:a    -1 ABC @ $4.9
+    assets:cash    $5
+    assets:x    -1 EUR @ 0.1 ABC
+    income:profit    $-3
