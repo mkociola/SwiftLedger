@@ -1,0 +1,11 @@
+hledger: Error: lot-xfer-paid-beside-fee.journal:10:
+10 | 2026-02-01 entry
+   |     assets:c                                      -3 ABC
+   |     revenues:r                                     2 ABC
+   |     assets:cash                                  $-7
+   |     expenses:fee                                   1 ABC
+   |     assets:b                                       2 ABC
+
+transfer-from posting for ABC has no matching transfer-to posting
+
+Postings were read as: transfer-from, unclassified, unclassified, unclassified, acquire; and generated: dispose.

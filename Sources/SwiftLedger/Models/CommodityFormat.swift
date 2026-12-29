@@ -280,3 +280,14 @@ public struct CommodityFormat: Sendable, Codable, Hashable {
         try container.encode(separatesPrefixCommodity, forKey: .separatesPrefixCommodity)
     }
 }
+
+extension CommodityFormat {
+    /// How many fraction digits `render(_:)` writes `quantity` with. Counted
+    /// off what `render` produces, so the balance check and the file cannot
+    /// drift apart.
+    func writtenFractionDigits(of quantity: Decimal) -> Int {
+        let text = render(abs(quantity))
+        guard let mark = text.lastIndex(of: decimalMark) else { return 0 }
+        return text.distance(from: mark, to: text.endIndex) - 1
+    }
+}

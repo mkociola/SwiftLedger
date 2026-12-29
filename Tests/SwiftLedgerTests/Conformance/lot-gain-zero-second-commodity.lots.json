@@ -1,0 +1,67 @@
+[
+  {
+    "account": "assets:cash",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -260,
+        "places": 0
+      },
+      {
+        "commodity": "EUR",
+        "mantissa": -516,
+        "places": 1
+      }
+    ]
+  },
+  {
+    "account": "assets:stocks:{2026-01-15, $80}",
+    "amounts": [
+      {
+        "commodity": "ABC",
+        "mantissa": 19,
+        "places": 0
+      },
+      {
+        "commodity": "ABC",
+        "mantissa": -14,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:stocks:{2026-01-15, 5 EUR}",
+    "amounts": [
+      {
+        "commodity": "XYZ",
+        "mantissa": 10,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "expenses:fees",
+    "amounts": [
+      {
+        "commodity": "FOO",
+        "mantissa": 2,
+        "places": 1
+      }
+    ]
+  },
+  {
+    "account": "revenues:gain",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -140,
+        "places": 0
+      },
+      {
+        "commodity": "EUR",
+        "mantissa": 0,
+        "places": 1
+      }
+    ]
+  }
+]

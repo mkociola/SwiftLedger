@@ -1,0 +1,111 @@
+[
+  {
+    "date": "2024-01-05",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "opening",
+    "postings": [
+      {
+        "account": "assets:a:{2024-01-05, $3}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ABC",
+            "mantissa": 10,
+            "places": 0,
+            "cost": null,
+            "basis": {
+              "date": null,
+              "label": null,
+              "commodity": "$",
+              "mantissa": 3,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "transfer-to"
+      },
+      {
+        "account": "equity:open",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ABC",
+            "mantissa": -10,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  },
+  {
+    "date": "2024-02-05",
+    "date2": null,
+    "status": "Unmarked",
+    "code": "",
+    "description": "gift",
+    "postings": [
+      {
+        "account": "assets:a:{2024-01-05, $3}",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ABC",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null,
+            "basis": {
+              "date": "2024-01-05",
+              "label": null,
+              "commodity": "$",
+              "mantissa": 3,
+              "places": 0
+            }
+          }
+        ],
+        "assertion": null,
+        "ptype": "transfer-from"
+      },
+      {
+        "account": "equity:q",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ABC",
+            "mantissa": -1,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      },
+      {
+        "account": "expenses:x",
+        "kind": "RealPosting",
+        "status": "Unmarked",
+        "date": null,
+        "amounts": [
+          {
+            "commodity": "ABC",
+            "mantissa": 2,
+            "places": 0,
+            "cost": null
+          }
+        ],
+        "assertion": null
+      }
+    ]
+  }
+]

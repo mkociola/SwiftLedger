@@ -1,0 +1,8 @@
+; An expense gives lots up to an elided line that also pays dollars out: the
+; line moves no lot, and nothing here is a transfer.
+commodity DEF  ; lots:
+
+2026-02-01 entry
+    expenses:x          -3 DEF {$5}
+    assets:y            $4
+    assets:cash

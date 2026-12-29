@@ -1,0 +1,13 @@
+; An opening entry brings a lot into each of two accounts. The lots are made
+; in the order written, so the second is the one that needs a number, though
+; it costs less than the first.
+commodity XYZ  ; lots:
+
+2024-01-05 opening
+    assets:a            2 XYZ {$30}
+    assets:c            10 XYZ {$10}
+    equity:open
+
+2024-02-05 sale
+    assets:c            -3 XYZ {} @ $20
+    assets:cash

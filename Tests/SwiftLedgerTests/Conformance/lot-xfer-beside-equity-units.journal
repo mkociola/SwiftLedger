@@ -1,0 +1,12 @@
+; Equity sends a unit beside a source naming its lot. hledger 2.0 reads the
+; source as a transfer all the same, whose sides then do not add up.
+commodity ABC  ; lots:
+
+2024-01-05 opening
+    assets:a            10 ABC {$3}
+    equity:open
+
+2024-02-05 move
+    assets:a            -1 ABC {}
+    assets:b            2 ABC
+    equity:q            -1 ABC

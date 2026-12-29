@@ -1,0 +1,13 @@
+; A pair of budget lines that move a lot there and back show no price for it,
+; and so add no gain of nothing in its currency to the sale beside them.
+commodity ABC  ; lots:
+
+2026-01-15 buy
+    assets:stocks      10 ABC {$80}
+    assets:cash       -$800
+
+2026-02-01 sell
+    assets:stocks      -5 ABC {} @ $90
+    assets:cash        $450
+    [budget:x]         1 FOO {8 EUR}
+    [budget:y]         -1 FOO {8 EUR}

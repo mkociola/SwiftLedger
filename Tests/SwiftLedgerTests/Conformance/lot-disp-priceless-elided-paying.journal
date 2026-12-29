@@ -1,0 +1,12 @@
+; An elided line that pays dollars out as it takes the unit moves no lot, so
+; the unit is disposed of, and hledger 2.0 wants a price for it.
+commodity ABC  ; lots:
+
+2026-01-15 buy
+    assets:c      10 ABC {$4}
+    assets:cash
+
+2026-02-01 entry
+    assets:a            2 ABC @ $3
+    assets:c            -1 ABC {$4}
+    assets:cash

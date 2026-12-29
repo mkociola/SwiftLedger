@@ -28,8 +28,14 @@ import Testing
 /// list is the current distance to hledger, in the repository, kept honest
 /// by the suite.
 @Suite("hledger conformance") struct HledgerConformanceTests {
-    /// Journals SwiftLedger does not yet read the way hledger does.
-    static let knownDivergences: Set<String> = []
+    /// Journals SwiftLedger does not yet read the way hledger does, or will
+    /// not:
+    ///
+    /// - `lot-xfer-fee-total-price-elided`, by choice. hledger 2.0 charges a
+    ///   fee's `@@ $40` twice to the elided line beside it, and makes a loss
+    ///   of the gain. SwiftLedger reads it as the same fee `@ $20`
+    ///   (`LotRebuildTests` holds what it makes of it).
+    static let knownDivergences: Set<String> = ["lot-xfer-fee-total-price-elided"]
 
     /// The corpus, read from the repository rather than bundled, so that
     /// adding a journal and running the script is enough to test it. A file

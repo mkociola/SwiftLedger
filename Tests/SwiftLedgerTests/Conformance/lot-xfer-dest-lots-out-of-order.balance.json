@@ -1,0 +1,32 @@
+[
+  {
+    "account": "assets:cash",
+    "amounts": [
+      {
+        "commodity": "$",
+        "mantissa": -850,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:early",
+    "amounts": [
+      {
+        "commodity": "ETSY",
+        "mantissa": 5,
+        "places": 0
+      }
+    ]
+  },
+  {
+    "account": "assets:late",
+    "amounts": [
+      {
+        "commodity": "ETSY",
+        "mantissa": 5,
+        "places": 0
+      }
+    ]
+  }
+]

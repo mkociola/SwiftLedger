@@ -47,7 +47,8 @@ public struct LotFailure: Sendable, Hashable {
         /// A disposal has no price and no posting takes its units in kind.
         case noSellingPrice
         /// The gain postings an entry writes do not add up to the gain its
-        /// disposals realise.
+        /// disposals realise, or one written with no amount stands in an
+        /// entry that does not balance without it, which no gain makes good.
         case wrongGain
         /// A lot is made with the date and label of one made before, of the
         /// same commodity in any account.
@@ -58,6 +59,9 @@ public struct LotFailure: Sendable, Hashable {
         /// A transfer's destination writes a lot other than the one its
         /// units come from.
         case transferChangesLot
+        /// One side of a transfer writes a price, and a transfer sells
+        /// nothing.
+        case pricedTransfer
         /// A disposal by FIFOALL, LIFOALL or HIFOALL takes lots of its own
         /// account where another account holds lots the method takes first.
         case globalMethodOrder

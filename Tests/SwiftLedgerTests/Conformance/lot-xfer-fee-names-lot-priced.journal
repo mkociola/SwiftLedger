@@ -1,0 +1,11 @@
+; A fee that writes its own lot is one side of the transfer, so it may write no price.
+commodity ETSY  ; lots:
+
+2025-04-01 buy
+    assets:broker    10 ETSY {$80}
+    assets:cash    $-800
+
+2025-10-15 move, fee at a price
+    assets:broker  -5.1 ETSY {}
+    assets:other      5 ETSY {}
+    expenses:fees   0.1 ETSY {$80} @ $90

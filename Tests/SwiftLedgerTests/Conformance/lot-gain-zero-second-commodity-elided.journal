@@ -1,0 +1,18 @@
+; Two lots sold at cost for two commodities realise nothing in either, and
+; an elided gain posting holds nothing in both.
+
+commodity ABC  ; lots:
+commodity XYZ  ; lots:
+
+2026-01-15 buy
+    assets:stocks      5 ABC {$80}
+    assets:stocks      5 XYZ {5 EUR}
+    assets:cash        $-400
+    assets:cash        -25 EUR
+
+2026-02-01 sell
+    assets:stocks      -5 ABC {} @ $80
+    assets:stocks      -5 XYZ {} @ 5 EUR
+    assets:cash        $400
+    assets:cash        25 EUR
+    revenues:gain

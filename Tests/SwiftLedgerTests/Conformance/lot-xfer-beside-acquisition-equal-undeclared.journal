@@ -1,0 +1,12 @@
+; A source is a transfer to an account that tracks no lot of the commodity
+; too, and is refused where the payment prices every destination.
+
+2026-01-15 buy
+    assets:stocks      5 ABC {$3}
+    assets:cash        -$15
+
+2026-02-01 trade
+    assets:stocks      -1 ABC {$3}
+    assets:broker      1 ABC
+    assets:other       1 ABC
+    assets:cash        -$10

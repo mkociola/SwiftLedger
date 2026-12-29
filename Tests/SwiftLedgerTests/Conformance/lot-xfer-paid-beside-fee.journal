@@ -1,0 +1,15 @@
+; A transfer that a revenue and a payment stand beside, with a fee that
+; adds up to what is left: what leaves is priced by the payment, and hledger
+; 2.0 finds no other side for the units.
+commodity ABC  ; lots:
+
+2026-01-15 buy
+    assets:c      10 ABC {$4}
+    assets:cash
+
+2026-02-01 entry
+    assets:c            -3 ABC
+    revenues:r          2 ABC
+    assets:cash         $-7
+    expenses:fee        1 ABC
+    assets:b            2 ABC

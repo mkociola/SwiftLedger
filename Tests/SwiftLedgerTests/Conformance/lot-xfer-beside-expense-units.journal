@@ -1,0 +1,13 @@
+; The units paid for may go to an account that holds no lots.
+
+commodity ABC  ; lots:
+
+2026-01-15 buy
+    assets:stocks      5 ABC {$3}
+    assets:cash        -$15
+
+2026-02-01 trade
+    assets:stocks      -1 ABC
+    assets:broker      1 ABC
+    expenses:gifts     2 ABC
+    assets:cash        -$10

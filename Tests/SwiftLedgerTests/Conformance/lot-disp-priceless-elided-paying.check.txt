@@ -1,0 +1,9 @@
+hledger: Error: lot-disp-priceless-elided-paying.journal:9:
+9 | 2026-02-01 entry
+  |     assets:a                                       2 ABC @ $3
+  |     assets:c                                      -1 ABC {$4}
+  |     assets:cash
+
+dispose posting has no transacted price (selling price) for ABC
+
+Postings were read as: acquire, dispose, unclassified.

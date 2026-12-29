@@ -1,0 +1,15 @@
+; Destinations are lined up with the lots by the lot each writes, not as they stand.
+commodity ETSY  ; lots:
+
+2025-04-01 buy
+    assets:broker    5 ETSY {$80}
+    assets:cash  $-400
+
+2025-05-01 buy
+    assets:broker    5 ETSY {$90}
+    assets:cash  $-450
+
+2025-10-15 move
+    assets:broker  -10 ETSY
+    assets:late      5 ETSY {$90}
+    assets:early     5 ETSY {$80}

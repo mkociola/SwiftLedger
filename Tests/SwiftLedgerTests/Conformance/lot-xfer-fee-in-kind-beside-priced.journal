@@ -1,0 +1,12 @@
+; A source that names its lot wants a price for each fee where any has one.
+commodity ETSY  ; lots:
+
+2025-04-01 buy
+    assets:broker    10 ETSY {$80}
+    assets:cash    $-800
+
+2025-10-15 move, two fees
+    assets:broker  -5.3 ETSY {}
+    assets:other      5 ETSY
+    expenses:fees   0.1 ETSY
+    expenses:tax    0.2 ETSY @ $90

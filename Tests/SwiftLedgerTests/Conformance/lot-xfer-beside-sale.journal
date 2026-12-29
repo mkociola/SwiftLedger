@@ -1,0 +1,17 @@
+; A transfer beside a sale: the payment is for the two units that were not
+; transferred, and the sale, written after the transfer, takes the older lot
+; the transfer brought into its account.
+
+commodity ABC  ; lots:
+
+2026-01-15 buy
+    assets:stocks      5 ABC {2026-01-02, $3}
+    assets:broker      5 ABC {2026-01-03, $4}
+    assets:cash        -$35
+
+2026-02-01 trade
+    assets:stocks      -1 ABC
+    assets:broker      1 ABC
+    assets:broker      -2 ABC
+    assets:cash        $20
+    revenues:gains

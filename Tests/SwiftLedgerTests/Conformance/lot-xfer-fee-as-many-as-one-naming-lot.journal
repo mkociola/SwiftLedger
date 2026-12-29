@@ -1,0 +1,12 @@
+; A fee of as many units as one that writes its lot is sent on too, and nothing receives it.
+commodity ETSY  ; lots:
+
+2025-04-01 buy
+    assets:broker    10 ETSY {$80}
+    assets:cash    $-800
+
+2025-10-15 move, two fees alike
+    assets:broker  -5.2 ETSY
+    assets:other      5 ETSY
+    expenses:fees   0.1 ETSY {$80}
+    expenses:tax    0.1 ETSY @ $90

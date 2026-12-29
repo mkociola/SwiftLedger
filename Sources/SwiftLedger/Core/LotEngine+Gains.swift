@@ -25,10 +25,14 @@ extension LotEngine {
     /// (`significantPlaces(of:)`). One of prices and costs that were not
     /// divided is exact, and booked whole. A gain of those digits alone still
     /// generates its posting, of zero, as hledger 2.0 generates it.
+    ///
+    /// hledger 2.0 books the gain as one amount in every commodity it was
+    /// summed in, so beside a gain of $50 one of nothing in euros is booked
+    /// as well, as `0 EUR`, and an elided posting takes both.
     mutating func realise(
         _ disposals: [Disposal], gains: [Int], in entry: Transaction, into out: inout [[Posting]],
     ) -> [Posting] {
-        guard let gained = calculatedGains(disposals, entry) else { return [] }
+        guard let gained = calculatedGains(disposals, beside: out.compactMap(\.first), entry) else { return [] }
         let calculated = gained.map(\.booked)
         for index in gains {
             for piece in out[index].indices {
@@ -38,8 +42,9 @@ extension LotEngine {
         guard !gains.isEmpty else {
             // Only a sale has a gain generated for it: units given away or
             // transferred leave what `untrackedGains` adds unbooked.
-            guard disposals.contains(where: { $0.posting.price != nil }) else { return [] }
-            return gained.filter { !$0.exact.isZero }.map { gain in
+            guard disposals.contains(where: { $0.posting.price != nil }),
+                  gained.contains(where: { !$0.exact.isZero }) else { return [] }
+            return gained.map { gain in
                 var posting = Posting(accountName: gainAccount(), amount: gain.booked)
                 posting.lotReading = LotReading(type: .gain, isGenerated: true)
                 return posting
@@ -50,9 +55,8 @@ extension LotEngine {
             written.map { entry.postings[$0].amount }.filter { $0.commodity == gain.commodity }.reduce(gain, -)
         }
         if let elided = gains.first(where: { entry.postings[$0].isElidedGain }) {
-            let left = remainders.filter { !$0.isZero }
             guard !remainders.isEmpty else { return [] }
-            out[elided] = (left.isEmpty ? remainders.prefix(1) : left[...]).map { amount in
+            out[elided] = remainders.map { amount in
                 var posting = out[elided][0]
                 posting.amount = amount
                 return posting
@@ -68,11 +72,14 @@ extension LotEngine {
     /// each in its own commodity, so that a lot bought in euros and sold
     /// for dollars realises a gain in both, as hledger 2.0 books it. A
     /// short lot covered gains what it was sold short for less what covers
-    /// it. The lots `entry` prices outside of lot tracking count as well
-    /// (`untrackedGains(in:)`). `nil` where a disposal has no price and
-    /// gives nothing away in kind, which is reported.
-    private mutating func calculatedGains(_ disposals: [Disposal], _ entry: Transaction) -> [Gain]? {
-        var amounts = untrackedGains(in: entry)
+    /// it. The lots that `postings`, those of `entry` as read so far, price
+    /// outside of lot tracking count as well (`untrackedGains(in:)`). `nil`
+    /// where a disposal has no price and gives nothing away in kind, which
+    /// is reported.
+    private mutating func calculatedGains(
+        _ disposals: [Disposal], beside postings: [Posting], _ entry: Transaction,
+    ) -> [Gain]? {
+        var amounts = untrackedGains(in: postings)
         var (isPriced, isDivided) = (true, false)
         for disposal in disposals {
             let posting = disposal.posting
@@ -126,17 +133,19 @@ extension LotEngine {
         }
     }
 
-    /// What the postings of `entry` that move no lot, but write both a lot
-    /// cost and a price, add to its gain: their units at the price, less at
+    /// What those of `postings` that move no lot, but have both a lot cost
+    /// and a price, add to its gain: their units at the price, less at
     /// the lot cost. A broker's fee taken in stock, `0.1 ETSY {$80} @ $90`
     /// in an expense account beside the sale of `-5 ETSY`, was never sold,
     /// so hledger 2.0 takes its $1 back out of the $50 the five units
     /// realise. It reads any such posting so, a virtual one or one in
     /// another commodity included, by the cost and price it writes, whatever
-    /// lots the sale took. One writing no lot cost, `0.1 ETSY @ $90` or
+    /// lots the sale took. One writing no price, `0.1 FOO {8 EUR}`, was
+    /// given its lot cost as one (`LotContext.pricingBases(_:elided:)`) and adds
+    /// nothing, in euros. One writing no lot cost, `0.1 ETSY @ $90` or
     /// `{}`, changes nothing.
-    private mutating func untrackedGains(in entry: Transaction) -> [Amount] {
-        entry.postings.flatMap { posting -> [Amount] in
+    private mutating func untrackedGains(in postings: [Posting]) -> [Amount] {
+        postings.flatMap { posting -> [Amount] in
             let quantity = posting.amount.quantity
             guard let price = posting.price, let basis = posting.costBasis, let cost = basis.cost,
                   !isTracked(posting) else { return [] }

@@ -1,0 +1,14 @@
+; A virtual posting pays for the fee, and an elided line takes what that
+; leaves over. hledger 2.0 looks for fees before it fills the line.
+commodity ABC  ; lots:
+
+2026-01-15 buy
+    assets:a      10 ABC {$3}
+    assets:cash
+
+2026-02-01 entry
+    assets:cash
+    assets:b            1 ABC
+    assets:a            -1.2 ABC
+    (expenses:v)        0.1 ABC @ $0
+    income:x            0.1 ABC {}

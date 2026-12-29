@@ -1,0 +1,10 @@
+hledger: Error: lot-xfer-fee-in-kind-beside-priced.journal:8:
+8 | 2025-10-15 move, two fees
+  |     assets:broker                                 -5.3 ETSY {}
+  |     assets:other                                   5 ETSY
+  |     expenses:fees                                  0.1 ETSY
+  |     expenses:tax                                   0.2 ETSY @ $90
+
+dispose posting has no transacted price (selling price) for ETSY
+
+Postings were read as: transfer-from, transfer-to, unclassified, unclassified; and generated: dispose, dispose.

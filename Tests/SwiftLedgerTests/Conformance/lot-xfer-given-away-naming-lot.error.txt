@@ -1,0 +1,10 @@
+hledger: Error: lot-xfer-given-away-naming-lot.journal:10-14:
+10 | 2026-02-01 entry
+   |     assets:a                                       0.1 ABC {$3} @ $3
+   |     revenue:s                                   $-90
+   |     assets:a                                      -1 ABC
+   |     expenses:fees                                  1 ABC {$70}
+
+This multi-commodity transaction is unbalanced.
+The real postings' sum should be 0 but is $-89.7
+  $0.3  +  $-90  +  -1 ABC  +  1 ABC  =  $-89.7

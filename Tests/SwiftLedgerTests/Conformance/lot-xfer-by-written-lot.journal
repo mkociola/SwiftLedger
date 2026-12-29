@@ -1,0 +1,15 @@
+; Postings naming a lot go through a transfer after the ones naming none, on
+; both sides, whatever their order.
+
+commodity ABC  ; lots:
+
+2026-01-15 buy
+    assets:stocks      5 ABC {$3}
+    assets:broker      5 ABC {$4}
+    assets:cash        -$35
+
+2026-02-01 trade
+    assets:stocks      -2 ABC {$3}
+    assets:other       2 ABC {$3}
+    assets:broker      -1 ABC
+    assets:other       1 ABC

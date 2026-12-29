@@ -1,0 +1,14 @@
+; The destination names its lot, so its units are priced at the lot's cost,
+; and no fee is split off the source. The entry does not balance, and the
+; elided gain takes what is left only with the lot checks off.
+commodity ABC  ; lots:
+
+2024-01-05 opening
+    assets:a            100 ABC {$10}
+    equity:open
+
+2024-02-05 move
+    assets:a            -10 ABC {$10}
+    assets:b            9 ABC {$10}
+    expenses:fee        1 ABC @ $40
+    revenue:gain

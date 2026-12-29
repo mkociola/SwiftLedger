@@ -1,0 +1,16 @@
+; Two sales, each of as many units as the entry is left with, share the
+; payment with the purchases beside them, all at one price per unit.
+
+commodity ABC  ; lots:
+
+2026-01-15 buy
+    assets:stocks      5 ABC {$3}
+    assets:cash        -$15
+
+2026-02-01 trade
+    assets:stocks      -2 ABC
+    assets:stocks      -2 ABC
+    assets:broker      1 ABC
+    assets:other       1 ABC
+    assets:cash        $20
+    revenues:gains

@@ -1,0 +1,14 @@
+hledger: Error: lot-xfer-returned-units-undeclared.journal:8:
+8 | 2024-02-05 move
+  |     assets:a                                       0.1 ABC
+  |     assets:a                                      -5.1 ABC {$3}
+  |     assets:b                                       5 ABC
+
+Mismatched transfer quantities for lot-tracked commodity ABC: 5.1 transferred out but 5 received.
+If the difference is a fee, you can either
+- record the fee expense in the lot-tracked commodity, with posting(s)
+  adding up to the missing quantity
+- or split the sending posting into a transfer part and fee part(s)
+  matching the fee expense(s).
+
+Postings were read as: unclassified, transfer-from, transfer-to.

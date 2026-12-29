@@ -1,0 +1,14 @@
+; A purchase of as many units as a transfer moves: hledger cannot tell the two
+; apart, prices all three postings, and has no transfer destination left.
+
+commodity ABC  ; lots:
+
+2026-01-15 buy
+    assets:stocks      5 ABC {$3}
+    assets:cash        -$15
+
+2026-02-01 trade
+    assets:stocks      -1 ABC
+    assets:broker      1 ABC
+    assets:other       1 ABC
+    assets:cash        -$10

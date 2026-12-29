@@ -1,0 +1,16 @@
+; A transfer beside a purchase of the same commodity: the payment buys the
+; two units that were not transferred, and neither the transfer nor a zero
+; beside it has a price.
+
+commodity ABC  ; lots:
+
+2026-01-15 buy
+    assets:stocks      5 ABC {$3}
+    assets:cash        -$15
+
+2026-02-01 move one and buy two
+    assets:stocks      -1 ABC {$3}
+    assets:broker      1 ABC
+    assets:broker      2 ABC
+    assets:stocks      0 ABC
+    assets:cash        -$10

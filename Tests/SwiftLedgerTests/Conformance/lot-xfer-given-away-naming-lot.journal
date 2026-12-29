@@ -1,0 +1,14 @@
+; The units are given to an expense that names a lot and writes no price,
+; beside a purchase of a tenth of one, paid by a revenue. What is left over
+; at cost is not two commodities, so nothing here is a gain.
+commodity ABC  ; lots:
+
+2026-01-15 buy
+    assets:a      10 ABC {$3}
+    assets:cash
+
+2026-02-01 entry
+    assets:a            0.1 ABC {$3}
+    revenue:s           $-90
+    assets:a            -1 ABC
+    expenses:fees       1 ABC {$70}

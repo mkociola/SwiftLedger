@@ -1,0 +1,9 @@
+hledger: Error: lot-xfer-expenses-name-lots.journal:8:
+8 | 2025-10-15 give to two expenses
+  |     assets:broker                                 -5 ETSY
+  |     expenses:fees                                  3 ETSY {$80}
+  |     expenses:tax                                   2 ETSY {$80}
+
+transfer-to posting for ETSY has no matching transfer-from posting
+
+Postings were read as: dispose, transfer-to, transfer-to.

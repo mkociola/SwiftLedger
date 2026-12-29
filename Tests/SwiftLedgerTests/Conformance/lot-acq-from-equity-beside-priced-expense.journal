@@ -1,0 +1,8 @@
+; The opening lot comes in from equity, though an expense beside it has a
+; price: only the unpriced units have to add up.
+commodity ABC  ; lots:
+
+2026-02-01 entry
+    assets:x            2 ABC {$7}
+    equity:f
+    expenses:y          1 ABC @ $9

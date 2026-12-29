@@ -1,0 +1,11 @@
+; The fee is split off once the elided line's units are known.
+commodity ABC  ; lots:
+
+2026-01-15 buy
+    assets:c      10 ABC {$4}
+    assets:cash
+
+2026-02-01 entry
+    assets:c            -3 ABC
+    assets:b
+    expenses:fee        1 ABC

@@ -1,0 +1,15 @@
+; A fee priced in dollars beside another paid in cash. hledger 2.0 guesses
+; which postings are gains before it splits the first off its source, takes
+; the $5 for one, and is left with an entry that does not balance.
+commodity ABC  ; lots:
+
+2026-01-15 buy
+    assets:a      10 ABC {$3}
+    assets:cash
+
+2026-02-01 entry
+    assets:a            -1.5 ABC
+    assets:b            1 ABC
+    expenses:fees       0.5 ABC @ $90
+    expenses:wire       $5
+    assets:cash         $-5

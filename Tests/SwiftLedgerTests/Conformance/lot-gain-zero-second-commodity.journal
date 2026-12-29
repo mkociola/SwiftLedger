@@ -1,0 +1,37 @@
+; A gain is booked in every commodity it was summed in once it is something
+; in one of them: $-50 and 0 EUR for a fee costed in euros, whether the gain
+; is generated or elided, and for a second lot sold at cost.
+
+commodity ABC  ; lots:
+commodity XYZ  ; lots:
+
+2026-01-15 buy
+    assets:stocks      20 ABC {$80}
+    assets:stocks      20 XYZ {5 EUR}
+    assets:cash        $-1600
+    assets:cash        -100 EUR
+
+2026-02-01 fee costed in euros
+    assets:stocks      -5 ABC {} @ $90
+    expenses:fees      0.1 FOO {8 EUR}
+    assets:cash        $450
+    assets:cash        -0.8 EUR
+
+2026-02-02 fee costed in euros, gain elided
+    assets:stocks      -5 ABC {} @ $90
+    expenses:fees      0.1 FOO {8 EUR}
+    assets:cash        $450
+    assets:cash        -0.8 EUR
+    revenues:gain
+
+2026-02-03 second lot sold at cost
+    assets:stocks      -4 ABC {} @ $90
+    assets:stocks      -5 XYZ {} @ 5 EUR
+    assets:cash        $360
+    assets:cash        25 EUR
+
+2026-02-04 both sold at cost
+    assets:stocks      -1 ABC {} @ $80
+    assets:stocks      -5 XYZ {} @ 5 EUR
+    assets:cash        $80
+    assets:cash        25 EUR

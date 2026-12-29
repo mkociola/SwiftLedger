@@ -1,0 +1,14 @@
+; A fee written with a total price beside an elided line. hledger 2.0 charges
+; the $40 to the line twice, `$-80`, and generates a loss of $44 where the
+; same fee written `@ $20` gives a gain of $36. SwiftLedger reads both alike.
+commodity ABC  ; lots:
+
+2024-01-05 opening
+    assets:a            10 ABC {$2}
+    equity:open
+
+2024-02-05 move
+    assets:a            -5 ABC
+    assets:b            3 ABC
+    expenses:fee        2 ABC @@ $40
+    assets:cash

@@ -1,0 +1,12 @@
+; A sale paid a dollar short, with its gain elided. hledger 2.0 loads the
+; entry with the lot checks off, where the line takes the dollar.
+commodity ABC  ; lots:
+
+2024-01-05 opening
+    assets:a            100 ABC {$10}
+    equity:open
+
+2024-02-05 sale
+    assets:a            -1 ABC @ $9
+    assets:cash         $8
+    revenue:gain

@@ -1,0 +1,9 @@
+hledger: Error: lot-xfer-fee-names-lot-priced.journal:8:
+8 | 2025-10-15 move, fee at a price
+  |     assets:broker                                 -5.1 ETSY {}
+  |     assets:other                                   5 ETSY {}
+  |     expenses:fees                                  0.1 ETSY {$80} @ $90
+
+lot transfers should have no transacted price
+
+Postings were read as: transfer-from, transfer-to, transfer-to; and generated: transfer-from.

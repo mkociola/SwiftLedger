@@ -1,0 +1,13 @@
+; A lot cost written with more than twenty decimals is exact, and was not
+; divided out of a total: the gain written beside the sale is the right one.
+
+commodity ABC  ; lots:
+
+2026-01-15 buy
+    assets:stocks      3 ABC {$1.000000000000000000001}
+    assets:cash
+
+2026-02-01 sell
+    assets:stocks      -1 ABC {} @ $2
+    assets:cash        $2
+    revenues:gain      -$0.999999999999999999999

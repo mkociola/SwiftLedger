@@ -1,0 +1,11 @@
+hledger: Error: lot-xfer-fee-beside-cash-fee.journal:10-15:
+10 | 2026-02-01 entry
+   |     assets:a                                      -1.5 ABC
+   |     assets:b                                       1 ABC
+   |     expenses:fees                                  0.5 ABC @ $90
+   |     expenses:wire                                 $5
+   |     assets:cash                                  $-5
+
+This multi-commodity transaction is unbalanced.
+The real postings' sum should be 0 but is $40, -0.5 ABC
+  -1.5 ABC  +  1 ABC  +  $45  +  $-5  =  $40, -0.5 ABC  (excluding gain postings)

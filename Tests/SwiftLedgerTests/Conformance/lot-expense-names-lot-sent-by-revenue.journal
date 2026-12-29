@@ -1,0 +1,6 @@
+; A revenue sends units to an expense that names a lot, in a commodity no line
+; declares: neither account holds lots, and nothing is a transfer.
+
+2026-02-01 entry
+    expenses:s          2 ABC {$3}
+    income:b            -2 ABC

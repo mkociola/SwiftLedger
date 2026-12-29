@@ -12,9 +12,11 @@ extension LotEngine {
     ) -> [Posting] {
         let posting = postings[index]
         guard let parts = take(posting, for: "disposal", entry, index) else { return [posting] }
-        let isInKind = isInKind(index, in: postings)
+        moves.taken[index] = parts
+        let isFee = moves.fees.indices.contains(index)
+        let isInKind = isInKind(index, of: postings, moves)
         moves.disposals.append(Disposal(posting: posting, index: index, parts: parts, isInKind: isInKind))
-        return split(posting, into: parts, as: .dispose)
+        return split(posting, into: parts, as: .dispose, generated: isFee)
     }
 
     /// Takes the units `posting` moves out of the lots of its account that
@@ -43,10 +45,8 @@ extension LotEngine {
         }
         let available = matches.reduce(Decimal.zero) { $0 + lots[$1].quantity }
         guard available >= quantity else {
-            // A fee split off a transfer is shown as the fee writes it.
-            let isWritten = entry.postings[index].amount == posting.amount
             fail(.insufficientLots, "Insufficient lots for commodity \(commodity) in account \(account): need "
-                + "\(shown(quantity, places: isWritten ? writtenPlaces(of: [index], in: entry) : nil)) but only "
+                + "\(shown(quantity, places: writtenPlaces(of: [index], in: entry))) but only "
                 + "\(shown(available, places: matches.map { lots[$0].places }.max())) available", in: entry, at: index)
             return nil
         }
@@ -240,17 +240,20 @@ extension LotEngine {
     }
 
     /// Whether a unit cost was divided out of a total and did not come out
-    /// even, or not within twenty places: `{{$10}}` for three units.
+    /// even: `{{$10}}` for three units. Such a cost has more than
+    /// twenty places and thirty digits or so, where one written with as many
+    /// places, `$0.000000000000000000001` for a unit traded by the
+    /// quintillion, has few digits.
     static func isQuotient(_ unitCost: Amount) -> Bool {
-        places(of: unitCost.quantity) > 20
+        places(of: unitCost.quantity) > 20 && unitCost.quantity.significand.description.count > 24
     }
 
     /// What `quantity` of `whole` units costing `cost` in all, `unit` each,
-    /// cost: the units at that cost, where it is a number of twenty places
-    /// at most, and otherwise their share of the total, to twenty places. A
-    /// third of $100 repeats past the 38 digits a `Decimal` holds, and the
-    /// rest of the lot, what is left once it is taken away, would be rounded
-    /// again, so the costs of a lot sold off in parts, and the gains they
+    /// cost: the units at that cost, where it is no quotient
+    /// (`isQuotient(_:)`), and otherwise their share of the total, to twenty
+    /// places. A third of $100 repeats past the 38 digits a `Decimal` holds,
+    /// and the rest of the lot, what is left once it is taken away, would be
+    /// rounded again, so the costs of a lot sold off in parts, and the gains they
     /// realise, would not add up to its cost. Twenty places leave every
     /// share and every rest exact, as hledger 2.0 keeps them, but for a cost
     /// so large that a `Decimal` holds fewer.

@@ -1,0 +1,9 @@
+hledger: Error: lot-acq-basis-beside-sale-elsewhere.journal:10-13:
+10 | 2026-02-01 trade
+   |     assets:broker                                  5 ABC {$5}
+   |     assets:stocks                                 -5 ABC @ $6
+   |     assets:cash                                   $5
+
+This multi-commodity transaction is unbalanced.
+The real postings' sum should be 0 but is $-25, 5 ABC
+  5 ABC  +  $-30  +  $5  =  $-25, 5 ABC
