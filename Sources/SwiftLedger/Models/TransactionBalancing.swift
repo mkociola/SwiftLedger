@@ -84,7 +84,7 @@ enum TransactionBalancing {
             of: Array(priced[..<postings.count]), amountPlaces: amountPlaces, written: written, formats: formats,
         )
         let gains = gains(in: postings, written: written, formats: formats, lots: &lots)
-        let verdict = { (priced: [Posting], kind: Posting.Kind) in
+        let verdict = { (priced: [Posting], kind: Posting.Kind) -> BalanceVerdict in
             let counted = priced.indices.filter { priced[$0].kind == kind && !(kind == .real && gains.contains($0)) }
             // A cost that conversion postings record too is still written.
             let costed = counted.map { index in

@@ -14,7 +14,7 @@ SwiftLedger parses `.ledger` / `.journal` files, enforces double-entry balance r
 
 ## Requirements
 
-- Swift 6.0+
+- Swift 6.3+
 - iOS 17+ / macOS 14+
 
 ## Installation
