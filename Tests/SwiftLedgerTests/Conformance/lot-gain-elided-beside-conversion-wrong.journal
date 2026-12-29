@@ -1,0 +1,14 @@
+; As lot-gain-elided-beside-conversion, with nothing left over for the elided
+; line, which is no gain of $3.
+commodity ABC  ; lots:
+
+2026-01-01 buy
+    assets:a    1 ABC {$2}
+    assets:cash  $-2
+
+2026-02-01 sell
+    assets:a    -1 ABC @ $5
+    equity:conversion    1 ABC
+    equity:conversion    $-5
+    assets:cash    $5
+    revenues:gain

@@ -102,4 +102,14 @@ import Testing
         #expect(postings.last?.accountName == "revenues:gain")
         #expect(postings.last?.amount.quantity == -4)
     }
+
+    /// A failed transfer gives its fee back before the entry goes on, so the
+    /// purchase for euros finds the pool in dollars and is refused, and the
+    /// lots shown are the ones a later sale may take.
+    @Test
+    func `a failed transfer leaves its pool as it was`() throws {
+        let (_, ledger) = try #require(try LotRebuildTests.read("lot-xfer-fee-pooled-other-currency"))
+        #expect(ledger.checkLots().map(\.kind) == [.noLotsAvailable, .mixedPoolCommodities])
+        #expect(ledger.lots().map(\.amount.quantity) == [1])
+    }
 }

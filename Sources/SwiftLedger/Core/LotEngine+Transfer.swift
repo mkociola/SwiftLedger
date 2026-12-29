@@ -169,15 +169,8 @@ extension LotEngine {
     /// holds of that lot already, where it went away and came back, so that
     /// one lot is taken from as one, as hledger 2.0 takes it, or else as a
     /// lot of its own, and to its AVERAGE pool, if it has one.
-    ///
-    /// A pool averages one commodity. The units of a failed transfer that
-    /// come back (`rejoinFees(_:into:of:from:)`) after the entry bought
-    /// others for another commodity find a pool they cannot join. They are
-    /// left out, of the lots held as of the pool, the entry being reported
-    /// already.
     mutating func hold(_ part: Part, in holding: Holding) {
         if let key = poolKey(of: holding), let cost = part.cost {
-            if let pool = pools[key], pool.cost.commodity != cost.commodity { return }
             let added = Pool(quantity: part.quantity, cost: cost, unitCost: part.basis.cost)
             pools[key] = pools[key]?.adding(added) ?? added
         }

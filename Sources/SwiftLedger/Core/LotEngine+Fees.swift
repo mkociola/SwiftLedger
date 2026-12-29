@@ -106,13 +106,38 @@ extension LotEngine {
         }
         failures.replaceSubrange(before..., with: reported)
         for source in Set(fees.payers) where failed.contains(source) && !unsold.contains(source) {
-            let holding = Holding(
-                account: written.postings[source].accountName, commodity: written.postings[source].amount.commodity,
-            )
-            for index in [source] + fees.indices.filter({ fees.written($0) == source }) {
-                moves.taken[index]?.forEach { hold($0, in: holding) }
-                out[index] = index == source ? [written.postings[source]] : []
+            guard giveBack(source, of: written, &moves) else { continue }
+            for index in fees.indices where fees.written(index) == source {
+                out[index] = []
             }
+            out[source] = [written.postings[source]]
         }
+    }
+
+    /// Puts back what the sources of `commodity` that failed took, as soon as
+    /// its transfers are done with, so that whatever the entry does next
+    /// finds the lots as they were.
+    mutating func giveBackFailed(_ commodity: String, of written: Transaction, _ moves: inout Moves) {
+        let failed = Set(failures[moves.before...].compactMap(\.postingIndex).map(moves.fees.written))
+        for source in Set(moves.fees.payers) where failed.contains(source) {
+            guard written.postings[source].amount.commodity == commodity else { continue }
+            _ = giveBack(source, of: written, &moves)
+        }
+    }
+
+    /// Puts back the lots the source at `source` and its fees took, and says
+    /// whether it could. An AVERAGE pool averages one commodity, and one the
+    /// entry emptied and filled again for another takes nothing back: the
+    /// fee is left paid then, so that the lots shown stay the lots held.
+    private mutating func giveBack(_ source: Int, of written: Transaction, _ moves: inout Moves) -> Bool {
+        let (account, commodity) = (written.postings[source].accountName, written.postings[source].amount.commodity)
+        let holding = Holding(account: account, commodity: commodity)
+        let indices = [source] + moves.fees.indices.filter { moves.fees.written($0) == source }
+        let parts = indices.flatMap { moves.taken[$0] ?? [] }
+        if let pool = poolKey(of: holding).flatMap({ pools[$0] }),
+           parts.contains(where: { $0.cost.map { $0.commodity != pool.cost.commodity } ?? false }) { return false }
+        parts.forEach { hold($0, in: holding) }
+        indices.forEach { moves.taken[$0] = nil }
+        return true
     }
 }

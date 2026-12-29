@@ -1,0 +1,12 @@
+; As lot-gain-price-in-lot-commodity, where only the lot written makes ABC
+; lotful.
+
+2026-01-01 buy
+    assets:a    1 ABC {$1.9}
+    assets:cash  $-1.9
+
+2026-02-01 sell
+    assets:a    -1 ABC {} @ $4.9
+    assets:cash    $5
+    assets:x    -1 EUR @ 0.1 ABC
+    income:profit    $-3

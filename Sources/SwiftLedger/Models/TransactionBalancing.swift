@@ -130,11 +130,11 @@ enum TransactionBalancing {
         let priced = lots.balancing(postings, places: amountPlaces, keepingFees: true)
         let real = priced.indices.filter { priced[$0].kind == .real }
         // hledger 2.0 guesses at a gain by what is left at cost alone, to the
-        // last digit. Two commodities may be an exchange, but only where an
-        // unpriced posting moves one of them in lots: `$2` and `-5 EUR` left
-        // beside a sale in euros are the gain, and not one paying for the
-        // other. An asset or liability moves lots of a commodity no line
-        // declares lotful once any posting of the entry writes a lot of it.
+        // last digit. Two commodities may be an exchange, but only where one
+        // of them is lotful: `$2` and `-5 EUR` left beside a sale in euros
+        // are the gain, and not one paying for the other. One no line
+        // declares lotful is once any posting of the entry writes a lot of
+        // it, where an asset or liability moves it or a price is in it.
         let named = Set(real.filter { priced[$0].costBasis != nil }.map { priced[$0].amount.commodity })
         let holders = Set(real.filter { [.asset, .liability].contains(lots.type(of: priced[$0])?.base) }
             .map { priced[$0].accountName })
@@ -142,11 +142,11 @@ enum TransactionBalancing {
         let gains = lots.gains(in: real.map { priced[$0] }) { group in
             let left = residuals(of: group, places: [:])
             guard left.count == 2, (left[0].quantity < 0) != (left[1].quantity < 0) else { return left.isEmpty }
-            return group.contains { posting in
-                let commodity = posting.amount.commodity
-                guard posting.price == nil, left.contains(where: { $0.commodity == commodity }) else { return false }
-                return posting.costBasis != nil || lotCommodities.contains(commodity)
-                    || named.contains(commodity) && holders.contains(posting.accountName)
+            return left.contains { lotCommodities.contains($0.commodity) } || group.contains { posting in
+                let commodity = posting.price?.amount.commodity ?? posting.amount.commodity
+                guard left.contains(where: { $0.commodity == commodity }) else { return false }
+                return named.contains(commodity) && (posting.price != nil || posting.costBasis != nil
+                    || holders.contains(posting.accountName))
             }
         }
         return gains.sorted().map { real[$0] }

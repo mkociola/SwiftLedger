@@ -1,0 +1,13 @@
+hledger: Error: lot-gain-elided-beside-conversion-wrong.journal:9:
+9 | 2026-02-01 sell
+  |     assets:a                                      -1 ABC @ $5
+  |     equity:conversion                              1 ABC
+  |     equity:conversion                            $-5
+  |     assets:cash                                   $5
+  |     revenues:gain
+
+This disposal's realised gain amount is wrong.
+  written:    $0, 0 ABC
+  calculated: $-3
+
+Postings were read as: dispose, unclassified, unclassified, unclassified, gain.

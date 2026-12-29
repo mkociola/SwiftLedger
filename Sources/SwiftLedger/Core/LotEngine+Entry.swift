@@ -123,7 +123,9 @@ extension LotEngine {
                 continue
             }
             switch moves.types[index] {
-            case .transferFrom, .transferTo: transfer(index, of: postings, in: entry, &moves, into: &out)
+            case .transferFrom, .transferTo:
+                transfer(index, of: postings, in: entry, &moves, into: &out)
+                giveBackFailed(postings[index].amount.commodity, of: entry, &moves)
             case .dispose: out[index] = dispose(index, of: postings, in: entry, into: &moves)
             case .acquire: out[index] = [acquire(index, of: postings, in: entry)]
             default:

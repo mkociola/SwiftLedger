@@ -164,7 +164,13 @@ extension JournalParser {
             let noGains = [Bool](repeating: false, count: rawPostings.count)
             return (noGains, lots.withoutRedundantCosts(written, places: nil))
         }
-        let gainAccounts = lots.gains(rawPostings.map(\.accountName), among: written)
+        // A sale whose price conversion postings record is no disposal here:
+        // hledger 2.0 fills an elided gain beside it as it fills any line,
+        // and checks it as a gain only then. It pairs conversion postings
+        // written next to each other, so the elided lines count as lines.
+        let lines = rawPostings.indices.map { amounts[$0] ?? Self.posting(from: rawPostings[$0], amount: Self.zero) }
+        let sold = zip(lots.withoutRedundantCosts(lines, places: nil), amounts).filter { $1 != nil }.map(\.0)
+        let gainAccounts = lots.gains(rawPostings.map(\.accountName), among: sold)
         let gains = rawPostings.indices.map { rawPostings[$0].kind == .real && gainAccounts[$0] }
         // hledger 2.0 infers one gain at most, the disposal's.
         guard gains.indices.count(where: { gains[$0] && amounts[$0] == nil }) <= 1 else {
