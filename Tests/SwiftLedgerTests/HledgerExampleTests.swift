@@ -52,6 +52,7 @@ import Testing
             try HledgerConformanceTests.compare(
                 path, at: Self.directory.appending(path: path),
                 with: Self.tests.appending(path: "HledgerExamples/\(path)"),
+                year: 2026, // The one Scripts/hledger-fixtures.sh gives hledger.
             )
         } when: {
             Self.knownDivergences.contains(path)

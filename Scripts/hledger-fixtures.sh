@@ -147,6 +147,9 @@ examples() {
     exit 1
   fi
   cd "$root/Examples/hledger/examples"
+  # Some examples leave the year out of their dates, which hledger reads as
+  # this year. HledgerExampleTests reads them in the same one.
+  hledger() { command hledger --today=2026-01-01 "$@"; }
   rm -rf "$tests/HledgerExamples"
   # The extensions HledgerExampleTests looks for.
   find . -type f \( -name '*.journal' -o -name '*.hledger' -o -name '*.ledger' \

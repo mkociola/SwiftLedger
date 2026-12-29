@@ -76,7 +76,17 @@ import Testing
     /// Compares SwiftLedger's reading of the journal `file` with the fixtures
     /// the script wrote for it, whose paths all start with `fixtures`. `name`
     /// is what a failure calls the journal.
-    static func compare(_ name: String, at file: URL, with fixtures: URL) throws {
+    ///
+    /// `year` is the one a date that leaves it out is read in, where the
+    /// fixtures were not made in the current one.
+    static func compare(_ name: String, at file: URL, with fixtures: URL, year: Int? = nil) throws {
+        let parse = {
+            try JournalParser().parse(fileAt: file) { url in
+                let data = try Data(contentsOf: url)
+                guard let year, url == file.standardizedFileURL else { return data }
+                return Data("Y \(year)\n".utf8) + data
+            }
+        }
         let fixture = { (suffix: String) in URL(fileURLWithPath: fixtures.path + suffix) }
         let text = { (suffix: String) in try? String(contentsOf: fixture(suffix), encoding: .utf8) }
 
@@ -84,7 +94,7 @@ import Testing
             // hledger refused the file, so SwiftLedger has to refuse it too.
             // What it refuses it for is not compared: the messages are
             // hledger's, and only the verdict is the contract.
-            if let journal = try? JournalParser().parse(fileAt: file) {
+            if let journal = try? parse() {
                 Issue.record(
                     """
                     hledger refuses \(name) and SwiftLedger read \(journal.transactions.count) \
@@ -97,7 +107,7 @@ import Testing
             return
         }
 
-        let journal = try JournalParser().parse(fileAt: file)
+        let journal = try parse()
         let ledger = Ledger(journal: journal)
         let failures = checkFailures(ledger)
         if let message = text(".check.txt") {
