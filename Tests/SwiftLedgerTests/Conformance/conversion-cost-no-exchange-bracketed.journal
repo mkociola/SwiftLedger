@@ -1,0 +1,8 @@
+; As conversion-cost-no-exchange, among balanced virtual postings.
+
+2026-02-01 sell
+    [assets:a]           -1 ABC @ 3 EUR
+    [equity:conversion]  1 ABC
+    [equity:conversion]  -3 EUR
+    [assets:cash]        4 EUR
+    [income:x]           $-1

@@ -1,0 +1,11 @@
+hledger: Error: conversion-cost-no-exchange.journal:5-10:
+5 | 2026-02-01 sell
+  |     assets:a                                      -1 ABC @ 3 EUR
+  |     equity:conversion                              1 ABC
+  |     equity:conversion                             -3 EUR
+  |     assets:cash                                    4 EUR
+  |     income:x                                     $-1
+
+This multi-commodity transaction is unbalanced.
+The real postings' sum should be 0 but is $-1, 1 EUR
+  -1 ABC  +  1 ABC  +  -3 EUR  +  4 EUR  +  $-1  =  $-1, 1 EUR

@@ -1,0 +1,13 @@
+; As conversion-cost-no-exchange, for the sale of a lot.
+commodity ABC  ; lots:
+
+2026-01-01 buy
+    assets:a     5 ABC {$2}
+    assets:cash  $-10
+
+2026-02-01 sell
+    assets:a           -1 ABC {$2} @ 3 EUR
+    equity:conversion  1 ABC
+    equity:conversion  -3 EUR
+    assets:cash        4 EUR
+    income:profit      $-1
