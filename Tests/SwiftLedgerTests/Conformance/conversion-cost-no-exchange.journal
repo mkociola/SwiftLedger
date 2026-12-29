@@ -1,0 +1,10 @@
+; Conversion postings record the cost of the sale, so it counts for nothing in
+; the balance. It is written all the same, and hledger 2.0 infers no exchange
+; beside a cost: the 1 EUR and $-1 left over are an entry off balance.
+
+2026-02-01 sell
+    assets:a           -1 ABC @ 3 EUR
+    equity:conversion  1 ABC
+    equity:conversion  -3 EUR
+    assets:cash        4 EUR
+    income:x           $-1

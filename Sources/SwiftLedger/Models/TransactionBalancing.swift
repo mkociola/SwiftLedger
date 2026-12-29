@@ -84,18 +84,21 @@ enum TransactionBalancing {
             of: Array(priced[..<postings.count]), amountPlaces: amountPlaces, written: written, formats: formats,
         )
         let gains = gains(in: postings, written: written, formats: formats, lots: &lots)
-        let real = { (priced: [Posting]) in
-            let counted = priced.indices.filter { priced[$0].kind == .real && !gains.contains($0) }
-            return verdict(of: counted.map { priced[$0] }, places: places)
+        let verdict = { (priced: [Posting], kind: Posting.Kind) in
+            let counted = priced.indices.filter { priced[$0].kind == kind && !(kind == .real && gains.contains($0)) }
+            // A cost that conversion postings record too is still written.
+            let costed = counted.map { index in
+                var posting = priced[index]
+                if index < postings.count { posting.price = posting.price ?? postings[index].price }
+                return posting
+            }
+            return verdict(of: counted.map { priced[$0] }, costed: costed, places: places)
         }
         // A virtual fee's split has no real posting to pay: it goes unsplit.
-        if case .unbalanced = real(priced), priced.count > postings.count {
+        if case .unbalanced = verdict(priced, .real), priced.count > postings.count {
             priced = lots.balancing(postings, places: amountPlaces, keepingFees: true)
         }
-        return (
-            real(priced),
-            verdict(of: priced.filter { $0.kind == .balancedVirtual }, places: places),
-        )
+        return (verdict(priced, .real), verdict(priced, .balancedVirtual))
     }
 
     /// `postings`, an entry built in code, with the lines it took from an
@@ -232,7 +235,16 @@ enum TransactionBalancing {
         return (format ?? CommodityFormat()).writtenFractionDigits(of: amount.quantity)
     }
 
-    private static func verdict(of group: [Posting], places: [String: Int]) -> BalanceVerdict {
+    /// Whether `group`, one balancing group with its postings priced at what
+    /// they balance at, balances to `places`.
+    ///
+    /// `costed` is the group with every cost the entry writes, those that
+    /// `LotContext.withoutRedundantCosts(_:places:)` took off it as well:
+    /// they count for nothing in the sums, but hledger 2.0 infers no
+    /// exchange beside one.
+    private static func verdict(
+        of group: [Posting], costed: [Posting], places: [String: Int],
+    ) -> BalanceVerdict {
         // Step 1: what each posting contributes, a priced one at its cost.
         let residuals = residuals(of: group, places: places)
         guard !residuals.isEmpty else { return .balanced }
@@ -240,7 +252,7 @@ enum TransactionBalancing {
         // Step 2: the amounts as written, keyed by commodity and price. A
         // priced sum goes only when it is exactly zero; an unpriced one goes
         // when rounding calls it zero.
-        let left = sums(group.map { (Key($0), $0.amount) })
+        let left = sums(costed.map { (Key($0), $0.amount) })
             .filter { entry in
                 guard entry.key.price != nil else { return !isZero(entry.amount, places: places) }
                 return entry.amount.quantity != Decimal.zero
@@ -256,7 +268,7 @@ enum TransactionBalancing {
         // carries it, so `4 AAPL @@ 1500 USD`, `6 AAPL @@ 1500 USD` and
         // `-10 AAPL @@ 1500 USD` move nothing and still cost 1500.
         let costs = sums(
-            group.filter { $0.price != nil }.map { ($0.atCost.commodity, $0.atCost) },
+            costed.filter { $0.price != nil }.map { ($0.atCost.commodity, $0.atCost) },
         )
         guard costs.allSatisfy({ isZero($0.amount, places: places) }) else { return .unbalanced(residuals) }
 

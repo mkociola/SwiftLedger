@@ -1,0 +1,8 @@
+; Conversion postings with no cost to record: what is left over is an exchange.
+
+2026-02-01 sell
+    assets:a           -1 ABC
+    equity:conversion  1 ABC
+    equity:conversion  -3 EUR
+    assets:cash        4 EUR
+    income:x           $-1
