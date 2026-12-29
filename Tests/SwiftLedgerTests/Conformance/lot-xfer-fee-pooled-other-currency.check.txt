@@ -1,0 +1,11 @@
+hledger: Error: lot-xfer-fee-pooled-other-currency.journal:10:
+10 | 2026-02-01 move
+   |     assets:a                                      -3 ABC
+   |     assets:b                                       2 ABC
+   |     expenses:fee                                   1 ABC
+   |     assets:a                                       4 ABC @ 4 EUR
+   |     assets:cash                                  -16 EUR
+
+no ABC lots available for transfer from account assets:a on 2026-02-01
+
+Postings were read as: transfer-from, transfer-to, unclassified, acquire, unclassified; and generated: dispose.

@@ -758,6 +758,21 @@ commodity "BRK.B"
     Assets:Reserve         2 VTI {}
     Assets:Checking        -$190.00
 
+; A share bought in dollars and sold for euros gains in both: the dollars it
+; cost, and the euros it fetched. With no Gain account written to, hledger 2.0
+; takes the two income lines for the gain, since they are what is left over
+; once the euros have paid for the sale.
+
+2024-03-31 Bought a share in dollars
+    Assets:Dealing         1 VTI {$96.00}
+    Assets:Checking        -$96.00
+
+2024-03-31 Sold it for euros
+    Assets:Dealing         -1 VTI {$96.00} @ €90,00
+    Assets:EuroAccount     €90,00
+    Income:Dealing         $96.00
+    Income:Dealing         -€90,00
+
 ; A commodity line tagged lots: tracks every unit of the commodity in lots,
 ; so a line giving units away takes them from one even when it writes no
 ; amount: the elided Assets:Gifts below gives up the two shares bought the

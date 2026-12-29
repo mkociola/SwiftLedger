@@ -77,4 +77,29 @@ import Testing
         #expect(sold.costBasis?.cost?.quantity == 3)
         #expect(ledger.balance(for: "revenues:gain").map(\.quantity) == [-2])
     }
+
+    /// A fee of $10 for three units is paid for with $10, and not with three
+    /// times a third of it, which would leave the elided line a last digit.
+    @Test
+    func `a fee at a total price that divides unevenly leaves no cash over`() throws {
+        let text = """
+        commodity ABC  ; lots:
+
+        2026-01-01 buy
+            assets:a      10 ABC {$2}
+            assets:cash   $-20
+
+        2026-02-01 move
+            assets:a      -5 ABC
+            assets:b      2 ABC
+            expenses:fee  3 ABC @@ $10
+            assets:cash
+        """
+        let ledger = try Ledger(journal: JournalParser().parse(text))
+        #expect(ledger.checkLots().isEmpty)
+        let postings = try #require(ledger.transactions().last).postings
+        #expect(!postings.contains { $0.accountName == "assets:cash" && !$0.amount.isZero })
+        #expect(postings.last?.accountName == "revenues:gain")
+        #expect(postings.last?.amount.quantity == -4)
+    }
 }

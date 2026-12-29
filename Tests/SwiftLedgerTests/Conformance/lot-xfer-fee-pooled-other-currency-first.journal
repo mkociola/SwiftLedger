@@ -1,0 +1,15 @@
+; As lot-xfer-fee-pooled-other-currency, with the purchase written before the
+; transfer: the fee empties the dollar pool, so the euros start a new one, and
+; the transfer has the units it sends.
+commodity ABC  ; lots: AVERAGE
+
+2026-01-01 buy
+    assets:a    1 ABC {$2}
+    assets:cash  $-2
+
+2026-02-01 move
+    assets:a    4 ABC @ 4 EUR
+    assets:a    -3 ABC
+    assets:b    2 ABC
+    expenses:fee    1 ABC
+    assets:cash    -16 EUR

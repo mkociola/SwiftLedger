@@ -68,6 +68,8 @@ extension LotEngine {
             for taker in takers {
                 let digits = WrittenDigits(amount: entry.writtenDigits?[taker].amount)
                 var fee = postings[source].paying(priced[taker])
+                // Each side of a transfer shows the fee's price per unit.
+                fee.price = fee.price.map { .perUnit($0.cost(of: fee.amount.quantity) / fee.amount.quantity) }
                 postings.append(fee)
                 priced.append(fee)
                 fee.price = nil

@@ -151,6 +151,21 @@ import Testing
         }
     }
 
+    /// A posting keeps the mark of an elided gain when an app reuses it, and
+    /// the mark excuses nothing in an entry that disposes of no lot.
+    @Test
+    func `an elided gain reused beside no disposal has to balance`() throws {
+        let (journal, _) = try #require(try Self.read("lot-gain-elided-unbalanced-sale"))
+        let sale = try #require(journal.transactions.last)
+        let gain = try #require(sale.postings.first { $0.isElidedGain })
+        let cash = Posting(accountName: "assets:cash", amount: Amount(quantity: 10, commodity: "$"))
+        for lots in [nil, journal] {
+            #expect(throws: LedgerError.unbalancedTransaction(commodity: "$", imbalance: 10)) {
+                try Transaction(date: sale.date, description: "x", postings: [cash, gain], balancedIn: lots)
+            }
+        }
+    }
+
     // MARK: - Helpers
 
     /// The journal `name` and its ledger, or `nil` for one the parser

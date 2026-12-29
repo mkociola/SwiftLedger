@@ -171,7 +171,10 @@ extension JournalParser {
             throw LedgerError.multipleElidedPostings
         }
         let elided = rawPostings.indices.filter { rawPostings[$0].amount == nil && !gains[$0] }
-        return (gains, lots.balancing(written, elided: elided.map { rawPostings[$0].accountName }))
+        return (gains, lots.balancing(
+            written, elided: elided.map { rawPostings[$0].accountName },
+            fillsReal: elided.contains { rawPostings[$0].kind == .real },
+        ))
     }
 
     /// What an elided amount with nothing to balance against reads as: zero

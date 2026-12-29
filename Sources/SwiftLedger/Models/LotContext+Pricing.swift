@@ -12,17 +12,19 @@ extension LotContext {
     /// which pays for it: `-0.01 ETH @ $3500` comes after the postings, and
     /// the source is left with `-9.99 ETH`. hledger 2.0 does so only in a
     /// journal that tags some commodity `lots:`, and refuses an entry whose
-    /// fee writes a total, `@@ $35`, and which no elided line balances: the
-    /// split does not pay for it there. Beside an elided line it does here,
-    /// as at the same price per unit, where hledger charges the line for it
-    /// a second time. With `keepingFees` nothing is split off, which is how hledger 2.0
-    /// guesses which postings are gains.
+    /// fee writes a total, `@@ $35`, and which no elided real line balances:
+    /// the split does not pay for it there. Beside one it does here, as at
+    /// the same price per unit, where hledger charges the line for it a
+    /// second time. With `keepingFees` nothing is split off, which is how
+    /// hledger 2.0 guesses which postings are gains.
     ///
     /// `elided` names the accounts of the entry's postings that write no
-    /// amount yet. `places` gives the places each posting writes its amount
-    /// to, where they are known.
+    /// amount yet, and `fillsReal` says whether one of them is real, which
+    /// alone can pay for a fee. `places` gives the places each posting
+    /// writes its amount to, where they are known.
     mutating func balancing(
-        _ postings: [Posting], elided: [String] = [], places: [Int]? = nil, keepingFees: Bool = false,
+        _ postings: [Posting], elided: [String] = [], fillsReal: Bool = false, places: [Int]? = nil,
+        keepingFees: Bool = false,
     ) -> [Posting] {
         let postings = withoutRedundantCosts(postings, places: places)
         // Most entries hold no lot, and nothing below changes one of them.
@@ -32,7 +34,7 @@ extension LotContext {
             priced[index].price = postings[index].price
         }
         guard !lotCommodities.isEmpty, !keepingFees else { return priced }
-        let isFilled = !elided.isEmpty || postings.contains(where: \.isElided)
+        let isFilled = fillsReal || postings.contains { $0.isElided && $0.kind == .real }
         // What an elided line is filled with is not known yet.
         for (source, takers) in feeSplits(in: priced, countingElided: false).sorted(by: { $0.key < $1.key }) {
             for taker in takers where priced[taker].price != nil {
@@ -130,11 +132,12 @@ extension LotContext {
 
 extension Posting {
     /// The part of this source of a transfer that pays `fee`, at the fee's
-    /// price per unit.
+    /// price. It moves as many units, so a total stays the total: $10 for
+    /// three units, a third at a time, would pay $9.99…9 of it.
     func paying(_ fee: Posting) -> Posting {
         var part = self
         part.amount = fee.amount.negated
-        part.price = fee.price.map { .perUnit($0.cost(of: fee.amount.quantity) / fee.amount.quantity) }
+        part.price = fee.price
         part.balanceAssertion = nil
         return part
     }

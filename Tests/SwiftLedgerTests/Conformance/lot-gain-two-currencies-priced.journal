@@ -1,0 +1,14 @@
+; A lot bought in dollars and sold for euros, its gain written in both. The $2
+; and -5 EUR are left over once the sale is paid for, and hledger 2.0 reads
+; them as the gain, not as one currency changed for the other.
+commodity ABC  ; lots:
+
+2026-01-01 buy
+    assets:a    10 ABC {$2}
+    assets:cash  $-20
+
+2026-02-01 sell
+    assets:a    -1 ABC {} @ 5 EUR
+    assets:cash    5 EUR
+    income:profit    $2
+    income:profit    -5 EUR

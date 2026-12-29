@@ -130,11 +130,24 @@ enum TransactionBalancing {
         let priced = lots.balancing(postings, places: amountPlaces, keepingFees: true)
         let real = priced.indices.filter { priced[$0].kind == .real }
         // hledger 2.0 guesses at a gain by what is left at cost alone, to the
-        // last digit: two commodities may be an exchange, whatever has a
-        // price beside them.
+        // last digit. Two commodities may be an exchange, but only where an
+        // unpriced posting moves one of them in lots: `$2` and `-5 EUR` left
+        // beside a sale in euros are the gain, and not one paying for the
+        // other. An asset or liability moves lots of a commodity no line
+        // declares lotful once any posting of the entry writes a lot of it.
+        let named = Set(real.filter { priced[$0].costBasis != nil }.map { priced[$0].amount.commodity })
+        let holders = Set(real.filter { [.asset, .liability].contains(lots.type(of: priced[$0])?.base) }
+            .map { priced[$0].accountName })
+        let lotCommodities = lots.lotCommodities
         let gains = lots.gains(in: real.map { priced[$0] }) { group in
             let left = residuals(of: group, places: [:])
-            return left.isEmpty || left.count == 2 && (left[0].quantity < 0) != (left[1].quantity < 0)
+            guard left.count == 2, (left[0].quantity < 0) != (left[1].quantity < 0) else { return left.isEmpty }
+            return group.contains { posting in
+                let commodity = posting.amount.commodity
+                guard posting.price == nil, left.contains(where: { $0.commodity == commodity }) else { return false }
+                return posting.costBasis != nil || lotCommodities.contains(commodity)
+                    || named.contains(commodity) && holders.contains(posting.accountName)
+            }
         }
         return gains.sorted().map { real[$0] }
     }
@@ -341,46 +354,6 @@ public extension Transaction {
         TransactionBalancing.verdicts(
             of: postings, formats: formats, lots: journal.map(LotContext.init(journal:)) ?? LotContext(),
         )
-    }
-}
-
-extension Transaction {
-    /// Throws for the first group that does not balance, real postings first,
-    /// so that the message an ordinary mistake produces is the ordinary one.
-    /// The commodity named is the first one the group is off in, in the order
-    /// the entry writes them. An exchange is not an error.
-    ///
-    /// An entry with two or more postings to Conversion accounts, of any
-    /// kind, records its conversion with them, so hledger 2.0 refuses a cost
-    /// on one of them, which would say the conversion twice. A lone priced
-    /// conversion posting is an ordinary exchange.
-    /// An elided gain takes what is left in `hledger -I`: `checkLots()` reports it.
-    static func requireBalanced(
-        _ postings: [Posting],
-        written: [WrittenDigits]? = nil,
-        formats: [String: CommodityFormat]? = nil,
-        lots: LotContext = LotContext(),
-    ) throws {
-        // Only a priced posting can be the cost refused, so an entry with
-        // none, most of them, has no account typed for it.
-        if postings.indices.contains(where: { postings[$0].price != nil }) {
-            var types = lots
-            let conversions = postings.filter { types.type(of: $0) == .conversion }
-            if conversions.count > 1, let priced = conversions.first(where: { $0.price != nil }) {
-                let reason = "conversion postings must not have a cost"
-                throw LedgerError.unreadableAmount("\(priced.amount)", reason: reason)
-            }
-        }
-        let verdicts = TransactionBalancing.verdicts(of: postings, written: written, formats: formats, lots: lots)
-        let elidesGain = postings.contains(where: \.isElidedGain)
-        if case let .unbalanced(residuals) = verdicts.real, let first = residuals.first, !elidesGain {
-            throw LedgerError.unbalancedTransaction(commodity: first.commodity, imbalance: first.quantity)
-        }
-        if case let .unbalanced(residuals) = verdicts.bracketed, let first = residuals.first {
-            throw LedgerError.unbalancedBracketedPostings(
-                commodity: first.commodity, imbalance: first.quantity,
-            )
-        }
     }
 }
 

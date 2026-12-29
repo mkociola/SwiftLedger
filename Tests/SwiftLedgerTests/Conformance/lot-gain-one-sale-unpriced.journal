@@ -1,0 +1,14 @@
+; Two sales, one with no price. What the euros leave over would pay for it, so
+; hledger 2.0 takes the income for gains, and refuses what is left.
+commodity ABC  ; lots:
+
+2026-01-01 buy
+    assets:a    10 ABC {$2}
+    assets:cash  $-20
+
+2026-02-01 sell
+    assets:a    -1 ABC {$2} @ 5 EUR
+    assets:a    -1 ABC {$2}
+    assets:cash    9 EUR
+    income:profit    $4
+    income:profit    -9 EUR

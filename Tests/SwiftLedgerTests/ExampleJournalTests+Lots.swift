@@ -233,6 +233,16 @@ extension ExampleJournalTests {
         #expect(ledger.lots().filter { $0.account == "Assets:Dealing" }.isEmpty)
     }
 
+    /// The income left over by a sale in another currency than the lot's is
+    /// its gain, in both.
+    @Test
+    func `the example's sale for euros gains in two currencies`() throws {
+        let ledger = try Ledger(journal: JournalParser().parse(Self.exampleText))
+        let sold = try #require(ledger.transactions().first { $0.description == "Sold it for euros" })
+        #expect(sold.postings.map(\.lotType) == [.dispose, nil, .gain, .gain])
+        #expect(sold.postings.suffix(2).map(\.amount.quantity) == [96, -90])
+    }
+
     /// The line moving no shares is priced as the sale beside it, though it
     /// names a lot.
     @Test

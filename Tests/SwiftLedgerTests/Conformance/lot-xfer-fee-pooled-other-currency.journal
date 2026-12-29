@@ -1,0 +1,15 @@
+; A transfer that fails after its fee was paid, in an entry that also buys the
+; commodity for euros: the pool cannot average the two, and hledger 2.0 reports
+; the transfer.
+commodity ABC  ; lots: AVERAGE
+
+2026-01-01 buy
+    assets:a    1 ABC {$2}
+    assets:cash  $-2
+
+2026-02-01 move
+    assets:a    -3 ABC
+    assets:b    2 ABC
+    expenses:fee    1 ABC
+    assets:a    4 ABC @ 4 EUR
+    assets:cash    -16 EUR

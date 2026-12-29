@@ -92,13 +92,14 @@ extension LotEngine {
                 isPriced = false
                 continue
             }
-            guard !isAtCost(disposal, sold: price) else {
+            // A price per unit the file does not write shares a payment.
+            let isShared = if case .perUnit = price { entry.postings[disposal.index].price == nil } else { false }
+            let isQuotient = isShared || disposal.parts.contains { $0.basis.cost.map(Self.isQuotient) ?? false }
+            guard !isAtCost(disposal, sold: price, isQuotient: isQuotient) else {
                 amounts.append(price.amount * 0)
                 continue
             }
-            // A price per unit the file does not write shares a payment.
-            if case .perUnit = price, entry.postings[disposal.index].price == nil { isDivided = true }
-            if disposal.parts.contains(where: { $0.basis.cost.map(Self.isQuotient) ?? false }) { isDivided = true }
+            if isQuotient { isDivided = true }
             let sign: Decimal = posting.amount.quantity < 0 ? 1 : -1
             amounts.append(price.cost(of: posting.amount.quantity))
             amounts += disposal.parts.compactMap(\.cost).map { $0 * sign }
@@ -122,14 +123,16 @@ extension LotEngine {
     /// a unit. Such a sale realises nothing, in hledger 2.0 too, even where
     /// both are quotients, whose units add up to a last digit less than the
     /// total they came from. A quotient worked out another way may be that
-    /// digit off as well, so the two are compared without the last digits.
-    private func isAtCost(_ disposal: Disposal, sold price: PostingPrice) -> Bool {
+    /// digit off as well, so the two are compared without the last digits,
+    /// but only where one of them was divided: two the file writes are exact.
+    private func isAtCost(_ disposal: Disposal, sold price: PostingPrice, isQuotient: Bool) -> Bool {
         let units = abs(disposal.posting.amount.quantity)
-        let fetched = if case let .total(total) = price { total / units } else { price.amount }
+        var (fetched, isQuotient) = (price.amount, isQuotient)
+        if case let .total(total) = price { (fetched, isQuotient) = (total / units, true) }
         let places = Self.significantPlaces(of: fetched.quantity)
         return disposal.parts.allSatisfy { part in
             guard let cost = part.basis.cost, cost.commodity == fetched.commodity else { return false }
-            return Self.rounded(cost.quantity - fetched.quantity, places) == 0
+            return isQuotient ? Self.rounded(cost.quantity - fetched.quantity, places) == 0 : cost == fetched
         }
     }
 

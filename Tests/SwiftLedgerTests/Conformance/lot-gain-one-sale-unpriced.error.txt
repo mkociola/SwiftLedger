@@ -1,0 +1,11 @@
+hledger: Error: lot-gain-one-sale-unpriced.journal:9-14:
+9 | 2026-02-01 sell
+  |     assets:a                                      -1 ABC {$2} @ 5 EUR
+  |     assets:a                                      -1 ABC {$2}
+  |     assets:cash                                    9 EUR
+  |     income:profit                                 $4
+  |     income:profit                                 -9 EUR
+
+This multi-commodity transaction is unbalanced.
+The real postings' sum should be 0 but is -1 ABC, 4 EUR
+  -5 EUR  +  -1 ABC  +  9 EUR  =  -1 ABC, 4 EUR  (excluding gain postings)
