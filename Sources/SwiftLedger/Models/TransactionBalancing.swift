@@ -84,7 +84,7 @@ enum TransactionBalancing {
             of: Array(priced[..<postings.count]), amountPlaces: amountPlaces, written: written, formats: formats,
         )
         let gains = gains(in: postings, written: written, formats: formats, lots: &lots)
-        let verdict = { (priced: [Posting], kind: Posting.Kind) in
+        let verdict = { (priced: [Posting], kind: Posting.Kind) -> BalanceVerdict in
             let counted = priced.indices.filter { priced[$0].kind == kind && !(kind == .real && gains.contains($0)) }
             // A cost that conversion postings record too is still written.
             let costed = counted.map { index in
@@ -92,7 +92,7 @@ enum TransactionBalancing {
                 if index < postings.count { posting.price = posting.price ?? postings[index].price }
                 return posting
             }
-            return verdict(of: counted.map { priced[$0] }, costed: costed, places: places)
+            return Self.verdict(of: counted.map { priced[$0] }, costed: costed, places: places)
         }
         // A virtual fee's split has no real posting to pay: it goes unsplit.
         if case .unbalanced = verdict(priced, .real), priced.count > postings.count {
