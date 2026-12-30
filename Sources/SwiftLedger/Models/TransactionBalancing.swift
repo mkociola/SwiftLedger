@@ -92,7 +92,7 @@ enum TransactionBalancing {
                 if index < postings.count { posting.price = posting.price ?? postings[index].price }
                 return posting
             }
-            return verdict(of: counted.map { priced[$0] }, costed: costed, places: places)
+            return Self.verdict(of: counted.map { priced[$0] }, costed: costed, places: places)
         }
         // A virtual fee's split has no real posting to pay: it goes unsplit.
         if case .unbalanced = verdict(priced, .real), priced.count > postings.count {
